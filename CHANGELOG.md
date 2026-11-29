@@ -6,6 +6,7 @@
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
 ### Added (2026-11-29, CachyOS, Realismus)
+- Workflow `flux2_9b.multiref.4` (4 Referenzen); Tests mit Kostuemen, Trio, Proberaum und Konzertfoto (`reports/system_audit.md`).
 - Weitere 9B-Tests (Charakter-Paar, Jessy, Realismus-Pass ueber Qwen-Bild); alle 9B-Workflows im Manifest als getestet markiert.
 - Engine `flux2_9b` (Klein 9B GGUF + RealSkin/HighDetail), Manifest `flux2_9b.*`, Workflows `workflows/flux2/9b_*.json`; Realismus-Modus (`--realism`) und Filter-Wort-Warnungen (`roles.py`); 24 Unit-Tests; Messreihe in `reports/system_audit.md`.
 

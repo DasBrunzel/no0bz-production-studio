@@ -80,3 +80,16 @@ Workflows: `workflows/flux2/9b_*.json` (Manifest `flux2_9b.*`). Offen: `flux2_9b
 | P: Realismus-Pass: Qwen-Bild (Filter-Look) -> 9B mit "same pose and composition, flat overcast daylight, natural neutral colours" | **sehr gut:** Komposition, Pose, Bass identisch, Filter weg, natürliche Farben | 33 s |
 
 Erkenntnisse: (1) **Pipeline bestätigt:** Qwen (exakte Referenzen, neutraler Prompt) -> 9B-Realismus-Pass über die Referenz des Qwen-Bildes. (2) Mehrere Charaktere in einer Szene klappt mit 9B gut (2 Charakter-Referenzen). (3) 9B mit Objektreferenz kann Instrumente verdoppeln -> Objekte besser mit Qwen (`segment_swap`) einsetzen. (4) Ortsreferenzen mit Menschen übertragen auch Personen/Gegenstände -> Orts-Referenz ohne Personen verwenden (leeres Set, z. B. Video-07 LOC-A/B). Das sind QC-Prüfpunkte für Phase 4 (Personenzahl, doppelte Objekte).
+
+### Video-07-Kostueme, Ensemble und Konzert mit Klein 9B (2026-11-29)
+| Lauf | Ergebnis | Zeit |
+|---|---|---|
+| Q: Kade-Kostuem 4.2.1 (Originalprompt der Planung, 9:16 hd, Refs Portrait+Ganzkoerper) | **sehr gut:** kurzaermelig, keine Stulpen (wie verlangt), Shorts, Tube-Socken, Wallet-Chain; Logo-Schrift BURNCIRCUIT fast korrekt (Zopf verdeckt einen Buchstaben) -> deutlich besser als Qwen | 55 s |
+| R: Jessy-Kostuem 4.1.1 | erzeugt (nicht im Detail geprueft) | 44 s |
+| S: Kade + Jessy im **leeren** Proberaum (Ort = eigenes 9B-Set), 3 Refs | gut: Raum treu, beide erkennbar, keine Fremdpersonen | 53 s |
+| T: Trio Kade + Jessy + Rei, Parkplatz | **sehr gut:** drei klar unterscheidbare Identitaeten (Rei mit pinkem Haar), natuerliches Foto | 50 s |
+| U: Konzert-Handyfoto aus dem Publikum, 3 Seeds | **sehr authentisch** (Publikum, Handys, farbige Scheinwerfer, Koernung); Kade erkennbar, aber klein; Statisten halluziniert | 85 s (3 Bilder) |
+| V/W: Kade mit 4 Refs (Ref1+Ref2 = reale Fotos des Benutzers, `Referenz-Bruno`, nur lokal) gegen 2 Refs | kaum sichtbarer Unterschied; Ref1 (Tageslicht-Selfie) faerbt den Hintergrund (sonniger Himmel); Identitaets-Verbesserung nur mit Gesichtsmetrik (Phase 4) belegbar | 64 s / 41 s |
+
+Neu: `flux2_9b.multiref.4` (4 Referenzen; im Studio-Ablauf der Planung lädt Kade immer 4 Bilder). Die realen Fotos des Benutzers werden nur lokal gelesen und nie ins Repo übernommen.
+Empfehlungen: Fuer Kostuem-Referenzen 9B statt Qwen verwenden (Text auf Kleidung und "keine Stulpen" funktionieren besser); Ort-Referenzen leer halten; bei Ref1 im Prompt "Hintergrund/Licht nicht uebernehmen" ausdruecklich nennen.

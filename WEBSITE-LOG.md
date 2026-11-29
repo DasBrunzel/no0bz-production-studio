@@ -98,3 +98,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein Instrument wurde einmal verdoppelt; Orts-Referenzen mit Menschen uebertragen auch die Menschen.
 - Entscheidungen: Zweistufige Pipeline (Qwen fuer Referenzen, 9B fuer den Foto-Look); Orte nur ohne Personen als Referenz.
 - Bildvorschlaege: Kade und Jessy auf dem Parkplatz; Vorher/Nachher des Realismus-Passes.
+
+## 2026-11-29 – Kostüme, Trio und Konzertfoto mit dem 9B-Modell
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, FLUX.2 Klein 9B
+- Ergebnis: Kostüm-Referenzen mit Logo-Schrift gelingen mit dem 9B-Modell deutlich besser als zuvor; drei Bandmitglieder lassen sich in einem Foto vereinen, ein Konzert-Handyfoto aus dem Publikum wirkt sehr authentisch.
+- Schwierigkeiten: Bei vier Referenzen färbt ein Tageslicht-Selfie den Hintergrund; ob zusätzliche Fotos die Ähnlichkeit wirklich verbessern, lässt sich erst mit einer Gesichtsmetrik belegen.
+- Entscheidungen: 9B für Kostüme und Ensemble; Referenzfotos der realen Person bleiben lokal.
+- Bildvorschläge: Trio auf dem Parkplatz; Konzertfoto aus dem Publikum.

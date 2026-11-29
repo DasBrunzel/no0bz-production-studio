@@ -755,6 +755,62 @@
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+  },
+  {
+   "id": "flux2_9b.multiref.4",
+   "engine": "flux2_9b",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "flux2/9b_multiref_4.json",
+   "description": "FLUX.2 Klein 9B (GGUF Q8_0, nicht-kommerziell) mit RealSkin+HighDetail, 4 Referenzen (z. B. Kade: Ref1, Ref2, Portrait, Ganzkoerper)",
+   "refs": {
+    "min": 4,
+    "max": 4
+   },
+   "size_from": "format",
+   "vars": [],
+   "models": [
+    "CIV_HighDetail__HighDetail.safetensors",
+    "CIV_RealSkin__RealSkin.safetensors",
+    "flux-2-klein-9b-Q8_0.gguf",
+    "flux2-vae.safetensors",
+    "qwen_3_8b_fp8mixed.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "ImageScaleToTotalPixels",
+    "KSamplerSelect",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "RandomNoise",
+    "ReferenceLatent",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UnetLoaderGGUF",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": "2026-11-29",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
   }
  ]
 }
