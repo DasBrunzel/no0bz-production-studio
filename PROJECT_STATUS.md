@@ -41,5 +41,6 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
+0. **Übergabe Windows -> CachyOS (2026-11-29):** Windows-Vorbereitung ist abgeschlossen (Details: `docs/SYSTEM_WINDOWS11.md`). Die Hauptarbeit läuft ab jetzt unter CachyOS. Der Benutzer hat dort eine **frische ComfyUI-Installation** gewünscht (Freigabe liegt vor). Die bisherige CachyOS-ComfyUI bleibt unverändert; neue Installation in einen eigenen, neuen Ordner. Modelle wiederverwenden (NAS-Modellordner, `extra_model_paths.yaml`), nichts doppelt herunterladen, Custom Node ComfyUI-GGUF wird für das Qwen-GGUF-Modell benötigt. Pfade/Version in `docs/SYSTEM_CACHYOS.md` nachtragen.
 1. Windows: Phase 1 abschließen (`reports/system_audit.*`, Modellinventar, Architektur), danach Freigabe einholen
 3. Phase 1 starten (nicht-invasiv; vorhandene ComfyUI unter dem Home-Verzeichnis nur lesen)
