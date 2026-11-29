@@ -156,3 +156,12 @@ Empfehlung: Outfit-Tausch mit **9B-Edit** (`flux2_9b.multiref.2`, Quellbild zuer
 | 4.1.2 Jessy draussen mit Jacke (3 Refs) | 9B | **sehr gut:** rote Rennjacke, Shirt RUST ANGELS (teilweise von Jacke verdeckt) | 57 s |
 | 4.1.5 Jessy Mund offen (4 Refs, 3:4) | 9B | **sehr gut** als Lipsync-Referenz; Ausschnitt Ganzkoerper statt Portrait | 64 s |
 Die Kette der Planung (Set -> Auto aussen -> Auto innen) funktioniert lokal; die Gemini-Prompts liessen sich mit "Image N shows ..." als Praefix praktisch unveraendert nutzen. Neue Formate 4:3 und 3:4 im Studio (`formats.py`). Nicht-geprueft: Lesbarkeit aller Texte/Logos, Abgleich mit Abnahmekriterien der Planung (siehe `ABNAHME-REFERENZBILDER` auf dem NAS).
+
+### Weitere lokale Bildmodelle (alte Installation, 2026-11-29; Workflows nach den ComfyUI-Templates)
+| Modell | Test | Ergebnis | Zeit |
+|---|---|---|---|
+| **Krea 2 Turbo** (int8, Text-zu-Bild, 8 Schritte, Encoder qwen3vl_4b) | LOC-B-Prompt der Planung | stimmungsvoll und fotografisch, aber freier/anderes Layout als Klein 9B | 84 s |
+| Krea 2 Turbo | Schnappschuss "bald tattooed man with bass" (nur Text) | sehr fotografisch; **keine Figurtreue** (erfundenes Gesichts-Tattoo, Selfie-Ausschnitt) | 51 s |
+| **OmniGen2** (fp16, 2 Referenzen, 20 Schritte, DualCFG) | Kade + Bass auf Dach | Sonnenbrille/Bart/Kopf-Tattoo grob erkannt, **Zopf fehlt**, Identitaet schwaecher als Qwen/9B | 172 s |
+| **Flux.1 Kontext Dev** (fp8, Quelle + Outfit-Referenz gestitcht) | Outfit-Tausch BURNCIRCUIT | veraendert nur das Shirt (Gesicht/Stulpen/Hose bleiben), **behaelt aermellosen Schnitt**; Ergebnis = gestitchtes Bild (Haelfte nutzen) | 110 s |
+Einschaetzung: keines schlaegt Klein 9B oder Qwen fuer unsere Faelle; Krea 2 Turbo evtl. fuer reine Orts-/Stimmungsbilder ohne Personen. Flux.1 Fill bleibt Inpainting (nicht erneut getestet). Workflows liegen noch nicht im Repo.
