@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-29, CachyOS, ccusage)
+- `reports/ccusage/cachyos/session_2026-11-29_abend.json` (alle Projekte dieses Rechners) und `studio_summary_2026-11-29.json` (nur Studio: 4 Sessions, ca. 20,75 USD theoretisch); Zeile "Kosten (theoretisch)" im Format der WEBSITE-LOG und Eintrag dazu.
+
 ### Added (2026-11-29, CachyOS, Phase 1)
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 

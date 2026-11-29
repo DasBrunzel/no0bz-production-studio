@@ -170,3 +170,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Speicherfehler bei fuenf Referenzen (auch mit kleinen Bildern); Bildgroessen muessen durch 32 teilbar sein.
 - Entscheidungen: H3 Image fuer Gruppen- und Ortsszenen, Klein 9B fuer schnelle Fotos; die 5070 Ti koennte mehr Referenzen schaffen.
 - Bildvorschlaege: Die Puppenband mit fuenf Figuren; Kade auf dem Dach.
+
+## 2026-11-29 – Was die KI-Arbeit am Studio theoretisch gekostet haette
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (Modell Claude Sonnet 5.5), ccusage
+- Ergebnis: Die Entwicklung des no0bz Production Studios (frueher Reference Studio) lief an diesem Tag in vier Claude-Code-Sitzungen. Nach API-Listenpreisen waeren dafuer rund 20,75 US-Dollar angefallen. Tokens gesamt: 127,4 Mio., davon 126,0 Mio. aus dem Zwischenspeicher gelesen, 1,0 Mio. dort neu geschrieben, 424 Tsd. Ausgabe und nur 834 direkte Eingabe. Der Aufwand besteht also fast nur aus wiederholtem Lesen von Projektkontext, nicht aus neu geschriebenem Text.
+- Kosten (theoretisch): Claude Code, Claude Sonnet 5.5, 4 Sessions, 20,75 USD. Berechnet nach API-Listenpreisen, nicht tatsaechlich in Rechnung gestellt. Nur Sitzungen im Projektordner; Windows-Rechner und andere Projekte sind nicht enthalten.
+- Schwierigkeiten: ccusage ordnet Codex- und OpenCode-Sitzungen keinem Projekt zu; deren Ordner passen nicht zum Studio, daher bleiben sie draussen (die Gesamtsumme aller KI-Werkzeuge auf diesem Rechner lag bei rund 44 USD). Lokale und kostenlose Modelle haben keinen Preis und fehlen in jeder Summe.
+- Entscheidungen: Kosten kuenftig bei Meilensteinen je Rechner erfassen und nie rechneruebergreifend zusammenfuehren; Rohdaten bleiben in `reports/ccusage/`.
+- Bildvorschlaege: Einfaches Balkendiagramm der Tokenarten (Cache-Lesen vs. Ausgabe); Kostenzahl als grosse Kennzahl.

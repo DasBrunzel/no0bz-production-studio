@@ -1,0 +1,18 @@
+{
+  "projekt": "no0bz Production Studio (frueher Reference Studio)",
+  "system": "CachyOS Linux",
+  "stand": "2026-11-29",
+  "quelle": "ccusage session --json, gefiltert auf Claude-Code-Sessions im Projektverzeichnis",
+  "werkzeug": "Claude Code",
+  "modell": "claude-sonnet-5-5",
+  "sessions": 4,
+  "theoretische_api_kosten_usd": 20.75,
+  "tokens": {
+    "input": 834,
+    "output": 424095,
+    "cache_schreiben": 976813,
+    "cache_lesen": 126004980,
+    "gesamt": 127406722
+  },
+  "nicht_enthalten": "Codex-/OpenCode-Sitzungen anderer Ordner; keine Zuordnung zum Studio moeglich. Windows-Rechner separat."
+}

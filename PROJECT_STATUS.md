@@ -1,9 +1,9 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-11-29 (CachyOS, Phase 2)
+Zuletzt aktualisiert: 2026-11-29 (CachyOS, Phase 2 abgeschlossen, Website-Beitrag in Vorbereitung)
 
 ## Aktueller Stand
-Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklungsphase: **vor Phase 1** (Phase 1 – Systemanalyse/ComfyUI-Bestandsaufnahme – ist der nächste Schritt).
+Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen. Vorhanden: Paket `src/no0bz_studio` (Client, Manifest, Rollen, Formate, Ergebnisablage, CLI, 27 Unit-Tests), Engines Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, MiniMax H3 Image, SAM3.1, Gesichtsmetrik (InsightFace) und eine Wissensbasis mit 39 Modelltests. **Phase 3 (Oberflaeche) ist nicht begonnen und wartet auf Freigabe.** Statusberichte der Chats: `docs/status/`.
 
 ## Vorhandene Dateien
 - Übergabedokumente (Kopie vom NAS): `no0bz_Reference_Studio_Übergabedokument.md`, `no0bz_Reference_Studio_Autonomous_Development.md`
@@ -26,7 +26,10 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument
-- `npx ccusage@latest session --json` beim ersten Meilenstein ausführen
+- Umbenennung in **no0bz Production Studio** (Dach mit Modulen Reference, Character, spaeter Video) ist beschlossen, aber noch nicht umgesetzt (Repo, Doku, Website; wartet auf Freigabe)
+- Phase 3 bis 6
+- Offene Schwaechen: Text auf Requisiten, Beschriftungsreste, H3 Image mit 5 Referenzen auf 8 GB, Qwen vermischt Figuren ab 3 Referenzen
+- ccusage-Auswertung Windows 11 (CachyOS erledigt: `reports/ccusage/cachyos/`)
 
 ## Bekannte Probleme
 - Windows: Alter Gerüst-Ordner `E:\ComfyUI-Easy-Install` bleibt unverändert und ungenutzt.
@@ -40,6 +43,8 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - 2026-11-29: Klein 9B und Civitai-LoRAs nur privat/nicht-kommerziell nutzen.
 - 2026-11-29: **Kein LoRA-Training.** Stattdessen sehr gute Referenz- und Startbilder erzeugen (Entscheidung des Benutzers).
 
+- 2026-11-29: Projektname **no0bz Production Studio**; NSFW lokal nur mit erwachsenen Charakteren; Videoeditor erst in weiter Zukunft; Wissen bleibt als Markdown im Repo.
+
 ## Wissensbasis
 - Alle Modell-/LoRA-/Workflow-Tests stehen in `docs/knowledge/modelltests.md` (nachgetragen 2026-11-29, ab jetzt sofort nach jedem Test), Ideen/Recherchen in `docs/IDEEN_SAMMLUNG.md`.
 
@@ -52,6 +57,7 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
-0. (Erledigt 2026-11-29) Frische ComfyUI unter CachyOS installiert, siehe `docs/SYSTEM_CACHYOS.md`. Nächster Schritt: Phase 1 abschließen (Systemanalyse, Modellinventar, Text-Encoder-Passung per Testworkflow, Analysebericht), danach Freigabe einholen.
-1. Windows: Phase 1 abschließen (`reports/system_audit.*`, Modellinventar, Architektur), danach Freigabe einholen
-3. Phase 1 starten (nicht-invasiv; vorhandene ComfyUI unter dem Home-Verzeichnis nur lesen)
+1. Blogbeitrag und Projektseite auf brunzel.info (Offline-Entwurf, Freigabe durch den Benutzer vor Veroeffentlichung)
+2. Freigabe fuer Umbenennung und Phase 3 (Oberflaeche) einholen
+3. Standardisierte Testmatrix (mehrere Seeds, gleicher Bildausschnitt), danach offene Schwaechen gezielt beheben
+4. Windows: Phase 1 abschliessen und ccusage-Auswertung erstellen
