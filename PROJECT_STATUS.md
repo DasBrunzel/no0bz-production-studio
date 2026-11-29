@@ -35,6 +35,10 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Git-Identität war global nicht gesetzt; lokal im Repo Platzhalter `no0bz` / `no0bz@users.noreply.github.com` gesetzt (anpassbar, siehe unten).
 - Das Standard-`python3` im PATH gehört zu Anaconda; `setup.sh` nutzt bewusst `/usr/bin/python3`.
 
+## Entscheidungen (Benutzer)
+- 2026-11-29: Kade-Bilder **ohne** Ref1/Ref2 (reale Fotos); nur freigegebene Kade-Bilder als Referenz (Begruendung und Messwerte: `docs/QC_FACE.md`).
+- 2026-11-29: Klein 9B und Civitai-LoRAs nur privat/nicht-kommerziell nutzen.
+
 ## Erforderliche Benutzerfreigaben
 1. (Erledigt 2026-11-29) Custom Node ComfyUI-GGUF freigegeben und installiert
 4. Optional: echte Git-Identität (Name/E-Mail bzw. GitHub-noreply-Adresse)
