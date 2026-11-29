@@ -4,6 +4,8 @@ from .errors import WorkflowError
 FORMATS = {
     "16:9": {"standard": (1280, 720), "hd": (1536, 864)},
     "9:16": {"standard": (720, 1280), "hd": (864, 1536)},
+    "4:3": {"standard": (1024, 768), "hd": (1280, 960)},      # Requisiten
+    "3:4": {"standard": (768, 1024), "hd": (960, 1280)},      # Portraet-/Lipsync-Referenzen
 }
 
 

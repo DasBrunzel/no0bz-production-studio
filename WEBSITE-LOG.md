@@ -146,3 +146,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Weicher Hof um die Maske bei der ersten Variante; Messen ueber Gesichtsaehnlichkeit und Pixelabweichung machte die Unterschiede sichtbar.
 - Entscheidungen: Kein LoRA-Training, stattdessen sehr gute Referenz- und Startbilder; Outfits per 9B-Edit.
 - Bildvorschlaege: Vergleich der vier Varianten nebeneinander.
+
+## 2026-11-29 – Referenzbilder fuer das Musikvideo lokal erzeugt
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, FLUX.2 Klein 9B/4B
+- Ergebnis: Neun geplante Referenzbilder (Parkplatz, Auto aussen und innen, Requisiten, zwei Kostuembilder) wurden aus den vorhandenen Prompts in je 30 bis 65 Sekunden erzeugt; die Kette Ort -> Auto -> Innenraum haelt Ort und Details konstant.
+- Schwierigkeiten: Texte auf Kleidung werden teilweise verdeckt; Formate 4:3/3:4 mussten ergaenzt werden.
+- Entscheidungen: Sets, Requisiten und Kostueme mit dem 9B-Modell; Ergebnisse muessen vom Benutzer abgenommen werden.
+- Bildvorschlaege: Parkplatz, Auto aussen und Auto innen nebeneinander.

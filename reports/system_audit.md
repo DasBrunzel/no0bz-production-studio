@@ -144,3 +144,15 @@ Erkenntnisse: Qwen folgt Framing-Angaben ("full body", "close-up") schlecht und 
 | **V3 Klein 9B Komplett-Edit** (Foto + Outfit-Ref, "keep everything else unchanged") | 18 | **0,93** | **am besten**: kurze Aermel, natuerlicher Sitz, Logo/Zopf stimmen, Stulpen/Hose bleiben; Bild wird leicht neu gerendert |
 | V4 Qwen Komplett-Edit (`qwen.edit.keep_size.2`) | 30 | 0,46 | schlecht: uebernimmt komplettes Outfit (Shorts, Socken, Sonnenbrille), Gesicht driftet |
 Empfehlung: Outfit-Tausch mit **9B-Edit** (`flux2_9b.multiref.2`, Quellbild zuerst, Outfit-Referenz danach, Prompt "Replace ... Keep everything else unchanged: face, ..."). Segment-Swap nur, wenn Pixel ausserhalb der Maske unveraendert bleiben muessen und die Schnittform gleich bleibt (Objekte wie Instrumente). Qwen-Komplett-Edit fuer Outfits meiden.
+
+### Video-07-Referenzbilder aus der Planung, lokal erzeugt (2026-11-29, Projekt `video07-refs`)
+| Planung | Engine | Ergebnis | Zeit |
+|---|---|---|---|
+| 1.6 LOC-B Parkplatz (ohne Auto) | 4B / 9B im Vergleich | beide gut; 9B sauberer (Mast mit Solar-Kennzeichenkamera, zwei Lichtquellen, nasser Asphalt), 4B unruhiger | 18 s / 31 s |
+| 2.1 Auto aussen (Ref: LOC-B) | 9B | **sehr gut:** mattschwarz, rote Beifahrertür, im richtigen Parkplatz | 36 s |
+| 2.4 Auto innen (Ref: Auto aussen) | 9B | **sehr gut:** Duftbaum, Kassettenradio mit Kabel, hängender Dachhimmel, Graffiti draussen | 37 s |
+| 3.8 Megafon, 3.12 Red Cups (4:3) | 9B | gut | 28-33 s |
+| 3.10 Flock-Kamera am Mast (Ref: LOC-B) | 9B | gut: gleicher Ort und Licht | 40 s |
+| 4.1.2 Jessy draussen mit Jacke (3 Refs) | 9B | **sehr gut:** rote Rennjacke, Shirt RUST ANGELS (teilweise von Jacke verdeckt) | 57 s |
+| 4.1.5 Jessy Mund offen (4 Refs, 3:4) | 9B | **sehr gut** als Lipsync-Referenz; Ausschnitt Ganzkoerper statt Portrait | 64 s |
+Die Kette der Planung (Set -> Auto aussen -> Auto innen) funktioniert lokal; die Gemini-Prompts liessen sich mit "Image N shows ..." als Praefix praktisch unveraendert nutzen. Neue Formate 4:3 und 3:4 im Studio (`formats.py`). Nicht-geprueft: Lesbarkeit aller Texte/Logos, Abgleich mit Abnahmekriterien der Planung (siehe `ABNAHME-REFERENZBILDER` auf dem NAS).
