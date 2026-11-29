@@ -19,20 +19,21 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Linux-Diagnose getestet (läuft)
 - Windows 11 (2026-11-29): Klon unter `D:\no0bz-reference-studio\code\no0bz-reference-studio`, `git pull --ff-only` ok, `setup.ps1` und `diagnose.ps1` getestet (laufen); Skripte gehärtet, Exit-Codes korrekt
 - Windows-Systemdaten und ComfyUI-Bestandsaufnahme (nur lesend) in `docs/SYSTEM_WINDOWS11.md`
+- Windows: ComfyUI 0.46.0 neu installiert unter `D:\no0bz-reference-studio\ComfyUI` (Freigabe des Benutzers), eigene venv (Python 3.12.10, PyTorch 2.11.0+cu128, CUDA ok). API-Test erfolgreich. NAS-Modelle per `extra_model_paths.yaml` eingebunden (nur lesend, keine Downloads); FLUX.2-Klein-4B- und Qwen-Image-Edit-2511-Dateien vorhanden.
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument
 - `npx ccusage@latest session --json` beim ersten Meilenstein ausführen
 
 ## Bekannte Probleme
-- Windows: **keine funktionsfähige ComfyUI-Installation** (nur leeres Gerüst unter `E:\ComfyUI-Easy-Install`, ohne PyTorch/Modelle). `config\local.toml` zeigt auf einen leeren Ordner; `diagnose.ps1` meldet das als Problem.
+- Windows: Alter Gerüst-Ordner `E:\ComfyUI-Easy-Install` bleibt unverändert und ungenutzt.
 - Windows: Laufwerk C: nur ca. 19 GB frei – große Installationen/Modelle nicht auf C:.
 - Windows: Standard-Python ist 3.14; die vorhandene `.venv` nutzt 3.14.3 (3.12 wäre mit `setup.ps1 -PythonVersion 3.12` möglich).
 - Git-Identität war global nicht gesetzt; lokal im Repo Platzhalter `no0bz` / `no0bz@users.noreply.github.com` gesetzt (anpassbar, siehe unten).
 - Das Standard-`python3` im PATH gehört zu Anaconda; `setup.sh` nutzt bewusst `/usr/bin/python3`.
 
 ## Erforderliche Benutzerfreigaben
-1. Windows: Wie soll ComfyUI genutzt werden? (a) Gerüst `E:\ComfyUI-Easy-Install` vervollständigen, (b) neue Installation, (c) Windows nur für Entwicklung/Skripte und ComfyUI über CachyOS. Keine Installation vor Freigabe.
+1. Windows: Freigabe für Custom Node ComfyUI-GGUF (nötig für `qwen-image-edit-2511-Q5_K_M.gguf`)
 4. Optional: echte Git-Identität (Name/E-Mail bzw. GitHub-noreply-Adresse)
 5. Vor Phase 1 laut Übergabedokument: Freigabe nach dem Analysebericht, bevor etwas installiert/verändert wird
 
@@ -40,5 +41,5 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
-1. Windows: ComfyUI-Entscheidung des Benutzers abwarten (siehe Freigaben)
+1. Windows: Phase 1 abschließen (`reports/system_audit.*`, Modellinventar, Architektur), danach Freigabe einholen
 3. Phase 1 starten (nicht-invasiv; vorhandene ComfyUI unter dem Home-Verzeichnis nur lesen)

@@ -18,3 +18,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Keine funktionsfähige ComfyUI-Installation unter Windows (nur leeres Gerüst); Laufwerk C: fast voll.
 - Entscheidungen: Nichts installiert, keine bestehende Umgebung verändert; ComfyUI-Weg wartet auf Benutzerentscheidung.
 - Bildvorschläge: Screenshot der Diagnose-Ausgabe in PowerShell.
+
+## 2026-11-29 – Neue ComfyUI-Installation unter Windows
+- System: Windows 11
+- Werkzeuge: Claude Code, Git, Python 3.12 (venv), pip, PyTorch (CUDA 12.8), PowerShell
+- Ergebnis: Aktuelle ComfyUI (0.46.0) mit eigener Python-Umgebung installiert, GPU (RTX 3060 Ti) wird von PyTorch erkannt, API antwortet. Die Modellbibliothek vom NAS wird nur lesend eingebunden; FLUX.2 Klein 4B und Qwen-Image-Edit-2511 sind bereits vorhanden, ein Download war nicht nötig.
+- Schwierigkeiten: Das Qwen-Modell liegt als GGUF vor und braucht später einen zusätzlichen Loader (Custom Node).
+- Entscheidungen: Neue Installation statt altem Gerüst, Modelle nicht kopieren, Custom Nodes erst nach Freigabe.
+- Bildvorschläge: Screenshot der ComfyUI-Oberfläche mit geladener Modellliste.

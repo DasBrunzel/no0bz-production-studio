@@ -21,7 +21,7 @@ Erfasst am 2026-11-29 (nur lesend, nichts installiert oder geändert). Ergänzt 
 | E: | lokal | 324,1 / 447,1 GB |
 | G:, J:, K:, Z: | Netzlaufwerke (NAS) | je 3341 / 13035 GB |
 
-Git-Klon: `D:\no0bz-reference-studio\code\no0bz-reference-studio` (lokal, **nicht** auf dem NAS). Der Ordner `D:\no0bz-reference-studio` ist nur der Oberordner und kein Git-Repo; er enthält `code\` (Klon) und einen leeren Ordner `ComfyUI\`.
+Git-Klon: `D:\no0bz-reference-studio\code\no0bz-reference-studio` (lokal, **nicht** auf dem NAS). Der Ordner `D:\no0bz-reference-studio` ist nur der Oberordner und kein Git-Repo; er enthält `code\` (Klon) und `ComfyUI\` (neue Installation, siehe unten).
 
 ## Python
 - `py`-Launcher: 3.14 (Standard, `C:\Program Files\Python314`), 3.14-32, 3.12, 3.11 (Benutzerinstallationen)
@@ -29,14 +29,26 @@ Git-Klon: `D:\no0bz-reference-studio\code\no0bz-reference-studio` (lokal, **nich
 - Hinweis: `docs/WINDOWS_FIRST_START.md` nennt Python 3.12; `setup.ps1 -PythonVersion 3.12` legt die venv damit an (nur bei neuer venv).
 - Conda: `%USERPROFILE%\miniconda3` (Envs `comfyui` – torch 2.5.1+cu121, Python 3.11; `comfyui_h3` – torch 2.11.0+cu130) und `%USERPROFILE%\anaconda3` (Envs `comfyenv`, `wan2gp`; `comfyenv` mit torch 2.5.1). Nur Verzeichnisse gelesen, nichts ausgeführt.
 
-## ComfyUI (nur lesend untersucht)
-**Ergebnis: keine funktionsfähige ComfyUI-Installation auf Windows.** Port 8188 wird nicht belegt.
+## ComfyUI
+Stand vor der Installation (2026-11-29): keine funktionsfähige Installation auf Windows (leerer Ordner, Gerüst unter `E:\ComfyUI-Easy-Install` ohne PyTorch/Modelle, nur ein Conda-Env-Bestand ohne ComfyUI-Quellcode). Diese Altbestände wurden **nicht** verändert.
 
-| Fundort | Befund |
+### Neue Installation (vom Benutzer freigegeben, 2026-11-29)
+- Pfad: `D:\no0bz-reference-studio\ComfyUI` (eigener Ordner, nicht im Git-Repo des Projekts)
+- ComfyUI 0.46.0 (Commit 026ed50 vom 2026-11-28), `git clone --depth 1` von `comfyanonymous/ComfyUI`
+- Eigene venv `venv\` mit Python 3.12.10 (unabhängig von Conda und der Projekt-`.venv`)
+- PyTorch 2.11.0+cu128 (Index `download.pytorch.org/whl/cu128`), CUDA verfügbar: ja, Gerät RTX 3060 Ti (8 GB)
+- Custom Nodes: keine
+- Test: Start mit `--listen 127.0.0.1 --port 8188`, `/system_stats` und `/object_info` antworten, danach wieder beendet. Kein Workflow ausgeführt.
+- Hinweis: Das Log nennt für Windows erzwungenen Single-GPU-Modus (harmlos, eine GPU).
+
+### Modelle (NAS-Modellordner, nur lesend eingebunden)
+`extra_model_paths.yaml` in der ComfyUI-Installation verweist auf den Modellordner `models` des NAS (Laufwerk G:). Es wird nichts kopiert oder heruntergeladen. `diffusion_models` umfasst auch `unet`, `text_encoders` auch `clip`.
+
+Für die Zielmodelle des Projekts vorhanden und in ComfyUI sichtbar:
+| Zweck | Datei |
 |---|---|
-| `D:\no0bz-reference-studio\ComfyUI` | leer (in `config\local.toml` als geplanter Pfad eingetragen) |
-| `E:\ComfyUI-Easy-Install\ComfyUI-Easy-Install` | Gerüst: ComfyUI 0.34.0, eingebettetes Python vorhanden, **ohne** PyTorch, **keine** Custom Nodes, Modellordner leer, keine Startskripte. Unvollständig/nicht lauffähig. |
-| `%USERPROFILE%\Documents\ComfyUI` | nur Ordner `models` |
-| Conda-Envs `comfyui`, `comfyui_h3`, `comfyenv` | Python-Umgebungen mit PyTorch, aber ohne zugeordneten ComfyUI-Quellcode gefunden |
+| FLUX.2 Klein 4B | `flux-2-klein-4b-fp8.safetensors` (diffusion_models), `flux2-vae.safetensors` (vae), `qwen_3_4b.safetensors` (text_encoders) |
+| Qwen-Image-Edit-2511 | `qwen-image-edit-2511-Q5_K_M.gguf` (diffusion_models), `qwen_2.5_vl_7b_fp8_scaled.safetensors` (text_encoders), `qwen_image_vae.safetensors` (vae) |
+| Zusätzlich | `flux1-dev-kontext_fp8_scaled`, `flux1-fill-dev` (Inpainting), `flux1-redux-dev` (style_models), `sam_vit_b_01ec64.pth` (sams) |
 
-Linux (CachyOS) besitzt die vorhandene ComfyUI-Installation; unter Windows ist eine Entscheidung nötig (siehe `PROJECT_STATUS.md`). Keine Installation ohne Freigabe.
+Offen: Die `.gguf`-Datei benötigt einen GGUF-Loader (Custom Node, z. B. ComfyUI-GGUF). Die Passung der Text-Encoder zu den Modellen ist noch nicht per Workflow getestet. Custom Nodes werden erst nach Freigabe installiert.

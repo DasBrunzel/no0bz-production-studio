@@ -15,3 +15,4 @@
 
 ### Added (2026-11-29, Windows 11)
 - `docs/SYSTEM_WINDOWS11.md`: Hardware, Python/Conda, ComfyUI-Bestandsaufnahme (nur lesend).
+- Windows: ComfyUI 0.46.0 neu installiert (außerhalb des Repos, eigene venv, PyTorch 2.11.0+cu128); NAS-Modelle lesend per `extra_model_paths.yaml` eingebunden. Dokumentiert in `docs/SYSTEM_WINDOWS11.md`.
