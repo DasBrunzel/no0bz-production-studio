@@ -245,6 +245,15 @@ class TestEngine(unittest.TestCase):
         self.assertIn("no filter", meta2["prompt"])
         self.assertEqual(out2[0]["warnings"], [])
 
+    def test_h3_image_uses_picture_labels_and_hd(self):
+        out = self.engine.generate(self.req(engine="h3image", fmt="16:9", quality="standard"))
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+        self.assertEqual(meta["workflow"]["id"], "h3image.multiref.2")
+        self.assertIn("<Picture 1> shows the person", meta["prompt"])
+        wf = self.http.queued[-1]
+        self.assertEqual((wf["40"]["inputs"]["width"], wf["40"]["inputs"]["height"]), (1536, 864))
+        self.assertEqual(wf["40"]["inputs"]["width"] % 32, 0)
+
     def test_9b_workflows_registered(self):
         self.assertEqual(self.reg.select("flux2_9b", "generate", 1).id, "flux2_9b.multiref.1")
         self.assertEqual(self.reg.select("flux2_9b", "generate", 0).id, "flux2_9b.text_to_image")

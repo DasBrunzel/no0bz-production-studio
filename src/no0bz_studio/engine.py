@@ -58,7 +58,7 @@ class Engine:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
         self.preflight(spec)
 
-        prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject)
+        prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
@@ -71,7 +71,7 @@ class Engine:
             for n, up in enumerate(uploaded, 1):
                 values[f"REF{n}"] = up
             if spec.size_from == "format":
-                values["WIDTH"], values["HEIGHT"] = resolve_size(req.fmt, req.quality)
+                values["WIDTH"], values["HEIGHT"] = resolve_size(req.fmt, spec.data.get("force_quality", req.quality))
             wf = spec.render(values)
             images = self.client.wait(self.client.queue(wf), on_progress=on_progress)
             final = images[-1] if spec.id != "qwen.segment_swap" else _pick(images, "composite")

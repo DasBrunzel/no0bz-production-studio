@@ -162,3 +162,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Requisiten wirken noch wie echte Makrofotos; bei einer Figur blieben Reste der Bogen-Beschriftung im Bild.
 - Entscheidungen: Zuordnung der Bandmitglieder zu Puppen nach Instrument (aenderbar); Projektmaterial bleibt ausserhalb des Repos.
 - Bildvorschlaege: Die fuenf kostuemierten Puppen nebeneinander; Proberaum als Miniatur-Set.
+
+## 2026-11-29 – MiniMax H3 Image: Gruppenbilder mit mehreren Referenzen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, MiniMax H3 Image
+- Ergebnis: Das Bildmodell von MiniMax liefert Szenen mit Ort und Figur sehr treu und setzte aus vier Referenzbildern eine fuenfkoepfige Puppenband zusammen; es braucht auf der 8-GB-Karte aber 3 bis 5 Minuten pro Bild und scheitert ab fuenf Referenzen am Speicher.
+- Schwierigkeiten: Speicherfehler bei fuenf Referenzen (auch mit kleinen Bildern); Bildgroessen muessen durch 32 teilbar sein.
+- Entscheidungen: H3 Image fuer Gruppen- und Ortsszenen, Klein 9B fuer schnelle Fotos; die 5070 Ti koennte mehr Referenzen schaffen.
+- Bildvorschlaege: Die Puppenband mit fuenf Figuren; Kade auf dem Dach.

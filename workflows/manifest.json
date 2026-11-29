@@ -811,6 +811,196 @@
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+  },
+  {
+   "id": "h3image.multiref.1",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_1.json",
+   "description": "MiniMax H3 Image (INT8 ConvRot), 1 Referenz(en), im Prompt als <Picture n>; Groessen muessen durch 32 teilbar sein (hd). Auf 8 GB VRAM bis 4 Referenzen, 5 = Speicherfehler.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+  },
+  {
+   "id": "h3image.multiref.2",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_2.json",
+   "description": "MiniMax H3 Image (INT8 ConvRot), 2 Referenz(en), im Prompt als <Picture n>; Groessen muessen durch 32 teilbar sein (hd). Auf 8 GB VRAM bis 4 Referenzen, 5 = Speicherfehler.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+  },
+  {
+   "id": "h3image.multiref.3",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_3.json",
+   "description": "MiniMax H3 Image (INT8 ConvRot), 3 Referenz(en), im Prompt als <Picture n>; Groessen muessen durch 32 teilbar sein (hd). Auf 8 GB VRAM bis 4 Referenzen, 5 = Speicherfehler.",
+   "refs": {
+    "min": 3,
+    "max": 3
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": "2026-11-29",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+  },
+  {
+   "id": "h3image.multiref.4",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_4.json",
+   "description": "MiniMax H3 Image (INT8 ConvRot), 4 Referenz(en), im Prompt als <Picture n>; Groessen muessen durch 32 teilbar sein (hd). Auf 8 GB VRAM bis 4 Referenzen, 5 = Speicherfehler.",
+   "refs": {
+    "min": 4,
+    "max": 4
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": "2026-11-29",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
   }
  ]
 }

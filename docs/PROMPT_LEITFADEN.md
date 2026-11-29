@@ -25,7 +25,7 @@ Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege
 ## Natuerlicher Foto-Look (Realismus)
 - Filter-Woerter vermeiden: cinematic, dramatic, golden hour, glowing, vibrant, moody, HDR, 8k, bokeh (das Studio warnt, `roles.FILTER_WORDS`).
 - `--realism` haengt an: "Unedited candid smartphone snapshot, natural flat lighting, no filter, no HDR, no color grading, visible skin pores and imperfections, ordinary uncinematic framing."
-- Engine-Wahl: **Klein 9B** (`flux2_9b`) fuer fotografische Szenen; **Qwen** fuer exakte Referenz-/Objekttreue und fuer stilisierte Figuren (Puppen, Illustration); 4B fuer schnelle Entwuerfe, Sets, Refinement.
+- Engine-Wahl: **MiniMax H3 Image** (`h3image`, `<Picture n>`) fuer Szenen mit Ort + mehreren Figuren (4 Refs auf 8 GB, ca. 3-5 min/Bild); **Klein 9B** (`flux2_9b`) fuer fotografische Szenen (ca. 50 s); **Qwen** fuer exakte Referenz-/Objekttreue und fuer stilisierte Figuren (Puppen, Illustration); 4B fuer schnelle Entwuerfe, Sets, Refinement.
 - Zweistufig: Qwen-Bild (neutraler Prompt) -> 9B mit "same pose and composition, flat overcast daylight, natural neutral colours" nimmt den Filter-Look.
 - **Stilisierte Figuren: `--realism` NICHT verwenden.** Stilsatz im Prompt wiederholen ("stylised wooden jointed marionette puppet, glossy 3D toy look, not a real human").
 

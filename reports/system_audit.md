@@ -176,3 +176,15 @@ Probelauf (13 Bilder):
 | Sets LOC-A (Totale, Couch), LOC-B, Auto aussen | 9B | **sehr gut:** Miniatur-Look (Tilt-Shift, winzige Requisiten), Kette konsistent (Couch-Wand passt zum Proberaum, Auto steht im selben Parkplatz) |
 | Requisiten Megafon, Red Cups | 9B | gut, wirken aber wie echte Makrofotos ("puppengross" wird schwach umgesetzt) |
 Erkenntnisse: Ein Stilwechsel gelingt durch Austausch des Stil-Schwanzes im Prompt plus Charakterbogen als Referenz; Sets und Figuren aus zwei Engines (9B/Qwen) passen stilistisch zusammen; fuer Requisiten ggf. "tiny scale, macro photo of a miniature" staerker betonen; Bogen-Ausschnitte duerfen keine Beschriftungs-Schilder enthalten.
+
+### MiniMax H3 Image (2026-11-29; `Comfy-Org/MiniMax-H3-Image`, INT8 ConvRot 19,5 GiB + Image-VAE 1,1 GiB; Text-Encoder aus der alten Installation, `comfy-kitchen` vorhanden)
+| Test | Ergebnis | Zeit |
+|---|---|---|
+| Kade + Bass + Dach-Ort (3 Refs, 1344x768, Realismus-Prompt) | **sehr gut:** nur Kade im Bild, Backsteinmauer + Skyline im Dunst, 5-Saiter matt/abgeschabt, Tattoos/Zopf/Brille erhalten; Gesichtsaehnlichkeit 0,58-0,60 (wie 9B) | 227 s |
+| Outfit-Tausch BURNCIRCUIT (Quelle + Outfit-Ref, 768x1344) | **sehr gut:** kurze Aermel, Logo, Stulpen/Hose/Wand bleiben; Gesicht 0,77 zur Quelle (9B: 0,93) | 186 s |
+| Fuenf Puppen mit **5** Referenzen | **Speicherfehler** (8 GB VRAM, auch mit 0,15 MP je Referenz und `--lowvram`): Grenze der 8-GB-Karte | - |
+| Band-Gruppenbild 4.6.1 (Puppen) mit **4** Refs + Text fuer die 5. Figur (1344x768) | **sehr gut:** fuenf Puppen, die vier mit Referenz originalgetreu (Outfits/Logos), die fuenfte (Moxxaro) nur aus der Textbeschreibung | 280 s |
+Einordnung: H3 Image ist fuer **Referenz-Szenen mit Ort und mehreren Figuren** das staerkste getestete Modell (Ortstreue, Gruppen), aber 4-5x langsamer als Klein 9B (186-280 s statt ca. 50 s) und auf 8 GB auf 4 Referenzen begrenzt (die 5070 Ti mit 16 GB sollte mehr schaffen, ungetestet). Groessen muessen durch 32 teilbar sein (Studio erzwingt `hd`). Lizenz: MiniMax H3 Community License pruefen (Berichte nennen Gebietseinschraenkungen). Im Studio: `engine h3image`, Workflows `workflows/h3/*`, Prompt-Verweise als `<Picture n>`.
+
+### Band-Version der Planung: restliche Sets/Requisiten (23 von 24 Bildern, Klein 9B, 2026-11-29)
+Konsistenz ueber die Serie gut: LOC-A (4 Wandansichten) zeigt dieselbe Einrichtung, LOC-B (Container, Stahltuer, Zaun) denselben Parkplatz, das Auto in allen Ansichten (auch unter der Plane); Requisiten gelungen (Skateboard mit TAPE-CAT-Kassette, Booklet "Signal Lost"). Auffaellig: 3.4 (CD-R, Format 1:1) scheiterte zunaechst, weil das Format fehlte (jetzt ergaenzt); das Bild hat Handschrift-Fehler in Zeile 2 ("KIIILED THE MP3", "iPHONE" fehlt) -> Text per Inpainting/Wiederholung korrigieren.

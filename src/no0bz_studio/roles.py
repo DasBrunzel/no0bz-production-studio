@@ -29,16 +29,17 @@ class Reference:
             raise WorkflowError(f"Unbekannte Referenzrolle '{self.role}'. Erlaubt: {', '.join(ROLES)}")
 
 
-def build_prompt(scene: str, refs: list[Reference], single_subject: bool = False) -> str:
+def build_prompt(scene: str, refs: list[Reference], single_subject: bool = False, label: str = "Image {n}") -> str:
     """Setzt Szene und Referenzrollen zu einem Edit-Prompt zusammen."""
     if not scene.strip():
         raise WorkflowError("Die Szenenbeschreibung ist leer.")
     parts = []
     for i, r in enumerate(refs, 1):
-        label, default = ROLES[r.role]
+        label_, default = ROLES[r.role]
+        ref_label = label
         keep = ", ".join(r.protect or default)
         who = f" ({r.name})" if r.name else ""
-        parts.append(f"Image {i} shows {label}{who}: keep its {keep} identical.")
+        parts.append(f"{ref_label.format(n=i)} shows {label_}{who}: keep its {keep} identical.")
     text = " ".join(parts + [scene.strip()])
     if single_subject:
         text += " Only the referenced subjects appear in the picture, no other people."
