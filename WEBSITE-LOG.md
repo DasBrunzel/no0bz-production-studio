@@ -26,3 +26,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das Qwen-Modell liegt als GGUF vor und braucht einen zusätzlichen Loader; nach Freigabe wurde der Custom Node ComfyUI-GGUF installiert, das Modell wird nun gefunden.
 - Entscheidungen: Neue Installation statt altem Gerüst, Modelle nicht kopieren, Custom Nodes erst nach Freigabe.
 - Bildvorschläge: Screenshot der ComfyUI-Oberfläche mit geladener Modellliste.
+
+## 2026-11-29 – Frische ComfyUI unter CachyOS
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Git, Python 3.11 (venv), pip, PyTorch (CUDA 12.8), curl
+- Ergebnis: Aktuelle ComfyUI (0.46.0) in eigenem Ordner mit eigener Python-Umgebung installiert; GPU (RTX 3060 Ti) wird erkannt, API antwortet. Die vorhandene Modellbibliothek wird per Pfadverknüpfung genutzt, ohne Kopie oder Download; FLUX.2 Klein 4B und Qwen-Image-Edit-2511 (GGUF, über ComfyUI-GGUF) sind sichtbar.
+- Schwierigkeiten: Kein Python 3.12 im System, daher Python 3.11; das Qwen-Modell benötigt den GGUF-Loader.
+- Entscheidungen: Bestehende ComfyUI und Conda-Umgebungen bleiben unverändert; vor der Installation wurde ein Plan vorgelegt und freigegeben.
+- Bildvorschläge: Screenshot der Modellliste in ComfyUI mit den eingebundenen Modellen.

@@ -13,6 +13,9 @@
 - `scripts/windows/setup.ps1`: prüft `py`-Launcher und unvollständige venv, Exit-Codes, optionaler Parameter `-PythonVersion`; löscht nichts.
 - `scripts/windows/diagnose.ps1`: zeigt installierte Python-Versionen, Node.js, prüft `install_dir` aus `config\local.toml`, Exit-Code 1 bei Problemen.
 
+### Added (2026-11-29, CachyOS)
+- Neue ComfyUI 0.46.0 unter `~/no0bz-reference-studio-comfyui/ComfyUI` (außerhalb des Repos, venv mit Python 3.11.18, PyTorch 2.11.0+cu128); Modelle lesend per `extra_model_paths.yaml` aus der bestehenden Installation eingebunden; Custom Node `ComfyUI-GGUF` (Commit 6ea2651). Dokumentiert in `docs/SYSTEM_CACHYOS.md`.
+
 ### Added (2026-11-29, Windows 11)
 - `docs/SYSTEM_WINDOWS11.md`: Hardware, Python/Conda, ComfyUI-Bestandsaufnahme (nur lesend).
 - Windows: ComfyUI 0.46.0 neu installiert (außerhalb des Repos, eigene venv, PyTorch 2.11.0+cu128); NAS-Modelle lesend per `extra_model_paths.yaml` eingebunden. Dokumentiert in `docs/SYSTEM_WINDOWS11.md`.

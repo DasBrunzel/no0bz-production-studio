@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-11-29 (Windows 11)
+Zuletzt aktualisiert: 2026-11-29 (CachyOS)
 
 ## Aktueller Stand
 Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklungsphase: **vor Phase 1** (Phase 1 – Systemanalyse/ComfyUI-Bestandsaufnahme – ist der nächste Schritt).
@@ -20,6 +20,7 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Windows 11 (2026-11-29): Klon unter `D:\no0bz-reference-studio\code\no0bz-reference-studio`, `git pull --ff-only` ok, `setup.ps1` und `diagnose.ps1` getestet (laufen); Skripte gehärtet, Exit-Codes korrekt
 - Windows-Systemdaten und ComfyUI-Bestandsaufnahme (nur lesend) in `docs/SYSTEM_WINDOWS11.md`
 - Windows: ComfyUI 0.46.0 neu installiert unter `D:\no0bz-reference-studio\ComfyUI` (Freigabe des Benutzers), eigene venv (Python 3.12.10, PyTorch 2.11.0+cu128, CUDA ok). API-Test erfolgreich. NAS-Modelle per `extra_model_paths.yaml` eingebunden (nur lesend, keine Downloads); FLUX.2-Klein-4B- und Qwen-Image-Edit-2511-Dateien vorhanden. Custom Node ComfyUI-GGUF installiert (Loader-Nodes sichtbar, Qwen-GGUF wird gefunden).
+- CachyOS (2026-11-29): Frische ComfyUI 0.46.0 unter `~/no0bz-reference-studio-comfyui/ComfyUI` (Python 3.11.18-venv, PyTorch 2.11.0+cu128, CUDA ok). Modelle aus `~/ComfyUI_MiniMaxH3/ComfyUI/models/` per `extra_model_paths.yaml` eingebunden (nichts kopiert, NAS nicht nötig). ComfyUI-GGUF installiert; FLUX.2-Klein- und Qwen-GGUF-Dateien sichtbar. API-Test ok. Bestehende ComfyUI und Conda-Umgebungen unverändert.
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument
@@ -41,6 +42,6 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
-0. **Übergabe Windows -> CachyOS (2026-11-29):** Windows-Vorbereitung ist abgeschlossen (Details: `docs/SYSTEM_WINDOWS11.md`). Die Hauptarbeit läuft ab jetzt unter CachyOS. Der Benutzer hat dort eine **frische ComfyUI-Installation** gewünscht (Freigabe liegt vor). Die bisherige CachyOS-ComfyUI bleibt unverändert; neue Installation in einen eigenen, neuen Ordner. Modelle wiederverwenden (NAS-Modellordner, `extra_model_paths.yaml`), nichts doppelt herunterladen, Custom Node ComfyUI-GGUF wird für das Qwen-GGUF-Modell benötigt. Pfade/Version in `docs/SYSTEM_CACHYOS.md` nachtragen.
+0. (Erledigt 2026-11-29) Frische ComfyUI unter CachyOS installiert, siehe `docs/SYSTEM_CACHYOS.md`. Nächster Schritt: Phase 1 abschließen (Systemanalyse, Modellinventar, Text-Encoder-Passung per Testworkflow, Analysebericht), danach Freigabe einholen.
 1. Windows: Phase 1 abschließen (`reports/system_audit.*`, Modellinventar, Architektur), danach Freigabe einholen
 3. Phase 1 starten (nicht-invasiv; vorhandene ComfyUI unter dem Home-Verzeichnis nur lesen)
