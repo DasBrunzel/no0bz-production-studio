@@ -106,3 +106,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Bei vier Referenzen färbt ein Tageslicht-Selfie den Hintergrund; ob zusätzliche Fotos die Ähnlichkeit wirklich verbessern, lässt sich erst mit einer Gesichtsmetrik belegen.
 - Entscheidungen: 9B für Kostüme und Ensemble; Referenzfotos der realen Person bleiben lokal.
 - Bildvorschläge: Trio auf dem Parkplatz; Konzertfoto aus dem Publikum.
+
+## 2026-11-29 – Gesichtsmetrik: Ähnlichkeit messbar machen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python, InsightFace (ArcFace), ComfyUI
+- Ergebnis: Das Studio kann jetzt die Gesichtsähnlichkeit eines erzeugten Bilds zu Referenzen als Zahl angeben. Gleiche Person liegt bei 0,5 bis 0,9, andere Personen bei etwa 0. Damit liess sich zeigen, dass zusätzliche reale Referenzfotos das Gesicht zur realen Person hin ziehen, aber vom freigegebenen KI-Charakter wegführen.
+- Schwierigkeiten: Sonnenbrille und kleine Gesichter drücken die Werte; Schwellen müssen am eigenen Material kalibriert werden.
+- Entscheidungen: Messwert ist nur ein Hinweis, die Freigabe bleibt beim Benutzer; ohne die realen Zusatzfotos arbeiten, wenn Konsistenz mit den freigegebenen Bildern wichtiger ist.
+- Bildvorschläge: Tabelle der Ähnlichkeitswerte neben zwei Bildern.

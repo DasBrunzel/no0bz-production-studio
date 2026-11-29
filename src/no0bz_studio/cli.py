@@ -24,6 +24,10 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
     sub.add_parser("workflows")
+    q = sub.add_parser("qc-face", help="Gesichtsaehnlichkeit Ergebnis vs. Referenzen (braucht requirements-qc.txt)")
+    q.add_argument("generated")
+    q.add_argument("--ref", action="append", required=True)
+    q.add_argument("--any-face", action="store_true", help="bestes Gesicht aller Personen im Ergebnis (Mehrpersonen-Szenen)")
     g = sub.add_parser("generate")
     g.add_argument("scene")
     g.add_argument("--ref", action="append", default=[], help=f"ROLLE:PFAD[:NAME], Rollen: {', '.join(ROLES)}")
@@ -45,6 +49,15 @@ def main(argv=None) -> int:
         s = load_settings()
         client = ComfyClient(s.comfy_url)
         reg = WorkflowRegistry(s.workflows_dir)
+        if a.cmd == "qc-face":
+            from .qc.face import FaceEngine, verdict
+            r = FaceEngine().compare(a.generated, a.ref, any_face=a.any_face)
+            print(f"Gesichter im Ergebnis: {r['faces_in_generated']} (groesstes: {r['largest_face_px']} px)")
+            if r.get("hint"):
+                print(f"HINWEIS: {r['hint']}")
+            for e in r["references"]:
+                print(f"  {e['similarity']}  {verdict(e['similarity'])}  <- {e['reference']}")
+            return 0
         if a.cmd == "workflows":
             for w in reg.specs:
                 print(f"{w.id:24} {w.engine:6} {w.mode:9} refs={w.n_refs} tested={w.data['tested']}")

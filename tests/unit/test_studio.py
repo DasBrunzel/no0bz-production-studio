@@ -257,3 +257,33 @@ class TestEngine(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFaceMetric(unittest.TestCase):
+    def test_cosine_and_verdict(self):
+        from no0bz_studio.qc.face import cosine, verdict
+        self.assertAlmostEqual(cosine([1, 0], [2, 0]), 1.0)
+        self.assertAlmostEqual(cosine([1, 0], [0, 3]), 0.0)
+        self.assertEqual(verdict(0.8), "passt")
+        self.assertEqual(verdict(0.4), "unsicher")
+        self.assertEqual(verdict(0.1), "weicht ab")
+        self.assertEqual(verdict(None), "kein Gesicht erkannt")
+
+    def test_compare_with_stub_faces(self):
+        from no0bz_studio.qc.face import Face, FaceEngine
+        eng = FaceEngine()
+        data = {"gen.png": [Face([1, 0], (0, 0, 200, 200), 0.9), Face([0, 1], (0, 0, 50, 50), 0.9)],
+                "ref.png": [Face([1, 0], (0, 0, 100, 100), 0.9)], "none.png": []}
+        eng.faces = lambda p: data[p]
+        r = eng.compare("gen.png", ["ref.png"])
+        self.assertEqual(r["references"][0]["similarity"], 1.0)
+        self.assertNotIn("hint", r)
+        small = {"g.png": [Face([1, 0], (0, 0, 60, 60), 0.9)], "ref.png": data["ref.png"]}
+        eng.faces = lambda p: small[p]
+        self.assertIn("hint", eng.compare("g.png", ["ref.png"]))
+        eng.faces = lambda p: data[p]
+        self.assertIsNone(eng.compare("none.png", ["ref.png"])["references"][0]["similarity"])
+        # any_face: zweites Gesicht passt besser als das groesste
+        data["multi.png"] = [Face([0, 1], (0, 0, 300, 300), 0.9), Face([1, 0], (0, 0, 120, 120), 0.9)]
+        self.assertEqual(eng.compare("multi.png", ["ref.png"])["references"][0]["similarity"], 0.0)
+        self.assertEqual(eng.compare("multi.png", ["ref.png"], any_face=True)["references"][0]["similarity"], 1.0)

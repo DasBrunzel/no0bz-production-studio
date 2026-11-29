@@ -1,0 +1,5 @@
+# Optionale Abhaengigkeiten der Quality Control (Gesichtsmetrik, Phase 4)
+numpy
+onnxruntime
+opencv-python-headless
+insightface

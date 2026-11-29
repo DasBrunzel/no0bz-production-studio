@@ -1,0 +1,353 @@
+[
+ {
+  "image": "ref:KADE_portrait",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 1.0,
+  "KADE_ganzkoerper": 0.8913,
+  "Ref1": 0.5413,
+  "Ref2": 0.4863
+ },
+ {
+  "image": "ref:KADE_ganzkoerper",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.8913,
+  "KADE_ganzkoerper": 1.0,
+  "Ref1": 0.5056,
+  "Ref2": 0.4702
+ },
+ {
+  "image": "ref:Ref1",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.5413,
+  "KADE_ganzkoerper": 0.5056,
+  "Ref1": 1.0,
+  "Ref2": 0.5189
+ },
+ {
+  "image": "ref:Ref2",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.4863,
+  "KADE_ganzkoerper": 0.4702,
+  "Ref1": 0.5189,
+  "Ref2": 1.0
+ },
+ {
+  "image": "NEG:JESSY_portrait",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.0451,
+  "KADE_ganzkoerper": 0.0584,
+  "Ref1": 0.0232,
+  "Ref2": -0.0057
+ },
+ {
+  "image": "NEG:JESSY_ganzkoerper",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.038,
+  "KADE_ganzkoerper": 0.0357,
+  "Ref1": 0.0382,
+  "Ref2": 0.0183
+ },
+ {
+  "image": "NEG:REI_portrait",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.0595,
+  "KADE_ganzkoerper": 0.0246,
+  "Ref1": -0.0127,
+  "Ref2": 0.0142
+ },
+ {
+  "image": "NEG:REI_ganzkoerper",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.0401,
+  "KADE_ganzkoerper": 0.0635,
+  "Ref1": 0.0484,
+  "Ref2": 0.0124
+ },
+ {
+  "image": "A_qwen3_16x9_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.5335,
+  "KADE_ganzkoerper": 0.5523,
+  "Ref1": 0.4286,
+  "Ref2": 0.3815
+ },
+ {
+  "image": "B_qwen1_9x16_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.8754,
+  "KADE_ganzkoerper": 0.8497,
+  "Ref1": 0.5478,
+  "Ref2": 0.543
+ },
+ {
+  "image": "C_flux2_2refs_v01",
+  "faces": 2,
+  "any_face": false,
+  "KADE_portrait": 0.538,
+  "KADE_ganzkoerper": 0.5061,
+  "Ref1": 0.3388,
+  "Ref2": 0.4075
+ },
+ {
+  "image": "D_flux_set_v01",
+  "faces": 0,
+  "any_face": false,
+  "KADE_portrait": null,
+  "KADE_ganzkoerper": null,
+  "Ref1": null,
+  "Ref2": null
+ },
+ {
+  "image": "E_segswap_v01",
+  "faces": 2,
+  "any_face": false,
+  "KADE_portrait": 0.5034,
+  "KADE_ganzkoerper": 0.4467,
+  "Ref1": 0.3479,
+  "Ref2": 0.3031
+ },
+ {
+  "image": "F_refine_A_dn035_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.5052,
+  "KADE_ganzkoerper": 0.5197,
+  "Ref1": 0.415,
+  "Ref2": 0.389
+ },
+ {
+  "image": "F_refine_B_dn025_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.8575,
+  "KADE_ganzkoerper": 0.8242,
+  "Ref1": 0.5556,
+  "Ref2": 0.5578
+ },
+ {
+  "image": "F_refine_B_dn045_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.8584,
+  "KADE_ganzkoerper": 0.8264,
+  "Ref1": 0.5593,
+  "Ref2": 0.5575
+ },
+ {
+  "image": "G_flux2_3refs_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.3134,
+  "KADE_ganzkoerper": 0.3099,
+  "Ref1": 0.207,
+  "Ref2": 0.2093
+ },
+ {
+  "image": "H_qwen3_loc_first_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.5362,
+  "KADE_ganzkoerper": 0.5255,
+  "Ref1": 0.3733,
+  "Ref2": 0.4238
+ },
+ {
+  "image": "I_9b_realism_9x16_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.4168,
+  "KADE_ganzkoerper": 0.4329,
+  "Ref1": 0.3425,
+  "Ref2": 0.3264
+ },
+ {
+  "image": "J_9b_filterwords_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.503,
+  "KADE_ganzkoerper": 0.4779,
+  "Ref1": 0.3537,
+  "Ref2": 0.3441
+ },
+ {
+  "image": "K_9b_2refs_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.645,
+  "KADE_ganzkoerper": 0.6048,
+  "Ref1": 0.4704,
+  "Ref2": 0.4361
+ },
+ {
+  "image": "L_9b_3refs_v01",
+  "faces": 2,
+  "any_face": false,
+  "KADE_portrait": 0.467,
+  "KADE_ganzkoerper": 0.4262,
+  "Ref1": 0.4434,
+  "Ref2": 0.3283
+ },
+ {
+  "image": "M_9b_set_v01",
+  "faces": 0,
+  "any_face": false,
+  "KADE_portrait": null,
+  "KADE_ganzkoerper": null,
+  "Ref1": null,
+  "Ref2": null
+ },
+ {
+  "image": "N_9b_jessy_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.0404,
+  "KADE_ganzkoerper": 0.0547,
+  "Ref1": 0.0548,
+  "Ref2": 0.1434
+ },
+ {
+  "image": "O_9b_kade_jessy_v01",
+  "faces": 2,
+  "any_face": true,
+  "KADE_portrait": 0.4773,
+  "KADE_ganzkoerper": 0.5496,
+  "Ref1": 0.3128,
+  "Ref2": 0.2761
+ },
+ {
+  "image": "P_9b_realism_pass_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.456,
+  "KADE_ganzkoerper": 0.4432,
+  "Ref1": 0.3744,
+  "Ref2": 0.2223
+ },
+ {
+  "image": "Q_kade_kostuem_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.8603,
+  "KADE_ganzkoerper": 0.8735,
+  "Ref1": 0.5663,
+  "Ref2": 0.5266
+ },
+ {
+  "image": "R_jessy_kostuem_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.0475,
+  "KADE_ganzkoerper": 0.0571,
+  "Ref1": 0.0158,
+  "Ref2": 0.0003
+ },
+ {
+  "image": "S_kade_jessy_proberaum_v01",
+  "faces": 2,
+  "any_face": true,
+  "KADE_portrait": 0.3775,
+  "KADE_ganzkoerper": 0.3881,
+  "Ref1": 0.31,
+  "Ref2": 0.3283
+ },
+ {
+  "image": "T_trio_v01",
+  "faces": 3,
+  "any_face": true,
+  "KADE_portrait": 0.4786,
+  "KADE_ganzkoerper": 0.5016,
+  "Ref1": 0.4331,
+  "Ref2": 0.4073
+ },
+ {
+  "image": "U_konzert_v01",
+  "faces": 12,
+  "any_face": false,
+  "KADE_portrait": 0.237,
+  "KADE_ganzkoerper": 0.2729,
+  "Ref1": 0.177,
+  "Ref2": 0.1189
+ },
+ {
+  "image": "U_konzert_v02",
+  "faces": 2,
+  "any_face": false,
+  "KADE_portrait": 0.2504,
+  "KADE_ganzkoerper": 0.2643,
+  "Ref1": 0.1704,
+  "Ref2": 0.0573
+ },
+ {
+  "image": "U_konzert_v03",
+  "faces": 5,
+  "any_face": false,
+  "KADE_portrait": 0.0876,
+  "KADE_ganzkoerper": 0.0759,
+  "Ref1": 0.0524,
+  "Ref2": -0.009
+ },
+ {
+  "image": "V_kade_4refs_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.6062,
+  "KADE_ganzkoerper": 0.6426,
+  "Ref1": 0.5239,
+  "Ref2": 0.4259
+ },
+ {
+  "image": "W_kade_2refs_vergleich_v01",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.6363,
+  "KADE_ganzkoerper": 0.6021,
+  "Ref1": 0.4319,
+  "Ref2": 0.4749
+ },
+ {
+  "image": "scene3_qwen_16x9",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.7029,
+  "KADE_ganzkoerper": 0.7053,
+  "Ref1": 0.5022,
+  "Ref2": 0.453
+ },
+ {
+  "image": "qwen_stage_A",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.6625,
+  "KADE_ganzkoerper": 0.6487,
+  "Ref1": 0.4987,
+  "Ref2": 0.4525
+ },
+ {
+  "image": "real_V1_qwen_flat",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.7745,
+  "KADE_ganzkoerper": 0.7312,
+  "Ref1": 0.5251,
+  "Ref2": 0.4709
+ },
+ {
+  "image": "real_V2_nolightning",
+  "faces": 1,
+  "any_face": false,
+  "KADE_portrait": 0.4972,
+  "KADE_ganzkoerper": 0.4685,
+  "Ref1": 0.3617,
+  "Ref2": 0.4192
+ }
+]
