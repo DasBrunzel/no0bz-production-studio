@@ -1,0 +1,1754 @@
+{
+  "session": [
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 23669888,
+      "inputTokens": 866050,
+      "metadata": {
+        "lastActivity": "2026-10-03T20:35:43.669Z",
+        "reasoningOutputTokens": 39912
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 23669888,
+          "cost": 7.7789256,
+          "inputTokens": 866050,
+          "modelName": "gpt-5.6-terra",
+          "outputTokens": 109404
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-terra"
+      ],
+      "outputTokens": 109404,
+      "period": "2026/10/01/rollout-2026-10-01T21-05-03-01a0f8db-1ae4-7270-8f50-61a0caeeb72e",
+      "totalCost": 7.7789256,
+      "totalTokens": 24645342
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 36946635,
+      "inputTokens": 4246440,
+      "metadata": {
+        "lastActivity": "2026-11-29T07:49:12.506Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 36946635,
+          "cost": 2.9420107500000023,
+          "inputTokens": 4246440,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 245044
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 245044,
+      "period": "ses_ddb3c396cffe1rdqA5C1qgWrOd",
+      "totalCost": 2.9420107500000023,
+      "totalTokens": 41683857
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 84069,
+      "cacheReadTokens": 5120421,
+      "inputTokens": 112,
+      "metadata": {
+        "lastActivity": "2026-11-18T19:23:43.567Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 84069,
+          "cacheCreationTokens": 84069,
+          "cacheReadTokens": 5120421,
+          "cost": 2.2028442000000004,
+          "inputTokens": 112,
+          "modelName": "claude-opus-5-5",
+          "outputTokens": 25288
+        }
+      ],
+      "modelsUsed": [
+        "claude-opus-5-5"
+      ],
+      "outputTokens": 25288,
+      "period": "a80235e3-ff44-4bef-8705-f71edae17582",
+      "totalCost": 2.2028442000000004,
+      "totalTokens": 5229890
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 18100577,
+      "inputTokens": 1025873,
+      "metadata": {
+        "lastActivity": "2026-11-15T04:32:35.074Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 18100577,
+          "cost": 1.2531239499999993,
+          "inputTokens": 1025873,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 285841
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 285841,
+      "period": "ses_e24820769ffet9WU48Zr0IfcDZ",
+      "totalCost": 1.2531239499999993,
+      "totalTokens": 19412291
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 105247,
+      "cacheReadTokens": 4388785,
+      "inputTokens": 90,
+      "metadata": {
+        "lastActivity": "2026-11-29T12:28:35.475Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 105247,
+          "cacheCreationTokens": 105247,
+          "cacheReadTokens": 4388785,
+          "cost": 1.1478364999999997,
+          "inputTokens": 90,
+          "modelName": "claude-sonnet-5-5",
+          "outputTokens": 28779
+        }
+      ],
+      "modelsUsed": [
+        "claude-sonnet-5-5"
+      ],
+      "outputTokens": 28779,
+      "period": "338288cd-0f18-419f-a36d-e0ec24c4e15a",
+      "totalCost": 1.1478364999999997,
+      "totalTokens": 4522901
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 3692032,
+      "inputTokens": 130801,
+      "metadata": {
+        "lastActivity": "2026-10-11T09:42:36.772Z",
+        "reasoningOutputTokens": 5433
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 3692032,
+          "cost": 1.1350444,
+          "inputTokens": 130801,
+          "modelName": "gpt-5.6-terra",
+          "outputTokens": 11253
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-terra"
+      ],
+      "outputTokens": 11253,
+      "period": "2026/10/11/rollout-2026-10-11T02-35-01-01a12862-6d7c-7f40-9a24-1e4ae93aba36",
+      "totalCost": 1.1350444,
+      "totalTokens": 3834086
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 2864128,
+      "inputTokens": 147366,
+      "metadata": {
+        "lastActivity": "2026-10-09T14:29:25.830Z",
+        "reasoningOutputTokens": 7073
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 2864128,
+          "cost": 1.0889096,
+          "inputTokens": 147366,
+          "modelName": "gpt-5.6-terra",
+          "outputTokens": 18446
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-terra"
+      ],
+      "outputTokens": 18446,
+      "period": "2026/10/09/rollout-2026-10-09T16-17-38-01a12106-d3f0-7101-9b67-ce37e4ed8a34",
+      "totalCost": 1.0889096,
+      "totalTokens": 3029940
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 94532,
+      "cacheReadTokens": 2002101,
+      "inputTokens": 44,
+      "metadata": {
+        "lastActivity": "2026-11-28T10:18:00.485Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 94532,
+          "cacheCreationTokens": 94532,
+          "cacheReadTokens": 2002101,
+          "cost": 0.9352861000000001,
+          "inputTokens": 44,
+          "modelName": "claude-sonnet-5-5",
+          "outputTokens": 35686
+        }
+      ],
+      "modelsUsed": [
+        "claude-sonnet-5-5"
+      ],
+      "outputTokens": 35686,
+      "period": "8a4300fa-0199-4c0b-9928-8e34db74c742",
+      "totalCost": 0.9352861000000001,
+      "totalTokens": 2132363
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 84724,
+      "cacheReadTokens": 2474805,
+      "inputTokens": 60,
+      "metadata": {
+        "lastActivity": "2026-11-29T12:04:04.363Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 84724,
+          "cacheCreationTokens": 84724,
+          "cacheReadTokens": 2474805,
+          "cost": 0.8136065,
+          "inputTokens": 60,
+          "modelName": "claude-sonnet-5-5",
+          "outputTokens": 22711
+        }
+      ],
+      "modelsUsed": [
+        "claude-sonnet-5-5"
+      ],
+      "outputTokens": 22711,
+      "period": "2ee78c5b-18fc-4bac-943e-93310b27f4c0",
+      "totalCost": 0.8136065,
+      "totalTokens": 2582300
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 32435,
+      "cacheReadTokens": 1104734,
+      "inputTokens": 48,
+      "metadata": {
+        "lastActivity": "2026-10-31T12:23:40.350Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 32435,
+          "cacheCreationTokens": 32435,
+          "cacheReadTokens": 1104734,
+          "cost": 0.6946788,
+          "inputTokens": 48,
+          "modelName": "claude-opus-5-5",
+          "outputTokens": 10703
+        }
+      ],
+      "modelsUsed": [
+        "claude-opus-5-5"
+      ],
+      "outputTokens": 10703,
+      "period": "cd3bd737-4594-440c-97b0-b3501042625f",
+      "totalCost": 0.6946788,
+      "totalTokens": 1147920
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 2028839,
+      "inputTokens": 2164359,
+      "metadata": {
+        "lastActivity": "2026-11-29T07:51:19.019Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 2028839,
+          "cost": 0.5493067500000001,
+          "inputTokens": 2164359,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 9497
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 9497,
+      "period": "ses_dda38d5e8ffeoD3Iuy90Txy3Gb",
+      "totalCost": 0.5493067500000001,
+      "totalTokens": 4223184
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 5146111,
+      "inputTokens": 372502,
+      "metadata": {
+        "lastActivity": "2026-11-27T23:33:11.896Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 5146111,
+          "cost": 0.40607345000000006,
+          "inputTokens": 372502,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 148535
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 148535,
+      "period": "ses_de0f7fcabffezqKmrp11s7pHEH",
+      "totalCost": 0.40607345000000006,
+      "totalTokens": 5667148
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 132401,
+      "cacheReadTokens": 3944224,
+      "inputTokens": 64,
+      "metadata": {
+        "lastActivity": "2026-11-28T10:03:24.941Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 132401,
+          "cacheCreationTokens": 132401,
+          "cacheReadTokens": 3944224,
+          "cost": 0.37453430000000004,
+          "inputTokens": 64,
+          "modelName": "claude-haiku-5-5",
+          "outputTokens": 52225
+        }
+      ],
+      "modelsUsed": [
+        "claude-haiku-5-5"
+      ],
+      "outputTokens": 52225,
+      "period": "f78d5120-4797-4482-a5b6-c5871720cbe5",
+      "totalCost": 0.37453430000000004,
+      "totalTokens": 4128914
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 9728,
+      "inputTokens": 352065,
+      "metadata": {
+        "lastActivity": "2026-09-15T19:23:45.693Z",
+        "reasoningOutputTokens": 83
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.31740675000000007,
+          "inputTokens": 245823,
+          "modelName": "gpt-5",
+          "outputTokens": 952
+        },
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.021522080000000002,
+          "inputTokens": 106242,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 147
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5",
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1099,
+      "period": "2026/09/15/rollout-2026-09-15T21-23-45-01a0a686-786e-7d40-bb36-05647e3f3110",
+      "totalCost": 0.33892883000000007,
+      "totalTokens": 362892
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 9728,
+      "inputTokens": 344375,
+      "metadata": {
+        "lastActivity": "2026-09-15T15:11:28.910Z",
+        "reasoningOutputTokens": 27
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.31279425,
+          "inputTokens": 244421,
+          "modelName": "gpt-5",
+          "outputTokens": 666
+        },
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.02018528,
+          "inputTokens": 99954,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 81
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5",
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 747,
+      "period": "2026/09/15/rollout-2026-09-15T17-11-28-01a0a59f-805f-7a30-923b-964cfcc4b3be",
+      "totalCost": 0.33297953,
+      "totalTokens": 354850
+    },
+    {
+      "agent": "claude",
+      "cacheCreationTokens": 21236,
+      "cacheReadTokens": 271611,
+      "inputTokens": 14,
+      "metadata": {
+        "lastActivity": "2026-10-31T12:29:10.315Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreation1hTokens": 21236,
+          "cacheCreationTokens": 21236,
+          "cacheReadTokens": 271611,
+          "cost": 0.26396620000000004,
+          "inputTokens": 14,
+          "modelName": "claude-opus-5-5",
+          "outputTokens": 1985
+        }
+      ],
+      "modelsUsed": [
+        "claude-opus-5-5"
+      ],
+      "outputTokens": 1985,
+      "period": "7872ef4f-3b46-42c5-a09f-7a271929ba40",
+      "totalCost": 0.26396620000000004,
+      "totalTokens": 294846
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 8892416,
+      "inputTokens": 366333,
+      "metadata": {
+        "lastActivity": "2026-09-13T11:44:23.754Z",
+        "reasoningOutputTokens": 933
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 8892416,
+          "cost": 0.25894732000000004,
+          "inputTokens": 366333,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 6527
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 6527,
+      "period": "2026/09/13/rollout-2026-09-13T10-29-01-01a099e2-5151-7870-9661-c5411be42b1c",
+      "totalCost": 0.25894732000000004,
+      "totalTokens": 9265276
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 8448256,
+      "inputTokens": 247292,
+      "metadata": {
+        "lastActivity": "2026-09-12T21:37:08.314Z",
+        "reasoningOutputTokens": 1780
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 8448256,
+          "cost": 0.22990512,
+          "inputTokens": 247292,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 9568
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 9568,
+      "period": "2026/09/12/rollout-2026-09-12T17-17-54-01a09632-4d28-7f80-b338-50c9aa819a2f",
+      "totalCost": 0.22990512,
+      "totalTokens": 8705116
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 4870144,
+      "inputTokens": 331044,
+      "metadata": {
+        "lastActivity": "2026-09-11T05:26:33.914Z",
+        "reasoningOutputTokens": 1278
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4870144,
+          "cost": 0.17086807999999998,
+          "inputTokens": 331044,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 6047
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 6047,
+      "period": "2026/09/11/rollout-2026-09-11T01-20-52-01a08d9f-c0d8-7752-84e2-b837c859f053",
+      "totalCost": 0.17086807999999998,
+      "totalTokens": 5207235
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 289792,
+      "inputTokens": 21712,
+      "metadata": {
+        "lastActivity": "2026-10-24T22:24:40.846Z",
+        "reasoningOutputTokens": 562
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 289792,
+          "cost": 0.1224064,
+          "inputTokens": 21712,
+          "modelName": "gpt-5.6-terra",
+          "outputTokens": 1752
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-terra"
+      ],
+      "outputTokens": 1752,
+      "period": "2026/10/25/rollout-2026-10-25T00-23-38-01a17003-2c17-7e50-82d1-6a171e917e90",
+      "totalCost": 0.1224064,
+      "totalTokens": 313256
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 2768128,
+      "inputTokens": 180593,
+      "metadata": {
+        "lastActivity": "2026-09-14T07:56:54.736Z",
+        "reasoningOutputTokens": 820
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 2768128,
+          "cost": 0.09570156,
+          "inputTokens": 180593,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 3517
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 3517,
+      "period": "2026/09/14/rollout-2026-09-14T08-02-18-01a09e82-5c22-7fd3-a612-cd8750d2cc57",
+      "totalCost": 0.09570156,
+      "totalTokens": 2952238
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 1378816,
+      "inputTokens": 272767,
+      "metadata": {
+        "lastActivity": "2026-09-10T10:50:09.025Z",
+        "reasoningOutputTokens": 640
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 1378816,
+          "cost": 0.08374612,
+          "inputTokens": 272767,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1347
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1347,
+      "period": "2026/09/10/rollout-2026-09-10T12-50-08-01a08af0-72cf-7261-94ab-9a10b3444c60",
+      "totalCost": 0.08374612,
+      "totalTokens": 1652930
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 2130688,
+      "inputTokens": 185201,
+      "metadata": {
+        "lastActivity": "2026-09-12T22:21:05.307Z",
+        "reasoningOutputTokens": 76
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 2130688,
+          "cost": 0.08100995999999999,
+          "inputTokens": 185201,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1130
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1130,
+      "period": "2026/09/13/rollout-2026-09-13T00-21-05-01a097b5-bd6b-7901-a703-ab8728253a56",
+      "totalCost": 0.08100995999999999,
+      "totalTokens": 2317019
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 2211584,
+      "inputTokens": 146444,
+      "metadata": {
+        "lastActivity": "2026-10-01T21:05:52.586Z",
+        "reasoningOutputTokens": 1332
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 2211584,
+          "cost": 0.07877768,
+          "inputTokens": 146444,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 4381
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 4381,
+      "period": "2026/10/01/rollout-2026-10-01T22-58-06-01a0f942-975e-7b81-b4cb-d6deebd93697",
+      "totalCost": 0.07877768,
+      "totalTokens": 2362409
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 1873664,
+      "inputTokens": 190969,
+      "metadata": {
+        "lastActivity": "2026-09-12T21:42:33.828Z",
+        "reasoningOutputTokens": 115
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 1873664,
+          "cost": 0.07679988,
+          "inputTokens": 190969,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 944
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 944,
+      "period": "2026/09/12/rollout-2026-09-12T23-42-33-01a09792-7835-7ca3-9bc4-ef081fd90f62",
+      "totalCost": 0.07679988,
+      "totalTokens": 2065577
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 1331968,
+      "inputTokens": 242648,
+      "metadata": {
+        "lastActivity": "2026-09-14T07:58:12.003Z",
+        "reasoningOutputTokens": 490
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 1331968,
+          "cost": 0.07644096,
+          "inputTokens": 242648,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1060
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1060,
+      "period": "2026/09/14/rollout-2026-09-14T09-58-11-01a09eec-75f6-7710-b841-f7f50e203380",
+      "totalCost": 0.07644096,
+      "totalTokens": 1575676
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 2418688,
+      "inputTokens": 120553,
+      "metadata": {
+        "lastActivity": "2026-09-11T06:05:16.335Z",
+        "reasoningOutputTokens": 600
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 2418688,
+          "cost": 0.07620075999999999,
+          "inputTokens": 120553,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 3097
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 3097,
+      "period": "2026/09/11/rollout-2026-09-11T07-31-28-01a08ef3-0cad-73a0-bbde-653a38ad9674",
+      "totalCost": 0.07620075999999999,
+      "totalTokens": 2542338
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 1628160,
+      "inputTokens": 123909,
+      "metadata": {
+        "lastActivity": "2026-09-12T11:47:34.872Z",
+        "reasoningOutputTokens": 1432
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 1628160,
+          "cost": 0.062571,
+          "inputTokens": 123909,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 4355
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 4355,
+      "period": "2026/09/12/rollout-2026-09-12T13-36-14-01a09567-5cef-73e1-b7e7-01d3afe9c124",
+      "totalCost": 0.062571,
+      "totalTokens": 1756424
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 1011456,
+      "inputTokens": 197707,
+      "metadata": {
+        "lastActivity": "2026-09-10T17:25:05.301Z",
+        "reasoningOutputTokens": 463
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 1011456,
+          "cost": 0.06099332,
+          "inputTokens": 197707,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1019
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1019,
+      "period": "2026/09/10/rollout-2026-09-10T19-25-05-01a08c5a-0655-7982-b0df-4455eaaedf3e",
+      "totalCost": 0.06099332,
+      "totalTokens": 1210182
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 399616,
+      "inputTokens": 161572,
+      "metadata": {
+        "lastActivity": "2026-09-10T20:43:03.615Z",
+        "reasoningOutputTokens": 509
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 399616,
+          "cost": 0.041722720000000005,
+          "inputTokens": 161572,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1180
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1180,
+      "period": "2026/09/10/rollout-2026-09-10T20-45-25-01a08ca3-94b4-7720-80a5-65882d174389",
+      "totalCost": 0.041722720000000005,
+      "totalTokens": 562368
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 429824,
+      "inputTokens": 139178,
+      "metadata": {
+        "lastActivity": "2026-09-14T11:52:47.889Z",
+        "reasoningOutputTokens": 410
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 429824,
+          "cost": 0.03730808,
+          "inputTokens": 139178,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 730
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 730,
+      "period": "2026/09/14/rollout-2026-09-14T13-52-47-01a09fc3-3de4-7090-a372-e7ad59b32abb",
+      "totalCost": 0.03730808,
+      "totalTokens": 569732
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 345088,
+      "inputTokens": 138226,
+      "metadata": {
+        "lastActivity": "2026-09-14T05:14:30.708Z",
+        "reasoningOutputTokens": 163
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 345088,
+          "cost": 0.03502576,
+          "inputTokens": 138226,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 399
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 399,
+      "period": "2026/09/14/rollout-2026-09-14T07-14-30-01a09e56-998b-7933-98e2-da09b19fc1c1",
+      "totalCost": 0.03502576,
+      "totalTokens": 483713
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 27776,
+      "inputTokens": 4940,
+      "metadata": {
+        "lastActivity": "2026-09-09T18:37:27.582Z",
+        "reasoningOutputTokens": 127
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 27776,
+          "cost": 0.0348304,
+          "inputTokens": 4940,
+          "modelName": "gpt-5.6-sol",
+          "outputTokens": 198
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-sol"
+      ],
+      "outputTokens": 198,
+      "period": "2026/09/09/rollout-2026-09-09T20-37-16-01a08775-bff0-77f3-8a6f-d5fc4222096d",
+      "totalCost": 0.0348304,
+      "totalTokens": 32914
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 233728,
+      "inputTokens": 145438,
+      "metadata": {
+        "lastActivity": "2026-09-15T16:23:33.982Z",
+        "reasoningOutputTokens": 98
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 233728,
+          "cost": 0.03410416,
+          "inputTokens": 145438,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 285
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 285,
+      "period": "2026/09/15/rollout-2026-09-15T18-23-33-01a0a5e1-7f30-7642-a150-a0ff78a6b7e0",
+      "totalCost": 0.03410416,
+      "totalTokens": 379451
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 686080,
+      "inputTokens": 80535,
+      "metadata": {
+        "lastActivity": "2026-09-12T15:04:19.599Z",
+        "reasoningOutputTokens": 429
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 686080,
+          "cost": 0.0322538,
+          "inputTokens": 80535,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 2021
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 2021,
+      "period": "2026/09/12/rollout-2026-09-12T16-54-33-01a0961c-ef95-7dc2-823f-719f8b9cc1cf",
+      "totalCost": 0.0322538,
+      "totalTokens": 768636
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 850176,
+      "inputTokens": 51962,
+      "metadata": {
+        "lastActivity": "2026-09-12T15:14:05.497Z",
+        "reasoningOutputTokens": 320
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 850176,
+          "cost": 0.03021352,
+          "inputTokens": 51962,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 2348
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 2348,
+      "period": "2026/09/12/rollout-2026-09-12T17-10-30-01a0962b-8767-76f3-b3c5-fdb872589735",
+      "totalCost": 0.03021352,
+      "totalTokens": 904486
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 212224,
+      "inputTokens": 117704,
+      "metadata": {
+        "lastActivity": "2026-09-13T11:54:31.978Z",
+        "reasoningOutputTokens": 69
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 212224,
+          "cost": 0.02808408,
+          "inputTokens": 117704,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 249
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 249,
+      "period": "2026/09/13/rollout-2026-09-13T13-54-31-01a09a9e-7879-78d2-bf08-cb9aed37086c",
+      "totalCost": 0.02808408,
+      "totalTokens": 330177
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 252672,
+      "inputTokens": 108231,
+      "metadata": {
+        "lastActivity": "2026-09-15T19:20:48.039Z",
+        "reasoningOutputTokens": 471
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 252672,
+          "cost": 0.027714839999999998,
+          "inputTokens": 108231,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 846
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 846,
+      "period": "2026/09/15/rollout-2026-09-15T21-14-29-01a0a67d-fa24-71c1-bb95-c2ec1f310044",
+      "totalCost": 0.027714839999999998,
+      "totalTokens": 361749
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 556800,
+      "inputTokens": 66517,
+      "metadata": {
+        "lastActivity": "2026-09-12T11:24:58.486Z",
+        "reasoningOutputTokens": 940
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 556800,
+          "cost": 0.0271274,
+          "inputTokens": 66517,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 2240
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 2240,
+      "period": "2026/09/12/rollout-2026-09-12T13-11-49-01a09551-04ea-7373-826c-f02d09647f8b",
+      "totalCost": 0.0271274,
+      "totalTokens": 625557
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 163540,
+      "inputTokens": 24680,
+      "metadata": {
+        "lastActivity": "2026-11-14T21:11:21.005Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 163540,
+          "cost": 0.022219,
+          "inputTokens": 24680,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 18212
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 18212,
+      "period": "ses_e2423b79fffeu3tW4WW98l56X6",
+      "totalCost": 0.022219,
+      "totalTokens": 206432
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 172824,
+      "inputTokens": 25746,
+      "metadata": {
+        "lastActivity": "2026-11-14T21:46:06.802Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 172824,
+          "cost": 0.0191914,
+          "inputTokens": 25746,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 10802
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 10802,
+      "period": "ses_e23ff608dffe94BJWBND0VHZTp",
+      "totalCost": 0.0191914,
+      "totalTokens": 209372
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 401408,
+      "inputTokens": 46209,
+      "metadata": {
+        "lastActivity": "2026-09-15T13:27:19.634Z",
+        "reasoningOutputTokens": 545
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 401408,
+          "cost": 0.018724360000000002,
+          "inputTokens": 46209,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1212
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1212,
+      "period": "2026/09/15/rollout-2026-09-15T15-19-59-01a0a539-6e1d-74e0-9ef4-e9ebcccbb9ff",
+      "totalCost": 0.018724360000000002,
+      "totalTokens": 448829
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 148992,
+      "inputTokens": 69091,
+      "metadata": {
+        "lastActivity": "2026-09-10T23:18:31.603Z",
+        "reasoningOutputTokens": 216
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 148992,
+          "cost": 0.01759364,
+          "inputTokens": 69091,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 663
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 663,
+      "period": "2026/09/11/rollout-2026-09-11T01-13-16-01a08d98-ccf1-71d0-b31d-c157218da0a0",
+      "totalCost": 0.01759364,
+      "totalTokens": 218746
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 115892,
+      "inputTokens": 14354,
+      "metadata": {
+        "lastActivity": "2026-11-14T21:34:22.082Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 115892,
+          "cost": 0.015338400000000002,
+          "inputTokens": 14354,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 13346
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 13346,
+      "period": "ses_e240b0ef9ffevxmiCIuzwW4Eib",
+      "totalCost": 0.015338400000000002,
+      "totalTokens": 143592
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 250624,
+      "inputTokens": 43556,
+      "metadata": {
+        "lastActivity": "2026-09-11T10:36:11.726Z",
+        "reasoningOutputTokens": 651
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 250624,
+          "cost": 0.01520448,
+          "inputTokens": 43556,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 1234
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 1234,
+      "period": "2026/09/11/rollout-2026-09-11T12-21-10-01a08ffc-46ee-7240-83f1-0e10b577237e",
+      "totalCost": 0.01520448,
+      "totalTokens": 295414
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 71891,
+      "inputTokens": 4671,
+      "metadata": {
+        "lastActivity": "2026-11-14T22:02:04.741Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 71891,
+          "cost": 0.01214325,
+          "inputTokens": 4671,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 15229
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 15229,
+      "period": "ses_e23f26f18ffe4w0vQjWCiQ1Tos",
+      "totalCost": 0.01214325,
+      "totalTokens": 91791
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 77568,
+      "inputTokens": 43233,
+      "metadata": {
+        "lastActivity": "2026-09-29T18:31:54.413Z",
+        "reasoningOutputTokens": 165
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 77568,
+          "cost": 0.01074036,
+          "inputTokens": 43233,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 452
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 452,
+      "period": "2026/09/29/rollout-2026-09-29T20-30-57-01a0ee6f-2aad-74b2-b47e-ec8a65513f51",
+      "totalCost": 0.01074036,
+      "totalTokens": 121253
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 138240,
+      "inputTokens": 19126,
+      "metadata": {
+        "lastActivity": "2026-09-12T15:08:28.088Z",
+        "reasoningOutputTokens": 250
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 138240,
+          "cost": 0.0076556,
+          "inputTokens": 19126,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 888
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 888,
+      "period": "2026/09/12/rollout-2026-09-12T17-07-23-01a09628-ac9b-7ba3-bb86-f2bed58c2342",
+      "totalCost": 0.0076556,
+      "totalTokens": 158254
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 82688,
+      "inputTokens": 22624,
+      "metadata": {
+        "lastActivity": "2026-10-01T20:50:00.957Z",
+        "reasoningOutputTokens": 290
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 82688,
+          "cost": 0.00691416,
+          "inputTokens": 22624,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 613
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 613,
+      "period": "2026/10/01/rollout-2026-10-01T22-47-56-01a0f939-4940-72e2-ae88-9cf71a3f04cf",
+      "totalCost": 0.00691416,
+      "totalTokens": 105925
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 64000,
+      "inputTokens": 22976,
+      "metadata": {
+        "lastActivity": "2026-09-12T11:29:21.003Z",
+        "reasoningOutputTokens": 165
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 64000,
+          "cost": 0.0064367999999999995,
+          "inputTokens": 22976,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 468
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 468,
+      "period": "2026/09/12/rollout-2026-09-12T13-26-22-01a0955e-54cf-7942-be07-240a4e9ee825",
+      "totalCost": 0.0064367999999999995,
+      "totalTokens": 87444
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 60416,
+      "inputTokens": 22191,
+      "metadata": {
+        "lastActivity": "2026-10-11T05:32:59.806Z",
+        "reasoningOutputTokens": 248
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 60416,
+          "cost": 0.0062561199999999996,
+          "inputTokens": 22191,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 508
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 508,
+      "period": "2026/10/11/rollout-2026-10-11T07-31-08-01a12971-86a0-7743-898b-604ce7cb384a",
+      "totalCost": 0.0062561199999999996,
+      "totalTokens": 83115
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 30884,
+      "inputTokens": 18085,
+      "metadata": {
+        "lastActivity": "2026-11-27T21:50:53.531Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 30884,
+          "cost": 0.005534700000000001,
+          "inputTokens": 18085,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 747
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 747,
+      "period": "ses_de10362e5ffei53h4S8w0PG9li",
+      "totalCost": 0.005534700000000001,
+      "totalTokens": 49716
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 4864,
+      "inputTokens": 20331,
+      "metadata": {
+        "lastActivity": "2026-09-10T23:20:14.322Z",
+        "reasoningOutputTokens": 125
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.00439748,
+          "inputTokens": 20331,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 195
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 195,
+      "period": "2026/09/11/rollout-2026-09-11T01-20-08-01a08d9f-14be-74a2-ac21-1fb2280bd9f9",
+      "totalCost": 0.00439748,
+      "totalTokens": 25390
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 4864,
+      "inputTokens": 18716,
+      "metadata": {
+        "lastActivity": "2026-09-14T11:49:59.597Z",
+        "reasoningOutputTokens": 118
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.00405288,
+          "inputTokens": 18716,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 177
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 177,
+      "period": "2026/09/14/rollout-2026-09-14T13-49-53-01a09fc0-955c-78e3-a311-e97ecc71c5bc",
+      "totalCost": 0.00405288,
+      "totalTokens": 23757
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 4864,
+      "inputTokens": 16169,
+      "metadata": {
+        "lastActivity": "2026-09-10T20:52:36.661Z",
+        "reasoningOutputTokens": 63
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.0034786799999999996,
+          "inputTokens": 16169,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 123
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 123,
+      "period": "2026/09/10/rollout-2026-09-10T22-52-32-01a08d17-f3d7-7453-91f1-598222a29899",
+      "totalCost": 0.0034786799999999996,
+      "totalTokens": 21156
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 4864,
+      "inputTokens": 14718,
+      "metadata": {
+        "lastActivity": "2026-09-09T21:24:34.835Z",
+        "reasoningOutputTokens": 85
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.0032076799999999996,
+          "inputTokens": 14718,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 139
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 139,
+      "period": "2026/09/09/rollout-2026-09-09T23-24-28-01a0880e-d307-7020-b03e-c2bf6b813d10",
+      "totalCost": 0.0032076799999999996,
+      "totalTokens": 19721
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 12208,
+      "inputTokens": 12693,
+      "metadata": {
+        "lastActivity": "2026-11-27T21:55:29.806Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 12208,
+          "cost": 0.003207,
+          "inputTokens": 12693,
+          "modelName": "qwen3.8-flash-next",
+          "outputTokens": 116
+        }
+      ],
+      "modelsUsed": [
+        "qwen3.8-flash-next"
+      ],
+      "outputTokens": 116,
+      "period": "ses_de0feb178ffeKKG12ncQEmyOcR",
+      "totalCost": 0.003207,
+      "totalTokens": 25017
+    },
+    {
+      "agent": "codex",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 4864,
+      "inputTokens": 4508,
+      "metadata": {
+        "lastActivity": "2026-10-11T00:35:36.480Z",
+        "reasoningOutputTokens": 97
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 4864,
+          "cost": 0.0011812799999999998,
+          "inputTokens": 4508,
+          "modelName": "gpt-5.6-luna",
+          "outputTokens": 152
+        }
+      ],
+      "modelsUsed": [
+        "gpt-5.6-luna"
+      ],
+      "outputTokens": 152,
+      "period": "2026/10/11/rollout-2026-10-11T02-35-34-01a12862-ecf3-7520-9307-52aecd3e0a90",
+      "totalCost": 0.0011812799999999998,
+      "totalTokens": 9524
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 0,
+      "inputTokens": 537,
+      "metadata": {
+        "lastActivity": "2026-11-28T10:19:20.775Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "cost": 0.0,
+          "inputTokens": 537,
+          "missingPricing": true,
+          "modelName": "gemma4:e4b",
+          "outputTokens": 455
+        }
+      ],
+      "modelsUsed": [
+        "gemma4:e4b"
+      ],
+      "outputTokens": 455,
+      "period": "ses_dde555cd5ffeSG55h77u4IXnnH",
+      "totalCost": 0,
+      "totalTokens": 992
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 5018368,
+      "inputTokens": 133116,
+      "metadata": {
+        "lastActivity": "2026-11-28T02:06:06.160Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 5018368,
+          "cost": 0.0,
+          "inputTokens": 133116,
+          "missingPricing": true,
+          "modelName": "deepseek-v4.1-flash-free",
+          "outputTokens": 30377
+        }
+      ],
+      "modelsUsed": [
+        "deepseek-v4.1-flash-free"
+      ],
+      "outputTokens": 30377,
+      "period": "ses_de027b91effe7f1ZTX7mudvbsf",
+      "totalCost": 0,
+      "totalTokens": 5229038
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 3225984,
+      "inputTokens": 158040,
+      "metadata": {
+        "lastActivity": "2026-11-28T01:45:08.916Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 3225984,
+          "cost": 0.0,
+          "inputTokens": 158040,
+          "missingPricing": true,
+          "modelName": "nvidia/nemotron-3.5-super-vl:free",
+          "outputTokens": 23377
+        }
+      ],
+      "modelsUsed": [
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "outputTokens": 23377,
+      "period": "ses_de0336e21ffeeeKzOrGYO4ix5O",
+      "totalCost": 0,
+      "totalTokens": 3445205
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 0,
+      "inputTokens": 4100,
+      "metadata": {
+        "lastActivity": "2026-11-12T22:23:55.579Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "cost": 0.0,
+          "inputTokens": 4100,
+          "missingPricing": true,
+          "modelName": "qwen3:14b",
+          "outputTokens": 1094
+        }
+      ],
+      "modelsUsed": [
+        "qwen3:14b"
+      ],
+      "outputTokens": 1094,
+      "period": "ses_e2e25e2c0ffekd32TsphSZG8dk",
+      "totalCost": 0,
+      "totalTokens": 5194
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 0,
+      "inputTokens": 16400,
+      "metadata": {
+        "lastActivity": "2026-11-12T22:28:43.041Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "cost": 0.0,
+          "inputTokens": 16400,
+          "missingPricing": true,
+          "modelName": "qwen3:14b",
+          "outputTokens": 2418
+        }
+      ],
+      "modelsUsed": [
+        "qwen3:14b"
+      ],
+      "outputTokens": 2418,
+      "period": "ses_e2e2c66baffeV0er7zS38CSMtN",
+      "totalCost": 0,
+      "totalTokens": 18818
+    },
+    {
+      "agent": "opencode",
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 0,
+      "inputTokens": 2050,
+      "metadata": {
+        "lastActivity": "2026-11-12T22:02:08.691Z"
+      },
+      "modelBreakdowns": [
+        {
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "cost": 0.0,
+          "inputTokens": 2050,
+          "missingPricing": true,
+          "modelName": "qwen3:14b",
+          "outputTokens": 1053
+        }
+      ],
+      "modelsUsed": [
+        "qwen3:14b"
+      ],
+      "outputTokens": 1053,
+      "period": "ses_e2e37ae78ffeBrGLpez4kinTIL",
+      "totalCost": 0,
+      "totalTokens": 3103
+    }
+  ],
+  "totals": {
+    "cacheCreationTokens": 554644,
+    "cacheReadTokens": 165081938,
+    "inputTokens": 14069658,
+    "outputTokens": 1186533,
+    "totalCost": 24.244285650000002,
+    "totalTokens": 181243981,
+    "unpricedModels": [
+      "deepseek-v4.1-flash-free",
+      "gemma4:e4b",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "qwen3:14b"
+    ]
+  }
+}

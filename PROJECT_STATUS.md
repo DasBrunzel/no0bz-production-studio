@@ -21,6 +21,7 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Windows-Systemdaten und ComfyUI-Bestandsaufnahme (nur lesend) in `docs/SYSTEM_WINDOWS11.md`
 - Windows: ComfyUI 0.46.0 neu installiert unter `D:\no0bz-reference-studio\ComfyUI` (Freigabe des Benutzers), eigene venv (Python 3.12.10, PyTorch 2.11.0+cu128, CUDA ok). API-Test erfolgreich. NAS-Modelle per `extra_model_paths.yaml` eingebunden (nur lesend, keine Downloads); FLUX.2-Klein-4B- und Qwen-Image-Edit-2511-Dateien vorhanden. Custom Node ComfyUI-GGUF installiert (Loader-Nodes sichtbar, Qwen-GGUF wird gefunden).
 - CachyOS (2026-11-29): Frische ComfyUI 0.46.0 unter `~/no0bz-reference-studio-comfyui/ComfyUI` (Python 3.11.18-venv, PyTorch 2.11.0+cu128, CUDA ok). Modelle aus `~/ComfyUI_MiniMaxH3/ComfyUI/models/` per `extra_model_paths.yaml` eingebunden (nichts kopiert, NAS nicht nötig). ComfyUI-GGUF installiert; FLUX.2-Klein- und Qwen-GGUF-Dateien sichtbar. API-Test ok. Bestehende ComfyUI und Conda-Umgebungen unverändert.
+- Phase 1 (CachyOS, 2026-11-29): Berichte in `reports/` (system_audit, comfyui_inventory, model_inventory), `docs/architecture.md`, Testworkflows FLUX.2/Qwen erfolgreich, ccusage gespeichert. **Wartet auf Freigabe des Benutzers vor Phase 2.**
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument

@@ -1,0 +1,124 @@
+{
+ "generated": "2026-11-29",
+ "os": "CachyOS Linux, Kernel 7.3.6-3-cachyos, x86_64",
+ "hardware": {
+  "cpu_threads": 16,
+  "ram_gib": 62,
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "vram_mib": 7839,
+  "driver": "620.73.04"
+ },
+ "python": {
+  "system": [
+   "3.11.18 (/usr/bin/python3.11)",
+   "3.14.10 (/usr/bin/python3)"
+  ],
+  "conda": "Anaconda unter ~/anaconda3 (Python 3.13.9; Envs u.a. comfyui, kohya, omni, wan2gp) - nicht veraendert"
+ },
+ "comfyui": [
+  {
+   "id": "bestand_minimaxh3",
+   "path": "~/ComfyUI_MiniMaxH3/ComfyUI",
+   "status": "unveraendert, nur gelesen",
+   "comfyui_version": "0.35.0",
+   "commit": "9b572343",
+   "python": "3.13.9 (.venv der Installation)",
+   "pytorch": "2.14.0+cu130",
+   "start": "start.sh (Standardport 8080, --lowvram)",
+   "custom_nodes": [
+    "CRT-Nodes",
+    "ComfyLiterals",
+    "ComfyUI-ACE_Plus",
+    "ComfyUI-Conditioning-Rebalance",
+    "ComfyUI-DaSiWa-Nodes",
+    "ComfyUI-GGUF",
+    "ComfyUI-H3-Continuum",
+    "ComfyUI-H3-Prompt-IDE",
+    "ComfyUI-Krea2T-Enhancer",
+    "ComfyUI-LTXVideo",
+    "ComfyUI-MiniMax-H3-Turbo",
+    "ComfyUI-MiniMaxH3-Prompt-Writer",
+    "ComfyUI-QwenVL-Mod",
+    "ComfyUI-RedNodeStudio",
+    "ComfyUI-VFI",
+    "ComfyUI-Video-Depth-Anything",
+    "ComfyUI-basic_data_handling",
+    "ComfyUI-mxToolkit",
+    "ComfyUI-vslinx-nodes",
+    "ComfyUI_Comfyroll_CustomNodes",
+    "ComfyUI_LC123_nodes",
+    "ComfyUI_LC_AV_nodes",
+    "ComfyUI_LC_MaskMaker_nodes",
+    "ComfyUI_MiniMax_H3_Extender",
+    "ComfyUI_Mira",
+    "Comfyui-Resolution-Master",
+    "Comfyui_Minimax_h3_latent_Upscaler",
+    "Derfuu_ComfyUI_ModdedNodes",
+    "H3-Optimizations",
+    "Krea2-BBOX-Prompter-Suite",
+    "RES4LYF",
+    "WhatDreamsCost-ComfyUI",
+    "cg-use-everywhere",
+    "comfyui-custom-scripts",
+    "comfyui-easy-use",
+    "comfyui-florence2",
+    "comfyui-frame-interpolation",
+    "comfyui-image-saver",
+    "comfyui-impact-pack",
+    "comfyui-impact-subpack",
+    "comfyui-inpaint-cropandstitch",
+    "comfyui-kjnodes",
+    "comfyui-krea2edit",
+    "comfyui-lora-manager",
+    "comfyui-obvpm",
+    "comfyui-spectrum-minimax-h3",
+    "comfyui-videohelpersuite",
+    "comfyui-vrgamedevgirl",
+    "comfyui_controlnet_aux",
+    "comfyui_layerstyle",
+    "comfyui_nvidia_rtx_nodes",
+    "demonalone-js_addon-comfyui",
+    "demonalone-nodes-comfyui",
+    "demonalone-styleselector-comfyui",
+    "krea2_bbox_pose_gesture_v1_node",
+    "rgthree-comfy",
+    "was-node-suite-comfyui"
+   ],
+   "api_tested": false,
+   "note": "Nicht gestartet (CLAUDE.md: keine Eingriffe ohne Freigabe). Auf MiniMax-H3 zugeschnitten."
+  },
+  {
+   "id": "neu_no0bz",
+   "path": "~/no0bz-reference-studio-comfyui/ComfyUI",
+   "status": "neu installiert (Freigabe 2026-11-29)",
+   "comfyui_version": "0.46.0",
+   "commit": "026ed50",
+   "python": "3.11.18 (eigene venv)",
+   "pytorch": "2.11.0+cu128",
+   "start": "scripts/linux/start_comfyui.sh (127.0.0.1:8188)",
+   "custom_nodes": [
+    "ComfyUI-GGUF"
+   ],
+   "api_tested": true,
+   "nodes_total": 1097,
+   "model_paths": "extra_model_paths.yaml -> Bestands-models-Ordner"
+  }
+ ],
+ "models_total_gib": 430.38,
+ "tests": {
+  "flux2_klein_4b_multi_reference": {
+   "ok": true,
+   "seconds": 22,
+   "size": "768x1344",
+   "steps": 4
+  },
+  "qwen_image_edit_2511_gguf_2_refs": {
+   "ok": true,
+   "seconds": 68,
+   "steps": 4,
+   "lora": "Qwen-Image-Edit-2511-Lightning-4steps"
+  }
+ },
+ "decision": "B",
+ "decision_text": "Bestehende Installation nicht veraendert; neue Installation (Variante B-Aequivalent) mit gezielten Ergaenzungen (ComfyUI-GGUF) ist verwendbar."
+}

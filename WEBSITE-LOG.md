@@ -34,3 +34,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Kein Python 3.12 im System, daher Python 3.11; das Qwen-Modell benötigt den GGUF-Loader.
 - Entscheidungen: Bestehende ComfyUI und Conda-Umgebungen bleiben unverändert; vor der Installation wurde ein Plan vorgelegt und freigegeben.
 - Bildvorschläge: Screenshot der Modellliste in ComfyUI mit den eingebundenen Modellen.
+
+## 2026-11-29 – Phase 1: Bestandsaufnahme und erste Multi-Reference-Tests
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI-API, FLUX.2 Klein 4B, Qwen-Image-Edit-2511 (GGUF), Python
+- Ergebnis: Beide Modelle erzeugen aus Referenzbildern konsistente Buehnenbilder (22 s bzw. 68 s auf 8 GB VRAM); Qwen hielt Tattoos und Objekt aus der zweiten Referenz am besten.
+- Schwierigkeiten: Qwen uebernimmt die Bildgroesse der ersten Referenz; Zielformat braucht leeres Latent.
+- Entscheidungen: Neue ComfyUI beibehalten, Bestand unveraendert; Freigabe vor Phase 2 abwarten.
+- Bildvorschlaege: Referenzbild neben beiden Ergebnissen.
