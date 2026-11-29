@@ -31,7 +31,7 @@ def main(argv=None) -> int:
     g = sub.add_parser("generate")
     g.add_argument("scene")
     g.add_argument("--ref", action="append", default=[], help=f"ROLLE:PFAD[:NAME], Rollen: {', '.join(ROLES)}")
-    g.add_argument("--format", default="16:9", choices=["16:9", "9:16", "4:3", "3:4"])
+    g.add_argument("--format", default="16:9", choices=["16:9", "9:16", "4:3", "3:4", "1:1"])
     g.add_argument("--quality", default="standard")
     g.add_argument("--engine", default="qwen", choices=["qwen", "flux2", "flux2_9b"])
     g.add_argument("--mode", default="generate")

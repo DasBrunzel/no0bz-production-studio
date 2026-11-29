@@ -52,7 +52,7 @@ def make_ref(tmp, name="a.png"):
 
 class TestFormats(unittest.TestCase):
     def test_sizes_divisible_by_16(self):
-        for fmt in ("16:9", "9:16", "4:3", "3:4"):
+        for fmt in ("16:9", "9:16", "4:3", "3:4", "1:1"):
             for q in ("standard", "hd"):
                 w, h = resolve_size(fmt, q)
                 self.assertEqual((w % 16, h % 16), (0, 0))
@@ -61,7 +61,7 @@ class TestFormats(unittest.TestCase):
 
     def test_unknown(self):
         with self.assertRaises(WorkflowError):
-            resolve_size("1:1")
+            resolve_size("7:5")
 
 
 class TestRoles(unittest.TestCase):
