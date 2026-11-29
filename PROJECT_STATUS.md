@@ -40,6 +40,9 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - 2026-11-29: Klein 9B und Civitai-LoRAs nur privat/nicht-kommerziell nutzen.
 - 2026-11-29: **Kein LoRA-Training.** Stattdessen sehr gute Referenz- und Startbilder erzeugen (Entscheidung des Benutzers).
 
+## Wissensbasis
+- Alle Modell-/LoRA-/Workflow-Tests stehen in `docs/knowledge/modelltests.md` (nachgetragen 2026-11-29, ab jetzt sofort nach jedem Test), Ideen/Recherchen in `docs/IDEEN_SAMMLUNG.md`.
+
 ## Erforderliche Benutzerfreigaben
 1. (Erledigt 2026-11-29) Custom Node ComfyUI-GGUF freigegeben und installiert
 4. Optional: echte Git-Identität (Name/E-Mail bzw. GitHub-noreply-Adresse)

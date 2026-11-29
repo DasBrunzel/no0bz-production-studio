@@ -1,8 +1,10 @@
 # Modelltests (Wissensbasis)
 
 Ein Eintrag pro Test, neuester oben. Nur Gemessenes und Beobachtetes eintragen, nichts annehmen.
-Bereits durchgeführte Tests vor Einführung dieser Datei (Kamera-LoRA, Lichtreferenz, Outfit-Tausch, Szenenaufbau,
-Krea 2 Turbo, OmniGen2, Flux.1 Kontext u. a.) stehen in `reports/`, `docs/` und `WEBSITE-LOG.md`; sie werden hier nachgetragen.
+Die Tests vom 2026-11-29 (CachyOS, Sitzung „Phase 1/2 und Modelltests“) wurden am selben Tag aus `reports/system_audit.md`,
+`docs/PROMPT_LEITFADEN.md`, `docs/QC_FACE.md` und dem Sitzungsverlauf nachgetragen; die Reihenfolge innerhalb des Tages ist
+die tatsächliche Reihenfolge, neuester oben. Alle Zeiten auf der RTX 3060 Ti (8 GB VRAM), 62 GB RAM, ComfyUI 0.46.0 mit dynamischem Offloading,
+sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-studio-comfyui/studio_data/` (nicht im Repo, Projektmaterial).
 
 ## Format
 
@@ -19,4 +21,358 @@ Krea 2 Turbo, OmniGen2, Flux.1 Kontext u. a.) stehen in `reports/`, `docs/` und 
 
 ## Einträge
 
-(noch keine Einträge in diesem Format)
+### 2026-11-29 – MiniMax H3 Image (INT8 ConvRot) – Gruppenbild Puppen, 4 Referenzen + Text
+- System: CachyOS
+- Setup: `workflows/h3/h3_image_multiref_4.json` (Studio-Engine `h3image`), 4 kostümierte Puppenbilder als `<Picture 1..4>` mit je 0,3 MP, fünfte Figur (Moxxaro) nur im Text, 1344x768, Seed 4, 6 Schritte, CFG 1; `--lowvram`-Neustart von ComfyUI vorausgegangen
+- Ergebnis: gut – fünf Puppen in einem Bild; die vier mit Referenz originalgetreu (Outfits, Logos RUST ANGELS/BURNCIRCUIT/STATIC 07, pinkes Shirt mit Karorock), die fünfte plausibel aus dem Text
+- Stärken / Schwächen: Gruppe mit mehreren Referenzen sehr stark; Moxxaro ohne Referenz weicht von seiner Vorlage ab (Outfit erfunden)
+- Laufzeit / VRAM: 280 s; 8 GB reichen für 4 Referenzen
+- Empfehlung: einsetzen für Gruppenbilder bis 4 Referenzen; Figur 5 nur per Text oder per Inpainting nachträglich
+- Belege: `reports/system_audit.md` (Abschnitt MiniMax H3 Image), lokal `scratchpad`-Ausgabe `h3image_4_00001_.png`
+
+### 2026-11-29 – MiniMax H3 Image – 5 Referenzen (Puppen) auf 8 GB
+- System: CachyOS
+- Setup: `h3_image_multiref` mit 5 Referenzen (Bögen 0,5 MP, dann Einzelpuppen 0,3 und 0,15 MP), 1344x768, auch nach Neustart mit `--lowvram`
+- Ergebnis: schlecht – Speicherfehler (OOM) im Node `MiniMaxH3ImageConditioning` (Text-Encoder 32B), unabhängig von der Referenzgröße
+- Stärken / Schwächen: harte Grenze der 8-GB-Karte bei 5 Referenzen (3–4 gehen)
+- Laufzeit / VRAM: Abbruch nach ca. 20 s, VRAM erschöpft
+- Empfehlung: nicht einsetzen für 5+ Referenzen auf 8 GB; mit RTX 5070 Ti (16 GB) ungetestet
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – MiniMax H3 Image – Outfit-Tausch (Quelle + Outfit-Referenz)
+- System: CachyOS
+- Setup: `h3_image_multiref_2.json`, `<Picture 1>` Quellbild (Kade am Betonwand), `<Picture 2>` BURNCIRCUIT-Kostümbild, 768x1344, Seed 2, 6 Schritte
+- Ergebnis: gut – kurze Ärmel, Logo, Stulpen/Hose/Wand bleiben; Gesichtsähnlichkeit zur Quelle 0,77 (Klein 9B: 0,93)
+- Stärken / Schwächen: natürlicher Sitz; Gesicht verändert sich etwas stärker als bei 9B
+- Laufzeit / VRAM: 186 s
+- Empfehlung: einsetzen, wenn Qualität vor Tempo geht; sonst 9B-Edit
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – MiniMax H3 Image – Person + Objekt + Ort (3 Referenzen)
+- System: CachyOS
+- Setup: `h3_image_multiref_3.json` (0,8 MP je Referenz), Kade-Portrait, `BASS_kade`, Dach-Location, 1344x768, Seed 1, Realismus-Prompt, „nur eine Person“
+- Ergebnis: gut – nur Kade im Bild, Backsteinmauer und Skyline im Dunst, 5-Saiter matt/abgeschabt; Gesichtsähnlichkeit 0,58–0,60 zum freigegebenen Kade (wie 9B)
+- Stärken / Schwächen: beste Ortstreue aller Tests ohne Fremdpersonen; langsam
+- Laufzeit / VRAM: 227 s
+- Empfehlung: einsetzen für Szenen mit Ort + Figur + Objekt
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – MiniMax H3 Image – Modellbeschaffung und Eigenschaften
+- System: CachyOS
+- Setup: `Comfy-Org/MiniMax-H3-Image`: `minimax_h3_image_pruned_int8_convrot.safetensors` (19,5 GiB) + `minimax_h3_image_vae_fp16` (1,1 GiB); Text-Encoder `qwen3vl_32b_minimax_h3_int8_convrot` aus der alten Installation per `extra_model_paths`; `comfy-kitchen` in der venv
+- Ergebnis: gut – läuft nativ in ComfyUI 0.46 (Nodes `MiniMaxH3ImageConditioning`, Autogrow-Referenzen `images.image_N`, Prompt-Verweise `<Picture n>`), 6 Schritte, kein CFG
+- Stärken / Schwächen: Größen müssen durch 32 teilbar sein (Studio erzwingt `hd`); Lizenz = MiniMax H3 Community License (Gebietseinschränkungen laut Berichten, prüfen)
+- Laufzeit / VRAM: Download ca. 20 Minuten pro 10 GB
+- Empfehlung: einsetzen mit Lizenzprüfung
+- Belege: `workflows/manifest.json` (`h3image.*`), `reports/system_audit.md`
+
+### 2026-11-29 – Klein 9B – Band-Version der restlichen Sets und Requisiten (Video 07)
+- System: CachyOS
+- Setup: `flux2_9b.text_to_image` / `flux2_9b.multiref.1–2`, 24 Prompts aus `REFERENZBILD-PROMPTS.md`, Kette Set → Auto, hd/Standard, Seeds 112–145
+- Ergebnis: gut – 23 von 24 Bildern; Serie konsistent (LOC-A vier Wände, LOC-B drei Ansichten, Auto in allen Ansichten auch unter der Plane); Requisiten gelungen (Skateboard mit TAPE-CAT-Kassette, Booklet „Signal Lost“). 3.4 (CD-R, Format 1:1) scheiterte erst am fehlenden Format, danach Text in Zeile 2 fehlerhaft („KIIILED THE MP3“, „iPHONE“ fehlt)
+- Stärken / Schwächen: Kette Set → Auto → Innenraum hält Details; Schrift auf Handschrift-Requisiten unzuverlässig
+- Laufzeit / VRAM: 30–60 s je Bild
+- Empfehlung: einsetzen für Sets/Requisiten; Schrift prüfen und ggf. per Inpainting korrigieren
+- Belege: `reports/system_audit.md`; lokal `studio_data/video07-refs/`
+
+### 2026-11-29 – Puppen-Version der Referenzbild-Planung (Qwen Kostüme, Klein 9B Sets)
+- System: CachyOS
+- Setup: `scripts/make_puppet_plan.py` aus `REFERENZBILD-PROMPTS.md`; 5 Kostümfiguren mit Qwen (1 Charakterbogen, 9:16), 2 Mund-offen-Bilder (Qwen, Bogen + Ganzkörper), Sets LOC-A/LOC-B/Auto und 2 Requisiten mit 9B (Miniatur-Stilschwanz); Zuordnung Jessy→Rasta-Sängerin, Kade→Bassist, Rei→Gitarrist, Aleksi→Moxxaro, Marcus→Schlagzeugerin
+- Ergebnis: gut – alle Logos stimmen (RUST ANGELS, BURNCIRCUIT, TAPE CAT, LOWBIT RECORDS, STATIC 07), Zubehör korrekt; Miniatur-Sets konsistent. Mangel: bei Rei Reste der Bogen-Beschriftung am Bildrand; Requisiten wirken wie echte Makrofotos
+- Stärken / Schwächen: Qwen setzt Schrift auf Puppen besser um als auf Menschen; „puppet-sized“ allein reicht für Requisiten nicht
+- Laufzeit / VRAM: 40–70 s je Bild
+- Empfehlung: einsetzen; Requisiten mit „tiny scale, macro photo of a miniature“ betonen
+- Belege: `reports/system_audit.md`, `docs/PROMPT_LEITFADEN.md`; lokal `studio_data/video07-puppen/`
+
+### 2026-11-29 – Klein 9B / Klein 4B – Referenzbilder aus der Video-07-Planung (Sets, Auto, Requisiten, Jessy)
+- System: CachyOS
+- Setup: 9 Prompts, `flux2_9b.text_to_image`/`multiref.1–4`, Parkplatz LOC-B mit 4B und 9B, Auto außen (Ref LOC-B), Auto innen (Ref Auto außen), Megafon, Red Cups (4:3), Flock-Kamera, Jessy Kostüm draußen (3 Refs) und Mund offen (4 Refs, 3:4)
+- Ergebnis: gut – Auto mattschwarz mit roter Beifahrertür im richtigen Parkplatz, Innenraum mit Duftbaum/Kassettenradio; Jessy Gesichtsähnlichkeit 0,84 (draußen) und 0,62 (Mund offen). 9B sauberer als 4B bei LOC-B
+- Stärken / Schwächen: Gemini-Prompts lassen sich mit Präfix „Image N shows …“ fast unverändert nutzen; Jessy Mund-offen kam als Ganzkörper statt Portrait
+- Laufzeit / VRAM: 18–64 s
+- Empfehlung: einsetzen für Sets/Requisiten/Kostüme; 9B statt 4B für Sets
+- Belege: `reports/system_audit.md`; lokal `studio_data/video07-refs/`
+
+### 2026-11-29 – Flux.1 Kontext Dev (fp8) – Outfit-Tausch per gestitchtem Bild
+- System: CachyOS
+- Setup: `flux1-dev-kontext_fp8_scaled` + clip_l + t5xxl_fp16 + ae, ImageStitch (Quelle links, Outfit rechts), FluxGuidance 2.5, 20 Schritte, Seed 4
+- Ergebnis: brauchbar – ändert nur das Shirt (Gesicht, Stulpen, Hose bleiben), behält aber den ärmellosen Schnitt; Ausgabe ist das gestitchte Doppelbild
+- Stärken / Schwächen: gute Erhaltung des Rests; Schnittform wird nicht übernommen
+- Laufzeit / VRAM: 110 s
+- Empfehlung: nicht einsetzen für Outfit-Tausch (9B-Edit besser)
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – OmniGen2 (fp16) – 2 Referenzen (Kade + Bass)
+- System: CachyOS
+- Setup: `omnigen2_fp16` + `qwen_2.5_vl_fp16` (Typ omnigen2) + ae, ReferenceLatent ×2, DualCFGGuider 5/2, 20 Schritte, 1280x720, Seed 3
+- Ergebnis: schlecht für Identität – Sonnenbrille/Bart/Kopf-Tattoo grob erkannt, Zopf fehlt, schwächer als Qwen und 9B
+- Stärken / Schwächen: läuft stabil; Identitätstreue gering
+- Laufzeit / VRAM: 172 s
+- Empfehlung: nicht einsetzen
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Krea 2 Turbo (INT8 ConvRot) – Text-zu-Bild
+- System: CachyOS
+- Setup: `krea2_turbo_int8_convrot` + `qwen3vl_4b_fp8_scaled` (Typ krea2) + `qwen_image_vae`, 8 Schritte, CFG 1, 1536x864 / 1280x720
+- Ergebnis: brauchbar – sehr fotografisch (LOC-B stimmungsvoll, aber freier als 9B); ohne Referenzen keine Figurtreue (erfundenes Gesichts-Tattoo, Selfie-Ausschnitt)
+- Stärken / Schwächen: schnell, Foto-Look; keine Referenzfunktion in diesem Workflow
+- Laufzeit / VRAM: 84 s (Orts-Prompt), 51 s (Schnappschuss)
+- Empfehlung: evtl. für Orte/Stimmungen ohne Personen; nicht für Figuren
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen-Image-Edit-2511 – Outfit-Tausch: Qwen-Komplett-Edit, Segment-Swap (eng), 9B-Edit im Vergleich
+- System: CachyOS
+- Setup: Quelle = 9B-Realismusbild von Kade, Outfit-Referenz BURNCIRCUIT-Kostüm; V1 Segment-Swap Grow 3/Blur 3, V2 wie V1 minus „face and beard“-Maske (`SAM3`), V3 Klein-9B-Edit (`flux2_9b.multiref.2`), V4 `qwen.edit.keep_size.2`; Seed 71
+- Ergebnis: V3 gut (Änderung außerhalb Shirt 18, Gesicht 0,93); V1/V2 brauchbar (Rest pixelgleich 0,0, Gesicht 0,99, aber ärmelloser kastenförmiger Schnitt, harte Kanten); V4 schlecht (übernimmt Shorts/Socken/Sonnenbrille, Gesicht 0,46)
+- Stärken / Schwächen: Maskenmethode erhält Pixel, aber nicht die Schnittform; Qwen-Komplett-Edit überträgt das ganze Outfit
+- Laufzeit / VRAM: 57–110 s
+- Empfehlung: einsetzen 9B-Edit für Kleidung; Segment-Swap für Objekte; nicht Qwen-Komplett-Edit
+- Belege: `reports/system_audit.md` (Abschnitt Outfit-Tausch)
+
+### 2026-11-29 – Qwen – Lichtreferenz (Rolle `lighting`)
+- System: CachyOS
+- Setup: `qwen.multiref.2`, Kade-Portrait + `LOC_haze` (orangefarbener Dunst, Leuchtröhren) als Lichtreferenz, 16:9, Seed 81
+- Ergebnis: gut – Lichtstimmung übernommen, Kade scharf und erkennbar
+- Stärken / Schwächen: Lichtreferenz funktioniert über die Rolle im Prompt
+- Laufzeit / VRAM: 52 s
+- Empfehlung: einsetzen
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen – Kade als Holzpuppe im Stil der Reggae-Puppen
+- System: CachyOS
+- Setup: `qwen.multiref.2`, Kade-Portrait + Bassist-Bogen als Stilreferenz, 9:16, Seed 61
+- Ergebnis: brauchbar – Merkmale bleiben (Kopf-Tattoo, Zopfbart, Sonnenbrille, Arm-Tattoos, Shirt), wirkt aber eher wie glänzende Vinyl-Figur als Holz-Marionette
+- Stärken / Schwächen: Identitätsmerkmale gut, Material nicht ganz getroffen
+- Laufzeit / VRAM: 52 s
+- Empfehlung: einsetzen mit Prompt-Nachschärfung („wooden“ betonen)
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen – „full body“ mit Ganzkörper-Referenz zuerst (3 Seeds)
+- System: CachyOS
+- Setup: `qwen.multiref.2`, Reihenfolge Ganzkörper-Bild, dann Portrait, 9:16, Seeds 300–302
+- Ergebnis: gut – Ganzkörper wird geliefert; mit Portrait zuerst kam ein Halbkörper-Ausschnitt
+- Stärken / Schwächen: Qwen übernimmt das Framing der ersten Referenz
+- Laufzeit / VRAM: 141 s für 3 Bilder
+- Empfehlung: einsetzen; Ganzkörper-Referenz zuerst
+- Belege: `docs/PROMPT_LEITFADEN.md`
+
+### 2026-11-29 – Qwen Multiple-Angles-LoRA (fal) – Kamera-Einstellungsgrößen (close-up / wide shot)
+- System: CachyOS
+- Setup: `qwen.camera_angle` (`workflows/qwen/camera_angle_lora.json`), `<sks> front view eye-level shot close-up` bzw. `wide shot`, Referenz = Puppen-Szene, Seeds 51/52
+- Ergebnis: gut – Close-up zoomt deutlich, Wide zeigt die ganze Bühne samt Zuschauerreihen; Szene bleibt konstant
+- Stärken / Schwächen: löst die Einstellungsgrößen-Frage, die der Prompt allein nicht löst
+- Laufzeit / VRAM: 51–55 s
+- Empfehlung: einsetzen für Einstellungsgrößen und Winkel
+- Belege: `reports/system_audit.md`, `docs/PROMPT_LEITFADEN.md`
+
+### 2026-11-29 – Qwen – Mund offen (Lipsync-Referenz, Kade)
+- System: CachyOS
+- Setup: `qwen.multiref.1`, freigegebenes Kade-Portrait, „Keep everything identical … only change his expression: mouth wide open growling“, 9:16, Seed 31
+- Ergebnis: gut – lautes Growl mit Zähnen, Rest identisch
+- Stärken / Schwächen: brauchbar als Mund-Referenz
+- Laufzeit / VRAM: 44 s
+- Empfehlung: einsetzen
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen – Szene schrittweise aufbauen und Kontinuität (Puppen)
+- System: CachyOS
+- Setup: `qwen.edit.keep_size.2` (Szene als Bild 1, Charakterbogen als Bild 2) für Trompeterin, dann Schlagzeugerin; Kontinuität mit `qwen.multiref.3` (zwei Bögen + Szene), Seeds 21/22/41/42
+- Ergebnis: brauchbar – Figur wird sauber eingefügt (Bühne/Licht/Puppen unverändert), Schlagzeugerin nur halb sichtbar (Position ungenau); Bühne über Halbtotale/Nahaufnahme konstant, aber die Nahaufnahme wurde nicht umgesetzt (gleiche Einstellung, anderes Licht)
+- Stärken / Schwächen: Position im Prompt genau beschreiben; Einstellungsgröße über Prompt kaum steuerbar
+- Laufzeit / VRAM: 59–67 s
+- Empfehlung: einsetzen zum Einfügen; Einstellungsgröße über Kamera-LoRA
+- Belege: `reports/system_audit.md`; lokal `studio_data/puppets-build/`
+
+### 2026-11-29 – Qwen vs. Klein 4B vs. Klein 9B – Engine-Vergleich Identität mit Gesichtsmetrik (Kade)
+- System: CachyOS
+- Setup: je 3 Seeds (200–202), gleicher Prompt, Refs Portrait + Ganzkörper, 9:16, Metrik gegen freigegebene Bilder
+- Ergebnis: brauchbar – Qwen 0,89, 9B 0,70, 4B 0,66; **nicht direkt vergleichbar**: Qwen lieferte Halbkörper mit großem Gesicht (260 px) statt Ganzkörper (130–160 px), kleine Gesichter senken die Metrik
+- Stärken / Schwächen: Metrik nur bei gleicher Gesichtsgröße vergleichen
+- Laufzeit / VRAM: Qwen ca. 47 s, 4B 17 s, 9B 44 s je Bild
+- Empfehlung: Vergleiche bei gleichem Framing wiederholen
+- Belege: `reports/system_audit.md`, `reports/qc_face_calibration.json`
+
+### 2026-11-29 – Puppen: Gruppen (Qwen Trio, Klein 9B Quartett), Fadenpuppe, Strand, Nahaufnahme, Refinement
+- System: CachyOS
+- Setup: Trio Qwen 3 Refs (Gitarrist/Trompeter/Schlagzeugerin), Quartett `flux2_9b.multiref.4`, Moxxaro an Marionettenfäden, Moxxaro + Rasta am Strand (9:16), Rasta-Nahaufnahme singend (9:16), `flux2.refine` auf Puppen-Duo
+- Ergebnis: gut für Einzelfiguren/Duo/Fäden/Strand/Nahaufnahme/Refinement; schlecht für Qwen-Trio (Figuren vermischt, 4 statt 3 Puppen); Quartett 9B brauchbar (4 unterscheidbare Figuren, Schlagzeugerin hält Trompete + Stock)
+- Stärken / Schwächen: Qwen vermischt Merkmale ab 3 Referenzen; Fäden/Spielleiste per Prompt möglich; Refinement erhält den Puppenstil
+- Laufzeit / VRAM: 46–77 s
+- Empfehlung: Gruppen ab 3 Figuren mit 9B/H3 oder einzeln erzeugen und zusammensetzen
+- Belege: `reports/system_audit.md`; lokal `studio_data/puppets/`
+
+### 2026-11-29 – Qwen / Klein 9B – Puppen-Duo mit expliziter Zuordnung (wer hält was)
+- System: CachyOS
+- Setup: 2 Charakterbögen (Bassist, Sängerin), Prompt mit „hat KEIN Mikrofon / hat KEIN Instrument“, 16:9; vorher Prompt ohne klare Zuordnung
+- Ergebnis: gut – Qwen perfekt, 9B korrekt, aber filmischer und mit echten Menschen als Publikum; ohne Zuordnung: Qwen vertauschte Mikro/Bass, 9B gab beiden einen Bass
+- Stärken / Schwächen: Handlung explizit zuordnen und Gegenteil ausschließen
+- Laufzeit / VRAM: 40–55 s
+- Empfehlung: einsetzen Qwen für stilisierte Figuren
+- Belege: `docs/PROMPT_LEITFADEN.md`; lokal `studio_data/puppets/02_Duo/`
+
+### 2026-11-29 – Qwen – Puppen-Charakterbögen (Frontausschnitt, ganzer Bogen, Rückansicht)
+- System: CachyOS
+- Setup: `qwen.multiref.1`, Bassist-Frontausschnitt (Grün durch Grau ersetzt) bzw. ganzer Bogen bzw. Sängerin-Bogen für Rückansicht, 16:9, Seeds 5/6
+- Ergebnis: gut – Stil, Gesicht, Hemd, Schuhe, Kette erhalten; ganzer Bogen funktioniert ohne Ausschneiden; Rückansicht stimmt mit den Bogen-Ansichten (Dreadlocks mit Perlen, Hose, Stiefel)
+- Stärken / Schwächen: Bogen liefert die Rückansichten gleich mit; Ausschnitte dürfen keine Nachbarbilder enthalten
+- Laufzeit / VRAM: 40–67 s
+- Empfehlung: einsetzen
+- Belege: `reports/system_audit.md`, `docs/PROMPT_LEITFADEN.md`
+
+### 2026-11-29 – Ref1/Ref2 (reale Fotos) bei Kade – 2 vs. 4 Referenzen, 4 Seeds
+- System: CachyOS
+- Setup: `flux2_9b.multiref.2` (Portrait + Ganzkörper) gegen `multiref.4` (+ Ref1 + Ref2), 9:16, Seeds 100–103, Metrik
+- Ergebnis: brauchbar (Aussage) – Ref1/Ref2 ziehen das Gesicht zu den realen Fotos (+0,08/+0,06), entfernen es vom freigegebenen KI-Kade (0,68 → 0,60) und machen die Ergebnisse unruhiger; Ref1 überträgt Licht/Hintergrund
+- Stärken / Schwächen: Entscheidung des Benutzers: Ref1/Ref2 bei Kade weglassen
+- Laufzeit / VRAM: 41–64 s je Bild
+- Empfehlung: nicht einsetzen für Konsistenz mit den freigegebenen Bildern
+- Belege: `docs/QC_FACE.md`
+
+### 2026-11-29 – InsightFace buffalo_l (ArcFace) – Gesichtsmetrik, Kalibrierung
+- System: CachyOS
+- Setup: `src/no0bz_studio/qc/face.py`, CPU, Kosinus-Ähnlichkeit; alle bisherigen Testbilder gegen freigegebene Referenzen; Schwellen ≥ 0,50 passt / 0,35–0,50 unsicher / < 0,35 weicht ab; Warnung unter 110 px Gesichtsgröße
+- Ergebnis: gut – gleiche Figur 0,89, andere Personen −0,01…0,14, Bilder, die klar nach Kade aussehen, 0,5–0,88
+- Stärken / Schwächen: Sonnenbrille und kleine Gesichter drücken die Werte; für Puppen nicht kalibriert
+- Laufzeit / VRAM: Sekunden je Bild, kein GPU-Bedarf
+- Empfehlung: einsetzen als Hinweis (nicht als automatische Freigabe)
+- Belege: `docs/QC_FACE.md`, `reports/qc_face_calibration.json`
+
+### 2026-11-29 – Klein 9B – Kostüm-Referenz (BURNCIRCUIT-Shirt), Trio, Proberaum, Konzertfoto
+- System: CachyOS
+- Setup: `flux2_9b.multiref.1–3`, Kade-Kostüm 4.2.1 (Originalprompt, 9:16 hd, Portrait + Ganzkörper), Trio Kade/Jessy/Rei (16:9), Kade + Jessy im leeren 9B-Proberaum, Konzert-Handyfoto (3 Seeds)
+- Ergebnis: gut – Kostüm kurzärmelig, keine Stulpen (wie verlangt), Logo fast korrekt (Zopf verdeckt einen Buchstaben; Qwen: ärmellos, Stulpen, falsche Schrift); Trio drei klare Identitäten; Konzertfoto sehr authentisch, Kade klein; leerer Proberaum ohne Fremdpersonen
+- Stärken / Schwächen: bessere Anweisungstreue bei Kleidung und Schrift als Qwen
+- Laufzeit / VRAM: 44–85 s
+- Empfehlung: einsetzen für Kostüme/Ensemble
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Klein 9B – 2/3 Referenzen, Jessy, Kade + Jessy, Realismus-Pass
+- System: CachyOS
+- Setup: `flux2_9b.multiref.1–3`, Realismus-Prompt, 16:9/9:16, Seeds 61–66
+- Ergebnis: gut für Jessy allein (Gesicht, Wellen, Hals-/Brust-Tattoo, Doc Martens), Kade + Jessy, Realismus-Pass (Qwen-Bild mit Filter → „same pose and composition, flat overcast daylight“: Filter weg, Komposition/Bass identisch); schlecht bei Kade + Bass (Bass doppelt, zwei Hälse); brauchbar bei 3 Refs mit Ort (Ort treu, aber Drummer + Akustikgitarre aus der Ortsreferenz dazu)
+- Stärken / Schwächen: Objektreferenzen können Instrumente verdoppeln; Ortsreferenzen mit Menschen übertragen die Menschen
+- Laufzeit / VRAM: 33–54 s
+- Empfehlung: einsetzen für Personen/Paare; Objekte mit Qwen/Segment-Swap; Ortsreferenzen leer halten
+- Belege: `reports/system_audit.md`, `docs/PROMPT_LEITFADEN.md`
+
+### 2026-11-29 – Klein-9B-LoRAs (RealSkin, HighDetail, REAL_HDR, Lillify, InstaPic V3, UltraReal V5 Pro) – Realismus
+- System: CachyOS
+- Setup: `flux2_9b.multiref.1`-Varianten, Stärke RealSkin 1,0 / HighDetail 1,0 / beide 0,7 / REAL_HDR −0,7 / Lillify 1,0 / InstaPic 1,0 mit Trigger „instapic“; UltraReal V5 Pro (Trigger „Make this photo high-quality …“) als Veredler auf Qwen-Bildern; Seed 77, 1280x720
+- Ergebnis: brauchbar – Unterschiede subtil: RealSkin+HighDetail (je 0,7) die meiste natürliche Hauttextur, REAL_HDR negativ minimal knackiger, Lillify/InstaPic ähnlich zur Basis; UltraReal V5 Pro schärft Details, **entfernt den Filter/Farbstich nicht**
+- Stärken / Schwächen: 9B ohne LoRA leistet den Hauptteil; LoRAs nur Feinschliff
+- Laufzeit / VRAM: 22–28 s
+- Empfehlung: RealSkin+HighDetail (0,7) als Standard in `flux2_9b.*`; UltraReal nur für Details
+- Belege: `reports/system_audit.md`, `workflows/flux2/9b_*.json`
+
+### 2026-11-29 – FLUX.2 Klein 9B (GGUF Q8_0) – Realismus-Prompt, 1 Referenz
+- System: CachyOS
+- Setup: `flux-2-klein-9b-Q8_0.gguf` (unsloth, ca. 10 GB) + `qwen_3_8b_fp8mixed` + `flux2-vae`, ReferenceLatent, 4 Schritte, 1280x720, Seed 77; Prompt „unedited candid smartphone snapshot, natural flat lighting, no filter …“
+- Ergebnis: gut – wirkt wie ein echtes iPhone-Foto, Identität gut (Kopf-Tattoo, Zopfbart, Arm-Tattoos, Brille)
+- Stärken / Schwächen: von Haus aus fotografischer als Qwen; Lizenz Klein 9B nicht-kommerziell
+- Laufzeit / VRAM: 22–29 s
+- Empfehlung: einsetzen für fotografische Szenen (nur privat/nicht-kommerziell)
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen mit/ohne Lightning, Prompt-Wörter „cinematic“ vs. „unedited snapshot“ – AI-Look
+- System: CachyOS
+- Setup: `qwen.multiref.2`, Seed 77, 1280x720: V0 „cinematic, sunset glow, dramatic“ + Lightning, V1 „unedited candid smartphone snapshot, flat overcast light, no filter, no HDR“ + Lightning, V2 wie V1 ohne Lightning (20 Schritte, CFG 4, Negativ-Prompt)
+- Ergebnis: V0 schlecht (typischer AI-Filter, übersättigt Orange/Teal); V1 gut (deutlich natürlicher); V2 brauchbar (am fotografischsten, aber Identität/Kopf-Tattoo driften)
+- Stärken / Schwächen: Hauptfaktor des AI-Looks ist der Prompt; Lightning glättet leicht
+- Laufzeit / VRAM: 63 s / 54 s / 400 s
+- Empfehlung: einsetzen Prompt-Regeln (`roles.FILTER_WORDS`, `--realism`); nicht einsetzen Qwen ohne Lightning
+- Belege: `reports/system_audit.md`, `docs/PROMPT_LEITFADEN.md`
+
+### 2026-11-29 – Qwen – Ort zuerst + Ortsmerkmale im Prompt; Referenzreihenfolge
+- System: CachyOS
+- Setup: `qwen.multiref.3`, Ort-Referenz zuerst, Mauer/Skyline im Text genannt, Seed 42
+- Ergebnis: gut – Ort jetzt korrekt (Backsteinmauer, Skyline, Rohr), Kade nah dran; Shirt wurde Weste-Mischform
+- Stärken / Schwächen: Qwen übernimmt Orte nur gut, wenn Ortsmerkmale im Text stehen
+- Laufzeit / VRAM: 54–70 s
+- Empfehlung: einsetzen mit genannten Ortsmerkmalen
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – FLUX.2 Klein 4B – 3 Referenzen (Kade + Bass + Dach)
+- System: CachyOS
+- Setup: `flux2.multiref.3`, 16:9, Seed 41
+- Ergebnis: brauchbar – Ort sehr treu (inkl. Nebendinge: Verstärker, Drums, Palette), Bass matt wie Referenz, Kade aber klein und weniger detailreich; Gesichtsähnlichkeit nur 0,31
+- Stärken / Schwächen: Ortstreue hoch, Person schwach
+- Laufzeit / VRAM: nicht gemessen
+- Empfehlung: nicht einsetzen für Personen mit Ort
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – flux2.refine (RealESRGAN x2 + Klein-4B-Detail-Durchlauf)
+- System: CachyOS
+- Setup: `workflows/flux2/refine_upscale_detail.json`, 2× Upscale auf ca. 2 MP, Denoise 0,25/0,35/0,45 (Standard 0,30), Bild als eigene Referenz, Seed 31
+- Ergebnis: gut – 720x1280 → 1088x1936, mehr Detail in Bart/Haut; Glatze/Kopf-Tattoo/Brille identisch; Denoise 0,25 und 0,45 kaum unterscheidbar; erhält auch Puppenstil
+- Stärken / Schwächen: schnell, stabil
+- Laufzeit / VRAM: 43–56 s
+- Empfehlung: einsetzen als Nachschärfung
+- Belege: `docs/PHASE2_BERICHT.md`
+
+### 2026-11-29 – Phase-2-Integrationsläufe über die Studio-CLI (Qwen 3 Refs/1 Ref, Klein 4B 2 Refs, Text-zu-Bild-Set, Segment-Swap)
+- System: CachyOS
+- Setup: `qwen.multiref.3` (Kade + Bass + Dach, 16:9), `qwen.multiref.1` (9:16), `flux2.multiref.2`, `flux2.text_to_image` (LOC-A 1536x864), `qwen.segment_swap`
+- Ergebnis: gut – Identität und Bass gut, Ort bei 3 Refs nur grob (keine Mauer/Skyline), FLUX Bass glitzernd statt matt (weniger referenztreu als Qwen), Set gut
+- Stärken / Schwächen: Qwen referenztreuer bei Objekten, FLUX schneller
+- Laufzeit / VRAM: 18–70 s
+- Empfehlung: Qwen für Referenztreue, 4B für Entwürfe/Sets
+- Belege: `docs/PHASE2_BERICHT.md`
+
+### 2026-11-29 – Civitai-Workflows (Swap Anything, Segment Inpaint 2511, Multi-view Character) – Auswertung
+- System: CachyOS
+- Setup: Zips über das angemeldete Browserfenster geholt, JSONs gegen `object_info` der neuen ComfyUI geprüft (nicht ausgeführt)
+- Ergebnis: nicht geeignet unverändert – brauchen 14+ Custom-Node-Pakete (easy-use, LayerStyle, rgthree, Crystools, SAM3-Pakete …) bzw. ein NSFW-Checkpoint (`Qwen-Rapid-AIO-NSFW-v23`); Ideen nachgebaut (siehe Segment-Swap)
+- Stärken / Schwächen: Segment Inpaint bildet Referenzschutz/Korrektur gut ab
+- Laufzeit / VRAM: nicht gelaufen
+- Empfehlung: nur als Ideenquelle; JSONs liegen außerhalb des Repos (`~/no0bz-reference-studio-comfyui/vorlagen_civitai/`, Lizenz unklar)
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Segment-Swap (SAM3.1 `sam3.1_multiplex_fp16` + Qwen-Edit + Composite) – Objekt-Tausch (Bass)
+- System: CachyOS
+- Setup: `workflows/qwen/segment_swap.json`, Text „bass guitar“, Grow 16/Blur 12, Referenz `BASS_kade`, Seed 7
+- Ergebnis: gut – Maske sehr genau (ein kleiner Fehlpunkt), Bass ersetzt, Rest pixelgleich; bei Kleidung schlechter (siehe Outfit-Tausch)
+- Stärken / Schwächen: erhält alles außerhalb der Maske (Referenzschutz); weicher Hof bei breiter Maske
+- Laufzeit / VRAM: 62 s
+- Empfehlung: einsetzen für Objekte; Maske eng halten
+- Belege: `reports/system_audit.md`, `workflows/qwen/segment_swap.json`
+
+### 2026-11-29 – Qwen Multiple-Angles-LoRA (fal, Apache-2.0, 281 MB) – Profilansicht
+- System: CachyOS
+- Setup: `qwen.camera_angle`, `<sks> right side view eye-level shot medium shot`, 1 Referenz, Seed 424242 (Variante C)
+- Ergebnis: brauchbar – Profil sauber, Tattoos erhalten, aber erfundener Zopf am Hinterkopf
+- Stärken / Schwächen: QC-Fall „erfundene Details bei neuen Ansichten“
+- Laufzeit / VRAM: 50 s
+- Empfehlung: einsetzen mit QC-Prüfung
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen – offizielle Zutaten (MultiReferenceLatentMethod, CFGNorm, Shift 3.1) gegen Basis
+- System: CachyOS
+- Setup: A Basis (Shift 3,0) gegen B (`FluxKontextMultiReferenceLatentMethod` index_timestep_zero, `CFGNorm`, Shift 3,1), `qwen.multiref.2`, Seed 424242
+- Ergebnis: gut – optisch gleichwertig, B schneller
+- Stärken / Schwächen: kein Qualitätsunterschied, aber weniger Zeit
+- Laufzeit / VRAM: A 74 s, B 48 s
+- Empfehlung: B als Standard (`workflows/qwen/multiref_*`)
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – Qwen-Image-Edit-2511 (GGUF Q5_K_M + Lightning-4-Step) – 2 Referenzen (Person + Objekt)
+- System: CachyOS
+- Setup: `qwen-image-edit-2511-Q5_K_M.gguf` + Lightning-LoRA 1,0 + `qwen_2.5_vl_7b_fp8_scaled` + `qwen_image_vae`, ComfyUI-GGUF, `TextEncodeQwenImageEditPlus`, 4 Schritte, CFG 1, Seed 42
+- Ergebnis: gut – Kopf-Tattoo, Bart, Brille, Arm-Tattoos erhalten, Bass aus Referenz 2 (5 Saiten)
+- Stärken / Schwächen: Ausgabegröße folgt Referenz 1, wenn das Latent aus dem Bild kommt (für 16:9/9:16 leeres Latent nötig)
+- Laufzeit / VRAM: 68 s
+- Empfehlung: einsetzen für Referenz- und Objekttreue
+- Belege: `reports/system_audit.md`
+
+### 2026-11-29 – FLUX.2 Klein 4B (fp8, destilliert) – 1 Referenz, Charakter in neuer Szene
+- System: CachyOS
+- Setup: `flux-2-klein-4b-fp8` + `qwen_3_4b` (Typ flux2) + `flux2-vae`, ReferenceLatent, 4 Schritte, CFG 1, euler, 768x1344, Seed 42
+- Ergebnis: gut – Glatze, Bart, Zopf, Tattoos, Stulpen, Brille übernommen, Kopf-Tattoo schwach
+- Stärken / Schwächen: schnell
+- Laufzeit / VRAM: 22 s
+- Empfehlung: einsetzen für schnelle Entwürfe
+- Belege: `reports/system_audit.md`
+
+## Recherche ohne Test (nicht geladen, nicht gemessen)
+
+Siehe `docs/IDEEN_SAMMLUNG.md`: Puppen-/Stil-LoRAs (MuppetShow Style Klein 4B, British Claymation Klein 9B, Qwen Edit Figure Maker),
+weitere Bildmodelle (MOSS Image, Z-Image Turbo, Qwen-Image 2.x, Flux.3 nur als API-Node). Ein eigenes LoRA-Training wurde vom Benutzer verworfen.

@@ -57,3 +57,16 @@ MiniMax H3 Ref2Video (Drittanbieter-Doku, widersprüchlich, offizielle MiniMax-D
 ## Nachzutragen in PROJECT_STATUS.md / CHANGELOG.md
 - Modelltests seit Phase 2 (Kamera-LoRA, Lichtreferenz, Outfit-Tausch, Szenenaufbau, Krea 2 Turbo, OmniGen2, Flux.1 Kontext)
   und der Abschnitt „Aktueller Stand“/„Nächste Schritte“ (veraltet). Erst eintragen, wenn der parallele Chat fertig ist (Merge-Konflikte vermeiden).
+
+
+## Recherche zu Modellen und LoRAs (2026-11-29, Sitzung Modelltests; nichts davon geladen oder getestet)
+Quelle: Civitai-/Hugging-Face-Listen (nur lesend), ComfyUI-Doku. Ergebnisse gemessener Tests stehen in `docs/knowledge/modelltests.md`.
+- **Puppen-/Stil-LoRAs:** keine passende Holz-Marionetten-LoRA für Qwen-Edit oder Klein gefunden. Verwandte Kandidaten:
+  MuppetShow Style (Klein 4B, 88 MB, Trigger „muppetshow style“, Filzpuppen-Look), British Claymation (Klein 9B, 40 MB, Trigger „Claymation“, Knet-Look),
+  Qwen Edit Figure Maker (Qwen-Edit 2509, 563 MB, macht 3D-PVC-Figuren, Kompatibilität mit 2511 ungeprüft), Qwen-Edit figurine (Qwen-Edit, wenig genutzt).
+  Marionette Modernism (Z-Image Turbo) passt nicht zu unseren Modellen. Einschätzung: würden den Look eher verschieben als stabilisieren.
+- **LoRA-Training:** vom Benutzer verworfen (2026-11-29). Fokus auf sehr gute Referenz- und Startbilder. Hintergrund der Machbarkeitsrecherche:
+  Klein 4B offiziell ab 12 GB VRAM/32 GB RAM, Qwen-Edit 2509 mit 3-Bit-Quantisierung und RAM-Auslagerung auf 8–9 GB VRAM möglich, aber 60 GB+ RAM und langsam.
+- **Weitere Bildmodelle ohne Test:** MOSS Image (ComfyUI hat Edit-Nodes), Z-Image Turbo, Qwen-Image 2.x (laut Berichten ein Modell für Erzeugen und Bearbeiten in 2K),
+  Flux.3 (in unserer ComfyUI nur als API-/Cloud-Node). Zu Flux.3, Qwen-Image 2.1 und MOSS Image fand die Suche keine brauchbaren Vergleiche.
+- **Ähnliche Pipelines (Doku-Funde):** RunComfy „Create Coherent Scenes“ (Qwen-Edit-Szenenfolge + Wan 2.2), ComfyUI-vidflows; Gesichtsvergleich per InsightFace/ArcFace (umgesetzt, siehe `docs/QC_FACE.md`).
