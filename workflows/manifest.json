@@ -581,7 +581,7 @@
     "VAEDecode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-11-29",
    "inputs": [
     "PROMPT",
     "SEED",
@@ -686,7 +686,7 @@
     "VAEEncode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-11-29",
    "inputs": [
     "PROMPT",
     "SEED",
@@ -740,7 +740,7 @@
     "VAEEncode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-11-29",
    "inputs": [
     "PROMPT",
     "SEED",

@@ -68,3 +68,15 @@ Problem (Benutzer): Bilder haben einen "Fotofilter" und wirken stark nach AI. Me
 Erkenntnisse: (1) Der Hauptfaktor ist der Prompt: Woerter wie cinematic/dramatic/golden hour/glowing erzeugen den Filter-Look -> Studio warnt jetzt (`filter_words`) und bietet `--realism`. (2) Klein 9B ist von Haus aus deutlich fotografischer als Qwen; Qwen bleibt Spezialist fuer exakte Objekt-/Referenztreue. (3) Die LoRAs bringen nur feine Verbesserungen; Standard: RealSkin + HighDetail je 0,7. (4) Empfohlene Pipeline: Qwen fuer Referenzgenauigkeit (neutraler Prompt), 9B fuer fotografische Szenen.
 Geladen (freigegeben): `flux-2-klein-9b-Q8_0.gguf` (9,5 GiB, Unsloth), `qwen_3_8b_fp8mixed.safetensors` (8,1 GiB, Comfy-Org), 6 Civitai-LoRAs (RealSkin, HighDetail, REAL_HDR, Lillify, InstaPic V3, UltraReal V5 Pro) in der neuen ComfyUI. **Lizenz:** Klein 9B nur nicht-kommerziell; Civitai-LoRAs nur privat; nicht im Repo.
 Workflows: `workflows/flux2/9b_*.json` (Manifest `flux2_9b.*`). Offen: `flux2_9b.multiref.2/3` und `9b_text_to_image` nicht real gelaufen; LoRA-Auswahl pro Aufruf noch nicht konfigurierbar.
+
+### Weitere Realismus-Tests mit Klein 9B (2026-11-29, alle 9B-Workflows jetzt real gelaufen)
+| Lauf | Ergebnis | Zeit |
+|---|---|---|
+| K: Kade + Bass (2 Refs), Dach, Realismus | **Fehler:** Bass doppelt (zwei Hälse zu einem Instrument verschmolzen); Person/Ort gut | 49 s |
+| L: Kade + Bass + Dach-Ort (3 Refs) | Ort sehr treu (Mauer, Skyline, Rohr), Bass ok; **fügt Drummer und Akustikgitarre aus der Ortsreferenz hinzu**, obwohl "nur eine Person" verlangt | 54 s |
+| M: leerer Proberaum per 9B-Text (1536x864) | gut | 29 s |
+| N: Jessy allein, 9:16 | **sehr gut:** Gesicht, blonde Wellen, Hals-/Brust-Tattoo, Arm-Tattoos, Ringe, Doc Martens, natürliches Foto | 34 s |
+| O: Kade + Jessy zusammen, 16:9 | **sehr gut:** beide klar erkennbar, glaubwürdiger Parkplatz | 44 s |
+| P: Realismus-Pass: Qwen-Bild (Filter-Look) -> 9B mit "same pose and composition, flat overcast daylight, natural neutral colours" | **sehr gut:** Komposition, Pose, Bass identisch, Filter weg, natürliche Farben | 33 s |
+
+Erkenntnisse: (1) **Pipeline bestätigt:** Qwen (exakte Referenzen, neutraler Prompt) -> 9B-Realismus-Pass über die Referenz des Qwen-Bildes. (2) Mehrere Charaktere in einer Szene klappt mit 9B gut (2 Charakter-Referenzen). (3) 9B mit Objektreferenz kann Instrumente verdoppeln -> Objekte besser mit Qwen (`segment_swap`) einsetzen. (4) Ortsreferenzen mit Menschen übertragen auch Personen/Gegenstände -> Orts-Referenz ohne Personen verwenden (leeres Set, z. B. Video-07 LOC-A/B). Das sind QC-Prüfpunkte für Phase 4 (Personenzahl, doppelte Objekte).

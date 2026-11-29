@@ -90,3 +90,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Civitai-Downloads sind langsam und nur ueber die angemeldete Browsersitzung moeglich; die LoRAs bringen nur feine Verbesserungen und entfernen einen vorhandenen Farbstich nicht.
 - Entscheidungen: Qwen fuer exakte Referenzen, Klein 9B fuer fotografische Szenen (nur privat, nicht kommerziell).
 - Bildvorschlaege: Gleiche Szene als "AI-Filter" und als "Handyfoto" nebeneinander.
+
+## 2026-11-29 – Weitere Realismus-Tests: Paar-Szene und Nachbearbeitung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, FLUX.2 Klein 9B, Qwen-Image-Edit-2511
+- Ergebnis: Zwei Bandmitglieder lassen sich in einem glaubwuerdigen Foto kombinieren; ein Qwen-Bild mit AI-Filter wird durch einen zweiten Durchlauf mit dem 9B-Modell natuerlich (Pose und Komposition bleiben).
+- Schwierigkeiten: Ein Instrument wurde einmal verdoppelt; Orts-Referenzen mit Menschen uebertragen auch die Menschen.
+- Entscheidungen: Zweistufige Pipeline (Qwen fuer Referenzen, 9B fuer den Foto-Look); Orte nur ohne Personen als Referenz.
+- Bildvorschlaege: Kade und Jessy auf dem Parkplatz; Vorher/Nachher des Realismus-Passes.
