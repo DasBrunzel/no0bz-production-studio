@@ -30,3 +30,9 @@ Nicht geladen: Civitai-Workflows (Swap Anything, Segment Inpaint, Multi-view Cha
 | C | B + Winkel-LoRA, Prompt `<sks> right side view eye-level shot medium shot`, 1 Referenz | Profil sauber, Tattoos erhalten; **erfundener Zopf am Hinterkopf** (nicht in der Referenz) -> QC-Fall | 50 s |
 
 Entscheidung: B wird Standard fuer Qwen (`workflows/qwen/multi_reference_official.json`). FLUX Klein 4B (destilliert) bleibt schnelle Entwurfs-Engine; Klein 9B nur mit Nicht-kommerzieller Lizenz, vorerst nicht verwendet.
+
+## Civitai-Workflows getestet (2026-11-29)
+Heruntergeladen (Freigabe): `sam3.1_multiplex_fp16.safetensors` (1,67 GB, Hugging Face `Comfy-Org/sam3.1`, SAM-Lizenz) in `models/checkpoints` der neuen Installation. Civitai-Zips ueber die angemeldete Browsersitzung des Benutzers; Ablage der JSONs ausserhalb des Repos (`~/no0bz-reference-studio-comfyui/vorlagen_civitai/`, Lizenz unklar).
+Die Originale (Segment Inpaint, Swap Anything, Multi-view) brauchen 14+ Custom-Node-Pakete bzw. ein NSFW-Checkpoint und wurden **nicht** unveraendert ausgefuehrt. Stattdessen nachgebaut mit nativen Nodes: `workflows/qwen/segment_swap.json`
+(SAM3-Textsegmentierung -> Maske vergroessern/weichzeichnen -> Qwen-Edit mit Referenz -> nur der Maskenbereich wird ins Original zurueckkompositiert).
+Test: FLUX-Buehnenbild, Segment "bass guitar", Referenz `BASS_kade`: Maske sehr genau (ein kleiner Fehlpunkt), Bass durch Referenzbass ersetzt, Rest pixelgleich zum Original, 62 s. Der Aufbau bildet den "Referenzschutz" ab (alles ausserhalb der Maske bleibt unveraendert) und eignet sich fuer die semi-automatische Korrektur in Phase 4.

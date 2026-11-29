@@ -31,6 +31,7 @@ def main():
     ap.add_argument("workflow"); ap.add_argument("outdir")
     ap.add_argument("--ref", action="append", default=[])
     ap.add_argument("--prompt", default="")
+    ap.add_argument("--var", action="append", default=[], help="Platzhalter KEY=WERT, ersetzt {{KEY}}")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--width", type=int, default=1024); ap.add_argument("--height", type=int, default=1024)
     ap.add_argument("--server", default=os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188"))
@@ -40,6 +41,9 @@ def main():
     text = Path(a.workflow).read_text(encoding="utf-8")
     subs = {"{{PROMPT}}": json.dumps(a.prompt)[1:-1], "{{SEED}}": str(a.seed),
             "{{WIDTH}}": str(a.width), "{{HEIGHT}}": str(a.height)}
+    for kv in a.var:
+        k, _, v = kv.partition("=")
+        subs["{{%s}}" % k] = json.dumps(v)[1:-1]
     for i, ref in enumerate(a.ref, 1):
         subs[f"{{{{REF{i}}}}}"] = upload(a.server, ref)
     for k, v in subs.items():

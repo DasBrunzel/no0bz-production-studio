@@ -50,3 +50,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Civitai-Downloads verlangen Anmeldung; das Modell erfand bei der Seitenansicht einen Zopf, den die Referenz nicht hat.
 - Entscheidungen: Qwen als Qualitaets-Engine, FLUX Klein 4B (Apache-2.0) fuer Entwuerfe; Klein 9B vorerst nicht.
 - Bildvorschlaege: Referenz neben der Profilansicht.
+
+## 2026-11-29 – Gezielter Objekttausch per Textmaske
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, SAM 3.1 (Segmentierung), Qwen-Image-Edit-2511 (GGUF)
+- Ergebnis: Ein Workflow findet ein Objekt per Textbeschreibung ("bass guitar"), ersetzt es anhand eines Referenzbilds und setzt nur diesen Bereich ins Originalbild zurueck – der Rest bleibt unveraendert (62 s auf 8 GB VRAM).
+- Schwierigkeiten: Die Community-Workflows brauchen sehr viele Zusatzpakete; deshalb mit eingebauten ComfyUI-Nodes nachgebaut. Ein kleiner Fehlpunkt in der Maske.
+- Entscheidungen: Modell-Downloads aus offener Quelle; Community-Workflows nur als Vorlage, nicht im Repo.
+- Bildvorschlaege: Vorher/Nachher mit der Maske.
