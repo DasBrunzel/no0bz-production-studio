@@ -10,6 +10,9 @@ Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege
 - Kade: nur freigegebene Kade-Bilder, **ohne Ref1/Ref2** (Entscheidung des Benutzers).
 - Charakterboegen (mehrere Ansichten auf einem Bild) koennen **direkt als eine Referenz** dienen; Prompt: "Zeichne ein einzelnes Bild, nicht den Charakterbogen". Rueckansichten gelingen dank der Bogen-Ansichten. Gruener Hintergrund nicht noetig zu entfernen, wenn der ganze Bogen genutzt wird; bei Ausschnitten Gruen vorher durch Grau ersetzen.
 
+- **Gruppen ab 3 Figuren:** Qwen vermischt Merkmale und dupliziert Figuren; 9B (bis 4 Refs) trennt besser, Fehler bei Instrumenten bleiben moeglich. Alternativ Figuren einzeln erzeugen und per Inpainting zusammensetzen.
+- Marionetten-Effekte (Faeden, Spielleiste) lassen sich im Prompt ausdruecklich verlangen und gelingen mit Qwen.
+
 ## Natuerlicher Foto-Look (Realismus)
 - Filter-Woerter vermeiden: cinematic, dramatic, golden hour, glowing, vibrant, moody, HDR, 8k, bokeh (das Studio warnt, `roles.FILTER_WORDS`).
 - `--realism` haengt an: "Unedited candid smartphone snapshot, natural flat lighting, no filter, no HDR, no color grading, visible skin pores and imperfections, ordinary uncinematic framing."

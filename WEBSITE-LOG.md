@@ -122,3 +122,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ohne klare Zuordnung vertauschte das Modell Mikrofon und Bass; das 9B-Modell mischte echte Menschen als Publikum in die Puppenwelt.
 - Entscheidungen: Fuer stilisierte Figuren Qwen ohne Realismus-Modus; Prompt-Erkenntnisse im Leitfaden gesammelt.
 - Bildvorschlaege: Puppen-Duo auf der Clubbuehne, Charakterbogen daneben.
+
+## 2026-11-29 – Weitere Puppen-Tests: Band, Nahaufnahme, Fadenpuppe
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Qwen-Image-Edit-2511, FLUX.2 Klein 9B
+- Ergebnis: Einzelfiguren, Nahaufnahmen und Strandszenen gelingen sehr gut, auch die Marionettenfaeden mit Spielleiste; ein Vierer-Bandbild klappt mit dem 9B-Modell besser als mit Qwen, das bei drei Figuren Merkmale vermischt.
+- Schwierigkeiten: Gruppen mit mehreren Referenzen vermischen Figuren; Bildausschnitte aus Charakterboegen duerfen kein Nachbarbild enthalten.
+- Entscheidungen: Bei Gruppen 9B nutzen oder Figuren einzeln erzeugen; Puppenbilder in eigenem sortiertem Ordner.
+- Bildvorschlaege: Vierer-Band auf der Buehne, Moxxaro an den Faeden.

@@ -104,3 +104,15 @@ Material: 8 Charakterboegen (Holzpuppen/Marionetten, Reggae-Band-Projekt, Greens
 | Duo (2 Ausschnitte), Prompt ohne klare Zuordnung | Qwen: Mikro/Bass vertauscht; 9B: beide spielen Bass; Marionettenfaeden sichtbar (9B) |
 | Duo (2 ganze Boegen), explizite Zuordnung ("hat KEIN Mikrofon") | **Qwen perfekt** (52 s); 9B korrekt, aber filmischer, mischt echte Menschen als Publikum ein (50 s) |
 Fazit: Fuer stilisierte Figuren Qwen verwenden, ohne Realismus-Modus; Leitfaden: `docs/PROMPT_LEITFADEN.md`. Gesichtsmetrik (ArcFace) ist fuer Puppen nicht kalibriert/anwendbar.
+
+### Weitere Puppen-Tests (2026-11-29, sortiert unter `studio_data/puppets/`)
+| Test | Ergebnis |
+|---|---|
+| Trio Gitarrist/Trompeter/Schlagzeugerin, Qwen 3 Refs (ganze Boegen) | Stil gut, aber **Figuren vermischt/dupliziert** (4 statt 3 Puppen, Afro-Kopf im Schlagzeug-Outfit, Trompeter doppelt) |
+| Quartett Gitarrist/Bassist/Trompeter/Schlagzeugerin, 9B 4 Refs | Vier unterscheidbare Figuren; kleine Fehler (Schlagzeugerin haelt Trompete + Stock, Bassist mit Brille) |
+| Rasta-Puppe singend, Nahaufnahme 9:16, Qwen, Bogen mit Mimik | sehr gut |
+| Moxxaro an Marionettenfaeden mit Spielleiste, Qwen | sehr gut, Faeden/Leiste sichtbar wie verlangt |
+| Moxxaro + Rasta am Strand, 9:16, Qwen 2 Refs | sehr gut |
+| Kamerawinkel-LoRA auf Bassist-Ausschnitt ("back-left quarter view") | Rueckansicht korrekt; Artefakt: Streifen des Nachbarbildes am Rand des Ausschnitts |
+| Refinement (`flux2.refine`) auf Puppen-Duo | schaerfer, Puppenstil bleibt erhalten |
+Erkenntnisse: ab 3 Figuren in einem Bild mischt Qwen Merkmale -> 9B mit bis zu 4 Refs bevorzugen oder Figuren einzeln erzeugen und spaeter zusammensetzen (Inpainting); Ausschnitte aus Boegen sauber schneiden (kein Nachbarbild).
