@@ -14,9 +14,13 @@ Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege
 - Marionetten-Effekte (Faeden, Spielleiste) lassen sich im Prompt ausdruecklich verlangen und gelingen mit Qwen.
 
 - **Szene schrittweise aufbauen:** `qwen.edit.keep_size.2` (Szene als Bild 1, Charakterbogen als Bild 2) fuegt eine Figur ein und laesst den Rest stehen; Position genau beschreiben, sonst wird die Figur verdeckt.
-- **Kontinuitaet ueber mehrere Einstellungen:** die erste Szene als weitere Referenz mitgeben haelt Buehne und Ausstattung konstant. **Einstellungsgroesse (Totale/Nahaufnahme) befolgt Qwen kaum**; Kamera-LoRA mit Distanz-Angabe oder Zuschnitt + Refinement nutzen.
+- **Kontinuitaet ueber mehrere Einstellungen:** die erste Szene als weitere Referenz mitgeben haelt Buehne und Ausstattung konstant. **Einstellungsgroesse (Totale/Nahaufnahme) befolgt Qwen im Prompt kaum**; die Kamera-LoRA (`qwen.camera_angle`, z. B. `<sks> front view eye-level shot close-up` bzw. `wide shot`) steuert sie zuverlaessig.
 - **Mund offen / Ausdruck aendern:** "Keep everything identical ... only change his expression" funktioniert gut (Lipsync-Referenzen).
 - Qwen uebernimmt das Framing der Referenz (Portrait-Referenz -> Halbkoerper), "full body" wird ignoriert; fuer Ganzkoerper eine Ganzkoerper-Referenz zuerst geben oder 9B nutzen.
+
+- **Lichtreferenz** (Rolle `lighting`): ein Bild mit der gewuenschten Lichtstimmung als Referenz funktioniert gut (Qwen).
+- Der Ausschnitt folgt der **ersten Referenz**: Ganzkoerper-Bild zuerst geben, wenn ein Ganzkoerperbild gewuenscht ist.
+- Outfit-Tausch (`qwen.segment_swap`): Maske erzeugt einen weichen Hof; Maske kleiner halten.
 
 ## Natuerlicher Foto-Look (Realismus)
 - Filter-Woerter vermeiden: cinematic, dramatic, golden hour, glowing, vibrant, moody, HDR, 8k, bokeh (das Studio warnt, `roles.FILTER_WORDS`).

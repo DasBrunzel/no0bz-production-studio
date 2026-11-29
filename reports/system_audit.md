@@ -126,3 +126,12 @@ Erkenntnisse: ab 3 Figuren in einem Bild mischt Qwen Merkmale -> 9B mit bis zu 4
 | Mund offen (Kade, Qwen, aus freigegebenem Portrait) | sehr gut: lautes Growl, Zaehne sichtbar, Rest identisch -> brauchbar als Lipsync-/Mund-Referenz (44 s) |
 | Engine-Vergleich Kade (3 Seeds je Engine, gleicher Prompt, Metrik gegen freigegebene Bilder) | Qwen 0,89 / 9B 0,70 / FLUX 4B 0,66. **Nicht direkt vergleichbar:** Qwen lieferte keinen Ganzkoerper, sondern Halbkoerper mit grossem Gesicht (260 px gegen 130-160 px); kleine Gesichter senken den Wert. 9B >= 4B bei gleicher Gesichtsgroesse. |
 Erkenntnisse: Qwen folgt Framing-Angaben ("full body", "close-up") schlecht und uebernimmt den Bildausschnitt der Referenz; fuer Einstellungsgroessen Kamera-LoRA (Distanz-Parameter) oder Zuschneiden + Refinement nutzen. Metrik immer bei gleicher Gesichtsgroesse vergleichen.
+
+### Kamera-LoRA, Ganzkoerper, Puppe, Outfit-Tausch, Lichtreferenz (2026-11-29)
+| Test | Ergebnis |
+|---|---|
+| Kamera-LoRA auf Puppen-Szene: "close-up" / "wide shot" | **funktioniert:** Close-up zoomt deutlich, Wide zeigt die ganze Buehne samt Zuschauerreihen (Szene bleibt konstant) -> loest die Einstellungsgroessen-Frage |
+| Qwen "full body" mit Ganzkoerper-Referenz zuerst (3 Seeds) | Ganzkoerper wird nun geliefert (Reihenfolge der Referenzen steuert den Ausschnitt) |
+| Kade als Holzpuppe im Stil der Reggae-Puppen (Qwen, Portrait + Puppenbogen) | Merkmale bleiben (Kopf-Tattoo, Zopfbart, Sonnenbrille, Arm-Tattoos, Shirt), wirkt aber eher wie glaenzende Vinyl-Figur als Holz-Marionette |
+| Outfit-Tausch per `qwen.segment_swap` (BURNCIRCUIT-Shirt aus Kostuem-Bild) | Shirt uebernommen; **weicher Unschaerfe-Hof** um die Maske (Bartbereich/Schultern) sichtbar -> Maske kleiner/Feder anpassen |
+| Lichtreferenz (Rolle `lighting`, orangefarbener Dunst + Leuchtroehren) auf Kade | sehr gut: Lichtstimmung uebernommen, Kade scharf und erkennbar |
