@@ -10,3 +10,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: GitHub CLI (`gh`) war nicht installiert; Git-Identität war nicht konfiguriert.
 - Entscheidungen: Ein eigener Git-Klon pro Betriebssystem, GitHub als zentrale Quelle, NAS nur als Dokumentenquelle.
 - Bildvorschläge: Screenshot der Projektstruktur im Dateimanager.
+
+## 2026-11-29 – Windows-Einrichtung und Systemerfassung
+- System: Windows 11
+- Werkzeuge: Claude Code, Git, PowerShell, GitHub CLI
+- Ergebnis: Klon unter Windows aufgesetzt, Setup- und Diagnoseskript getestet und gehärtet, Hardware (Ryzen 7 5700X, 64 GB RAM, RTX 3060 Ti 8 GB) und Python-Umgebungen erfasst.
+- Schwierigkeiten: Keine funktionsfähige ComfyUI-Installation unter Windows (nur leeres Gerüst); Laufwerk C: fast voll.
+- Entscheidungen: Nichts installiert, keine bestehende Umgebung verändert; ComfyUI-Weg wartet auf Benutzerentscheidung.
+- Bildvorschläge: Screenshot der Diagnose-Ausgabe in PowerShell.

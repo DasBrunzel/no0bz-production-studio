@@ -8,3 +8,10 @@
 - Skripte `scripts/linux/*.sh` und `scripts/windows/*.ps1` (Diagnose/Setup funktional, Rest Platzhalter).
 - Privates GitHub-Repo `DasBrunzel/no0bz-reference-studio` angelegt, `main` gepusht.
 - `config/local.example.toml`, `docs/WINDOWS_FIRST_START.md`.
+
+### Changed / Fixed (2026-11-29, Windows 11)
+- `scripts/windows/setup.ps1`: prüft `py`-Launcher und unvollständige venv, Exit-Codes, optionaler Parameter `-PythonVersion`; löscht nichts.
+- `scripts/windows/diagnose.ps1`: zeigt installierte Python-Versionen, Node.js, prüft `install_dir` aus `config\local.toml`, Exit-Code 1 bei Problemen.
+
+### Added (2026-11-29, Windows 11)
+- `docs/SYSTEM_WINDOWS11.md`: Hardware, Python/Conda, ComfyUI-Bestandsaufnahme (nur lesend).
