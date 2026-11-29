@@ -36,7 +36,7 @@
     "VAEDecode",
     "VAELoader"
    ],
-   "tested": "2026-11-29-indirekt",
+   "tested": "2026-11-29",
    "inputs": [
     "PROMPT",
     "SEED",
@@ -233,7 +233,7 @@
     "VAEEncode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-11-29",
    "inputs": [
     "PROMPT",
     "SEED",
@@ -283,7 +283,7 @@
     "VAEEncode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-11-29",
    "inputs": [
     "PROMPT",
     "SEED",
@@ -489,6 +489,57 @@
     "REF1",
     "REF2",
     "SEGMENT"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+  },
+  {
+   "id": "flux2.refine",
+   "engine": "flux2",
+   "mode": "refine",
+   "version": "1.0.0",
+   "file": "flux2/refine_upscale_detail.json",
+   "description": "Refinement: 2x Upscale (RealESRGAN) auf ca. MEGAPIXELS, dann Detail-Durchlauf mit FLUX Klein 4B (niedriges Denoise, Bild als eigene Referenz zur Identitaetssicherung). REF1 = zu verfeinerndes Bild.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "reference1",
+   "vars": [],
+   "defaults": {
+    "DENOISE": 0.3,
+    "MEGAPIXELS": 2.0
+   },
+   "models": [
+    "RealESRGAN_x2plus.pth",
+    "flux-2-klein-4b-fp8.safetensors",
+    "flux2-vae.safetensors",
+    "qwen_3_4b.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "ImageScaleToTotalPixels",
+    "ImageUpscaleWithModel",
+    "KSampler",
+    "LoadImage",
+    "ReferenceLatent",
+    "SaveImage",
+    "UNETLoader",
+    "UpscaleModelLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": "2026-11-29",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "DENOISE",
+    "MEGAPIXELS",
+    "REF1"
    ],
    "outputs": [
     "images"

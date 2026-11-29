@@ -51,7 +51,8 @@ class Engine:
                 else self.registry.select(req.engine, req.mode, len(req.refs)))
         if len(req.refs) != spec.n_refs:
             raise WorkflowError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), erhalten: {len(req.refs)}.")
-        missing_vars = [v for v in spec.vars if v not in (req.vars or {})]
+        merged_vars = {**spec.defaults, **(req.vars or {})}
+        missing_vars = [v for v in spec.vars if v not in merged_vars]
         if missing_vars:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
         self.preflight(spec)
@@ -62,7 +63,7 @@ class Engine:
         out = []
         for i in range(req.count):
             seed = base_seed + i
-            values = {"PROMPT": prompt, "SEED": seed, **(req.vars or {})}
+            values = {"PROMPT": prompt, "SEED": seed, **merged_vars}
             for n, up in enumerate(uploaded, 1):
                 values[f"REF{n}"] = up
             if spec.size_from == "format":
@@ -73,7 +74,7 @@ class Engine:
             meta = {
                 "workflow": {"id": spec.id, "version": spec.version, "file": spec.data["file"]},
                 "engine": spec.engine, "format": req.fmt, "quality": req.quality, "seed": seed,
-                "prompt": prompt, "scene": req.scene, "vars": req.vars or {},
+                "prompt": prompt, "scene": req.scene, "vars": merged_vars,
                 "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
                                for r in req.refs],
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer

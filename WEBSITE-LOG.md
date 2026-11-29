@@ -74,3 +74,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Orte aus Referenzen werden nicht immer exakt uebernommen; FLUX war beim Instrument ungenauer als Qwen. Der Refinement-Schritt fehlt noch.
 - Entscheidungen: Keine automatischen Schleifen (max. vier Bilder pro Aufruf), Freigabe bleibt beim Benutzer.
 - Bildvorschlaege: Kade auf der Buehne in 9:16 neben dem Referenzbild.
+
+## 2026-11-29 – Phase 2 abgeschlossen: Nachschaerfen und Orts-Tests
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, FLUX.2 Klein 4B, RealESRGAN, Qwen-Image-Edit-2511
+- Ergebnis: Ein neuer Verfeinerungs-Schritt vergroessert ein Bild auf ca. 2 Megapixel und ergaenzt sichtbar Details (Bart, Haut), ohne dass sich die Figur veraendert (ca. 43 s). Alle elf Workflows sind real getestet.
+- Schwierigkeiten: Qwen uebernimmt Orte nur gut, wenn die Ortsmerkmale im Text ausdruecklich genannt werden; FLUX uebernimmt Orte treu, macht die Person aber kleiner.
+- Entscheidungen: Ortsmerkmale kuenftig immer im Prompt nennen; Qwen fuer Personen, FLUX fuer Orte/Entwuerfe.
+- Bildvorschlaege: Gesichtsausschnitt vorher/nachher (Original, Denoise 0,25, 0,45).

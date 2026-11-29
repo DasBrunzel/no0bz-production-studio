@@ -7,7 +7,8 @@ from pathlib import Path
 from .errors import WorkflowError
 
 _PLACEHOLDER = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
-_NUMERIC = {"SEED", "WIDTH", "HEIGHT"}
+_INT = {"SEED", "WIDTH", "HEIGHT"}
+_FLOAT = {"DENOISE", "MEGAPIXELS"}
 
 
 @dataclass
@@ -23,6 +24,7 @@ class WorkflowSpec:
     nodes = property(lambda s: s.data["nodes"])
     models = property(lambda s: s.data["models"])
     vars = property(lambda s: s.data.get("vars", []))
+    defaults = property(lambda s: s.data.get("defaults", {}))
     n_refs = property(lambda s: s.data["refs"]["max"])
 
     def render(self, values: dict) -> dict:
@@ -36,7 +38,11 @@ class WorkflowSpec:
         def sub(m):
             k = m.group(1)
             v = values[k]
-            return str(int(v)) if k in _NUMERIC else json.dumps(str(v))[1:-1]
+            if k in _INT:
+                return str(int(v))
+            if k in _FLOAT:
+                return repr(float(v))
+            return json.dumps(str(v))[1:-1]
         return json.loads(_PLACEHOLDER.sub(sub, text))
 
 

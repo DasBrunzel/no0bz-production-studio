@@ -16,7 +16,7 @@ Neues Python-Paket `src/no0bz_studio/` (nur Standardbibliothek, Python >= 3.11, 
 Workflows (`workflows/`): `qwen/multiref_1..3`, `flux2/multiref_1..3`, `flux2/text_to_image`, `qwen/edit_2refs_keep_size`, `qwen/camera_angle_lora`, `qwen/segment_swap`. Begruendung der Architektur: `docs/architecture.md`.
 
 ## Tests
-- **Unit** (`python3 -m unittest discover -s tests/unit`): 19 Tests, alle bestanden (Formate, Rollen/Prompt, jeder Workflow rendert und stimmt mit Manifest ueberein, Ergebnis ueberschreibt nie, Fehlermeldungen, Engine-Ende-zu-Ende mit simuliertem ComfyUI, Limit `count`, Pflicht-Variablen, fehlende Nodes).
+- **Unit** (`python3 -m unittest discover -s tests/unit`): 21 Tests, alle bestanden (Formate, Rollen/Prompt, jeder Workflow rendert und stimmt mit Manifest ueberein, Ergebnis ueberschreibt nie, Fehlermeldungen, Engine-Ende-zu-Ende mit simuliertem ComfyUI, Limit `count`, Pflicht-Variablen, fehlende Nodes).
 - **Integration** (echtes ComfyUI, RTX 3060 Ti 8 GB, Material des Band-Projekts, nur lesend):
 
 | Lauf | Workflow | Ergebnis |
@@ -30,8 +30,9 @@ Workflows (`workflows/`): `qwen/multiref_1..3`, `flux2/multiref_1..3`, `flux2/te
 
 ## Was funktioniert / Grenzen (ehrlich)
 - Funktioniert: ComfyUI-Anbindung, Referenzuebergabe mit Rollen, Generierung mit 0-3 Referenzen in 16:9 und 9:16, lokales Inpainting per Segment-Swap, nachvollziehbare Ergebnisverwaltung.
-- **Nicht umgesetzt: Refinement** (Detail-/Upscale-Durchlauf) – nur als Ziel in der Architektur; Phase 2 ist damit **nicht vollstaendig abgeschlossen**, sondern bis auf diesen Punkt erfuellt.
-- `flux2.multiref.2/3` und `qwen.multiref.1` sind frisch erzeugt; `flux2.multiref.3` ist nicht gelaufen (Manifest: `tested: false`).
+- **Refinement umgesetzt** (`flux2.refine`, `workflows/flux2/refine_upscale_detail.json`): 2x Upscale (RealESRGAN_x2plus) auf ca. 2 MP, dann Detail-Durchlauf mit FLUX Klein 4B (Standard-Denoise 0,30, Bild dient als eigene Referenz). Test: 720x1280 -> 1088x1936 in ca. 43 s; deutlich mehr Detail in Bart/Haut, Glatze, Kopf-Tattoo und Brille identisch; Denoise 0,25 und 0,45 kaum unterscheidbar. Phase 2 ist damit vollstaendig erfuellt.
+- Alle 11 Workflows des Manifests sind real gelaufen (`tested`).
+- Zusatztests: FLUX mit 3 Referenzen (Kade, Bass, Dach, 16:9): Ort sehr treu (uebernimmt auch Nebendinge wie Verstaerker/Drums), Bass matt wie Referenz, Kade aber klein/weniger detailreich. Qwen mit Ort **zuerst** und im Prompt ausdruecklich genannten Ortsmerkmalen (Backsteinmauer, Skyline): Ort jetzt korrekt, Kade nah dran, Shirt wurde zu Weste-Mischform. Empfehlung fuer Prompt Builder: Ortsmerkmale immer im Text nennen.
 - Ort-Referenzen werden von Qwen nicht immer exakt uebernommen; Text auf Kleidung ist unzuverlaessig (siehe `reports/system_audit.md`). Das gehoert in Phase 4 (QC).
 - Studio-/Produktionsprojekt-Doppelspeicherung ist Phase 5; `data_dir` ist bisher ein Ordner.
 - Seed-Verhalten: Mehrere Bilder pro Aufruf nutzen Seed, Seed+1, ...
@@ -41,4 +42,4 @@ Workflows (`workflows/`): `qwen/multiref_1..3`, `flux2/multiref_1..3`, `flux2/te
 - Keine neuen Downloads fuer Phase 2.
 
 ## Naechster Schritt
-Refinement-Workflow ergaenzen (z. B. Upscale per vorhandenem Modell) und Phase 3 (Studio-Oberflaeche) beginnen. Vorher Freigabe/Priorisierung durch den Benutzer.
+Phase 3 (Studio-Oberflaeche) beginnen. Offene Ideen fuer Phase 4: Gesichtsvergleich (InsightFace), Text-/Kleidungspruefung, Auto-Hinweis wenn Ortsmerkmale fehlen.

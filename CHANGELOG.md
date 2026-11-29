@@ -7,6 +7,7 @@
 
 ### Added (2026-11-29, CachyOS, Phase 2)
 - Paket `src/no0bz_studio/` (ComfyUI-Client, Workflow-Manifest, Referenzrollen, Formate 16:9/9:16, Ergebnisverwaltung ohne Ueberschreiben, Engine, CLI), `workflows/manifest.json`, Workflows `qwen/multiref_1..3`, `flux2/multiref_1..3`, `qwen/edit_2refs_keep_size`; 19 Unit-Tests; `docs/PHASE2_BERICHT.md`.
+- Refinement `flux2/refine_upscale_detail.json` (Manifest `flux2.refine`, Upscale + Detail-Durchlauf), Manifest-Standardwerte (`defaults`) und Float-Platzhalter (DENOISE, MEGAPIXELS); 21 Unit-Tests.
 ### Removed
 - Alte Testworkflows `test_multi_reference.json` und `scene_3refs_format.json` (ersetzt durch Manifest-Workflows).
 

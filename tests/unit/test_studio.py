@@ -86,7 +86,8 @@ class TestWorkflows(unittest.TestCase):
 
     def test_every_workflow_renders_and_is_complete(self):
         for s in self.reg.specs:
-            vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass"}
+            vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass",
+                    "DENOISE": 0.3, "MEGAPIXELS": 2.0}
             vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 4)})
             wf = s.render(vals)
             self.assertTrue(all("class_type" in n for n in wf.values()), s.id)
@@ -99,6 +100,14 @@ class TestWorkflows(unittest.TestCase):
             {"PROMPT": "x", "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "REF1": "a", "REF2": "b"})
         self.assertEqual(wf["20"]["inputs"]["seed"], 5)
         self.assertEqual(wf["16"]["inputs"]["width"], 1280)
+
+    def test_float_placeholders_and_refine_defaults(self):
+        spec = self.reg.get("flux2.refine")
+        self.assertEqual(spec.defaults["DENOISE"], 0.3)
+        wf = spec.render({"PROMPT": "x", "SEED": 1, "REF1": "a", **spec.defaults})
+        self.assertEqual(wf["20"]["inputs"]["denoise"], 0.3)
+        self.assertEqual(wf["13"]["inputs"]["megapixels"], 2.0)
+        self.assertEqual(self.reg.select("flux2", "refine", 1).id, "flux2.refine")
 
     def test_missing_value(self):
         with self.assertRaises(WorkflowError):
@@ -209,6 +218,15 @@ class TestEngine(unittest.TestCase):
     def test_segment_swap_with_var(self):
         out = self.engine.generate(self.req(workflow_id="qwen.segment_swap", vars={"SEGMENT": "bass"}))
         self.assertEqual(out[0]["workflow"], "qwen.segment_swap")
+
+    def test_refine_uses_defaults_and_overrides(self):
+        r = self.req(workflow_id="flux2.refine", refs=[Reference(make_ref(self.tmp.name, "k.png"), "character")],
+                     vars={"DENOISE": 0.2}, raw_prompt=True)
+        out = self.engine.generate(r)
+        self.assertEqual(out[0]["workflow"], "flux2.refine")
+        wf = self.http.queued[-1]
+        self.assertEqual(wf["20"]["inputs"]["denoise"], 0.2)
+        self.assertEqual(wf["13"]["inputs"]["megapixels"], 2.0)
 
     def test_preflight_missing_nodes(self):
         self.http.nodes = set()
