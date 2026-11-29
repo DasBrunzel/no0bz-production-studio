@@ -5,6 +5,9 @@
 ### Added (2026-11-29, CachyOS, Phase 1)
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
+### Added (2026-11-29, CachyOS, Puppen-Tests)
+- `docs/PROMPT_LEITFADEN.md` (Referenzen, Zuordnung, Realismus, Engine-Wahl); Tests mit Puppen-Charakterboegen (`reports/system_audit.md`).
+
 ### Added (2026-11-29, CachyOS, QC-Gesichtsmetrik)
 - `src/no0bz_studio/qc/face.py` und CLI `qc-face` (InsightFace/ArcFace, Kosinus-Aehnlichkeit, Schwellen, Gesichtsgroessen-Hinweis), `requirements-qc.txt`, `docs/QC_FACE.md`, Kalibrierung `reports/qc_face_calibration.json`; `setup.sh` bevorzugt Python 3.11-3.13; 26 Unit-Tests.
 

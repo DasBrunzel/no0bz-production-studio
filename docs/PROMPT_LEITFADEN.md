@@ -1,0 +1,21 @@
+# Prompt-Leitfaden (aus den Tests vom 2026-11-29)
+
+Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege: `reports/system_audit.md`, `docs/QC_FACE.md`.
+
+## Referenzen
+- Jede Referenz mit Rolle und Nummer benennen ("Image 1 shows ..."; macht `roles.build_prompt`). Reihenfolge: Person(en), Objekt, Ort.
+- **Handlungen explizit zuordnen und das Gegenteil ausschliessen** (Puppen-Duo-Test): "Puppe aus Bild 1 spielt Bass und hat KEIN Mikrofon; Puppe aus Bild 2 haelt das Mikrofon und hat KEIN Instrument". Ohne diese Zeile vertauschte Qwen Mikro/Bass, 9B gab beiden einen Bass.
+- **Ortsreferenzen ohne Personen** verwenden; sonst werden Personen und Gegenstaende mit uebernommen (Drummer, Gitarre). Ortsmerkmale im Text nennen (Qwen uebernimmt Orte sonst nur grob).
+- Objekte (Instrumente) bevorzugt mit Qwen / `qwen.segment_swap`; 9B verdoppelt Instrumente gelegentlich.
+- Kade: nur freigegebene Kade-Bilder, **ohne Ref1/Ref2** (Entscheidung des Benutzers).
+- Charakterboegen (mehrere Ansichten auf einem Bild) koennen **direkt als eine Referenz** dienen; Prompt: "Zeichne ein einzelnes Bild, nicht den Charakterbogen". Rueckansichten gelingen dank der Bogen-Ansichten. Gruener Hintergrund nicht noetig zu entfernen, wenn der ganze Bogen genutzt wird; bei Ausschnitten Gruen vorher durch Grau ersetzen.
+
+## Natuerlicher Foto-Look (Realismus)
+- Filter-Woerter vermeiden: cinematic, dramatic, golden hour, glowing, vibrant, moody, HDR, 8k, bokeh (das Studio warnt, `roles.FILTER_WORDS`).
+- `--realism` haengt an: "Unedited candid smartphone snapshot, natural flat lighting, no filter, no HDR, no color grading, visible skin pores and imperfections, ordinary uncinematic framing."
+- Engine-Wahl: **Klein 9B** (`flux2_9b`) fuer fotografische Szenen; **Qwen** fuer exakte Referenz-/Objekttreue und fuer stilisierte Figuren (Puppen, Illustration); 4B fuer schnelle Entwuerfe, Sets, Refinement.
+- Zweistufig: Qwen-Bild (neutraler Prompt) -> 9B mit "same pose and composition, flat overcast daylight, natural neutral colours" nimmt den Filter-Look.
+- **Stilisierte Figuren: `--realism` NICHT verwenden.** Stilsatz im Prompt wiederholen ("stylised wooden jointed marionette puppet, glossy 3D toy look, not a real human").
+
+## Kostueme und Schrift
+- Fuer Kostuem-/Logo-Referenzen 9B verwenden (Schrift und "keine Stulpen" gelangen dort deutlich besser als mit Qwen). Buchstaben koennen von Haaren/Baerten verdeckt werden.

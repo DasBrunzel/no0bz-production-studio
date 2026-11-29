@@ -114,3 +114,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Sonnenbrille und kleine Gesichter drücken die Werte; Schwellen müssen am eigenen Material kalibriert werden.
 - Entscheidungen: Messwert ist nur ein Hinweis, die Freigabe bleibt beim Benutzer; ohne die realen Zusatzfotos arbeiten, wenn Konsistenz mit den freigegebenen Bildern wichtiger ist.
 - Bildvorschläge: Tabelle der Ähnlichkeitswerte neben zwei Bildern.
+
+## 2026-11-29 – Test mit einem komplett anderen Stil: Holzpuppen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Qwen-Image-Edit-2511, FLUX.2 Klein 9B
+- Ergebnis: Marionetten-Charakterboegen lassen sich direkt als Referenz nutzen; der Puppenstil bleibt erhalten, auch bei Rueckansicht und im Duo. Entscheidend ist eine ausdrueckliche Zuordnung, wer was haelt.
+- Schwierigkeiten: Ohne klare Zuordnung vertauschte das Modell Mikrofon und Bass; das 9B-Modell mischte echte Menschen als Publikum in die Puppenwelt.
+- Entscheidungen: Fuer stilisierte Figuren Qwen ohne Realismus-Modus; Prompt-Erkenntnisse im Leitfaden gesammelt.
+- Bildvorschlaege: Puppen-Duo auf der Clubbuehne, Charakterbogen daneben.

@@ -93,3 +93,14 @@ Erkenntnisse: (1) **Pipeline bestätigt:** Qwen (exakte Referenzen, neutraler Pr
 
 Neu: `flux2_9b.multiref.4` (4 Referenzen; im Studio-Ablauf der Planung lädt Kade immer 4 Bilder). Die realen Fotos des Benutzers werden nur lokal gelesen und nie ins Repo übernommen.
 Empfehlungen: Fuer Kostuem-Referenzen 9B statt Qwen verwenden (Text auf Kleidung und "keine Stulpen" funktionieren besser); Ort-Referenzen leer halten; bei Ref1 im Prompt "Hintergrund/Licht nicht uebernehmen" ausdruecklich nennen.
+
+### Puppen-Charakterboegen (anderer Stil, 2026-11-29)
+Material: 8 Charakterboegen (Holzpuppen/Marionetten, Reggae-Band-Projekt, Greenscreen, Front/3-4/Seite/Rueckseite, Mimik, Haende, Posen), nur lesend vom NAS geholt, nicht im Repo.
+| Test | Ergebnis |
+|---|---|
+| Bassist, Frontansicht-Ausschnitt (Gruen -> Grau), Qwen, Club-Buehne | sehr gut: Stil, Gesicht, Hemd, Schuhe, Kette erhalten (67 s) |
+| ganzer Charakterbogen als Referenz (Qwen, 1 Ref) | sehr gut, kein Ausschneiden noetig (45 s) |
+| Saengerin von hinten, nur Bogen als Referenz | sehr gut: Dreadlocks mit Perlen, Hose, Stiefel passen zur Rueckansicht |
+| Duo (2 Ausschnitte), Prompt ohne klare Zuordnung | Qwen: Mikro/Bass vertauscht; 9B: beide spielen Bass; Marionettenfaeden sichtbar (9B) |
+| Duo (2 ganze Boegen), explizite Zuordnung ("hat KEIN Mikrofon") | **Qwen perfekt** (52 s); 9B korrekt, aber filmischer, mischt echte Menschen als Publikum ein (50 s) |
+Fazit: Fuer stilisierte Figuren Qwen verwenden, ohne Realismus-Modus; Leitfaden: `docs/PROMPT_LEITFADEN.md`. Gesichtsmetrik (ArcFace) ist fuer Puppen nicht kalibriert/anwendbar.
