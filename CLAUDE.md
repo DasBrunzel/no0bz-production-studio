@@ -56,6 +56,9 @@ Nach jedem Entwicklungsschritt testen (automatisiert wo sinnvoll, plus Integrati
 - `CHANGELOG.md`: alle relevanten Änderungen (Keep-a-Changelog-Stil).
 - `WEBSITE-LOG.md`: **verbindlich** bei relevanter Entwicklungsarbeit ergänzen. Sachlich und knapp; jeder Eintrag nennt das Betriebssystem, tatsächlich verwendete Werkzeuge, Ergebnisse, Schwierigkeiten, Entscheidungen und Bildvorschläge (Format: `docs/WEBSITE_LOG_FORMAT.md`). Keine Passwörter, Tokens, privaten IPs oder internen Serverinfos. Wird mit versioniert.
 
+## Wissensbasis Modelltests
+Jeder Modell-/LoRA-/Workflow-Test wird **sofort nach dem Test** in `docs/knowledge/modelltests.md` eingetragen (Format dort, neuester Eintrag oben). Auch Fehlschläge und „nicht geeignet“ gehören hinein. Vor dem Testen eines Modells zuerst dort nachlesen, ob es schon getestet wurde. Ideen und Recherchen: `docs/IDEEN_SAMMLUNG.md`.
+
 ## ccusage
 Bei relevanten Meilensteinen auf dem jeweils benutzten Rechner:
 `npx ccusage@latest session --json`

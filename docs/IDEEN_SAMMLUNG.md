@@ -1,0 +1,59 @@
+# Ideen-Sammlung
+
+Entstanden im Chat „Ideen Sammlung“ (CachyOS, 2026-11-29). Noch nichts davon ist umgesetzt oder verbindlich.
+Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in `PROJECT_STATUS.md`.
+
+## Entscheidungen des Benutzers
+- Umbenennung des Projekts in **no0bz Production Studio** (Dach mit Modulen Reference, Character, später Video).
+  Umsetzung (Repo, Doku, Website-Texte) erst nach ausdrücklicher Freigabe. Das Python-Paket `no0bz_studio` ist bereits neutral.
+- Download zusätzlicher Modelle/LoRAs ist grundsätzlich erwünscht, wenn eine Funktion es braucht
+  (weiterhin Freigabe für große Downloads gemäß CLAUDE.md, Ablage ohne Doppelungen).
+- NSFW ist ausdrücklich gewünscht (lokal, nur erwachsene Charaktere).
+
+## Idee 1: Charakter-Modul (Killer-Feature)
+Zwei Einstiege:
+1. Reale Personen als Referenz hochladen -> Vorschläge -> Auswahl.
+2. Charakter-Editor im Stil von Videospielen (Nioh 2, Black Desert, Dragon's Dogma 2, Baldur's Gate 3, Cyberpunk 2077).
+
+Ergebnis: automatisch ein Charakterbogen/Referenzpaket, optimiert für Ref2Video mit MiniMax H3.
+
+Technische Einschätzung:
+- Kein Echtzeit-Editor wie im Spiel; jede Änderung ist ein neuer Generierungslauf.
+- Auswahlverfahren: 4–6 Varianten, Auswahl, daraus neue Varianten, bis der Charakter passt.
+- Kategorien mit Presets und Stufen (Gesicht, Haare, Haut, Alter, Körperbau, Outfit, Make-up, Tattoos).
+- Regler über **Slider-LoRAs** (LoRA-Stärke als Wert, z. B. Alter) mit fester Seed pro Auswahlrunde. Verfügbarkeit
+  und Kompatibilität mit den eingesetzten Modellen (Qwen-Edit, Flux.2 Klein) muss erst recherchiert werden.
+- Freigegebene Zwischenstände werden fixiert (Gesichtsmetrik aus `docs/QC_FACE.md`); Freigabe durch den Benutzer bleibt Pflicht.
+- NSFW-Regel: Referenzen realer Personen und NSFW-Funktionen werden technisch getrennt (keine Kombination).
+- Paketinhalt für MiniMax H3 (Frontal, Profil, Dreiviertel, Ganzkörper, Gesicht-Closeup, Outfit-Varianten, neutraler Hintergrund)
+  erst festlegen, nachdem die Anforderungen von Ref2Video (Anzahl, Format, Auflösung) nachgelesen wurden.
+
+## Idee 2: Videoeditor (weite Zukunft)
+Eingebauter KI-Videoeditor; Backend (Generierung, Clips) wäre teilweise vorhanden. Vormerken für Phase 6, nicht planen.
+
+## Recherche-Ergebnisse (2026-11-29, Websuche, noch nichts heruntergeladen/getestet)
+Slider-LoRAs:
+- Flux.2 Klein 9B: Slider-Sets von NO8D (Gewicht, Alter, Größe; Teile nur für Unterstützer), Klein 4B nur Gewichts-Slider ohne Weiterentwicklung.
+  https://huggingface.co/NO8D/BodyControl/blob/main/README.md
+- Flux.2 Klein base 4B: Alters-Template von DiffSynth-Studio (Beispiele 20/50/80 Jahre).
+  https://huggingface.co/DiffSynth-Studio/Template-KleinBase4B-Age/blob/main/README.md
+- Flux.2 Klein 9B: Körperform-LoRAs auf Civitai (empfohlene Stärke ca. 0.7–1.0, darüber Anatomiefehler).
+- Qwen-Image(-Edit): kein Alters-/Körper-Slider für 2511 gefunden; ein Gewichts-Slider für Qwen-Image 2512 existiert (Kompatibilität mit 2511 ungeprüft),
+  dazu SliderEdit (Forschung, Flux Kontext + Qwen-Image-Edit) und Ostris Detail-Slider (Basis Qwen-Image).
+- Eigene Slider sind trainierbar (Concept Sliders / ai-toolkit); im Widerspruch zur Entscheidung „kein LoRA-Training“ nur nach neuer Entscheidung.
+- Lizenzen jeweils prüfen (vieles nicht-kommerziell). Alters-Slider im Editor auf Erwachsene begrenzen (Mindestalter fest, nicht einstellbar).
+
+MiniMax H3 Ref2Video (Drittanbieter-Doku, widersprüchlich, offizielle MiniMax-Doku noch prüfen):
+- Bis zu 9 Referenzbilder (Runway/ComfyUI), laut fal insgesamt max. 12 Dateien mit Video/Audio.
+- Bildkante 256–5760 px, Seitenverhältnis 0.4–2.5; Ausgabe bis 2K, 5–15 s.
+- Empfehlung der Anbieter: saubere, gut ausgeleuchtete Referenzen, ein Bild pro Subjekt.
+- Folge für das Paket: höchstens 9 Bilder pro Charakter planen.
+
+## Offene Recherche
+- Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen.
+- Slider-LoRAs für Flux.1 Kontext und Qwen-Edit gezielt weitersuchen; Kandidaten erst nach Freigabe herunterladen und testen.
+- Modul-Schnittstelle in Phase 3, damit das Charakter-Modul später einhängbar ist.
+
+## Nachzutragen in PROJECT_STATUS.md / CHANGELOG.md
+- Modelltests seit Phase 2 (Kamera-LoRA, Lichtreferenz, Outfit-Tausch, Szenenaufbau, Krea 2 Turbo, OmniGen2, Flux.1 Kontext)
+  und der Abschnitt „Aktueller Stand“/„Nächste Schritte“ (veraltet). Erst eintragen, wenn der parallele Chat fertig ist (Merge-Konflikte vermeiden).
