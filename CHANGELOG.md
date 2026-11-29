@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-29, CachyOS, Website)
+- Projektseite "no0bz Production Studio" (Reiter Tagebuch und Testarchiv), Blogbeitrag und Vergleichsregler auf brunzel.info veroeffentlicht; Statusberichte der Chats unter `docs/status/`.
+
 ### Added (2026-11-29, CachyOS, ccusage)
 - `reports/ccusage/cachyos/session_2026-11-29_abend.json` (alle Projekte dieses Rechners) und `studio_summary_2026-11-29.json` (nur Studio: 4 Sessions, ca. 20,75 USD theoretisch); Zeile "Kosten (theoretisch)" im Format der WEBSITE-LOG und Eintrag dazu.
 

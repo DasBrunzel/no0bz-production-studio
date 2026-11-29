@@ -57,7 +57,7 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
-1. Blogbeitrag und Projektseite auf brunzel.info (Offline-Entwurf, Freigabe durch den Benutzer vor Veroeffentlichung)
+1. (Erledigt 2026-11-29) Projektseite, Blogbeitrag, Tagebuch und Testarchiv auf brunzel.info veroeffentlicht (Commit f67b453 im Website-Repo). Online-Pruefung steht noch aus.
 2. Freigabe fuer Umbenennung und Phase 3 (Oberflaeche) einholen
 3. Standardisierte Testmatrix (mehrere Seeds, gleicher Bildausschnitt), danach offene Schwaechen gezielt beheben
 4. Windows: Phase 1 abschliessen und ccusage-Auswertung erstellen

@@ -179,3 +179,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: ccusage ordnet Codex- und OpenCode-Sitzungen keinem Projekt zu; deren Ordner passen nicht zum Studio, daher bleiben sie draussen (die Gesamtsumme aller KI-Werkzeuge auf diesem Rechner lag bei rund 44 USD). Lokale und kostenlose Modelle haben keinen Preis und fehlen in jeder Summe.
 - Entscheidungen: Kosten kuenftig bei Meilensteinen je Rechner erfassen und nie rechneruebergreifend zusammenfuehren; Rohdaten bleiben in `reports/ccusage/`.
 - Bildvorschlaege: Einfaches Balkendiagramm der Tokenarten (Cache-Lesen vs. Ausgabe); Kostenzahl als grosse Kennzahl.
+
+## 2026-11-29 – Projektseite, Beitrag, Tagebuch und Testarchiv veroeffentlicht
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (Seitengenerator), ComfyUI-Testbilder
+- Ergebnis: Das Studio hat auf brunzel.info eine eigene Projektseite mit neun Reitern, einen Blogbeitrag, acht Vorher-Nachher-Regler, ein Tagebuch mit 22 Etappen und ein Testarchiv aller Modelltests, deutsch und englisch.
+- Schwierigkeiten: Bilder mit Referenzfotos einer realen Person blieben bewusst draussen; beim Gegenpruefen stimmten zwei Bildbeschreibungen zunaechst nicht mit den Bildern ueberein und wurden korrigiert.
+- Entscheidungen: Offline-Entwurf zuerst, Veroeffentlichung erst nach ausdruecklicher Freigabe.
+- Bildvorschlaege: Screenshot der Projektseite mit einem Vergleichsregler.
