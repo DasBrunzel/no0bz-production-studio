@@ -154,3 +154,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Texte auf Kleidung werden teilweise verdeckt; Formate 4:3/3:4 mussten ergaenzt werden.
 - Entscheidungen: Sets, Requisiten und Kostueme mit dem 9B-Modell; Ergebnisse muessen vom Benutzer abgenommen werden.
 - Bildvorschlaege: Parkplatz, Auto aussen und Auto innen nebeneinander.
+
+## 2026-11-29 – Dieselbe Planung im Puppenstil
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Qwen-Image-Edit-2511, FLUX.2 Klein 9B
+- Ergebnis: Aus der Planung der Referenzbilder fuer das Musikvideo wurde automatisch eine Version mit Holz-Marionetten erzeugt (Miniatur-Kulissen, puppengrosse Requisiten, kostuemierte Puppen). Im Probelauf stimmen Logos, Zubehoer und Orte, und die Serie bleibt ueber mehrere Bilder konsistent.
+- Schwierigkeiten: Requisiten wirken noch wie echte Makrofotos; bei einer Figur blieben Reste der Bogen-Beschriftung im Bild.
+- Entscheidungen: Zuordnung der Bandmitglieder zu Puppen nach Instrument (aenderbar); Projektmaterial bleibt ausserhalb des Repos.
+- Bildvorschlaege: Die fuenf kostuemierten Puppen nebeneinander; Proberaum als Miniatur-Set.

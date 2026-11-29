@@ -31,3 +31,8 @@ Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege
 
 ## Kostueme und Schrift
 - Fuer Kostuem-/Logo-Referenzen 9B verwenden (Schrift und "keine Stulpen" gelangen dort deutlich besser als mit Qwen). Buchstaben koennen von Haaren/Baerten verdeckt werden.
+
+## Stilwechsel (Puppen-Version der Planung)
+- Ein bestehender Prompt-Plan laesst sich in einen anderen Stil uebertragen, indem nur der **Stil-Schwanz** ersetzt wird (Foto -> "handgebaute Miniatur-Kulisse / glossy 3D toy look") und Personenbeschreibungen durch "Use the puppet ... (image 1 is its character sheet)" ersetzt werden (`scripts/make_puppet_plan.py`).
+- Qwen mit Charakterbogen liefert Kostuem-Figuren mit lesbaren Logos; 9B liefert Miniatur-Sets; die Kette Set -> Auto -> Innenraum bleibt konsistent.
+- Requisiten: "puppet-sized" allein reicht nicht; "tiny scale, macro photo of a handmade miniature prop" betonen.

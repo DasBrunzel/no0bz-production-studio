@@ -5,6 +5,9 @@
 ### Added (2026-11-29, CachyOS, Phase 1)
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
+### Added (2026-11-29, CachyOS, Puppen-Plan)
+- `scripts/make_puppet_plan.py` erzeugt aus der Referenzbild-Planung eine Puppen-Version; Probelauf mit 13 Bildern (`reports/system_audit.md`), Leitfaden erweitert.
+
 ### Added (2026-11-29, CachyOS, Video-07-Referenzen)
 - Formate 4:3 und 3:4; Test: 9 Referenzbilder der Video-07-Planung lokal erzeugt (Sets, Auto, Requisiten, Jessy), Ergebnisse in `reports/system_audit.md`.
 

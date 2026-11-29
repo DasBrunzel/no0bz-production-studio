@@ -165,3 +165,14 @@ Die Kette der Planung (Set -> Auto aussen -> Auto innen) funktioniert lokal; die
 | **OmniGen2** (fp16, 2 Referenzen, 20 Schritte, DualCFG) | Kade + Bass auf Dach | Sonnenbrille/Bart/Kopf-Tattoo grob erkannt, **Zopf fehlt**, Identitaet schwaecher als Qwen/9B | 172 s |
 | **Flux.1 Kontext Dev** (fp8, Quelle + Outfit-Referenz gestitcht) | Outfit-Tausch BURNCIRCUIT | veraendert nur das Shirt (Gesicht/Stulpen/Hose bleiben), **behaelt aermellosen Schnitt**; Ergebnis = gestitchtes Bild (Haelfte nutzen) | 110 s |
 Einschaetzung: keines schlaegt Klein 9B oder Qwen fuer unsere Faelle; Krea 2 Turbo evtl. fuer reine Orts-/Stimmungsbilder ohne Personen. Flux.1 Fill bleibt Inpainting (nicht erneut getestet). Workflows liegen noch nicht im Repo.
+
+### Puppen-Version der Video-07-Planung (2026-11-29; Generator `scripts/make_puppet_plan.py`)
+Aus `REFERENZBILD-PROMPTS.md` wird eine Puppen-Fassung erzeugt (59 Abschnitte: 16 Sets, 15 Requisiten, 26 Kostueme, 2 Gruppen; IDs/Reihenfolge wie im Original). Sets -> handgebaute Miniatur-Kulissen, Requisiten -> puppengrosse Props, Figuren -> Marionetten (Charakterbogen als Referenz). Zuordnung Band->Puppe nach Instrument (Jessy->Rasta-Saengerin, Kade->Bassist, Rei->Gitarrist, Aleksi->Moxxaro, Marcus->Schlagzeugerin; im Skript aenderbar). Ausgabe und erzeugte Bilder liegen lokal unter `studio_data/video07-puppen/` (nicht im Repo, Projektmaterial).
+Probelauf (13 Bilder): 
+| Typ | Engine | Ergebnis |
+|---|---|---|
+| 5 Kostuem-Figuren (Ganzkoerper drinnen, 9:16, 1 Charakterbogen) | Qwen | **sehr gut:** alle Logos stimmen (RUST ANGELS, BURNCIRCUIT, TAPE CAT mit Kassette, LOWBIT RECORDS, STATIC 07), Zubehoer (Beanie, Ohrstoepsel, Cap, Sweatband); Qwen setzt Schrift auf Puppen besser um als auf Menschen. Mangel: bei Rei Reste der Bogen-Beschriftung am Bildrand |
+| 2 Mund-offen-Bilder (Jessy, Kade; Bogen + Ganzkoerper-Kostuem) | Qwen | sehr gut als Lipsync-Referenz, Stil und Outfit bleiben |
+| Sets LOC-A (Totale, Couch), LOC-B, Auto aussen | 9B | **sehr gut:** Miniatur-Look (Tilt-Shift, winzige Requisiten), Kette konsistent (Couch-Wand passt zum Proberaum, Auto steht im selben Parkplatz) |
+| Requisiten Megafon, Red Cups | 9B | gut, wirken aber wie echte Makrofotos ("puppengross" wird schwach umgesetzt) |
+Erkenntnisse: Ein Stilwechsel gelingt durch Austausch des Stil-Schwanzes im Prompt plus Charakterbogen als Referenz; Sets und Figuren aus zwei Engines (9B/Qwen) passen stilistisch zusammen; fuer Requisiten ggf. "tiny scale, macro photo of a miniature" staerker betonen; Bogen-Ausschnitte duerfen keine Beschriftungs-Schilder enthalten.
