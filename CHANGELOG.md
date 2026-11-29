@@ -5,6 +5,9 @@
 ### Added (2026-11-29, CachyOS, Phase 1)
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
+### Added (2026-11-29, CachyOS, Recherche)
+- `workflows/qwen/multi_reference_official.json` (Standard) und `camera_angle_lora.json`; Winkel-LoRA (fal, Apache-2.0) in der neuen ComfyUI geladen; Messreihe in `reports/system_audit.md`.
+
 ### Added (2026-11-29, CachyOS)
 - Projektinitialisierung: Verzeichnisstruktur, `.gitattributes`, `.gitignore`, `CLAUDE.md`, `PROJECT_STATUS.md`, `WEBSITE-LOG.md`.
 - Übergabedokumente übernommen (Kopie vom NAS, Originale unverändert).

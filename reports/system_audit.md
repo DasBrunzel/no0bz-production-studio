@@ -17,3 +17,16 @@ Beobachtung: Qwen uebernimmt die Ausgabegroesse von Referenz 1 (Latent aus Bild)
 
 ## Entscheidung
 **B**: Neue Installation mit gezielter Ergaenzung (ComfyUI-GGUF) ist verwendbar; Bestandsinstallation bleibt unveraendert. Text-Encoder-Passung ist durch beide Laeufe bestaetigt.
+
+## Recherche und Messreihe Qwen-Image-Edit-2511 (2026-11-29)
+Quellen: Civitai-/Hugging-Face-Listen (nur lesend), offizieller Workflow der fal Multiple-Angles-LoRA.
+Geladen (freigegeben): `qwen-image-edit-2511-multiple-angles-lora.safetensors` (281 MB, Apache-2.0, Hugging Face `fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA`) in `ComfyUI/models/loras` der neuen Installation.
+Nicht geladen: Civitai-Workflows (Swap Anything, Segment Inpaint, Multi-view Character); Civitai verlangt Anmeldung fuer Downloads.
+
+| Variante | Aufbau | Ergebnis | Zeit |
+|---|---|---|---|
+| A | Basis (Shift 3.0) | Identitaet + Bass gut | 74 s |
+| B | + FluxKontextMultiReferenceLatentMethod(index_timestep_zero), CFGNorm, Shift 3.1 (offizieller Workflow) | optisch gleichwertig zu A | 48 s |
+| C | B + Winkel-LoRA, Prompt `<sks> right side view eye-level shot medium shot`, 1 Referenz | Profil sauber, Tattoos erhalten; **erfundener Zopf am Hinterkopf** (nicht in der Referenz) -> QC-Fall | 50 s |
+
+Entscheidung: B wird Standard fuer Qwen (`workflows/qwen/multi_reference_official.json`). FLUX Klein 4B (destilliert) bleibt schnelle Entwurfs-Engine; Klein 9B nur mit Nicht-kommerzieller Lizenz, vorerst nicht verwendet.

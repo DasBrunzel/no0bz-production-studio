@@ -42,3 +42,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Qwen uebernimmt die Bildgroesse der ersten Referenz; Zielformat braucht leeres Latent.
 - Entscheidungen: Neue ComfyUI beibehalten, Bestand unveraendert; Freigabe vor Phase 2 abwarten.
 - Bildvorschlaege: Referenzbild neben beiden Ergebnissen.
+
+## 2026-11-29 – Recherche und Messreihe zur Bildqualitaet
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Qwen-Image-Edit-2511 (GGUF), Civitai und Hugging Face (nur lesend)
+- Ergebnis: Eine Kamerawinkel-LoRA liefert saubere Profilansichten einer Figur; die offiziellen Workflow-Zutaten machten die Generierung schneller (48 s statt 74 s) bei gleicher Qualitaet.
+- Schwierigkeiten: Civitai-Downloads verlangen Anmeldung; das Modell erfand bei der Seitenansicht einen Zopf, den die Referenz nicht hat.
+- Entscheidungen: Qwen als Qualitaets-Engine, FLUX Klein 4B (Apache-2.0) fuer Entwuerfe; Klein 9B vorerst nicht.
+- Bildvorschlaege: Referenz neben der Profilansicht.
