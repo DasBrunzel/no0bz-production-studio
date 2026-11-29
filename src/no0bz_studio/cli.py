@@ -29,7 +29,7 @@ def main(argv=None) -> int:
     g.add_argument("--ref", action="append", default=[], help=f"ROLLE:PFAD[:NAME], Rollen: {', '.join(ROLES)}")
     g.add_argument("--format", default="16:9", choices=["16:9", "9:16"])
     g.add_argument("--quality", default="standard")
-    g.add_argument("--engine", default="qwen", choices=["qwen", "flux2"])
+    g.add_argument("--engine", default="qwen", choices=["qwen", "flux2", "flux2_9b"])
     g.add_argument("--mode", default="generate")
     g.add_argument("--workflow")
     g.add_argument("--project", default="default")
@@ -39,6 +39,7 @@ def main(argv=None) -> int:
     g.add_argument("--var", action="append", default=[], help="KEY=WERT")
     g.add_argument("--single-subject", action="store_true")
     g.add_argument("--raw-prompt", action="store_true")
+    g.add_argument("--realism", action="store_true", help="Anti-Filter-Text anhaengen (natuerlicherer Foto-Look)")
     a = ap.parse_args(argv)
     try:
         s = load_settings()
@@ -57,9 +58,11 @@ def main(argv=None) -> int:
             scene=a.scene, refs=[_parse_ref(r) for r in a.ref], fmt=a.format, quality=a.quality,
             engine=a.engine, mode=a.mode, workflow_id=a.workflow, project=a.project, name=a.name,
             seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var),
-            single_subject=a.single_subject, raw_prompt=a.raw_prompt)
+            single_subject=a.single_subject, raw_prompt=a.raw_prompt, realism=a.realism)
         for r in Engine(client, reg, ResultStore(s.data_dir)).generate(req):
             print(f"OK {r['path']} (Seed {r['seed']}, {r['workflow']})")
+            for w in r["warnings"]:
+                print(f"HINWEIS: {w}")
         return 0
     except StudioError as e:
         print(f"FEHLER: {e}", file=sys.stderr)

@@ -1,0 +1,285 @@
+{
+ "1": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "flux-2-klein-9b-Q8_0.gguf"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_8b_fp8mixed.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "4": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "{{PROMPT}}",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "10": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "{{REF1}}"
+  }
+ },
+ "11": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1.0,
+   "resolution_steps": 16
+  }
+ },
+ "12": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "11",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "20": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": {{WIDTH}},
+   "height": {{HEIGHT}},
+   "batch_size": 1
+  }
+ },
+ "21": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": {{WIDTH}},
+   "height": {{HEIGHT}}
+  }
+ },
+ "22": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "23": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": {{SEED}}
+  }
+ },
+ "24": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "301",
+    0
+   ],
+   "positive": [
+    "123",
+    0
+   ],
+   "negative": [
+    "124",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "25": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "23",
+    0
+   ],
+   "guider": [
+    "24",
+    0
+   ],
+   "sampler": [
+    "22",
+    0
+   ],
+   "sigmas": [
+    "21",
+    0
+   ],
+   "latent_image": [
+    "20",
+    0
+   ]
+  }
+ },
+ "26": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "25",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "27": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "26",
+    0
+   ],
+   "filename_prefix": "studio/flux2_9b_multiref_2"
+  }
+ },
+ "112": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "11",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "113": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "4",
+    0
+   ],
+   "latent": [
+    "112",
+    0
+   ]
+  }
+ },
+ "114": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "5",
+    0
+   ],
+   "latent": [
+    "112",
+    0
+   ]
+  }
+ },
+ "120": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "{{REF2}}"
+  }
+ },
+ "121": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "120",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "megapixels": 1.0,
+   "resolution_steps": 16
+  }
+ },
+ "122": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "121",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "123": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "113",
+    0
+   ],
+   "latent": [
+    "122",
+    0
+   ]
+  }
+ },
+ "124": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "114",
+    0
+   ],
+   "latent": [
+    "122",
+    0
+   ]
+  }
+ },
+ "300": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "lora_name": "CIV_RealSkin__RealSkin.safetensors",
+   "strength_model": 0.7
+  }
+ },
+ "301": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "300",
+    0
+   ],
+   "lora_name": "CIV_HighDetail__HighDetail.safetensors",
+   "strength_model": 0.7
+  }
+ }
+}

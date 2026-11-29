@@ -43,3 +43,17 @@ def build_prompt(scene: str, refs: list[Reference], single_subject: bool = False
     if single_subject:
         text += " Only the referenced subjects appear in the picture, no other people."
     return text
+
+
+# Realismus-Modus: Texte, die den typischen "AI-/Foto-Filter-Look" vermeiden (Test 2026-11-29).
+REALISM_SUFFIX = ("Unedited candid smartphone snapshot, natural flat lighting, no filter, no HDR, "
+                  "no color grading, visible skin pores and imperfections, ordinary uncinematic framing.")
+
+FILTER_WORDS = ["cinematic", "dramatic", "epic", "stunning", "masterpiece", "ultra detailed", "8k", "hdr",
+                "golden hour", "glowing", "vibrant", "moody", "volumetric", "bokeh", "teal and orange"]
+
+
+def filter_words(text: str) -> list[str]:
+    """Woerter im Prompt, die erfahrungsgemaess den AI-Look verstaerken."""
+    low = text.lower()
+    return [w for w in FILTER_WORDS if w in low]

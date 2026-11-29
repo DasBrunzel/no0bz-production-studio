@@ -10,7 +10,7 @@ from .comfy_client import ComfyClient
 from .errors import WorkflowError
 from .formats import resolve_size
 from .results import ResultStore, sha256_file
-from .roles import Reference, build_prompt
+from .roles import REALISM_SUFFIX, Reference, build_prompt, filter_words
 from .workflows import WorkflowRegistry
 
 MAX_COUNT = 4
@@ -31,6 +31,7 @@ class GenerationRequest:
     count: int = 1
     vars: dict | None = None      # z. B. {"SEGMENT": "bass guitar"}
     single_subject: bool = False
+    realism: bool = False         # True = Anti-Filter-Text anhaengen (natuerlicher Foto-Look)
     raw_prompt: bool = False      # True = scene unveraendert als Prompt verwenden (z. B. Kamera-LoRA)
 
 
@@ -58,6 +59,9 @@ class Engine:
         self.preflight(spec)
 
         prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject)
+        warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
+        if req.realism:
+            prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
         base_seed = req.seed if req.seed is not None else random.randint(0, 2**31 - 1)
         out = []
@@ -77,10 +81,11 @@ class Engine:
                 "prompt": prompt, "scene": req.scene, "vars": merged_vars,
                 "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
                                for r in req.refs],
+                "warnings": warnings, "realism": req.realism,
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
             path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)
-            out.append({"path": str(path), "seed": seed, "workflow": spec.id})
+            out.append({"path": str(path), "seed": seed, "workflow": spec.id, "warnings": warnings})
         return out
 
 

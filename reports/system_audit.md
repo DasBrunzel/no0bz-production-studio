@@ -51,3 +51,20 @@ Referenzen vom NAS nur lesend und nicht im Repo. Wichtig: Bilder unter `_alt/` z
 Erkenntnisse: (1) Orte/Requisiten lassen sich lokal in Sekunden erzeugen; (2) Text auf Kleidung ist unzuverlaessig -> QC-Pruefpunkt, ggf. Logo als eigene Referenz; (3) Kleidungsdetails der Referenz "kleben" (Stulpen) -> Negativ-/Entfernen-Schritt oder Segment-Swap; (4) fuer die Planung sind 59 Referenzbilder vorgesehen, bisher per Gemini; das Studio kann sie lokal erzeugen.
 
 Recherche Phase 4 (QC): Gesichtsvergleich ueber InsightFace/ArcFace-Embeddings (Cosine-Similarity, Schwelle ca. 0.45-0.60, auf eigenen Daten kalibrieren); vorhandene ComfyUI-Nodes (Face Similarity u. a.). Aehnliche Pipelines (Qwen-Edit fuer Szenenfolge + Wan 2.2): RunComfy "Create Coherent Scenes", ComfyUI-vidflows; Hinweis: gleiche Nomen/Stil-Tags ueber Szenen beibehalten.
+
+## Realismus / "AI-Look" (2026-11-29)
+Problem (Benutzer): Bilder haben einen "Fotofilter" und wirken stark nach AI. Messreihe (gleicher Seed, Kade-Referenz):
+
+| Variante | Ergebnis | Zeit |
+|---|---|---|
+| Qwen + Lightning, Prompt "cinematic, sunset glow, dramatic" | typischer AI-Filter (uebersaettigt, Orange/Teal) | 63 s |
+| Qwen + Lightning, Prompt "unedited candid smartphone snapshot, flat overcast light, no filter, no HDR" | deutlich natuerlicher | 54 s |
+| Qwen ohne Lightning (20 Schritte, CFG 4, Negativ-Prompt) | am fotografischsten unter Qwen, aber Identitaet driftet leicht | 400 s |
+| **FLUX.2 Klein 9B (GGUF Q8_0) + gleicher Realismus-Prompt** | wirkt wie ein echtes iPhone-Foto, Identitaet gut | 22-29 s |
+| 9B + RealSkin / HighDetail / beide (je 0,7) | minimal mehr Hauttextur und Detail; Kombination am besten | 24-28 s |
+| 9B + REAL_HDR (-0,7), Lillify, InstaPic ("instapic") | aehnlich zur Basis, kleine Stilunterschiede | 22-26 s |
+| 9B + UltraReal V5 Pro als Veredler auf Qwen-Bild | schaerft Details, **entfernt den Filter nicht** (Farbstich bleibt) | 22-28 s |
+
+Erkenntnisse: (1) Der Hauptfaktor ist der Prompt: Woerter wie cinematic/dramatic/golden hour/glowing erzeugen den Filter-Look -> Studio warnt jetzt (`filter_words`) und bietet `--realism`. (2) Klein 9B ist von Haus aus deutlich fotografischer als Qwen; Qwen bleibt Spezialist fuer exakte Objekt-/Referenztreue. (3) Die LoRAs bringen nur feine Verbesserungen; Standard: RealSkin + HighDetail je 0,7. (4) Empfohlene Pipeline: Qwen fuer Referenzgenauigkeit (neutraler Prompt), 9B fuer fotografische Szenen.
+Geladen (freigegeben): `flux-2-klein-9b-Q8_0.gguf` (9,5 GiB, Unsloth), `qwen_3_8b_fp8mixed.safetensors` (8,1 GiB, Comfy-Org), 6 Civitai-LoRAs (RealSkin, HighDetail, REAL_HDR, Lillify, InstaPic V3, UltraReal V5 Pro) in der neuen ComfyUI. **Lizenz:** Klein 9B nur nicht-kommerziell; Civitai-LoRAs nur privat; nicht im Repo.
+Workflows: `workflows/flux2/9b_*.json` (Manifest `flux2_9b.*`). Offen: `flux2_9b.multiref.2/3` und `9b_text_to_image` nicht real gelaufen; LoRA-Auswahl pro Aufruf noch nicht konfigurierbar.

@@ -82,3 +82,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Qwen uebernimmt Orte nur gut, wenn die Ortsmerkmale im Text ausdruecklich genannt werden; FLUX uebernimmt Orte treu, macht die Person aber kleiner.
 - Entscheidungen: Ortsmerkmale kuenftig immer im Prompt nennen; Qwen fuer Personen, FLUX fuer Orte/Entwuerfe.
 - Bildvorschlaege: Gesichtsausschnitt vorher/nachher (Original, Denoise 0,25, 0,45).
+
+## 2026-11-29 – Gegen den AI-Look: Prompt, Modell und LoRAs
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, FLUX.2 Klein 9B, Qwen-Image-Edit-2511, Realismus-LoRAs von Civitai
+- Ergebnis: Der "Fotofilter"-Look entsteht vor allem durch Prompt-Woerter wie "cinematic" und "dramatic"; mit einem "unbearbeiteter Handyschnappschuss"-Prompt und dem 9B-Modell wirken die Bilder wie echte Fotos (ca. 25 s pro Bild). Das Studio warnt jetzt bei Filter-Woertern und hat einen Realismus-Modus.
+- Schwierigkeiten: Civitai-Downloads sind langsam und nur ueber die angemeldete Browsersitzung moeglich; die LoRAs bringen nur feine Verbesserungen und entfernen einen vorhandenen Farbstich nicht.
+- Entscheidungen: Qwen fuer exakte Referenzen, Klein 9B fuer fotografische Szenen (nur privat, nicht kommerziell).
+- Bildvorschlaege: Gleiche Szene als "AI-Filter" und als "Handyfoto" nebeneinander.

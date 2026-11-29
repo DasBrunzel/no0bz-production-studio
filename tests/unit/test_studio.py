@@ -73,6 +73,12 @@ class TestRoles(unittest.TestCase):
         self.assertIn("no other people", p)
         self.assertIn("He plays bass.", p)
 
+    def test_filter_words_and_realism(self):
+        from no0bz_studio.roles import REALISM_SUFFIX, filter_words
+        self.assertEqual(filter_words("A cinematic, dramatic sunset"), ["cinematic", "dramatic"])
+        self.assertEqual(filter_words("plain rooftop"), [])
+        self.assertIn("no filter", REALISM_SUFFIX)
+
     def test_bad_role_and_empty_scene(self):
         with self.assertRaises(WorkflowError):
             Reference("a", "monster")
@@ -227,6 +233,20 @@ class TestEngine(unittest.TestCase):
         wf = self.http.queued[-1]
         self.assertEqual(wf["20"]["inputs"]["denoise"], 0.2)
         self.assertEqual(wf["13"]["inputs"]["megapixels"], 2.0)
+
+    def test_realism_and_warnings(self):
+        out = self.engine.generate(self.req(scene="dramatic sunset", count=1))
+        self.assertTrue(out[0]["warnings"])
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+        self.assertFalse(meta["realism"])
+        out2 = self.engine.generate(self.req(scene="plain rooftop", realism=True))
+        meta2 = json.loads(Path(out2[0]["path"]).with_suffix(".json").read_text())
+        self.assertIn("no filter", meta2["prompt"])
+        self.assertEqual(out2[0]["warnings"], [])
+
+    def test_9b_workflows_registered(self):
+        self.assertEqual(self.reg.select("flux2_9b", "generate", 1).id, "flux2_9b.multiref.1")
+        self.assertEqual(self.reg.select("flux2_9b", "generate", 0).id, "flux2_9b.text_to_image")
 
     def test_preflight_missing_nodes(self):
         self.http.nodes = set()
