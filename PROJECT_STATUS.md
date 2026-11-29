@@ -19,7 +19,7 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Linux-Diagnose getestet (läuft)
 - Windows 11 (2026-11-29): Klon unter `D:\no0bz-reference-studio\code\no0bz-reference-studio`, `git pull --ff-only` ok, `setup.ps1` und `diagnose.ps1` getestet (laufen); Skripte gehärtet, Exit-Codes korrekt
 - Windows-Systemdaten und ComfyUI-Bestandsaufnahme (nur lesend) in `docs/SYSTEM_WINDOWS11.md`
-- Windows: ComfyUI 0.46.0 neu installiert unter `D:\no0bz-reference-studio\ComfyUI` (Freigabe des Benutzers), eigene venv (Python 3.12.10, PyTorch 2.11.0+cu128, CUDA ok). API-Test erfolgreich. NAS-Modelle per `extra_model_paths.yaml` eingebunden (nur lesend, keine Downloads); FLUX.2-Klein-4B- und Qwen-Image-Edit-2511-Dateien vorhanden.
+- Windows: ComfyUI 0.46.0 neu installiert unter `D:\no0bz-reference-studio\ComfyUI` (Freigabe des Benutzers), eigene venv (Python 3.12.10, PyTorch 2.11.0+cu128, CUDA ok). API-Test erfolgreich. NAS-Modelle per `extra_model_paths.yaml` eingebunden (nur lesend, keine Downloads); FLUX.2-Klein-4B- und Qwen-Image-Edit-2511-Dateien vorhanden. Custom Node ComfyUI-GGUF installiert (Loader-Nodes sichtbar, Qwen-GGUF wird gefunden).
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument
@@ -33,7 +33,7 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Das Standard-`python3` im PATH gehört zu Anaconda; `setup.sh` nutzt bewusst `/usr/bin/python3`.
 
 ## Erforderliche Benutzerfreigaben
-1. Windows: Freigabe für Custom Node ComfyUI-GGUF (nötig für `qwen-image-edit-2511-Q5_K_M.gguf`)
+1. (Erledigt 2026-11-29) Custom Node ComfyUI-GGUF freigegeben und installiert
 4. Optional: echte Git-Identität (Name/E-Mail bzw. GitHub-noreply-Adresse)
 5. Vor Phase 1 laut Übergabedokument: Freigabe nach dem Analysebericht, bevor etwas installiert/verändert wird
 

@@ -37,7 +37,7 @@ Stand vor der Installation (2026-11-29): keine funktionsfähige Installation auf
 - ComfyUI 0.46.0 (Commit 026ed50 vom 2026-11-28), `git clone --depth 1` von `comfyanonymous/ComfyUI`
 - Eigene venv `venv\` mit Python 3.12.10 (unabhängig von Conda und der Projekt-`.venv`)
 - PyTorch 2.11.0+cu128 (Index `download.pytorch.org/whl/cu128`), CUDA verfügbar: ja, Gerät RTX 3060 Ti (8 GB)
-- Custom Nodes: keine
+- Custom Nodes: `ComfyUI-GGUF` (city96, Commit 6ea2651 vom 2026-01-12, vom Benutzer freigegeben; `gguf` 0.19.0 und `protobuf` in der ComfyUI-venv). Nodes `UnetLoaderGGUF`, `CLIPLoaderGGUF` u. a. werden geladen und sehen `qwen-image-edit-2511-Q5_K_M.gguf`.
 - Test: Start mit `--listen 127.0.0.1 --port 8188`, `/system_stats` und `/object_info` antworten, danach wieder beendet. Kein Workflow ausgeführt.
 - Hinweis: Das Log nennt für Windows erzwungenen Single-GPU-Modus (harmlos, eine GPU).
 
@@ -51,4 +51,4 @@ Für die Zielmodelle des Projekts vorhanden und in ComfyUI sichtbar:
 | Qwen-Image-Edit-2511 | `qwen-image-edit-2511-Q5_K_M.gguf` (diffusion_models), `qwen_2.5_vl_7b_fp8_scaled.safetensors` (text_encoders), `qwen_image_vae.safetensors` (vae) |
 | Zusätzlich | `flux1-dev-kontext_fp8_scaled`, `flux1-fill-dev` (Inpainting), `flux1-redux-dev` (style_models), `sam_vit_b_01ec64.pth` (sams) |
 
-Offen: Die `.gguf`-Datei benötigt einen GGUF-Loader (Custom Node, z. B. ComfyUI-GGUF). Die Passung der Text-Encoder zu den Modellen ist noch nicht per Workflow getestet. Custom Nodes werden erst nach Freigabe installiert.
+Offen: Die Passung der Text-Encoder zu den Modellen ist noch nicht per Workflow getestet. Weitere Custom Nodes nur nach Freigabe.

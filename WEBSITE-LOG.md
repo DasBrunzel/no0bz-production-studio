@@ -23,6 +23,6 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - System: Windows 11
 - Werkzeuge: Claude Code, Git, Python 3.12 (venv), pip, PyTorch (CUDA 12.8), PowerShell
 - Ergebnis: Aktuelle ComfyUI (0.46.0) mit eigener Python-Umgebung installiert, GPU (RTX 3060 Ti) wird von PyTorch erkannt, API antwortet. Die Modellbibliothek vom NAS wird nur lesend eingebunden; FLUX.2 Klein 4B und Qwen-Image-Edit-2511 sind bereits vorhanden, ein Download war nicht nötig.
-- Schwierigkeiten: Das Qwen-Modell liegt als GGUF vor und braucht später einen zusätzlichen Loader (Custom Node).
+- Schwierigkeiten: Das Qwen-Modell liegt als GGUF vor und braucht einen zusätzlichen Loader; nach Freigabe wurde der Custom Node ComfyUI-GGUF installiert, das Modell wird nun gefunden.
 - Entscheidungen: Neue Installation statt altem Gerüst, Modelle nicht kopieren, Custom Nodes erst nach Freigabe.
 - Bildvorschläge: Screenshot der ComfyUI-Oberfläche mit geladener Modellliste.
