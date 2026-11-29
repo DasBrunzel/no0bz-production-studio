@@ -116,3 +116,13 @@ Fazit: Fuer stilisierte Figuren Qwen verwenden, ohne Realismus-Modus; Leitfaden:
 | Kamerawinkel-LoRA auf Bassist-Ausschnitt ("back-left quarter view") | Rueckansicht korrekt; Artefakt: Streifen des Nachbarbildes am Rand des Ausschnitts |
 | Refinement (`flux2.refine`) auf Puppen-Duo | schaerfer, Puppenstil bleibt erhalten |
 Erkenntnisse: ab 3 Figuren in einem Bild mischt Qwen Merkmale -> 9B mit bis zu 4 Refs bevorzugen oder Figuren einzeln erzeugen und spaeter zusammensetzen (Inpainting); Ausschnitte aus Boegen sauber schneiden (kein Nachbarbild).
+
+### Aufbau, Kontinuitaet, Mund offen, Engine-Vergleich (2026-11-29)
+| Test | Ergebnis |
+|---|---|
+| Band schrittweise aufbauen (Puppen): Szene + Bogen der Trompeterin, `qwen.edit.keep_size.2` | Figur sauber eingefuegt, Buehne/Licht/vorhandene Puppen unveraendert (64 s) |
+| ... naechster Schritt Schlagzeugerin | nur halb sichtbar hinter dem Trompeter, Position ungenau (59 s) -> Platz im Prompt genau beschreiben ("hinten links, Schlagzeug sichtbar") |
+| Szenenkontinuitaet: Szene als 3. Referenz, "Halbtotale" und "Nahaufnahme" | Buehne (Vorhaenge, Verstaerker, Poster, Drums) konstant; **Einstellungsgroesse wird kaum befolgt** (Nahaufnahme = gleiche Einstellung, nur anderes Licht) |
+| Mund offen (Kade, Qwen, aus freigegebenem Portrait) | sehr gut: lautes Growl, Zaehne sichtbar, Rest identisch -> brauchbar als Lipsync-/Mund-Referenz (44 s) |
+| Engine-Vergleich Kade (3 Seeds je Engine, gleicher Prompt, Metrik gegen freigegebene Bilder) | Qwen 0,89 / 9B 0,70 / FLUX 4B 0,66. **Nicht direkt vergleichbar:** Qwen lieferte keinen Ganzkoerper, sondern Halbkoerper mit grossem Gesicht (260 px gegen 130-160 px); kleine Gesichter senken den Wert. 9B >= 4B bei gleicher Gesichtsgroesse. |
+Erkenntnisse: Qwen folgt Framing-Angaben ("full body", "close-up") schlecht und uebernimmt den Bildausschnitt der Referenz; fuer Einstellungsgroessen Kamera-LoRA (Distanz-Parameter) oder Zuschneiden + Refinement nutzen. Metrik immer bei gleicher Gesichtsgroesse vergleichen.

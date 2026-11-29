@@ -130,3 +130,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Gruppen mit mehreren Referenzen vermischen Figuren; Bildausschnitte aus Charakterboegen duerfen kein Nachbarbild enthalten.
 - Entscheidungen: Bei Gruppen 9B nutzen oder Figuren einzeln erzeugen; Puppenbilder in eigenem sortiertem Ordner.
 - Bildvorschlaege: Vierer-Band auf der Buehne, Moxxaro an den Faeden.
+
+## 2026-11-29 – Szenen schrittweise aufbauen und Kontinuitaet pruefen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, InsightFace
+- Ergebnis: Einzelne Figuren lassen sich nachtraeglich in eine fertige Buehnenszene einfuegen, ohne den Rest zu veraendern; die Buehne bleibt ueber mehrere Bilder konstant; ein offener Mund als Lipsync-Referenz gelingt sehr gut.
+- Schwierigkeiten: Die Einstellungsgroesse (Totale/Nahaufnahme) wird kaum befolgt; beim Engine-Vergleich verzerrte die Bildausschnittsgroesse die Gesichtsmetrik.
+- Entscheidungen: Metrik nur bei gleicher Gesichtsgroesse vergleichen; Einstellungsgroessen ueber Kamera-LoRA bzw. Zuschnitt loesen.
+- Bildvorschlaege: Band-Aufbau in zwei Schritten; Kade mit offenem Mund.

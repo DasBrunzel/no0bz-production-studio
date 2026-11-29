@@ -6,6 +6,7 @@
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
 ### Added (2026-11-29, CachyOS, Puppen-Tests)
+- Tests: schrittweiser Szenenaufbau, Kontinuitaet, Mund-offen-Referenz, Engine-Vergleich mit Gesichtsmetrik; Leitfaden erweitert.
 - Weitere Puppen-Tests (Trio, Quartett, Nahaufnahme, Fadenpuppe, Strand, Kamerawinkel, Refinement); Puppenbilder sortiert in `studio_data/puppets/` (lokal, nicht im Repo).
 - `docs/PROMPT_LEITFADEN.md` (Referenzen, Zuordnung, Realismus, Engine-Wahl); Tests mit Puppen-Charakterboegen (`reports/system_audit.md`).
 

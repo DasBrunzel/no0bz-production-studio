@@ -13,6 +13,11 @@ Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege
 - **Gruppen ab 3 Figuren:** Qwen vermischt Merkmale und dupliziert Figuren; 9B (bis 4 Refs) trennt besser, Fehler bei Instrumenten bleiben moeglich. Alternativ Figuren einzeln erzeugen und per Inpainting zusammensetzen.
 - Marionetten-Effekte (Faeden, Spielleiste) lassen sich im Prompt ausdruecklich verlangen und gelingen mit Qwen.
 
+- **Szene schrittweise aufbauen:** `qwen.edit.keep_size.2` (Szene als Bild 1, Charakterbogen als Bild 2) fuegt eine Figur ein und laesst den Rest stehen; Position genau beschreiben, sonst wird die Figur verdeckt.
+- **Kontinuitaet ueber mehrere Einstellungen:** die erste Szene als weitere Referenz mitgeben haelt Buehne und Ausstattung konstant. **Einstellungsgroesse (Totale/Nahaufnahme) befolgt Qwen kaum**; Kamera-LoRA mit Distanz-Angabe oder Zuschnitt + Refinement nutzen.
+- **Mund offen / Ausdruck aendern:** "Keep everything identical ... only change his expression" funktioniert gut (Lipsync-Referenzen).
+- Qwen uebernimmt das Framing der Referenz (Portrait-Referenz -> Halbkoerper), "full body" wird ignoriert; fuer Ganzkoerper eine Ganzkoerper-Referenz zuerst geben oder 9B nutzen.
+
 ## Natuerlicher Foto-Look (Realismus)
 - Filter-Woerter vermeiden: cinematic, dramatic, golden hour, glowing, vibrant, moody, HDR, 8k, bokeh (das Studio warnt, `roles.FILTER_WORDS`).
 - `--realism` haengt an: "Unedited candid smartphone snapshot, natural flat lighting, no filter, no HDR, no color grading, visible skin pores and imperfections, ordinary uncinematic framing."
