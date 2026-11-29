@@ -138,3 +138,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Einstellungsgroesse (Totale/Nahaufnahme) wird kaum befolgt; beim Engine-Vergleich verzerrte die Bildausschnittsgroesse die Gesichtsmetrik.
 - Entscheidungen: Metrik nur bei gleicher Gesichtsgroesse vergleichen; Einstellungsgroessen ueber Kamera-LoRA bzw. Zuschnitt loesen.
 - Bildvorschlaege: Band-Aufbau in zwei Schritten; Kade mit offenem Mund.
+
+## 2026-11-29 – Outfit-Tausch: vier Wege im Vergleich
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, FLUX.2 Klein 9B, Qwen-Image-Edit-2511, InsightFace
+- Ergebnis: Ein T-Shirt auf einem fertigen Foto auszutauschen gelingt am natuerlichsten mit dem 9B-Modell (Gesicht bleibt, Schnitt passt). Die Maskenmethode laesst den Rest pixelgleich, uebernimmt aber die alte Schnittform; der Komplett-Edit mit Qwen veraendert zu viel.
+- Schwierigkeiten: Weicher Hof um die Maske bei der ersten Variante; Messen ueber Gesichtsaehnlichkeit und Pixelabweichung machte die Unterschiede sichtbar.
+- Entscheidungen: Kein LoRA-Training, stattdessen sehr gute Referenz- und Startbilder; Outfits per 9B-Edit.
+- Bildvorschlaege: Vergleich der vier Varianten nebeneinander.

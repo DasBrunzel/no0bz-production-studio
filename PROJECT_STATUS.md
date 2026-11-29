@@ -38,6 +38,7 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 ## Entscheidungen (Benutzer)
 - 2026-11-29: Kade-Bilder **ohne** Ref1/Ref2 (reale Fotos); nur freigegebene Kade-Bilder als Referenz (Begruendung und Messwerte: `docs/QC_FACE.md`).
 - 2026-11-29: Klein 9B und Civitai-LoRAs nur privat/nicht-kommerziell nutzen.
+- 2026-11-29: **Kein LoRA-Training.** Stattdessen sehr gute Referenz- und Startbilder erzeugen (Entscheidung des Benutzers).
 
 ## Erforderliche Benutzerfreigaben
 1. (Erledigt 2026-11-29) Custom Node ComfyUI-GGUF freigegeben und installiert

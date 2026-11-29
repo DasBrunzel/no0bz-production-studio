@@ -135,3 +135,12 @@ Erkenntnisse: Qwen folgt Framing-Angaben ("full body", "close-up") schlecht und 
 | Kade als Holzpuppe im Stil der Reggae-Puppen (Qwen, Portrait + Puppenbogen) | Merkmale bleiben (Kopf-Tattoo, Zopfbart, Sonnenbrille, Arm-Tattoos, Shirt), wirkt aber eher wie glaenzende Vinyl-Figur als Holz-Marionette |
 | Outfit-Tausch per `qwen.segment_swap` (BURNCIRCUIT-Shirt aus Kostuem-Bild) | Shirt uebernommen; **weicher Unschaerfe-Hof** um die Maske (Bartbereich/Schultern) sichtbar -> Maske kleiner/Feder anpassen |
 | Lichtreferenz (Rolle `lighting`, orangefarbener Dunst + Leuchtroehren) auf Kade | sehr gut: Lichtstimmung uebernommen, Kade scharf und erkennbar |
+
+### Outfit-Tausch: Varianten im Vergleich (2026-11-29, Quelle: 9B-Realismusbild von Kade, Outfit-Referenz: BURNCIRCUIT-Kostuem)
+| Variante | Aenderung ausserhalb des Shirts (mittl. Pixelabweichung) | Gesichtsaehnlichkeit zur Quelle | Beurteilung |
+|---|---|---|---|
+| V1 Segment-Swap, enge Maske (Grow 3, Blur 3) | 0,0 | 0,99 | Hof weg, aber Shirt bleibt aermellos/kastenfoermig (Maske folgt der alten Form), harte Kanten an Hals/Schultern |
+| V2 wie V1, Maske minus "face and beard" | 0,0 | 0,99 | wie V1 |
+| **V3 Klein 9B Komplett-Edit** (Foto + Outfit-Ref, "keep everything else unchanged") | 18 | **0,93** | **am besten**: kurze Aermel, natuerlicher Sitz, Logo/Zopf stimmen, Stulpen/Hose bleiben; Bild wird leicht neu gerendert |
+| V4 Qwen Komplett-Edit (`qwen.edit.keep_size.2`) | 30 | 0,46 | schlecht: uebernimmt komplettes Outfit (Shorts, Socken, Sonnenbrille), Gesicht driftet |
+Empfehlung: Outfit-Tausch mit **9B-Edit** (`flux2_9b.multiref.2`, Quellbild zuerst, Outfit-Referenz danach, Prompt "Replace ... Keep everything else unchanged: face, ..."). Segment-Swap nur, wenn Pixel ausserhalb der Maske unveraendert bleiben muessen und die Schnittform gleich bleibt (Objekte wie Instrumente). Qwen-Komplett-Edit fuer Outfits meiden.
