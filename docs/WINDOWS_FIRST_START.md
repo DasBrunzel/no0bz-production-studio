@@ -22,13 +22,12 @@ gh auth login
 cd $HOME
 mkdir code -ErrorAction SilentlyContinue
 cd code
-gh repo clone <GITHUB-BENUTZER>/<REPO-NAME> no0bz-reference-studio
+gh repo clone DasBrunzel/no0bz-reference-studio no0bz-reference-studio
 cd no0bz-reference-studio
 git config core.autocrlf false
 git config core.eol lf
 git config pull.ff only
 ```
-`<GITHUB-BENUTZER>/<REPO-NAME>` steht in `PROJECT_STATUS.md` (nach dem GitHub-Setup).
 
 ## Einrichten und prüfen
 ```powershell

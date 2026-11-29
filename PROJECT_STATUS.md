@@ -19,26 +19,20 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Linux-Diagnose getestet (läuft). PowerShell-Skripte **nicht getestet** (kein PowerShell unter CachyOS)
 
 ## Offen
-- GitHub CLI installieren und anmelden, privates Repo erstellen, ersten Push durchführen
 - Phase 1–6 gemäß Übergabedokument
 - `npx ccusage@latest session --json` beim ersten Meilenstein ausführen
 
 ## Bekannte Probleme
-- `gh` ist nicht installiert; es besteht keine GitHub-Authentifizierung.
 - Git-Identität war global nicht gesetzt; lokal im Repo Platzhalter `no0bz` / `no0bz@users.noreply.github.com` gesetzt (anpassbar, siehe unten).
 - Das Standard-`python3` im PATH gehört zu Anaconda; `setup.sh` nutzt bewusst `/usr/bin/python3`.
 
 ## Erforderliche Benutzerfreigaben
-1. `sudo pacman -S github-cli` (GitHub CLI installieren)
-2. `gh auth login` (Browser-Anmeldung durch den Benutzer)
-3. Bestätigung Repo-Name und **privat** vor `gh repo create`
 4. Optional: echte Git-Identität (Name/E-Mail bzw. GitHub-noreply-Adresse)
 5. Vor Phase 1 laut Übergabedokument: Freigabe nach dem Analysebericht, bevor etwas installiert/verändert wird
 
 ## GitHub-Synchronisation
-**Nicht eingerichtet.** Kein Remote. Lokaler Commit vorhanden, Push steht aus.
+**Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
-1. GitHub einrichten (siehe Freigaben), `git push -u origin main`
-2. Auf Windows 11 klonen, `docs/WINDOWS_FIRST_START.md` folgen
+1. Auf Windows 11 klonen, `docs/WINDOWS_FIRST_START.md` folgen
 3. Phase 1 starten (nicht-invasiv; vorhandene ComfyUI unter dem Home-Verzeichnis nur lesen)
