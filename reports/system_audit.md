@@ -36,3 +36,18 @@ Heruntergeladen (Freigabe): `sam3.1_multiplex_fp16.safetensors` (1,67 GB, Huggin
 Die Originale (Segment Inpaint, Swap Anything, Multi-view) brauchen 14+ Custom-Node-Pakete bzw. ein NSFW-Checkpoint und wurden **nicht** unveraendert ausgefuehrt. Stattdessen nachgebaut mit nativen Nodes: `workflows/qwen/segment_swap.json`
 (SAM3-Textsegmentierung -> Maske vergroessern/weichzeichnen -> Qwen-Edit mit Referenz -> nur der Maskenbereich wird ins Original zurueckkompositiert).
 Test: FLUX-Buehnenbild, Segment "bass guitar", Referenz `BASS_kade`: Maske sehr genau (ein kleiner Fehlpunkt), Bass durch Referenzbass ersetzt, Rest pixelgleich zum Original, 62 s. Der Aufbau bildet den "Referenzschutz" ab (alles ausserhalb der Maske bleibt unveraendert) und eignet sich fuer die semi-automatische Korrektur in Phase 4.
+
+## Tests mit dem Band-Projekt "Static Halo" (2026-11-29)
+Referenzen vom NAS nur lesend und nicht im Repo. Wichtig: Bilder unter `_alt/` zeigen die **alten** Mitglieder; es gelten die Band-Bibel v0.5 und die Ordner unter `04_Charaktere` (neues Aussehen Jessy/Kade/Rei, Aleksi/Marcus unveraendert).
+
+| Test | Engine | Ergebnis | Zeit |
+|---|---|---|---|
+| Szene aus 3 Referenzen (Person Kade + Bass + Location Dach/Skyline), **16:9** 1280x720, leeres Latent (`workflows/qwen/scene_3refs_format.json`) | Qwen 2511 | Sehr gut: Backsteinmauer und Skyline uebernommen, nur Kade im Bild (Prompt verbot andere Personen), Gesicht/Tattoos/Bass stimmen; Handschuhe erfunden | 70 s |
+| gleiche Szene **9:16** 720x1280 | Qwen 2511 | Ausgabe erzeugt (Bild nicht gesichtet) | 54 s |
+| Video-07-Referenz 1.1 "LOC-A Proberaum" (Originalprompt der Planung, 1536x864, `workflows/flux2/text_to_image.json`) | FLUX Klein 4B | Sehr gut: Pyramidenschaum, Couch+Kissen, Boxenturm mit CRT, Synth mit rotem LED, Teppich mit Gaffer-Tape; Graffiti-Schrift unleserlich (gewollt) | 18 s |
+| Video-07-Requisit 3.1 "CRT-Fernseher" (1024x768) | FLUX Klein 4B | Gut: graues Gehaeuse, Antenne, Knoepfe; Bildschirm zeigt Gitter statt weissem Rauschen | 6 s |
+| Video-07-Kostuem 4.2.1 "Kade Ganzkoerper drinnen" 768x1344 (Refs: KADE_portrait + KADE_ganzkoerper) | Qwen 2511 | Identitaet gut (Kopf-Tattoos, Zopfbart, Arme, Brille); Cargoshorts, weisse Socken, Wallet-Chain korrekt. **Abweichungen:** Shirt aermellos statt kurzaermelig, Stulpen blieben trotz Verbot, Schrift fehlerhaft ("BURO VANCE" statt BURNCIRCUIT) | 68 s |
+
+Erkenntnisse: (1) Orte/Requisiten lassen sich lokal in Sekunden erzeugen; (2) Text auf Kleidung ist unzuverlaessig -> QC-Pruefpunkt, ggf. Logo als eigene Referenz; (3) Kleidungsdetails der Referenz "kleben" (Stulpen) -> Negativ-/Entfernen-Schritt oder Segment-Swap; (4) fuer die Planung sind 59 Referenzbilder vorgesehen, bisher per Gemini; das Studio kann sie lokal erzeugen.
+
+Recherche Phase 4 (QC): Gesichtsvergleich ueber InsightFace/ArcFace-Embeddings (Cosine-Similarity, Schwelle ca. 0.45-0.60, auf eigenen Daten kalibrieren); vorhandene ComfyUI-Nodes (Face Similarity u. a.). Aehnliche Pipelines (Qwen-Edit fuer Szenenfolge + Wan 2.2): RunComfy "Create Coherent Scenes", ComfyUI-vidflows; Hinweis: gleiche Nomen/Stil-Tags ueber Szenen beibehalten.

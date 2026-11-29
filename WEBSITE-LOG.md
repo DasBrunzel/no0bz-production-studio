@@ -58,3 +58,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Community-Workflows brauchen sehr viele Zusatzpakete; deshalb mit eingebauten ComfyUI-Nodes nachgebaut. Ein kleiner Fehlpunkt in der Maske.
 - Entscheidungen: Modell-Downloads aus offener Quelle; Community-Workflows nur als Vorlage, nicht im Repo.
 - Bildvorschlaege: Vorher/Nachher mit der Maske.
+
+## 2026-11-29 – Erste Tests mit dem Musikvideo-Material
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Qwen-Image-Edit-2511, FLUX.2 Klein 4B
+- Ergebnis: Aus drei Referenzen (Figur, Instrument, Ort) entsteht in ca. einer Minute eine passende Szene, wahlweise 16:9 oder 9:16. Ein leerer Proberaum und ein Requisit aus der Planung waren per Textbeschreibung in unter 20 Sekunden fertig.
+- Schwierigkeiten: Schrift auf Kleidung wird fehlerhaft, Details der Referenz (Armstulpen) bleiben hartnaeckig erhalten; einzelne Bilder stammten noch aus der alten Bandbesetzung und mussten aussortiert werden.
+- Entscheidungen: Nur Material der neuen Besetzung (Band-Bibel v0.5) verwenden; Fehler dieser Art als Pruefpunkte fuer die Quality Control vormerken.
+- Bildvorschlaege: Proberaum-Totale und Kade auf dem Dach als Beispiele.

@@ -5,6 +5,9 @@
 ### Added (2026-11-29, CachyOS, Phase 1)
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
+### Added (2026-11-29, CachyOS, Band-Tests)
+- `workflows/qwen/scene_3refs_format.json` (3 Referenzen, 16:9/9:16 per leerem Latent), `workflows/flux2/text_to_image.json`; Testreihe mit Material des Band-Projekts in `reports/system_audit.md`.
+
 ### Added (2026-11-29, CachyOS, Segment-Swap)
 - `workflows/qwen/segment_swap.json` (SAM3-Textmaske + Qwen-Edit + Composite, nur native Nodes); SAM3.1-Modell in der neuen ComfyUI; `run_comfy_workflow.py` mit `--var KEY=WERT`.
 
