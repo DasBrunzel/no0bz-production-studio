@@ -15,6 +15,7 @@
 
 ### Added (2026-11-29, CachyOS)
 - Neue ComfyUI 0.46.0 unter `~/no0bz-reference-studio-comfyui/ComfyUI` (außerhalb des Repos, venv mit Python 3.11.18, PyTorch 2.11.0+cu128); Modelle lesend per `extra_model_paths.yaml` aus der bestehenden Installation eingebunden; Custom Node `ComfyUI-GGUF` (Commit 6ea2651). Dokumentiert in `docs/SYSTEM_CACHYOS.md`.
+- `scripts/linux/start_comfyui.sh`: startet die Projekt-ComfyUI (Konfiguration aus `config/local.toml` oder Umgebungsvariablen, Port-Check).
 
 ### Added (2026-11-29, Windows 11)
 - `docs/SYSTEM_WINDOWS11.md`: Hardware, Python/Conda, ComfyUI-Bestandsaufnahme (nur lesend).

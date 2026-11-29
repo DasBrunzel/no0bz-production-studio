@@ -24,7 +24,7 @@ CUDA-/PyTorch-Version, ComfyUI-Version, Modelle und Custom Nodes wurden **noch n
 - Python 3.11.18 (`/usr/bin/python3.11`), unabhängig von Conda und der Projekt-venv
 - PyTorch 2.11.0+cu128; CUDA verfügbar, Gerät RTX 3060 Ti (8 GB)
 - Custom Node `ComfyUI-GGUF` (city96, Commit 6ea2651 vom 2026-01-12), `gguf` 0.19.0 in der venv
-- Start (manuell): `~/no0bz-reference-studio-comfyui/venv/bin/python main.py --listen 127.0.0.1 --port 8188` im Ordner `ComfyUI`
+- Start: `scripts/linux/start_comfyui.sh` (liest `config/local.toml` `[comfyui]`, Vorrang haben `COMFYUI_DIR`/`COMFYUI_HOST`/`COMFYUI_PORT`; Standardpfad wie oben, 127.0.0.1:8188; weitere Argumente gehen an ComfyUI). Getestet: Start, API antwortet, beendet.
 - Test: Start auf Port 8199, `/system_stats` und `/object_info` antworten; danach beendet. Kein Workflow ausgeführt.
 
 ### Modelle (nur lesend eingebunden, nichts kopiert/geladen)
