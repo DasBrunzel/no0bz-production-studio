@@ -1,0 +1,29 @@
+# Zeilenenden: keine automatische Konvertierung, Textdateien immer LF
+* text=auto eol=lf
+
+*.md      text eol=lf
+*.py      text eol=lf
+*.json    text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.toml    text eol=lf
+*.txt     text eol=lf
+*.sh      text eol=lf
+*.ps1     text eol=lf
+
+# Windows-Batch/CMD: CRLF
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Binaerdateien
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.webp    binary
+*.gif     binary
+*.mp4     binary
+*.safetensors binary
+*.ckpt    binary
+*.pt      binary
+*.pth     binary
+*.gguf    binary

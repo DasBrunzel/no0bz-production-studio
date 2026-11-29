@@ -1,0 +1,21 @@
+# Vorlage fuer lokale, rechnerspezifische Einstellungen.
+# Kopieren nach config/local.toml (wird NICHT versioniert) und anpassen.
+# Keine Passwoerter oder Tokens eintragen, die in Git landen koennten.
+
+[comfyui]
+# Pfad zur bestehenden ComfyUI-Installation (nur lesen, nicht veraendern)
+# Linux:   "/home/<benutzer>/ComfyUI_MiniMaxH3/ComfyUI"
+# Windows: "D:/KI/ComfyUI"   (Schraegstriche funktionieren auch unter Windows)
+install_dir = ""
+host = "127.0.0.1"
+port = 8188
+
+[paths]
+# Zentrale Studio-Daten (Projekte, Referenzen) - lokal, nicht im Git
+data_dir = ""
+# Optional: NAS-Quelle fuer grosse Assets (nur Lesezugriff, kein Git-Arbeitsverzeichnis)
+nas_assets_dir = ""
+
+[python]
+# Optional: expliziter Interpreter; leer = .venv des Projekts
+interpreter = ""

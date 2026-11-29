@@ -1,0 +1,79 @@
+# Virtuelle Umgebungen
+.venv/
+venv/
+env/
+
+# Lokale Konfiguration und Zugangsdaten (Vorlagen: *.example.*)
+config/local.toml
+config/*.local.*
+.env
+.env.*
+*.key
+*.pem
+secrets/
+credentials*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Node
+node_modules/
+
+# Caches, Temp, Logs
+.cache/
+tmp/
+temp/
+*.tmp
+*.log
+logs/
+
+# Lokale Datenbanken
+*.db
+*.sqlite
+*.sqlite3
+
+# Modelle (gross)
+models/*
+!models/model_inventory.json
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+*.bin
+
+# Generierte Medien und grosse Rohdaten
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.tif
+*.tiff
+*.psd
+*.exr
+projects/
+outputs/
+generations/
+
+# Website-Assets: nur bewusst ausgewaehlte, kleine Dateien einchecken (git add -f)
+website-assets/*
+!website-assets/.gitkeep
+!website-assets/README.md
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Claude Code lokal
+.claude/settings.local.json
