@@ -66,3 +66,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Schrift auf Kleidung wird fehlerhaft, Details der Referenz (Armstulpen) bleiben hartnaeckig erhalten; einzelne Bilder stammten noch aus der alten Bandbesetzung und mussten aussortiert werden.
 - Entscheidungen: Nur Material der neuen Besetzung (Band-Bibel v0.5) verwenden; Fehler dieser Art als Pruefpunkte fuer die Quality Control vormerken.
 - Bildvorschlaege: Proberaum-Totale und Kade auf dem Dach als Beispiele.
+
+## 2026-11-29 – Phase 2: Die Engine steht
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python, ComfyUI-API, Qwen-Image-Edit-2511, FLUX.2 Klein 4B
+- Ergebnis: Das Studio kann jetzt per Befehl Bilder aus bis zu drei Referenzen mit festen Rollen (Person, Objekt, Ort ...) erzeugen, in 16:9 und 9:16. Jedes Ergebnis wird mit allen Angaben (Referenzen, Workflow, Seed, Prompt) gespeichert und nie ueberschrieben. 19 automatische Tests und fuenf echte Generierungen bestanden.
+- Schwierigkeiten: Orte aus Referenzen werden nicht immer exakt uebernommen; FLUX war beim Instrument ungenauer als Qwen. Der Refinement-Schritt fehlt noch.
+- Entscheidungen: Keine automatischen Schleifen (max. vier Bilder pro Aufruf), Freigabe bleibt beim Benutzer.
+- Bildvorschlaege: Kade auf der Buehne in 9:16 neben dem Referenzbild.

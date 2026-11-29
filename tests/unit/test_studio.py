@@ -1,0 +1,221 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from no0bz_studio.comfy_client import ComfyClient  # noqa: E402
+from no0bz_studio.engine import Engine, GenerationRequest  # noqa: E402
+from no0bz_studio.errors import ComfyConnectionError, ComfyError, WorkflowError  # noqa: E402
+from no0bz_studio.formats import resolve_size  # noqa: E402
+from no0bz_studio.results import ResultStore  # noqa: E402
+from no0bz_studio.roles import Reference, build_prompt  # noqa: E402
+from no0bz_studio.workflows import WorkflowRegistry  # noqa: E402
+
+
+class FakeHttp:
+    """Simuliert ComfyUI: speichert Aufrufe, liefert vorbereitete Antworten."""
+    def __init__(self, nodes, prompt_status=200, history_ok=True):
+        self.nodes, self.calls, self.prompt_status, self.history_ok = nodes, [], prompt_status, history_ok
+        self.queued = []
+
+    def __call__(self, method, url, data=None, headers=None, timeout=60):
+        self.calls.append((method, url))
+        path = url.split("8188", 1)[-1]
+        if path == "/object_info":
+            return 200, json.dumps({n: {} for n in self.nodes}).encode()
+        if path == "/upload/image":
+            return 200, json.dumps({"name": "up.png"}).encode()
+        if path == "/prompt":
+            if self.prompt_status != 200:
+                return self.prompt_status, json.dumps({"error": {"message": "bad"}, "node_errors": {
+                    "7": {"class_type": "KSampler", "errors": [{"message": "Value too small", "details": "steps"}]}}}).encode()
+            self.queued.append(json.loads(data)["prompt"])
+            return 200, json.dumps({"prompt_id": "p1"}).encode()
+        if path.startswith("/history/"):
+            st = {"status_str": "success" if self.history_ok else "error"}
+            return 200, json.dumps({"p1": {"status": st, "outputs": {"9": {"images": [
+                {"filename": "x_composite_1.png", "subfolder": "", "type": "output"}]}}}}).encode()
+        if path.startswith("/view"):
+            return 200, b"PNGDATA"
+        return 404, b"{}"
+
+
+def make_ref(tmp, name="a.png"):
+    p = Path(tmp) / name
+    p.write_bytes(b"img-" + name.encode())
+    return str(p)
+
+
+class TestFormats(unittest.TestCase):
+    def test_sizes_divisible_by_16(self):
+        for fmt in ("16:9", "9:16"):
+            for q in ("standard", "hd"):
+                w, h = resolve_size(fmt, q)
+                self.assertEqual((w % 16, h % 16), (0, 0))
+                self.assertEqual(w > h, fmt == "16:9")
+
+    def test_unknown(self):
+        with self.assertRaises(WorkflowError):
+            resolve_size("4:3")
+
+
+class TestRoles(unittest.TestCase):
+    def test_prompt_names_images_and_protection(self):
+        refs = [Reference("a", "character", "Kade"), Reference("b", "object"), Reference("c", "location")]
+        p = build_prompt("He plays bass.", refs, single_subject=True)
+        self.assertIn("Image 1 shows the person (Kade)", p)
+        self.assertIn("Image 2 shows the object", p)
+        self.assertIn("Image 3 shows the location", p)
+        self.assertIn("no other people", p)
+        self.assertIn("He plays bass.", p)
+
+    def test_bad_role_and_empty_scene(self):
+        with self.assertRaises(WorkflowError):
+            Reference("a", "monster")
+        with self.assertRaises(WorkflowError):
+            build_prompt("  ", [])
+
+
+class TestWorkflows(unittest.TestCase):
+    def setUp(self):
+        self.reg = WorkflowRegistry(ROOT / "workflows")
+
+    def test_every_workflow_renders_and_is_complete(self):
+        for s in self.reg.specs:
+            vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass"}
+            vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 4)})
+            wf = s.render(vals)
+            self.assertTrue(all("class_type" in n for n in wf.values()), s.id)
+            self.assertEqual(set(s.nodes), {n["class_type"] for n in wf.values()}, s.id)
+            self.assertIn("version", s.data)
+            self.assertTrue(s.models)
+
+    def test_numbers_stay_numbers(self):
+        wf = self.reg.get("qwen.multiref.2").render(
+            {"PROMPT": "x", "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "REF1": "a", "REF2": "b"})
+        self.assertEqual(wf["20"]["inputs"]["seed"], 5)
+        self.assertEqual(wf["16"]["inputs"]["width"], 1280)
+
+    def test_missing_value(self):
+        with self.assertRaises(WorkflowError):
+            self.reg.get("qwen.multiref.2").render({"PROMPT": "x"})
+
+    def test_select(self):
+        self.assertEqual(self.reg.select("qwen", "generate", 3).id, "qwen.multiref.3")
+        self.assertEqual(self.reg.select("flux2", "generate", 0).id, "flux2.text_to_image")
+        with self.assertRaises(WorkflowError):
+            self.reg.select("qwen", "generate", 5)
+        with self.assertRaises(WorkflowError):
+            self.reg.get("nope")
+
+
+class TestResults(unittest.TestCase):
+    def test_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as t:
+            st = ResultStore(Path(t))
+            a = st.save("proj", "scene", b"1", {"k": 1})
+            b = st.save("proj", "scene", b"2", {"k": 2})
+            self.assertNotEqual(a, b)
+            self.assertEqual(a.read_bytes(), b"1")
+            self.assertTrue(a.with_suffix(".json").is_file())
+            self.assertTrue(a.name.endswith("_v01.png") and b.name.endswith("_v02.png"))
+
+    def test_safe_names(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = ResultStore(Path(t)).save("../evil", "a/b", b"x", {})
+            self.assertTrue(str(p).startswith(t))
+
+
+class TestClient(unittest.TestCase):
+    def test_connection_error_is_readable(self):
+        def boom(*a, **k):
+            raise ComfyConnectionError("ComfyUI ist nicht erreichbar")
+        with self.assertRaises(ComfyConnectionError):
+            ComfyClient(http=boom).status()
+
+    def test_rejected_workflow_explains_node(self):
+        c = ComfyClient("http://x:8188", http=FakeHttp([], prompt_status=400))
+        with self.assertRaises(ComfyError) as e:
+            c.queue({})
+        self.assertIn("KSampler", str(e.exception))
+
+    def test_failed_run_and_timeout(self):
+        c = ComfyClient("http://x:8188", http=FakeHttp([], history_ok=False), sleep=lambda s: None)
+        with self.assertRaises(ComfyError):
+            c.wait("p1")
+        class Never(FakeHttp):
+            def __call__(self, method, url, *a, **k):
+                if "/history/" in url:
+                    return 200, b"{}"
+                return super().__call__(method, url, *a, **k)
+        c2 = ComfyClient("http://x:8188", http=Never([]), sleep=lambda s: None)
+        with self.assertRaises(ComfyError):
+            c2.wait("p1", timeout=0)
+
+    def test_upload_missing_file(self):
+        with self.assertRaises(ComfyError):
+            ComfyClient("http://x:8188", http=FakeHttp([])).upload_image("/does/not/exist.png")
+
+
+class TestEngine(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.reg = WorkflowRegistry(ROOT / "workflows")
+        all_nodes = {n for s in self.reg.specs for n in s.nodes}
+        self.http = FakeHttp(all_nodes)
+        self.client = ComfyClient("http://x:8188", http=self.http, sleep=lambda s: None)
+        self.engine = Engine(self.client, self.reg, ResultStore(Path(self.tmp.name) / "data"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def req(self, **kw):
+        refs = [Reference(make_ref(self.tmp.name, "k.png"), "character", "Kade"),
+                Reference(make_ref(self.tmp.name, "b.png"), "object", "Bass")]
+        d = dict(scene="plays bass", refs=refs, fmt="9:16", seed=10, project="p", name="s")
+        d.update(kw)
+        return GenerationRequest(**d)
+
+    def test_end_to_end_saves_image_and_metadata(self):
+        out = self.engine.generate(self.req())
+        self.assertEqual(len(out), 1)
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+        self.assertEqual(meta["workflow"]["id"], "qwen.multiref.2")
+        self.assertEqual(meta["seed"], 10)
+        self.assertEqual(meta["status"], "unreviewed")
+        self.assertEqual(len(meta["references"]), 2)
+        self.assertEqual(len(meta["references"][0]["sha256"]), 64)
+        wf = self.http.queued[0]
+        self.assertEqual((wf["16"]["inputs"]["width"], wf["16"]["inputs"]["height"]), (720, 1280))
+
+    def test_count_increments_seed_and_limit(self):
+        out = self.engine.generate(self.req(count=3))
+        self.assertEqual([o["seed"] for o in out], [10, 11, 12])
+        with self.assertRaises(WorkflowError):
+            self.engine.generate(self.req(count=5))
+        with self.assertRaises(WorkflowError):
+            self.engine.generate(self.req(count=0))
+
+    def test_wrong_ref_count_and_missing_vars(self):
+        with self.assertRaises(WorkflowError):
+            self.engine.generate(self.req(workflow_id="qwen.multiref.3"))
+        with self.assertRaises(WorkflowError):
+            self.engine.generate(self.req(workflow_id="qwen.segment_swap"))
+
+    def test_segment_swap_with_var(self):
+        out = self.engine.generate(self.req(workflow_id="qwen.segment_swap", vars={"SEGMENT": "bass"}))
+        self.assertEqual(out[0]["workflow"], "qwen.segment_swap")
+
+    def test_preflight_missing_nodes(self):
+        self.http.nodes = set()
+        with self.assertRaises(WorkflowError) as e:
+            self.engine.generate(self.req())
+        self.assertIn("fehlen Nodes", str(e.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

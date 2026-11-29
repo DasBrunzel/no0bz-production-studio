@@ -5,6 +5,11 @@
 ### Added (2026-11-29, CachyOS, Phase 1)
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
+### Added (2026-11-29, CachyOS, Phase 2)
+- Paket `src/no0bz_studio/` (ComfyUI-Client, Workflow-Manifest, Referenzrollen, Formate 16:9/9:16, Ergebnisverwaltung ohne Ueberschreiben, Engine, CLI), `workflows/manifest.json`, Workflows `qwen/multiref_1..3`, `flux2/multiref_1..3`, `qwen/edit_2refs_keep_size`; 19 Unit-Tests; `docs/PHASE2_BERICHT.md`.
+### Removed
+- Alte Testworkflows `test_multi_reference.json` und `scene_3refs_format.json` (ersetzt durch Manifest-Workflows).
+
 ### Added (2026-11-29, CachyOS, Band-Tests)
 - `workflows/qwen/scene_3refs_format.json` (3 Referenzen, 16:9/9:16 per leerem Latent), `workflows/flux2/text_to_image.json`; Testreihe mit Material des Band-Projekts in `reports/system_audit.md`.
 

@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-11-29 (CachyOS)
+Zuletzt aktualisiert: 2026-11-29 (CachyOS, Phase 2)
 
 ## Aktueller Stand
 Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklungsphase: **vor Phase 1** (Phase 1 – Systemanalyse/ComfyUI-Bestandsaufnahme – ist der nächste Schritt).
@@ -21,7 +21,8 @@ Projektinitialisierung abgeschlossen. Keine Anwendungslogik vorhanden. Entwicklu
 - Windows-Systemdaten und ComfyUI-Bestandsaufnahme (nur lesend) in `docs/SYSTEM_WINDOWS11.md`
 - Windows: ComfyUI 0.46.0 neu installiert unter `D:\no0bz-reference-studio\ComfyUI` (Freigabe des Benutzers), eigene venv (Python 3.12.10, PyTorch 2.11.0+cu128, CUDA ok). API-Test erfolgreich. NAS-Modelle per `extra_model_paths.yaml` eingebunden (nur lesend, keine Downloads); FLUX.2-Klein-4B- und Qwen-Image-Edit-2511-Dateien vorhanden. Custom Node ComfyUI-GGUF installiert (Loader-Nodes sichtbar, Qwen-GGUF wird gefunden).
 - CachyOS (2026-11-29): Frische ComfyUI 0.46.0 unter `~/no0bz-reference-studio-comfyui/ComfyUI` (Python 3.11.18-venv, PyTorch 2.11.0+cu128, CUDA ok). Modelle aus `~/ComfyUI_MiniMaxH3/ComfyUI/models/` per `extra_model_paths.yaml` eingebunden (nichts kopiert, NAS nicht nötig). ComfyUI-GGUF installiert; FLUX.2-Klein- und Qwen-GGUF-Dateien sichtbar. API-Test ok. Bestehende ComfyUI und Conda-Umgebungen unverändert.
-- Phase 1 (CachyOS, 2026-11-29): Berichte in `reports/` (system_audit, comfyui_inventory, model_inventory), `docs/architecture.md`, Testworkflows FLUX.2/Qwen erfolgreich, ccusage gespeichert. **Wartet auf Freigabe des Benutzers vor Phase 2.**
+- Phase 1 (CachyOS, 2026-11-29): Berichte in `reports/` (system_audit, comfyui_inventory, model_inventory), `docs/architecture.md`, Testworkflows FLUX.2/Qwen erfolgreich, ccusage gespeichert. Freigabe fuer Phase 2 erteilt.
+- Phase 2 (CachyOS, 2026-11-29): Paket `src/no0bz_studio/` (Client, Manifest, Rollen, Formate, Ergebnisse, Engine, CLI), 10 Workflows, 19 Unit-Tests + Integrationslaeufe bestanden. **Offen: Refinement-Workflow** (Phase 2 daher nicht ganz abgeschlossen). Bericht: `docs/PHASE2_BERICHT.md`.
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument

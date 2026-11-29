@@ -77,3 +77,6 @@ Thumbs.db
 
 # Claude Code lokal
 .claude/settings.local.json
+
+# Studio-Ergebnisse (lokal)
+studio_data/

@@ -1,0 +1,70 @@
+"""Kommandozeile: python -m no0bz_studio.cli status | workflows | generate ..."""
+import argparse
+import sys
+
+from .comfy_client import ComfyClient
+from .config import load_settings
+from .engine import Engine, GenerationRequest
+from .errors import StudioError
+from .results import ResultStore
+from .roles import ROLES, Reference
+from .workflows import WorkflowRegistry
+
+
+def _parse_ref(s: str) -> Reference:
+    # ROLLE:PFAD[:NAME]
+    parts = s.split(":", 2)
+    if len(parts) < 2:
+        raise StudioError(f"--ref erwartet ROLLE:PFAD[:NAME], erhalten: {s}")
+    return Reference(path=parts[1], role=parts[0], name=parts[2] if len(parts) > 2 else "")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="no0bz_studio")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    sub.add_parser("workflows")
+    g = sub.add_parser("generate")
+    g.add_argument("scene")
+    g.add_argument("--ref", action="append", default=[], help=f"ROLLE:PFAD[:NAME], Rollen: {', '.join(ROLES)}")
+    g.add_argument("--format", default="16:9", choices=["16:9", "9:16"])
+    g.add_argument("--quality", default="standard")
+    g.add_argument("--engine", default="qwen", choices=["qwen", "flux2"])
+    g.add_argument("--mode", default="generate")
+    g.add_argument("--workflow")
+    g.add_argument("--project", default="default")
+    g.add_argument("--name", default="scene")
+    g.add_argument("--seed", type=int)
+    g.add_argument("--count", type=int, default=1)
+    g.add_argument("--var", action="append", default=[], help="KEY=WERT")
+    g.add_argument("--single-subject", action="store_true")
+    g.add_argument("--raw-prompt", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        s = load_settings()
+        client = ComfyClient(s.comfy_url)
+        reg = WorkflowRegistry(s.workflows_dir)
+        if a.cmd == "workflows":
+            for w in reg.specs:
+                print(f"{w.id:24} {w.engine:6} {w.mode:9} refs={w.n_refs} tested={w.data['tested']}")
+            return 0
+        if a.cmd == "status":
+            d = client.status()
+            dev = d["devices"][0]
+            print(f"ComfyUI {d['system']['comfyui_version']} | {dev['name']} | VRAM frei {dev['vram_free'] // 2**20} MiB")
+            return 0
+        req = GenerationRequest(
+            scene=a.scene, refs=[_parse_ref(r) for r in a.ref], fmt=a.format, quality=a.quality,
+            engine=a.engine, mode=a.mode, workflow_id=a.workflow, project=a.project, name=a.name,
+            seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var),
+            single_subject=a.single_subject, raw_prompt=a.raw_prompt)
+        for r in Engine(client, reg, ResultStore(s.data_dir)).generate(req):
+            print(f"OK {r['path']} (Seed {r['seed']}, {r['workflow']})")
+        return 0
+    except StudioError as e:
+        print(f"FEHLER: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

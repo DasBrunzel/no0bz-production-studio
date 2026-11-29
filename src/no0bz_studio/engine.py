@@ -1,0 +1,90 @@
+"""Orchestrierung: Referenzen -> Prompt -> Workflow -> ComfyUI -> gespeichertes Ergebnis.
+
+Keine automatischen Schleifen: ein Aufruf erzeugt hoechstens `count` Bilder (max. 4),
+jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
+"""
+import random
+from dataclasses import dataclass
+
+from .comfy_client import ComfyClient
+from .errors import WorkflowError
+from .formats import resolve_size
+from .results import ResultStore, sha256_file
+from .roles import Reference, build_prompt
+from .workflows import WorkflowRegistry
+
+MAX_COUNT = 4
+
+
+@dataclass
+class GenerationRequest:
+    scene: str
+    refs: list[Reference]
+    fmt: str = "16:9"
+    quality: str = "standard"
+    engine: str = "qwen"          # qwen (Referenztreue) oder flux2 (schnell)
+    mode: str = "generate"        # generate | edit | inpaint
+    workflow_id: str | None = None
+    project: str = "default"
+    name: str = "scene"
+    seed: int | None = None
+    count: int = 1
+    vars: dict | None = None      # z. B. {"SEGMENT": "bass guitar"}
+    single_subject: bool = False
+    raw_prompt: bool = False      # True = scene unveraendert als Prompt verwenden (z. B. Kamera-LoRA)
+
+
+class Engine:
+    def __init__(self, client: ComfyClient, registry: WorkflowRegistry, store: ResultStore):
+        self.client, self.registry, self.store = client, registry, store
+
+    def preflight(self, spec) -> None:
+        """Prueft vor dem Senden, ob ComfyUI alle benoetigten Nodes kennt."""
+        missing = sorted(set(spec.nodes) - self.client.available_nodes())
+        if missing:
+            raise WorkflowError(f"In ComfyUI fehlen Nodes fuer {spec.id}: {', '.join(missing)}")
+
+    def generate(self, req: GenerationRequest, on_progress=None) -> list[dict]:
+        if not 1 <= req.count <= MAX_COUNT:
+            raise WorkflowError(f"count muss zwischen 1 und {MAX_COUNT} liegen (keine unbegrenzten Schleifen).")
+        spec = (self.registry.get(req.workflow_id) if req.workflow_id
+                else self.registry.select(req.engine, req.mode, len(req.refs)))
+        if len(req.refs) != spec.n_refs:
+            raise WorkflowError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), erhalten: {len(req.refs)}.")
+        missing_vars = [v for v in spec.vars if v not in (req.vars or {})]
+        if missing_vars:
+            raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
+        self.preflight(spec)
+
+        prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject)
+        uploaded = [self.client.upload_image(r.path) for r in req.refs]
+        base_seed = req.seed if req.seed is not None else random.randint(0, 2**31 - 1)
+        out = []
+        for i in range(req.count):
+            seed = base_seed + i
+            values = {"PROMPT": prompt, "SEED": seed, **(req.vars or {})}
+            for n, up in enumerate(uploaded, 1):
+                values[f"REF{n}"] = up
+            if spec.size_from == "format":
+                values["WIDTH"], values["HEIGHT"] = resolve_size(req.fmt, req.quality)
+            wf = spec.render(values)
+            images = self.client.wait(self.client.queue(wf), on_progress=on_progress)
+            final = images[-1] if spec.id != "qwen.segment_swap" else _pick(images, "composite")
+            meta = {
+                "workflow": {"id": spec.id, "version": spec.version, "file": spec.data["file"]},
+                "engine": spec.engine, "format": req.fmt, "quality": req.quality, "seed": seed,
+                "prompt": prompt, "scene": req.scene, "vars": req.vars or {},
+                "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
+                               for r in req.refs],
+                "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
+            }
+            path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)
+            out.append({"path": str(path), "seed": seed, "workflow": spec.id})
+        return out
+
+
+def _pick(images, token):
+    for im in images:
+        if token in im.get("filename", ""):
+            return im
+    return images[-1]
