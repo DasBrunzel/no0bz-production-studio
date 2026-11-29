@@ -6,7 +6,7 @@
 - `reports/system_audit.*`, `comfyui_inventory.json`, `model_inventory.*`, `docs/architecture.md`, `scripts/model_inventory.py`, `tests/integration/run_comfy_workflow.py`, Testworkflows `workflows/flux2|qwen/test_multi_reference.json`, ccusage-Auswertung.
 
 ### Added (2026-11-29, CachyOS, Wissensbasis)
-- `docs/knowledge/modelltests.md`: alle bisherigen Modell-/LoRA-/Workflow-Tests nachgetragen (35 Eintraege); Recherchen in `docs/IDEEN_SAMMLUNG.md`.
+- `docs/knowledge/modelltests.md`: alle bisherigen Modell-/LoRA-/Workflow-Tests nachgetragen (39 Eintraege); Recherchen in `docs/IDEEN_SAMMLUNG.md`.
 
 ### Added (2026-11-29, CachyOS, H3 Image)
 - Engine `h3image` (MiniMax H3 Image): Workflows `workflows/h3/h3_image_multiref_1..4.json`, Manifest-Felder `force_quality`/`ref_label`, Format 1:1; 27 Unit-Tests; Messreihe in `reports/system_audit.md`.
