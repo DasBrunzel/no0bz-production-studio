@@ -154,6 +154,20 @@ MiniMax H3 Ref2Video (Drittanbieter-Doku, widersprüchlich, offizielle MiniMax-D
 - Empfehlung der Anbieter: saubere, gut ausgeleuchtete Referenzen, ein Bild pro Subjekt.
 - Folge für das Paket: höchstens 9 Bilder pro Charakter planen.
 
+## Recherche Gesichtstreue (2026-11-30, Websuche, erste Runde; nichts heruntergeladen oder getestet)
+Quellen sind Community-Seiten mit selbst berichteten Ergebnissen; vor Einsatz Modellvariante (4B/9B, Base/Distilled), Lizenz und Node-Version prüfen.
+- Flux.2 Klein: Referenz-Latent-Workflows mit 1–3 Referenzbildern (wizdroid, https://huggingface.co/wizdroid/comfyui-workflows).
+- Flux.2 Klein 9B: „Consistency“-LoRA plus Identity-Guidance-Patch; LoRA-Stärke ca. 0.35, höher macht Posen starr
+  (https://huggingface.co/tritueviet/Flux2-Klein-9B-Consistency).
+- Flux.2 Klein 9B: Face-Swap-LoRAs und Referenz-Workflow (Civitai-Modell 2677884, https://comfy.icu/models/2677884/FLUX-2-Klein-9B-Reference-Based-Face-Swap-Workflow;
+  Stärke 0.75–1.0, 20–30 Schritte auf dem Base-Modell); ameno-tech SmartCharacterSwap (https://huggingface.co/ameno-tech/Flux.2-Klein-9B-SmartCharacterSwap).
+- PuLID für Flux.2 (InsightFace-Embeddings, laut Autor mit Klein am besten): https://huggingface.co/Shivammesh26/Pulid-Flux2
+- „Consistent Character Creator 4.0 | Character Dataset Builder“ (RunComfy, Flux.2): erzeugt ein Datenset aus einer Figur, relevant für unser Charakterpaket.
+- Qwen-Image-Edit 2511: bessere Figurentreue eingebaut (https://huggingface.co/Qwen/Qwen-Image-Edit-2511); Multiple-Angles-LoRA für Ansichtswechsel (Pose, keine Identität).
+  Kein verifizierter Face-Detailer-Workflow gefunden.
+- Seiten: civarchive.com ist ein Suchindex ohne eigene Dateien (Hash-basiert, verweist auf Hugging Face u. a.); civitai.red nicht identifiziert, noch prüfen.
+- Als Nächstes: Modellseiten direkt lesen (Lizenz, Basismodell, Beispielbilder), vor allem für den NSFW-Teil; Kandidaten mit Freigabe einzeln laden und in `docs/knowledge/modelltests.md` testen.
+
 ## Offene Recherche
 - Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen. **Teilweise erledigt (2026-11-30, nur Drittseiten, offizielle MiniMax-Doku nicht gefunden):** ComfyUI-Doku und mehrere Anbieter nennen bis zu 9 Referenzbilder (dazu 3 Videos und 3 Audio), 4–15 s, mindestens 1 Referenz; Auflösung widersprüchlich (768P/2K gegen nur 2K); Tag-Syntax `<Picture N>` (Multiframe/Template), die Bild-API-Node nutzt `@Image1`–`@Image16` (bis 16 Bilder). Lokal ist `h3image.multiref.9` als experimenteller Workflow angelegt (ungetestet, braucht eine große GPU).
 - Slider-LoRAs für Flux.1 Kontext und Qwen-Edit gezielt weitersuchen; Kandidaten erst nach Freigabe herunterladen und testen.
