@@ -101,15 +101,26 @@ class OpusMT:
             return " ".join(self._sentence(p) for p in parts)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None  # Weiterleitungen nie folgen
+
+
+def no_redirect_opener():
+    return urllib.request.build_opener(_NoRedirect)
+
+
 def ollama_chat(url: str, model: str, system: str, user: str, timeout: float = 120) -> str:
     """Einfacher Aufruf eines lokalen Ollama-Servers (nur localhost)."""
-    if not url.startswith(("http://127.0.0.1", "http://localhost")):
-        raise StudioError("Ollama darf nur lokal (127.0.0.1/localhost) angesprochen werden.")
+    from .settings_store import check_local_url
+    url = check_local_url(url)
+    if "cloud" in model.lower():
+        raise StudioError("Cloud-Modelle von Ollama sind nicht erlaubt.")
     body = json.dumps({"model": model, "stream": False, "options": {"temperature": 0.3},
                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/api/chat", body, {"Content-Type": "application/json"})
+    req = urllib.request.Request(url + "/api/chat", body, {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with no_redirect_opener().open(req, timeout=timeout) as r:
             return json.load(r)["message"]["content"].strip()
     except Exception as e:
         raise StudioError(f"Ollama nicht erreichbar oder Fehler ({e}). Server starten (ollama serve) und Modell pruefen.")

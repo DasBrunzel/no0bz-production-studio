@@ -9,6 +9,13 @@ from dataclasses import dataclass
 from ..errors import StudioError
 
 
+def models_present(model: str = "buffalo_l") -> bool:
+    """Sind die InsightFace-Modelle schon lokal da? (sonst wuerde InsightFace sie beim ersten Aufruf selbst laden)"""
+    from pathlib import Path
+    d = Path.home() / ".insightface" / "models" / model
+    return d.is_dir() and any(d.glob("*.onnx"))
+
+
 MIN_FACE_PX = 110  # darunter fallen die Aehnlichkeitswerte erfahrungsgemaess deutlich ab
 
 
@@ -27,12 +34,16 @@ def cosine(a, b) -> float:
 
 
 class FaceEngine:
-    def __init__(self, model="buffalo_l", det_size=(640, 640), providers=None):
+    def __init__(self, model="buffalo_l", det_size=(640, 640), providers=None, allow_download=False):
+        self._allow_download = allow_download
         self._model, self._det, self._providers = model, det_size, providers or ["CPUExecutionProvider"]
         self._app = None
 
     def _load(self):
         if self._app is None:
+            if not self._allow_download and not models_present(self._model):
+                raise StudioError("Die Gesichts-Modelle (InsightFace buffalo_l, ca. 280 MB) fehlen. "
+                                  "Bitte in den Einstellungen mit Bestaetigung herunterladen.")
             try:
                 from insightface.app import FaceAnalysis
             except ImportError as e:

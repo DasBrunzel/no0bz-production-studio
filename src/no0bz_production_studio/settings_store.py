@@ -4,7 +4,22 @@ import os
 from pathlib import Path
 
 from .config import ROOT
+from urllib.parse import urlparse
+
 from .errors import StudioError
+
+
+def check_local_url(url: str) -> str:
+    """Nur http://127.0.0.1|localhost|[::1]:PORT, ohne Zugangsdaten, Pfad, Query. Gibt die bereinigte Basis-URL zurueck."""
+    try:
+        u = urlparse(str(url).strip())
+        host, port = u.hostname, u.port
+    except ValueError:
+        raise StudioError("Ungueltige Adresse.")
+    if (u.scheme != "http" or u.username is not None or u.password is not None or host not in ("127.0.0.1", "localhost", "::1")
+            or u.path not in ("", "/") or u.params or u.query or u.fragment or not port):
+        raise StudioError("Ollama nur lokal: http://127.0.0.1:PORT oder http://localhost:PORT (ohne Zugangsdaten und Pfad).")
+    return f"http://{'[::1]' if host == '::1' else host}:{port}"
 
 DEFAULTS = {"expert": False, "vram_gb_override": None, "comfy_extra_args": "", "llm_provider": "none",
             "ollama_url": "http://127.0.0.1:11434", "ollama_model": ""}
@@ -49,13 +64,13 @@ class SettingsStore:
                 if v not in ("none", "ollama"):
                     raise StudioError("llm_provider: none oder ollama.")
             elif k == "ollama_url":
-                v = str(v).strip().rstrip("/")
-                if not v.startswith(("http://127.0.0.1", "http://localhost")):
-                    raise StudioError("Ollama nur lokal (http://127.0.0.1:PORT oder http://localhost:PORT).")
+                v = check_local_url(v)
             elif k == "ollama_model":
                 v = str(v).strip()[:100]
                 if any(c in v for c in " ;|&`$<>\n"):
                     raise StudioError("Ungueltiger Modellname.")
+                if "cloud" in v.lower():
+                    raise StudioError("Cloud-Modelle von Ollama sind nicht erlaubt (Szenentexte wuerden das Geraet verlassen).")
             cur[k] = v
         self.file.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.file.with_name(self.file.name + ".tmp")

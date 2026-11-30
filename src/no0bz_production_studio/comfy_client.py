@@ -29,6 +29,7 @@ class ComfyClient:
     def __init__(self, base_url="http://127.0.0.1:8188", http=_default_http, sleep=time.sleep):
         self.base = base_url.rstrip("/")
         self.client_id = uuid.uuid4().hex  # fuer Fortschrittsmeldungen (/ws)
+        self.last_prompt_id = None
         self._http = http
         self._sleep = sleep
 
@@ -78,12 +79,13 @@ class ComfyClient:
 
     def interrupt(self) -> None:
         """Bricht die gerade laufende Ausfuehrung in ComfyUI ab."""
-        self._json("POST", "/interrupt", {})
+        self._json("POST", "/interrupt", {"prompt_id": self.last_prompt_id} if self.last_prompt_id else {})
 
     def queue(self, workflow: dict) -> str:
         code, d = self._json("POST", "/prompt", {"prompt": workflow, "client_id": self.client_id})
         if code != 200:
             raise ComfyError("ComfyUI hat den Workflow abgelehnt: " + self._explain(d))
+        self.last_prompt_id = d["prompt_id"]
         return d["prompt_id"]
 
     @staticmethod

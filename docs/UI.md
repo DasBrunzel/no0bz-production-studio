@@ -50,7 +50,11 @@ Ergebnisse: `<data_dir>/<projekt>/<datum>/<name>_vNN.png` + `.json` (Engine) + `
 - Sidecars mit nicht mehr vorhandenen Referenzpfaden: Vergleichsreferenz aus der Bibliothek waehlen.
 - Stop-Funktion fuer laufende Auftraege fehlt (ComfyUI-Queue muss in ComfyUI abgebrochen werden).
 
-## Wuensche an die API (nicht umgesetzt)
+## Wuensche an die API: Stand Backend (2026-11-30)
+**Erledigt:** Ollama-Adresse streng geprueft (Host exakt, ohne Zugangsdaten/Pfad, keine Weiterleitungen, Cloud-Modelle abgelehnt); Workflow-Sperre in `/api/preview` und `/api/generate` (ausser Experte); Neustart auch bei wartenden Auftraegen abgelehnt; Sicherungen von `local.toml` mit Zeitstempel (letzte 10); Warteschlange pausiert automatisch, wenn ComfyUI nicht erreichbar ist; `POST /api/job/cancel {id}` und Interrupt nur fuer den eigenen Prompt; Verlauf mit `finished_at` und `result_paths`; InsightFace-Modelle werden nicht mehr automatisch geladen (`GET /api/faces/status`, `POST /api/faces/setup {confirm:true}`, `faces` im Classify-Status prueft die Modelle); `refs-apply` meldet `new_id` auch bei Fehlern, Gruppen bleiben beim Verschieben erhalten; Umlaute in Gruppennamen; `categories` in `/api/status`, `is_model_folder` in `/api/cards`; `size` (120-1024) fuer `ref-image`/`result-image`; `/api/review` ohne `status` speichert nur die Notiz; `card-image-rename` aktualisiert das Hauptbild; `upload` liefert `id`; Export mit `include_meta:false`.
+**Offen:** stabile Kennungen statt Ordner-Index (aendert gespeicherte Zuordnungen), `os.execv`-Neustart unter Windows ungetestet, `local.toml`-Kommentare bleiben nicht erhalten (Sicherungen schon), leere `assignments` zum Loeschen von Gesichtszuordnungen, `prompt_id` aus der ComfyUI-Warteschlange loeschen (wir senden immer nur einen Auftrag).
+
+### Urspruengliche Wuensche (Frontend-Sitzung, zur Nachvollziehbarkeit)
 - **Workflow-Sperre im Backend:** `available` ist nur eine Angabe. `/api/generate` und die automatische Auswahl starten auch Workflows, fuer die der VRAM nicht reicht. Bitte dort pruefen (ausser im Experten-Modus).
 - **Neustart:** auch bei wartenden Auftraegen ablehnen oder die Warteschlange speichern. `os.execv` verhaelt sich unter Windows anders und muss dort getestet werden.
 - **`local.toml`:** Kommentare erhalten oder Sicherungen mit Zeitstempel anlegen. Das zweite Speichern ueberschreibt die einzige Sicherung mit Kommentaren.

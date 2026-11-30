@@ -68,7 +68,7 @@ class GenIn(BaseModel):
 
 class ReviewIn(BaseModel):
     path: str
-    status: str
+    status: str | None = None   # None = nur die Notiz speichern
     note: str | None = None
 
 
@@ -102,6 +102,7 @@ class ExportIn(BaseModel):
     paths: list[str]
     name: str = "export"
     only_approved: bool = True
+    include_meta: bool = True   # False = nur Bilder, ohne Sidecar (Prompt, lokale Pfade) und Notizen
 
 
 class ClassifyIn(BaseModel):
@@ -238,6 +239,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return {"comfy": comfy, "busy": jobs.busy(), "comfy_url": s.comfy_url,
                 "formats": list(formats.RATIOS), "engines": ENGINES, "roles": list(ROLES),
                 "max_count": MAX_COUNT_EXPERT if expert() else MAX_COUNT, "expert": expert(),
+                "categories": cards.available_categories(),
                 "ref_dir_names": [d.name for d in s.reference_dirs], "upload_dirs": [d.name for d in s.reference_dirs],
                 "ref_dirs": len(s.reference_dirs)}
 
@@ -335,7 +337,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 continue
         else:
             raise StudioError("Kein freier Dateiname.")
-        return {"saved": str(dest), "folder": name, "file": dest.name}
+        return {"saved": str(dest), "folder": name, "file": dest.name, "id": f"{dir_index}/{name}/{dest.name}"}
 
     # --- Karten / Kartei ---
     cards = CardStore(ref_roots(), skip_names=set(MODEL_FOLDERS.values()))
@@ -386,9 +388,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return cards.rename_folder(m.key, m.new_name)
 
     @app.get("/api/ref-image")
-    def ref_image(id: str, thumb_: int = 1):
+    def ref_image(id: str, thumb_: int = 1, size: int = 360):
         p = ref_path(id)
-        return thumb(p) if thumb_ else FileResponse(p)
+        return thumb(p, max(120, min(size, 1024))) if thumb_ else FileResponse(p)
 
     # --- Erzeugen ---
     def build_request(g: GenIn):
@@ -412,10 +414,21 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert())
 
+    def ensure_allowed(spec):
+        """Workflows, deren Mindest-VRAM nicht reicht, nur im Experten-Modus zulassen."""
+        if expert():
+            return
+        need = spec.data.get("min_vram_gb", 8)
+        vram = _gpu_info()["effective_vram_gb"] or 8.0
+        if vram + 0.5 < need:
+            raise StudioError(f"{spec.id} braucht ca. {need:g} GB VRAM (erkannt: {vram:g} GB). "
+                              "Der Experten-Modus in den Einstellungen schaltet es frei.")
+
     @app.post("/api/preview")
     def preview(g: GenIn):
         req = build_request(g)
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
+        ensure_allowed(spec)
         prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(
             req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}'" for w in filter_words(prompt)]
@@ -440,6 +453,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def generate(g: GenIn):
         req = build_request(g)
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
+        ensure_allowed(spec)
         if len(req.refs) != spec.n_refs:
             raise StudioError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), gewaehlt: {len(req.refs)}.")
         job = jobs.start(req, {"workflow": spec.id, "count": req.count, "engine": req.engine, "scene": req.scene[:120],
@@ -472,9 +486,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return jobs.listing()
 
     @app.post("/api/job/cancel")
-    def job_cancel():
-        if not jobs.cancel():
-            raise StudioError("Es laeuft kein Auftrag.")
+    def job_cancel(body: dict | None = None):
+        if not jobs.cancel((body or {}).get("id")):
+            raise StudioError("Es laeuft kein (passender) Auftrag.")
         return {"ok": True}
 
     @app.get("/api/job")
@@ -516,7 +530,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 skipped.append({"path": rel, "reason": f"Status {item['status']} (nur freigegebene)"})
                 continue
             folder.mkdir(parents=True, exist_ok=True)
-            for src in (p, reviews.sidecar(p), reviews.review_file(p)):
+            for src in ((p, reviews.sidecar(p), reviews.review_file(p)) if e.include_meta else (p,)):
                 if src.is_file():
                     dest = folder / f"{p.parent.parent.name}_{p.parent.name}_{src.name}"
                     if not dest.exists():
@@ -583,9 +597,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return reviews.item(reviews.resolve(path), full=True)
 
     @app.get("/api/result-image")
-    def result_image(path: str, thumb_: int = 0):
+    def result_image(path: str, thumb_: int = 0, size: int = 360):
         p = reviews.resolve(path)
-        return thumb(p) if thumb_ else FileResponse(p)
+        return thumb(p, max(120, min(size, 1024))) if thumb_ else FileResponse(p)
 
     @app.post("/api/review")
     def review(r: ReviewIn):
@@ -655,7 +669,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         try:
             import importlib.util as iu
             libs = all(iu.find_spec(m) for m in ("onnxruntime", "tokenizers", "numpy"))
-            faces = bool(iu.find_spec("insightface"))
+            from ..qc.face import models_present
+            faces = bool(iu.find_spec("insightface")) and models_present()
         except Exception:
             libs = faces = False
         return {"ready": models_ready() and libs, "models": models_ready(), "libs": libs, "faces": faces,
@@ -719,8 +734,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def restart(body: dict):
         if not body.get("confirm"):
             raise StudioError("Neustart nicht bestaetigt.")
-        if jobs.busy():
-            raise StudioError("Es laeuft ein Auftrag. Erst abwarten (oder abbrechen), dann neu starten.")
+        if jobs.busy() or jobs.queue:
+            raise StudioError("Es laufen oder warten Auftraege (die Warteschlange geht beim Neustart verloren). "
+                              "Erst abwarten, abbrechen oder leeren.")
         import os
         import sys
 
@@ -761,9 +777,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def _ollama_models(cfg) -> list[str] | None:
         import json as _json
         import urllib.request
+
+        from ..settings_store import check_local_url
         try:
-            with urllib.request.urlopen(cfg["ollama_url"] + "/api/tags", timeout=2) as r:
-                return [m["name"] for m in _json.load(r).get("models", [])]
+            url = check_local_url(cfg["ollama_url"])
+            with tr.no_redirect_opener().open(urllib.request.Request(url + "/api/tags"), timeout=2) as r:
+                return [m["name"] for m in _json.load(r).get("models", []) if "cloud" not in m["name"].lower()]
         except Exception:
             return None
 
@@ -879,6 +898,39 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         reviews.set_extra(fi.path, "qc_faces", results)
         return results
 
+    face_dl = {"running": False, "error": None}
+
+    @app.post("/api/faces/setup")
+    def faces_setup(body: dict):
+        """Laedt die InsightFace-Modelle (ca. 280 MB) nach ausdruecklicher Bestaetigung."""
+        from ..qc.face import FaceEngine, models_present
+        if not body.get("confirm"):
+            raise StudioError("Download nicht bestaetigt.")
+        if face_dl["running"]:
+            raise StudioError("Der Download laeuft bereits.")
+        if models_present():
+            return {"ready": True}
+
+        def work():
+            face_dl.update(running=True, error=None)
+            try:
+                with face_lock:
+                    face_holder["e"] = FaceEngine(allow_download=True)
+                    face_holder["e"]._load()
+            except Exception as e:
+                face_dl["error"] = str(e)
+            face_dl["running"] = False
+        threading.Thread(target=work, daemon=True).start()
+        return {"ready": False, "downloading": True}
+
+    @app.get("/api/faces/status")
+    def faces_status():
+        from ..qc.face import models_present
+        import importlib.util as iu
+        return {"ready": bool(iu.find_spec("insightface")) and models_present(), "package": bool(iu.find_spec("insightface")),
+                "models": models_present(), "downloading": face_dl["running"], "error": face_dl["error"],
+                "model": "InsightFace buffalo_l (ca. 280 MB, nur nicht-kommerzielle Nutzung)"}
+
     @app.post("/api/refs-apply")
     def refs_apply(items: list[ApplyItem]):
         """Uebernimmt bestaetigte Vorschlaege: Gruppe setzen und/oder in den Kategorie-Ordner verschieben."""
@@ -898,10 +950,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                         new_id = f"{r['moved_to']}/{r['file']}"
                         p = ref_path(new_id)
                 if it.group is not None:
-                    cards.set_group(p, it.group)
+                    try:
+                        cards.set_group(p, it.group)
+                    except Exception as e:  # neue ID trotzdem melden, damit die Oberflaeche nicht ins Leere zeigt
+                        out.append({"id": it.id, "new_id": new_id, "ok": False, "error": f"Gruppe nicht gesetzt: {e}"})
+                        continue
                 out.append({"id": it.id, "new_id": new_id, "ok": True})
             except (StudioError, HTTPException) as e:
-                out.append({"id": it.id, "ok": False, "error": getattr(e, "detail", None) or str(e)})
+                out.append({"id": it.id, "new_id": it.id, "ok": False, "error": getattr(e, "detail", None) or str(e)})
         return out
 
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

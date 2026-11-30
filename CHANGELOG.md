@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed/Changed (2026-11-30, CachyOS, Haertung nach Frontend-Pruefung)
+- Sicherheit: Ollama-Adresse wird zerlegt und streng geprueft (kein `localhost.beispiel.de`, keine Zugangsdaten, keine Weiterleitungen, Cloud-Modelle abgelehnt); InsightFace-Modelle nur nach Bestaetigung geladen.
+- Workflow-Sperre durch VRAM auch im Backend; Warteschlange pausiert bei nicht erreichbarer ComfyUI; Abbrechen nur fuer den eigenen Prompt; Neustart bei wartenden Auftraegen abgelehnt; Zeitstempel-Sicherungen der `local.toml`; Gruppen bleiben beim Verschieben; Hauptbild folgt dem Umbenennen; Umlaute in Gruppen; Export ohne Begleitdaten; Review nur mit Notiz; 89 Tests.
+
 ### Added (2026-11-30, CachyOS, Pfade, Workflows, Vergleich und Export, Frontend)
 - Einstellungen: Pfade und Ports, Neustart mit Warnung und automatischem Portwechsel, Modellpruefung je Engine.
 - Erzeugen und System: gesperrte und experimentelle Workflows gekennzeichnet; gesperrte lassen sich auch ueber "Automatisch" nicht starten.

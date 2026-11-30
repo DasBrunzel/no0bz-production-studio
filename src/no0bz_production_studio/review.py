@@ -79,14 +79,16 @@ class ReviewStore:
         tmp.write_text(json.dumps(rev, indent=1, ensure_ascii=False), "utf-8")
         os.replace(tmp, f)
 
-    def set_status(self, rel: str, status: str, note: str | None = None) -> dict:
-        if status not in STATUSES:
+    def set_status(self, rel: str, status: str | None, note: str | None = None) -> dict:
+        if status is not None and status not in STATUSES:
             raise StudioError(f"Ungueltiger Status '{status}'. Erlaubt: {', '.join(STATUSES)}")
         p = self.resolve(rel)
         rev = self._read(self.review_file(p))
-        history = rev.setdefault("history", [])
-        history.append({"status": status, "at": datetime.now().isoformat(timespec="seconds")})
-        rev["status"] = status
+        if status is not None:  # nur Notiz speichern, wenn kein Status gesetzt wird
+            rev.setdefault("history", []).append({"status": status, "at": datetime.now().isoformat(timespec="seconds")})
+            rev["status"] = status
+        else:
+            rev.setdefault("status", "unreviewed")
         if note is not None:
             rev["note"] = note[:2000]
         self._write(p, rev)

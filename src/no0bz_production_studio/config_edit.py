@@ -101,7 +101,12 @@ def update(changes: dict, file: Path = FILE, create_dirs: bool = False) -> dict:
     tomllib.loads(text)  # Selbsttest: geschriebene Datei muss lesbar sein
     file.parent.mkdir(parents=True, exist_ok=True)
     if file.is_file():
-        shutil.copy2(file, file.with_name(file.name + ".bak"))
+        from datetime import datetime
+        shutil.copy2(file, file.with_name(file.name + ".bak"))  # letzte Sicherung
+        shutil.copy2(file, file.with_name(f"{file.name}.bak-{datetime.now():%Y%m%d-%H%M%S}"))
+        olds = sorted(file.parent.glob(file.name + ".bak-*"))
+        for o in olds[:-10]:
+            o.unlink(missing_ok=True)
     tmp = file.with_name(file.name + ".tmp")
     tmp.write_text(text, "utf-8")
     os.replace(tmp, file)

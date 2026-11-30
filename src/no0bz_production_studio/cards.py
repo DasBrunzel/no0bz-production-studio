@@ -156,7 +156,7 @@ class CardStore:
                     g_ = infos[im.name].get("group") or fg
                     if g_:
                         group_images.setdefault(g_, []).append({"name": im.name, "title": infos[im.name].get("title") or im.stem})
-                out.append({"by_category": by_cat, "groups": groups, "group_images": group_images, "group": fg, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
+                out.append({"is_model_folder": d.name in self.skip, "by_category": by_cat, "groups": groups, "group_images": group_images, "group": fg, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
                             "title": card.get("display_name") or d.name.replace("-", " "),
                             "category": cat,
                             "role": card.get("role", ""), "tags": card.get("tags", ""),
@@ -225,7 +225,12 @@ class CardStore:
 
     def rename_image(self, key: str, filename: str, new_name: str) -> dict:
         p = self.image(key, filename)
-        self._move(p, p.parent, safe_stem(new_name))
+        was_main = _read(p.parent / "card.json").get("main_image") == p.name
+        dest = self._move(p, p.parent, safe_stem(new_name))
+        if was_main:
+            card = _read(p.parent / "card.json")
+            card["main_image"] = dest.name
+            _write(p.parent / "card.json", card)
         return self.get(key)
 
     def move_image(self, key: str, filename: str, target_folder: str, root_idx: int | None = None) -> dict:
@@ -247,6 +252,10 @@ class CardStore:
         ri = self.category_root(category)
         if ri == int(key.split("/", 1)[0]):
             raise StudioError(f"Das Bild gehoert schon zur Kategorie {category}.")
+        p = self.image(key, filename)
+        g = self.group_of(p)
+        if g:  # Gruppe vom Ordner wuerde beim Verschieben verloren gehen: am Bild festhalten
+            self.set_group(p, g)
         return self.move_image(key, filename, self.folder(key).name, root_idx=ri)
 
     def set_folder_category(self, key: str, category: str) -> dict:

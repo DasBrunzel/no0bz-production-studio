@@ -8,7 +8,7 @@ import time
 import uuid
 from collections import deque
 
-from .errors import StudioError
+from .errors import ComfyConnectionError, StudioError
 
 MAX_QUEUE = 20
 HISTORY = 30
@@ -93,10 +93,10 @@ class JobManager:
         if not self.paused:
             self._next()
 
-    def cancel(self) -> bool:
+    def cancel(self, job_id: str | None = None) -> bool:
         """Bricht den laufenden Auftrag ab (bei mehreren Bildern auch die restlichen). Liste bleibt unveraendert."""
         j = self.current
-        if not j or j["state"] != "running":
+        if not j or j["state"] != "running" or (job_id and job_id != j["id"]):
             return False
         j["cancel"] = True
         if self._interrupt:
@@ -148,12 +148,17 @@ class JobManager:
         except Exception as e:  # Fehler dem Benutzer zeigen, nicht wiederholen
             job["state"], job["phase"] = ("cancelled" if job["cancel"] else "error"), "idle"
             job["error"] = None if job["cancel"] else str(e)
+            if isinstance(e, ComfyConnectionError) and self.queue:
+                self.paused = True  # sonst scheitern alle wartenden Auftraege nacheinander
+                job["error"] += " Die Warteschlange wurde pausiert; ComfyUI starten und fortsetzen."
         finally:
             if listener:
                 listener.stop()
         job["elapsed"] = round(time.time() - job["started"])
         with self._lock:
             self.history.append({"id": job["id"], "state": job["state"], "summary": job["summary"], "elapsed": job["elapsed"],
-                                 "error": job["error"], "n_results": len(job["results"])})
+                                 "error": job["error"], "n_results": len(job["results"]),
+                                 "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                 "result_paths": [r.get("path") for r in job["results"]]})
             del self.history[:-HISTORY]
         self._next()
