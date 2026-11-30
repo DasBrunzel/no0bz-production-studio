@@ -23,6 +23,24 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – FLUX.2 Klein 9B (flux2_9b.multiref.2) – Gesichts-Korrektur per Ausschnitt und Rueckblenden
+- System: CachyOS
+- Setup: Studio-Funktion `POST /api/faces/fix`: Gesicht ausschneiden (quadratisch, 2,6x Gesichtsgroesse, auf 640-1024 px skaliert), Klein 9B mit Prompt "Replace the face of the person in image 1 with the face of the person in image 2. Keep everything else unchanged: head angle, expression, lighting, skin tone and hair.", Referenz = bestes passendes Bild der Charakterkarte; Ergebnis farbangeglichen und mit weicher Ellipsenmaske zurueckgesetzt. Testbild: Klein-4B-Szene mit Kade und Jessy (je ein Portrait als Referenz), 16:9, Gesichter 223/198 px
+- Ergebnis: gut – Identitaetswechsel Jessy->Kade: Aehnlichkeit zur Referenz 0,12 -> 0,65, Groesse, Licht und Naht unauffaellig; bereits gute Gesichter bleiben praktisch gleich (Jessy->Jessy 0,65 -> 0,63, Kade 0,70 -> 0,67, kleine Einbussen durch Neuzeichnen und Blenden)
+- Stärken / Schwächen: wirkt, wenn das Gesicht deutlich abweicht; bei bereits passenden Gesichtern bringt es nichts (Funktion meldet Aehnlichkeit vorher/nachher und warnt, wenn sie sinkt); Brille/Sonnenbrille blieb erhalten
+- Laufzeit / VRAM: 36-54 s je Gesicht, 8 GB reichen
+- Empfehlung: einsetzen fuer Gesichter mit Aehnlichkeit unter ca. 0,45; Ergebnis immer pruefen, Freigabe nur durch den Benutzer
+- Belege: lokal Test-Ergebnisordner (Scratchpad), nicht im Repo
+
+### 2026-11-30 – Qwen-Image-Edit-2511 (qwen.edit.keep_size.2) – Gesichts-Korrektur (nicht geeignet)
+- System: CachyOS
+- Setup: gleicher Ausschnitt wie oben, Workflow `qwen.edit.keep_size.2` (Ausschnitt als Bild 1, Referenzportrait als Bild 2), zwei Prompt-Fassungen
+- Ergebnis: schlecht – (1) Prompt mit "beard, tattoos, glasses": Qwen zeichnete Bart und Brille dazu, eine Frau bekam einen Bart; (2) Prompt ohne diese Woerter: Qwen uebernahm das Framing des Referenzportraits (riesiges Gesicht im Ausschnitt), das eingesetzte Gesicht war unbrauchbar gross und verzerrt; Aehnlichkeit fiel von 0,65 auf 0,57 bzw. 0,45
+- Stärken / Schwächen: bestaetigt die Regeln "Ausschnitt folgt der Referenz" und "genannte Merkmale werden hinzugefuegt"
+- Laufzeit / VRAM: 60-75 s je Gesicht
+- Empfehlung: nicht einsetzen fuer Gesichts-Korrektur per Ausschnitt; im Standardprompt keine Merkmale wie Bart oder Brille nennen
+- Belege: lokal Test-Ergebnisordner (Scratchpad), nicht im Repo
+
 ### 2026-11-30 – FLUX.2 Klein 9B über die neue Oberfläche – Live-Test Warteschlange, Vorschau, Abbrechen
 - System: CachyOS
 - Setup: ComfyUI per Klick in der Oberfläche gestartet (`--preview-method auto`), Text-zu-Bild `flux2_9b.text_to_image`, 16:9 1280x720, 3 Aufträge (Küche, Dach+Proberaum-Text), Warteschlange mit 1 wartendem Auftrag, ein Auftrag abgebrochen, ComfyUI per Klick beendet

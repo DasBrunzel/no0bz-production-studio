@@ -18,7 +18,7 @@ from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
-from .. import model_catalog, trash, config_edit, prompt_assistant, translate as tr
+from .. import face_fix, model_catalog, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import StudioError
@@ -115,6 +115,16 @@ class PurgeIn(BaseModel):
     confirm_text: str = ""   # muss exakt "ALLES LOESCHEN" sein
 
 
+class FaceFixIn(BaseModel):
+    path: str
+    index: int
+    key: str
+    ref_file: str | None = None
+    engine: str = "flux2_9b"
+    seed: int | None = None
+    note: str | None = None
+
+
 class ClassifyIn(BaseModel):
     ids: list[str]
 
@@ -177,6 +187,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     face_lock, face_holder = threading.Lock(), {}
 
     def run_job(req, on_progress, on_result, cancelled):
+        if getattr(req, "kind", None) == "face_fix":
+            return run_face_fix(req, on_progress, on_result, cancelled)
         engine.generate(req, on_progress=on_progress, on_result=on_result, cancelled=cancelled)
     settings_store = settings_store or SettingsStore()
     config_file = config_file or config_edit.FILE
@@ -998,6 +1010,103 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 "faces": [{"index": i, "bbox": [round(v) for v in f.bbox], "score": round(f.det_score, 3),
                            "size_px": round(max(f.bbox[2] - f.bbox[0], f.bbox[3] - f.bbox[1]))}
                           for i, f in enumerate(fl)]}
+
+    def run_face_fix(req, on_progress, on_result, cancelled):
+        """Gesicht ausschneiden, nach Charakter-Referenz neu zeichnen lassen, zurueckblenden, als neues Bild speichern."""
+        import io
+        import uuid
+
+        from PIL import Image
+
+        from ..qc.face import cosine
+        src = reviews.resolve(req.path)
+        card = cards.get(req.key)
+        with face_lock:
+            fe = _face_engine()
+            faces = sorted(fe.faces(str(src)), key=lambda f: f.bbox[0])
+            if not 0 <= req.index < len(faces):
+                raise StudioError(f"Gesicht {req.index} existiert nicht.")
+            face = faces[req.index]
+            ref_embs = {}
+            for im in card["images"]:
+                rf = fe.faces(str(cards.image(req.key, im["name"])))
+                if rf:
+                    ref_embs[im["name"]] = rf[0].embedding
+        if not ref_embs:
+            raise StudioError("In der Karte gibt es kein Bild mit erkennbarem Gesicht.")
+        sims_before = {n: cosine(face.embedding, e) for n, e in ref_embs.items()}
+        ref_name = req.ref_file if req.ref_file in ref_embs else max(sims_before, key=sims_before.get)
+        orig = Image.open(src).convert("RGB")
+        box = face_fix.crop_box(orig.size, face.bbox)
+        crop = orig.crop(box)
+        side = box[2] - box[0]
+        target = max(640, min(1024, side)) // 16 * 16
+        tmp_dir = cache / "face_crops"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        crop_path = tmp_dir / f"{uuid.uuid4().hex[:8]}.png"
+        crop.resize((target, target), Image.LANCZOS).save(crop_path)
+        try:
+            wf_id = face_fix.WORKFLOWS[req.engine]
+        except KeyError:
+            raise StudioError("Engine fuer die Gesichts-Korrektur: nur flux2_9b (Klein 9B).")
+        project = "_face_tmp"
+        captured = []
+        greq = GenerationRequest(
+            scene=face_fix.PROMPTS[req.engine] + (f" Additional instruction: {req.note.strip()[:300]}" if (req.note or "").strip() else ""),
+            refs=[Reference(str(crop_path), "style", "crop"),
+                                                       Reference(str(cards.image(req.key, ref_name)), "character", card["fields"]["display_name"])],
+            fmt="1:1", engine=req.engine, workflow_id=wf_id, project=project, name="crop", seed=req.seed, raw_prompt=True,
+            width=target, height=target, expert=True)
+        try:
+            engine.generate(greq, on_progress=on_progress, on_result=captured.append, cancelled=cancelled)
+        finally:
+            crop_path.unlink(missing_ok=True)
+        raw = Path(captured[0]["path"])
+        fixed = Image.open(raw).convert("RGB")
+        result = face_fix.blend_back(orig, fixed, box, face.bbox)
+        buf = io.BytesIO()
+        result.save(buf, "PNG")
+        # Pruefen: Aehnlichkeit nach der Korrektur (nur Hinweis)
+        tmp_png = tmp_dir / f"{uuid.uuid4().hex[:8]}_after.png"
+        result.save(tmp_png)
+        after = None
+        try:
+            with face_lock:
+                fa = sorted(fe.faces(str(tmp_png)), key=lambda f: abs((f.bbox[0] + f.bbox[2]) / 2 - (face.bbox[0] + face.bbox[2]) / 2))
+            if fa:
+                sa = {n: cosine(fa[0].embedding, e) for n, e in ref_embs.items()}
+                after = {"max": round(max(sa.values()), 4), "to_ref": round(sa[ref_name], 4)}
+        finally:
+            tmp_png.unlink(missing_ok=True)
+        before = {"max": round(max(sims_before.values()), 4), "to_ref": round(sims_before[ref_name], 4)}
+        meta = {"workflow": {"id": "face_fix." + face_fix.WORKFLOWS[req.engine], "version": "1.0.0", "file": "face_fix"},
+                "engine": req.engine, "format": "custom", "quality": "custom", "seed": captured[0]["seed"],
+                "prompt": greq.scene, "scene": f"Gesicht {req.index + 1} korrigiert nach {card['fields']['display_name']}",
+                "references": [{"role": "character", "name": card["fields"]["display_name"], "file": str(cards.image(req.key, ref_name))}],
+                "warnings": [] if not after or after["to_ref"] >= before["to_ref"] - 0.02 else ["Aehnlichkeit nach der Korrektur niedriger als vorher: Ergebnis pruefen, evtl. andere Referenz/Engine/Seed."],
+                "face_fix": {"source": req.path, "face_index": req.index, "key": req.key, "title": card["fields"]["display_name"],
+                             "ref_file": ref_name, "crop_box": list(box), "before": before, "after": after},
+                "status": "unreviewed"}
+        orig_project = req.path.split("/", 1)[0]
+        saved = store.save(orig_project, f"{Path(req.path).stem}_gesicht{req.index + 1}", buf.getvalue(), meta)
+        for ext in (".png", ".json"):  # eigene Zwischenergebnisse aufraeumen
+            raw.with_suffix(ext).unlink(missing_ok=True)
+        on_result({"path": str(saved), "seed": captured[0]["seed"], "workflow": meta["workflow"]["id"], "warnings": meta["warnings"],
+                   "face_fix": meta["face_fix"]})
+
+    @app.post("/api/faces/fix")
+    def faces_fix(f: FaceFixIn):
+        """Gesicht korrigieren: laeuft als Auftrag (Warteschlange); Ergebnis ist ein neues, ungeprueftes Bild."""
+        reviews.resolve(f.path)
+        cards.get(f.key)
+        if f.engine not in face_fix.WORKFLOWS:
+            raise StudioError("Engine fuer die Gesichts-Korrektur: nur flux2_9b (Klein 9B).")
+        req = face_fix.FaceFixRequest(path=f.path, index=f.index, key=f.key, ref_file=f.ref_file, engine=f.engine, seed=f.seed, note=f.note)
+        title = cards.get(f.key)["fields"]["display_name"]
+        job = jobs.start(req, {"workflow": "face_fix." + face_fix.WORKFLOWS[f.engine], "count": 1, "engine": f.engine,
+                               "scene": f"Gesicht {f.index + 1} korrigieren: {title}", "format": "Ausschnitt", "refs": 2,
+                               "name": Path(f.path).stem, "project": f.path.split("/", 1)[0]})
+        return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
 
     @app.post("/api/faces/compare")
     def faces_compare(fi: FacesIn):

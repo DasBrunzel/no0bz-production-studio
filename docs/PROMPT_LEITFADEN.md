@@ -22,6 +22,10 @@ Gilt fuer die lokalen Engines (Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B). Belege
 - Der Ausschnitt folgt der **ersten Referenz**: Ganzkoerper-Bild zuerst geben, wenn ein Ganzkoerperbild gewuenscht ist.
 - **Outfit-Tausch:** am besten mit **Klein 9B** (`flux2_9b.multiref.2`: Quellbild zuerst, Outfit-Referenz danach, "Replace the ... Keep everything else unchanged: face, ..."); Gesicht bleibt (0,93), Schnittform passt. `qwen.segment_swap` haelt alles ausserhalb der Maske pixelgleich, uebernimmt aber die alte Schnittform; fuer Objekte (Instrumente) gut, fuer Kleidung zweite Wahl. Qwen-Komplett-Edit fuer Outfits meiden (uebernimmt ganzes Outfit inkl. Brille/Hose).
 
+## Gesichts-Korrektur (Test 2026-11-30)
+- Per Ausschnitt mit **Klein 9B** ("Replace the face ... Keep everything else unchanged"); Qwen ungeeignet (uebernimmt das Framing der Referenz). **Keine Merkmale wie Bart, Brille, Tattoos im Prompt nennen**, sie werden hinzugezeichnet; Besonderheiten nur als Zusatzanweisung, wenn wirklich gewollt.
+- Hilft nur bei deutlich abweichenden Gesichtern; passende Gesichter werden nicht besser.
+
 ## Natuerlicher Foto-Look (Realismus)
 - Filter-Woerter vermeiden: cinematic, dramatic, golden hour, glowing, vibrant, moody, HDR, 8k, bokeh (das Studio warnt, `roles.FILTER_WORDS`).
 - `--realism` haengt an: "Unedited candid smartphone snapshot, natural flat lighting, no filter, no HDR, no color grading, visible skin pores and imperfections, ordinary uncinematic framing."

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Gesichts-Korrektur)
+- Gesichts-Korrektur (`face_fix.py`, `POST /api/faces/fix`): markiertes Gesicht ausschneiden, mit Klein 9B nach der Charakter-Referenz neu zeichnen, farblich angleichen und weich zurueckblenden; laeuft als Auftrag (Warteschlange), Ergebnis ist ein neues, ungeprueftes Bild mit Aehnlichkeit vorher/nachher in Sidecar; Original unveraendert. Qwen ist dafuer ungeeignet (Test). Zwei Modelltest-Eintraege; 111 Tests.
+
 ### Added (2026-11-30, CachyOS, Download-Katalog, Frontend)
 - Einstellungen, Modelle: Download-Katalog mit Status, Lizenz, Quelle, Filter und Zusammenfassung, dazu Link unter System.
 - Modell-Download nach Rueckfrage, mit Fortschritt, Restzeit, Abbrechen und Meldung auf jeder Seite; der Neustart-Knopf ist waehrenddessen gesperrt.
