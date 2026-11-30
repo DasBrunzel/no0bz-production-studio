@@ -3,7 +3,7 @@
 Zuletzt aktualisiert: 2026-11-29 (CachyOS, Phase 2 abgeschlossen, Website-Beitrag in Vorbereitung)
 
 ## Aktueller Stand
-Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen. Vorhanden: Paket `src/no0bz_studio` (Client, Manifest, Rollen, Formate, Ergebnisablage, CLI, 27 Unit-Tests), Engines Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, MiniMax H3 Image, SAM3.1, Gesichtsmetrik (InsightFace) und eine Wissensbasis mit 39 Modelltests. **Phase 3 (Oberflaeche) ist nicht begonnen und wartet auf Freigabe.** Statusberichte der Chats: `docs/status/`.
+Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen. Vorhanden: Paket `src/no0bz_studio` (Client, Manifest, Rollen, Formate, Ergebnisablage, CLI, 27 Unit-Tests), Engines Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, MiniMax H3 Image, SAM3.1, Gesichtsmetrik (InsightFace) und eine Wissensbasis mit 39 Modelltests. **Phase 3 (Oberflaeche) ist vom Benutzer freigegeben (2026-11-30) und startet in einem neuen Chat; zuerst UI-Plan zeigen.** Statusberichte der Chats: `docs/status/`.
 
 ## Vorhandene Dateien
 - Übergabedokumente (Kopie vom NAS): `no0bz_Reference_Studio_Übergabedokument.md`, `no0bz_Reference_Studio_Autonomous_Development.md`
@@ -58,6 +58,6 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 
 ## Nächste Schritte
 1. (Erledigt 2026-11-29) Projektseite, Blogbeitrag, Tagebuch und Testarchiv auf brunzel.info veroeffentlicht (Commit f67b453 im Website-Repo). Online-Pruefung steht noch aus.
-2. Freigabe fuer Umbenennung und Phase 3 (Oberflaeche) einholen
+2. Phase 3 (Oberflaeche) freigegeben (2026-11-30), Start in neuem Chat: zuerst UI-Plan (Technik, Seiten, Ablauf) zeigen. Rahmen: lokal, Freigabe jedes Bildes durch den Benutzer (keine Auto-Freigabe), Formate 16:9/9:16, Anzeige der Gesichtsmetrik, Referenzrollen waehlbar. Umbenennung noch offen
 3. Standardisierte Testmatrix (mehrere Seeds, gleicher Bildausschnitt), danach offene Schwaechen gezielt beheben
 4. Windows: Phase 1 abschliessen und ccusage-Auswertung erstellen
