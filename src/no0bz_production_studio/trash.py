@@ -50,6 +50,24 @@ def move_to_trash(root: Path, p: Path, bucket: str = "") -> Path:
     return dest
 
 
+def move_folder_to_trash(root: Path, folder: Path) -> int:
+    """Ganzen Ordner (Bilder, Begleitdateien, card.json) nach `<root>/_papierkorb/<Zeitstempel>-karte/<Ordner>/` verschieben.
+    Gibt die Anzahl der Dateien zurueck."""
+    root, folder = Path(root).resolve(), Path(folder).resolve()
+    if folder.parent != root:
+        raise ValueError("Nur direkte Unterordner des Referenzordners.")
+    n = sum(len(fs) for _dp, _dn, fs in os.walk(folder))
+    bucket = root / TRASH / (datetime.now().strftime("%Y%m%d-%H%M%S") + "-karte")
+    bucket.mkdir(parents=True, exist_ok=True)
+    dest = bucket / folder.name
+    k = 1
+    while dest.exists():
+        k += 1
+        dest = bucket / f"{folder.name}_{k:02d}"
+    shutil.move(str(folder), str(dest))
+    return n
+
+
 def _walk_images(root: Path):
     for dp, dn, files in os.walk(root):
         dn[:] = [d for d in dn if not d.startswith("_")]

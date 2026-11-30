@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Karte loeschen)
+- Ganze Karte (Ordner mit allen Bildern und Angaben) in den Papierkorb legen: `POST /api/card-trash {key}`; 97 Tests.
+
 ### Removed (2026-11-30, CachyOS, auf Wunsch des Benutzers)
 - Lokale Test-Bilder unter `~/no0bz-reference-studio-comfyui/studio_data/` (122 Bilder, 120 Sidecars, 2 erzeugte Notizdateien) und der Vorschau-Cache `.cache/thumbs` geloescht; Beleg-Pfade in der Wissensbasis zeigen ins Leere.
 

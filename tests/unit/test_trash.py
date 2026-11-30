@@ -77,6 +77,22 @@ class TrashTests(unittest.TestCase):
         self.assertEqual(contents, ['{"von": "jpg"}', '{"von": "png"}'])  # beide Sidecars erhalten
         self.assertEqual(len(list(t.glob("*.png"))) + len(list(t.glob("*.jpg"))), 2)
 
+    def test_trash_whole_card(self):
+        before = {c["key"] for c in self.c.get("/api/cards").json()}
+        self.assertIn("0/Jessy-Fraser", before)
+        r = self.c.post("/api/card-trash", json={"key": "0/Jessy-Fraser"}).json()
+        self.assertEqual(r["trashed_files"], 5)  # 2 Bilder, p1.json, p1.info.json, card.json
+        self.assertFalse((self.ref / "Jessy-Fraser").exists())
+        moved = list((self.ref / "_papierkorb").glob("*-karte/Jessy-Fraser/card.json"))
+        self.assertEqual(len(moved), 1)
+        self.assertEqual({c["key"] for c in self.c.get("/api/cards").json()}, set())
+        # gleichnamige Karte nochmal -> kein Ueberschreiben im Papierkorb
+        png(self.ref / "Jessy-Fraser" / "neu.png")
+        self.c.post("/api/card-trash", json={"key": "0/Jessy-Fraser"})
+        self.assertEqual(len(list((self.ref / "_papierkorb").glob("*-karte/Jessy-Fraser*/*"))), 6)
+        for bad in ("0/..", "0/a/b", "5/x", ""):
+            self.assertEqual(self.c.post("/api/card-trash", json={"key": bad}).status_code, 400, bad)
+
     def test_purge_needs_exact_text_and_goes_to_trash(self):
         body = {"scopes": ["results"], "confirm_text": "alles loeschen"}
         self.assertEqual(self.c.post("/api/purge", json=body).status_code, 400)

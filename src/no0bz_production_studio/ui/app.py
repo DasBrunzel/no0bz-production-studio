@@ -361,6 +361,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def card_get(key: str):
         return cards.get(key)
 
+    @app.post("/api/card-trash")
+    def card_trash(body: dict):
+        """Ganze Karte (Ordner mit allen Bildern und Angaben) in den Papierkorb legen. Nie endgueltig."""
+        key = str(body.get("key", ""))
+        folder = cards.folder(key)
+        root = ref_roots()[int(key.split("/", 1)[0])]
+        return {"trashed_files": trash.move_folder_to_trash(root, folder)}
+
     @app.post("/api/card-create")
     def card_create(body: dict):
         """Neue Karte fuer Charakter, Ort oder Requisit anlegen (Bilder spaeter hochladen oder erzeugen)."""
