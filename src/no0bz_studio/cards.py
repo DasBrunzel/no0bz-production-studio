@@ -138,7 +138,7 @@ class CardStore:
         for i, root in enumerate(self.roots):
             if not root.is_dir():
                 continue
-            for d in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in self.skip and not p.name.startswith("_")):
+            for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith("_")):
                 imgs = _images(d)
                 if not imgs:
                     continue
@@ -147,8 +147,16 @@ class CardStore:
                 main = self._main(card, imgs)
                 by_cat = {cat: {"main_image": main, "n": len(imgs)}}
                 fg = card.get("group", "")
-                groups = sorted({_read(im.with_suffix(".info.json")).get("group") or fg for im in imgs} - {""})
-                out.append({"by_category": by_cat, "groups": groups, "group": fg, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
+                infos = {im.name: _read(im.with_suffix(".info.json")) for im in imgs}
+                groups = sorted({infos[im.name].get("group") or fg for im in imgs} - {""})
+                if d.name in self.skip and not groups:
+                    continue  # Modellordner nur zeigen, wenn Bilder darin einer Gruppe zugeordnet sind
+                group_images: dict = {}
+                for im in imgs:
+                    g_ = infos[im.name].get("group") or fg
+                    if g_:
+                        group_images.setdefault(g_, []).append({"name": im.name, "title": infos[im.name].get("title") or im.stem})
+                out.append({"by_category": by_cat, "groups": groups, "group_images": group_images, "group": fg, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
                             "title": card.get("display_name") or d.name.replace("-", " "),
                             "category": cat,
                             "role": card.get("role", ""), "tags": card.get("tags", ""),

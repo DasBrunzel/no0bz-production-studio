@@ -16,6 +16,7 @@
 
    **Kategorie = Ablageort:** Die Kategorie ergibt sich aus dem Referenzordner (`orte` -> Ort, `requ...` -> Requisit, sonst Charakter). Eine andere Kategorie waehlen verschiebt: fuer den ganzen Ordner (Karte bearbeiten) oder nur fuer ein Bild ("Kategorie dieses Bildes"); Begleitdateien wandern mit, nichts wird ueberschrieben (Konflikt -> Fehlermeldung).
    **Gruppen (Unterkategorien, z. B. Instrumente):** reine Beschriftung, die Dateien bleiben wo sie sind. Pro Bild `group` in `.info.json`, als Vorgabe fuer den ganzen Ordner `group` in `card.json`. In der Referenzen-Galerie Bilder per Haken auswaehlen und "Gruppe fuer Auswahl setzen" (`POST /api/refs-group`); Filter Kategorie und Gruppe in Galerie und Kartei.
+   **Gruppen in der Kartei:** Ist ein Gruppen-Filter gesetzt, zeigt die Kartei eine Kachel je Bild der Gruppe (auch aus mehreren Ordnern, z. B. alle Instrumente); Klick oeffnet die Karte des Ordners mit diesem Bild. Modell-Unterordner (`flux2_klein_9b` ...) erscheinen in der Kartei nur, wenn Bilder darin einer Gruppe zugeordnet sind.
    **Verwalten (Fehler korrigieren):** in der Karte unter "Bild verwalten": Datei umbenennen, in anderen/neuen Ordner verschieben (Begleitdateien `.json`/`.info.json` wandern mit), Bild in den Papierkorb (`<Referenzordner>/_papierkorb/<Ordner>/`, nie hartes Loeschen, nie ueberschreiben), Ordner/Karte umbenennen. Ordnernamen: Leerzeichen -> Bindestrich. Der Papierkorb ist in Kartei und Bibliothek ausgeblendet; Wiederherstellen per Dateimanager.
 
 ## Regeln, die im Code durchgesetzt werden

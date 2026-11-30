@@ -245,6 +245,13 @@ class CardTests(unittest.TestCase):
         self.assertEqual((refs["ganz"]["group"], refs["portrait"]["group"]), ("Instrumente", "Band"))
         card = next(c for c in self.c.get("/api/cards").json() if c["folder"] == "Jessy-Fraser")
         self.assertEqual(card["groups"], ["Band", "Instrumente"])
+        # Gruppen-Bilder je Karte; Modellordner erscheint nur mit gruppierten Bildern
+        self.assertEqual({i["name"] for i in card["group_images"]["Instrumente"]}, {"ganz.png"})
+        make_png(self.tmp / "ref" / "flux2_klein_9b" / "gitarre.png")
+        self.assertNotIn("0/flux2_klein_9b", [c["key"] for c in self.c.get("/api/cards").json()])
+        om = next(r for r in self.c.get("/api/refs").json() if "flux2_klein_9b" in r["folder"])
+        self.c.post("/api/refs-group", json={"ids": [om["id"]], "group": "Instrumente"})
+        self.assertIn("0/flux2_klein_9b", [c["key"] for c in self.c.get("/api/cards").json()])
         self.assertEqual(self.c.post("/api/refs-group", json={"ids": ["0/../x.png"], "group": "a"}).status_code, 404)
         self.assertEqual(self.c.post("/api/refs-group", json={"ids": [], "group": "a"}).status_code, 400)
 

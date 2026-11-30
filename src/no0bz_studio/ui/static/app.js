@@ -178,6 +178,14 @@ function renderKartei() {
   const list = S.cards.filter(c => (!cat || cat in c.by_category) && (!grp || c.groups.includes(grp)) && (c.title + " " + c.role + " " + c.tags).toLowerCase().includes(t));
   $("#kcount").textContent = `${list.length} von ${S.cards.length}`;
   if (!S.cards.length) g.append(el("p", {class: "muted"}, "Noch keine Karten. Lade im Tab „Referenzen“ Bilder in einen Ordner hoch – jeder Ordner bekommt automatisch eine Karte."));
+  if (grp) {  // Gruppen-Ansicht: ein Kachel je Bild der Gruppe (auch aus mehreren Ordnern)
+    const tiles = list.flatMap(c => (c.group_images[grp] || []).map(im => ({c, im})));
+    $("#kcount").textContent = `${tiles.length} Bild(er) in „${grp}“`;
+    tiles.forEach(({c, im}) => g.append(el("div", {class: "kcard", onclick: () => openCard(c.key, im.name)},
+      el("img", {loading: "lazy", src: "/api/card-image?" + q({key: c.key, filename: im.name})}),
+      el("div", {class: "meta"}, el("h3", {}, im.title), el("div", {class: "muted small"}, c.title), el("span", {class: "tag approved"}, grp), el("span", {class: "tag"}, c.category)))));
+    return;
+  }
   list.forEach(c => { const bc = cat ? c.by_category[cat] : null, shown = bc ? bc.main_image : c.main_image;
     g.append(el("div", {class: "kcard", onclick: () => openCard(c.key, bc ? shown : undefined)},
     el("img", {loading: "lazy", src: "/api/card-image?" + q({key: c.key, filename: shown})}),

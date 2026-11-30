@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Kartei)
+- Kartei: Gruppen-Ansicht (Kachel je Bild der Gruppe, ordnerubergreifend); Modellordner erscheinen, sobald Bilder darin gruppiert sind.
+
 ### Added (2026-11-30, CachyOS, Gruppen)
 - Gruppen/Unterkategorien fuer Referenzen (z. B. Instrumente): Mehrfachauswahl und Filter in der Referenzen-Galerie, Gruppe in Karte und Bildinfos, Filter in der Kartei; 51 Tests.
 
