@@ -49,17 +49,14 @@ class ModuleTests(unittest.TestCase):
         modules.register_all(None, None, mods)
         self.assertEqual(calls, ["a"])
 
-    def test_config_defaults_and_parse(self):
-        self.assertFalse(Settings().nsfw_real_photos)
+    def test_config_has_no_nsfw_switch_anymore(self):
+        self.assertFalse(hasattr(Settings(), "nsfw_real_photos"))
         f = Path(tempfile.mkdtemp()) / "l.toml"
         f.write_text('[content]\nnsfw_real_photos = true\n[modules]\ndisabled = ["character"]\n')
-        s = config.load_settings(f)
-        self.assertTrue(s.nsfw_real_photos)
+        s = config.load_settings(f)                       # alter Eintrag wird ignoriert, schaltet nichts frei
+        self.assertFalse(hasattr(s, "nsfw_real_photos"))
         self.assertEqual(s.disabled_modules, ["character"])
-        f.write_text("[ui]\nport = 9000\n")
-        self.assertFalse(config.load_settings(f).nsfw_real_photos)  # Standard aus
-        ex = (ROOT / "config" / "local.example.toml").read_text()
-        self.assertIn("nsfw_real_photos = false", ex)
+        self.assertNotIn("nsfw_real_photos", (ROOT / "config" / "local.example.toml").read_text())
 
 
 class ContentRulesTests(unittest.TestCase):
@@ -91,15 +88,15 @@ class ContentRulesTests(unittest.TestCase):
         return self.c.put("/api/card", json={"key": key, "fields": {"age": age, **extra}})
 
     def test_status_and_modules_endpoint(self):
-        self.assertEqual(self.c.get("/api/status").json()["content"], {"nsfw_real_photos": False})
+        self.assertEqual(self.c.get("/api/status").json()["content"], {"adult_content": "fictional_adults_only", "real_photos": "never"})
         self.assertEqual([m["id"] for m in self.c.get("/api/modules").json()], ["reference", "character", "character_youth", "system"])
 
     def test_nsfw_blocked_with_real_photo_refs_by_default(self):
         self.age("0/Real", "30")
         r = self.c.post("/api/preview", json=self.body("r", nsfw=True))
         self.assertEqual(r.status_code, 400)
-        self.assertIn("gesperrt", r.json()["detail"])
-        self.assertIn("nsfw_real_photos", r.json()["detail"])
+        self.assertIn("Foto-Referenzen realer Personen", r.json()["detail"])
+        self.assertNotIn("config/local.toml", r.json()["detail"])      # es gibt keinen Schalter mehr
         self.assertEqual(self.c.post("/api/generate", json=self.body("r", nsfw=True)).status_code, 400)
         self.assertEqual(self.c.post("/api/preview", json=self.body("r", scene="a nude person")).status_code, 400)
         self.assertEqual(self.c.post("/api/preview", json=self.body("r", scene="Eine nackte Person")).status_code, 400)
@@ -118,20 +115,13 @@ class ContentRulesTests(unittest.TestCase):
         self.age("0/Fiktiv", "30")
         self.assertEqual(self.c.post("/api/preview", json=self.body("r")).status_code, 200)                 # ohne NSFW
         self.assertEqual(self.c.post("/api/preview", json=self.body("f", nsfw=True)).status_code, 200)       # erfundene Erwachsene
-        ok = self._client(Settings(**{**self.s.__dict__, "nsfw_real_photos": True}))
-        b = self.body("r", nsfw=True)
-        b["refs"][0]["id"] = self.ids(ok)["r"]
-        self.assertEqual(ok.post("/api/preview", json=b).status_code, 200)                                  # Schalter bewusst an, Alter ab 18
+        self.assertEqual(self.c.post("/api/preview", json=self.body("r", nsfw=True)).status_code, 400)    # Foto einer realen Person: nie
 
     def test_sexual_terms_with_minor_hints_always_blocked(self):
         self.age("0/Fiktiv", "30")
-        on = self._client(Settings(**{**self.s.__dict__, "nsfw_real_photos": True}))
         for scene in ("a nude schoolgirl", "nackt, ein junges Maedchen", "explicit scene with a teen", "sexy little girl", "nude kid", "lolita nude"):
-            for client in (self.c, on):
-                b = self.body("f", scene=scene, nsfw=True)
-                b["refs"][0]["id"] = self.ids(client)["f"]
-                r = client.post("/api/preview", json=b)
-                self.assertEqual(r.status_code, 400, scene)
+            r = self.c.post("/api/preview", json=self.body("f", scene=scene, nsfw=True))
+            self.assertEqual(r.status_code, 400, scene)
         self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene="A child plays in a garden.")).status_code, 200)
 
     def test_origin_defaults_and_overrides(self):
@@ -163,13 +153,9 @@ class ContentRulesTests(unittest.TestCase):
 
     def test_minor_cards_block_everything_not_vetted(self):
         self.age("0/Fiktiv", "12")                                  # origin ist schon fictional
-        on = self._client(Settings(**{**self.s.__dict__, "nsfw_real_photos": True}))
-        b = self.body("f", nsfw=True)
-        b["refs"][0]["id"] = self.ids(on)["f"]
-        for client, body in ((self.c, self.body("f", nsfw=True)), (on, b)):
-            r = client.post("/api/preview", json=body)
-            self.assertEqual(r.status_code, 400)
-            self.assertIn("Kinder-/Jugend-Modus", r.json()["detail"])
+        r = self.c.post("/api/preview", json=self.body("f", nsfw=True))
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Kinder-/Jugend", r.json()["detail"])
         self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene="a nude child")).status_code, 400)
         # auch SFW: Workflow muss youth_safe sein, und keiner ist es (Standard: gesperrt)
         r = self.c.post("/api/preview", json=self.body("f", scene="A child plays in a garden."))
@@ -180,6 +166,47 @@ class ContentRulesTests(unittest.TestCase):
         r = self.c.post("/api/preview", json=self.body("r", scene="A child plays."))
         self.assertEqual(r.status_code, 400)
 
+    def test_swimwear_and_undress_rules(self):
+        self.age("0/Fiktiv", "30", origin="fictional")
+        self.age("0/Real", "30")                                   # Foto einer realen Person (Herkunft nicht gesetzt)
+        for scene in ("a woman in a bikini", "Frau im Badeanzug", "she takes off her clothes, undress", "in underwear"):
+            self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene=scene)).status_code, 200, scene)   # erfundene Erwachsene: ok
+            r = self.c.post("/api/preview", json=self.body("r", scene=scene))
+            self.assertEqual(r.status_code, 400, scene)                                                              # reale Person: gesperrt
+            self.assertIn("Foto-Referenzen realer Personen", r.json()["detail"])
+        for scene in ("a girl in a bikini", "ein Kind im Badeanzug", "kids in underwear", "a teen undressing", "boys in swim trunks"):
+            self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene=scene)).status_code, 400, scene)  # Minderjaehrige: nie
+            self.assertEqual(self.c.post("/api/preview", json={"scene": scene, "engine": "flux2"}).status_code, 400, scene)
+        self.assertEqual(self.c.post("/api/preview", json=self.body("r", scene="a woman in a striped shirt")).status_code, 200)
+        self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene="a woman in a bikini, 25 years old")).status_code, 200)
+        self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene="a girl in a bikini, 25 years old")).status_code, 200)  # Erwachsenen-Hinweis vorhanden
+        self.assertEqual(self.c.post("/api/preview", json=self.body("f", scene="a girl in a bikini")).status_code, 400)
+
+    def test_promote_age_and_origin_for_new_figures(self):
+        res = self.tmp / "d" / "p" / "2026-11-30"
+        png(res / "t_v01.png")
+        (res / "t_v01.json").write_text(json.dumps({"engine": "flux2_9b", "references": []}))        # reiner Text: erfunden
+        png(res / "p_v01.png")
+        (res / "p_v01.json").write_text(json.dumps({"engine": "qwen", "references": [
+            {"role": "character", "file": str(self.tmp / "ref" / "Real" / "r.png")}]}))               # aus Foto abgeleitet
+        r = self.c.post("/api/promote", json={"path": "p/2026-11-30/t_v01.png", "name": "Neue Heldin", "category": "Charakter",
+                                              "age": "28", "origin": "fictional"}).json()
+        card = json.loads((Path(r["saved"]).parent / "card.json").read_text())
+        self.assertEqual((card["age"], card["origin"]), ("28", "fictional"))
+        d = self.c.get("/api/card", params={"key": "0/Neue-Heldin"}).json()["fields"]
+        self.assertEqual((d["age_mode"], d["origin_effective"]), ("adult", "fictional"))
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "engine": "qwen", "nsfw": True, "refs": [
+            {"id": self.ids()["t_v01"] if "t_v01" in self.ids() else r["id"], "role": "character"}]}).status_code, 200)
+        # aus einem Foto abgeleitet: 'erfundene Figur' kann NICHT behauptet werden
+        r2 = self.c.post("/api/promote", json={"path": "p/2026-11-30/p_v01.png", "name": "Aus Foto", "category": "Charakter",
+                                               "age": "30", "origin": "fictional"}).json()
+        info = json.loads(Path(r2["saved"]).with_suffix(".info.json").read_text())
+        self.assertEqual(info["origin"], "real_photo")
+        card2 = json.loads((Path(r2["saved"]).parent / "card.json").read_text())
+        self.assertNotEqual(card2.get("origin"), "fictional")
+        self.assertEqual(self.c.post("/api/promote", json={"path": "p/2026-11-30/t_v01.png", "name": "Kind X", "category": "Charakter",
+                                                           "age": "9", "origin": "real_photo"}).status_code, 400)
+
     def test_face_fix_checks_content_rules(self):
         self.age("0/Fiktiv", "12")
         res = self.tmp / "d" / "p" / "2026-11-30"
@@ -189,7 +216,7 @@ class ContentRulesTests(unittest.TestCase):
         # Der Auftrag wird angenommen und scheitert im Auftrag selbst; die Regel greift dort. Wir pruefen die Funktion direkt:
         from no0bz_production_studio import content_policy as cp
         with self.assertRaises(Exception):
-            cp.check_request(scene="", nsfw_flag=False, module_policy="mixed", real_photos_allowed=True, workflow_youth_safe=False,
+            cp.check_request(scene="", nsfw_flag=False, module_policy="mixed", workflow_youth_safe=False,
                              refs=[{"role": "character", "name": "f", "age_mode": "minor", "origin": "fictional"}])
         self.assertEqual(self.c.post("/api/faces/fix", json=base).status_code, 200)
 
@@ -198,16 +225,16 @@ class ContentRulesTests(unittest.TestCase):
         refs = [{"role": "character", "name": "k", "age_mode": "minor", "origin": "fictional"}]
         for kw in ({"nsfw_flag": True, "scene": "x"}, {"nsfw_flag": False, "scene": "nackt"}):
             with self.assertRaises(Exception):
-                cp.check_request(refs=[], module_policy="sfw_only", real_photos_allowed=True, **kw)
-        cp.check_request(scene="A tree.", nsfw_flag=False, refs=[], module_policy="sfw_only", real_photos_allowed=True)
+                cp.check_request(refs=[], module_policy="sfw_only", **kw)
+        cp.check_request(scene="A tree.", nsfw_flag=False, refs=[], module_policy="sfw_only")
         with self.assertRaises(Exception):
-            cp.check_request(scene="A tree.", nsfw_flag=False, refs=[], module_policy="sfw_only", real_photos_allowed=True, workflow_youth_safe=False)
+            cp.check_request(scene="A tree.", nsfw_flag=False, refs=[], module_policy="sfw_only", workflow_youth_safe=False)
         with self.assertRaises(Exception):   # Foto-Referenz im Kinder-Modul
             cp.check_request(scene="x", nsfw_flag=False, refs=[{"role": "character", "name": "p", "age_mode": "adult", "origin": "real_photo"}],
-                             module_policy="sfw_only", real_photos_allowed=True)
+                             module_policy="sfw_only")
         with self.assertRaises(Exception):   # adult-Modul: NSFW nur mit ausdruecklichem Alter ab 18
             cp.check_request(scene="x", nsfw_flag=True, refs=[{"role": "character", "name": "p", "age_mode": "unspecified", "origin": "fictional"}],
-                             module_policy="adult", real_photos_allowed=True)
+                             module_policy="adult")
         self.assertEqual(refs[0]["age_mode"], "minor")
 
     def test_unknown_or_unavailable_module(self):

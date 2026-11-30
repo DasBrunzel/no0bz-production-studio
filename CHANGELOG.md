@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, "mittlere Variante" der Inhaltsregeln, Entscheidung des Benutzers)
+- Schalter `[content] nsfw_real_photos` ENTFERNT: mit Foto-Referenzen realer Personen gibt es nie Erwachsenen-Inhalt; Erwachsenen-Inhalt nur fuer erfundene Figuren mit Karte (Alter ab 18, Herkunft `fictional`).
+- Neue Sperren: Hinweise auf Kinder/Jugendliche zusammen mit Badebekleidung/Unterwaesche/Entkleiden sowie mehrdeutig junge Woerter (`girl`, `boy`) ohne Erwachsenen-Hinweis; bei Foto-Referenzen realer Personen keine Badebekleidung/Unterwaesche/Entkleiden; Kinder-/Jugend-Karten: dasselbe.
+- "Als Referenz ablegen": optional Alter und Herkunft (erfundene Figur) direkt in die Karte eintragen; aus Fotos abgeleitete Bilder bleiben `real_photo`. `docs/CONTENT_POLICY.md` neu; 130 Tests.
+
 ### Fixed (2026-11-30, CachyOS, Schutz Minderjaehriger, Haertung)
 - Auf Hinweis der Frontend-Sitzung (Luecken in 7657bad): Sexuelle Begriffe zusammen mit Hinweisen auf Kinder/Jugendliche sind in jedem Modul immer gesperrt; Erwachsenen-Inhalt braucht ausdruecklich erwachsene Personen-Karten (Alter ab 18), reiner Text oder fehlendes Alter sind gesperrt; Kinder-/Jugend-Karten brauchen ausdruecklich gesetzte Herkunft `fictional` (kein Automatismus mehr), nur `youth_safe`-Workflows (keiner freigegeben), auch unabhaengig vom Modul; die Gesichts-Korrektur prueft dieselben Regeln. Frueherer Eintrag "technisch getrennt, auch mit Schalter" korrigiert: siehe `docs/CONTENT_POLICY.md` (Offene Grenzen). 128 Tests.
 

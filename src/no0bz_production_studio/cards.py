@@ -222,6 +222,16 @@ class CardStore:
         _write(d / "card.json", card)
         return self.get(key)
 
+    def set_card_new(self, key: str, fields: dict) -> dict:
+        """Karte fuer einen bestehenden Ordner ohne card.json anlegen (Name aus dem Ordnernamen)."""
+        d = self.folder(key)
+        clean = _clean(fields, CARD_FIELDS)
+        check_origin(clean.get("origin"))
+        clean = apply_age_rules(clean)
+        clean.setdefault("display_name", d.name.replace("-", " "))
+        _write(d / "card.json", clean)
+        return self.get(key)
+
     def set_info(self, key: str, filename: str, fields: dict) -> dict:
         p = self.image(key, filename)
         clean = _clean(fields, INFO_FIELDS)

@@ -81,6 +81,8 @@ class PromoteIn(BaseModel):
     name: str = ""           # Ordner-/Kartenname, z. B. "Jessy Fraser"
     category: str = ""       # Charakter | Ort | Requisit: Ablage in <Kategorie-Ordner>/<Name>/
     group: str = ""          # optionale Gruppe, z. B. Instrumente
+    age: str = ""            # optional: Alter der Figur, wird in die Karte eingetragen (ab 18 = Erwachsenen-Modus)
+    origin: str = ""         # optional: 'fictional' (erfundene Figur); 'real_photo' wird aus den Quell-Referenzen abgeleitet und nie ueberschrieben
 
 
 class FaceAssign(BaseModel):
@@ -269,7 +271,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 "formats": list(formats.RATIOS), "engines": ENGINES, "roles": list(ROLES),
                 "max_count": MAX_COUNT_EXPERT if expert() else MAX_COUNT, "expert": expert(),
                 "categories": cards.available_categories(),
-                "content": {"nsfw_real_photos": s.nsfw_real_photos},
+                "content": {"adult_content": "fictional_adults_only", "real_photos": "never"},
                 "ref_dir_names": [d.name for d in s.reference_dirs], "upload_dirs": [d.name for d in s.reference_dirs],
                 "ref_dirs": len(s.reference_dirs)}
 
@@ -457,8 +459,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         for r in refs:
             d = content_policy.describe_ref(Path(r.path), cards)
             info.append({**d, "role": r.role})
-        content_policy.check_request(scene=scene, nsfw_flag=nsfw, refs=info, module_policy=module_policy(module_id),
-                                     real_photos_allowed=s.nsfw_real_photos)
+        content_policy.check_request(scene=scene, nsfw_flag=nsfw, refs=info, module_policy=module_policy(module_id))
 
     def build_request(g: GenIn):
         if g.fmt not in formats.RATIOS:
@@ -757,6 +758,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         """Kopiert ein Ergebnis als neue Referenz nach <reference_dir>/<modellname>/ (nie ueberschreiben, Status bleibt)."""
         import shutil
         p = reviews.resolve(pr.path)
+        try:
+            side0 = json.loads(reviews.sidecar(p).read_text("utf-8")) if reviews.sidecar(p).is_file() else {}
+        except ValueError:
+            side0 = {}
+        real0 = any(r.get("role") == "character" and Path(r.get("file", "")).is_file()
+                    and cards.origin_of(Path(r["file"])) == "real_photo" for r in side0.get("references", []))
+        if content_policy.age_mode(pr.age) == content_policy.MINOR and (pr.origin == "real_photo" or real0):
+            raise StudioError("Kinder-/Jugend-Charaktere nur als erfundene Figur: keine Fotos realer Kinder.")
         if pr.category:
             if not pr.name.strip():
                 raise StudioError("Bitte einen Namen fuer die Ablage angeben.")
@@ -793,7 +802,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             side = {}
         real = any(r.get("role") == "character" and Path(r.get("file", "")).is_file()
                    and cards.origin_of(Path(r["file"])) == "real_photo" for r in side.get("references", []))
-        cards.set_origin(dest, "real_photo" if real else "fictional")
+        origin = "real_photo" if real else ("fictional" if pr.origin in ("", "fictional") else "real_photo")
+        cards.set_origin(dest, origin)
+        if pr.age.strip() or (pr.origin == "fictional" and not real and pr.category):
+            # Alter/Herkunft der Figur in die Karte des Zielordners schreiben (Selbstauskunft des Benutzers)
+            key = f"{pr.dir_index}/{dest.parent.name}"
+            fields = {}
+            if pr.age.strip():
+                fields["age"] = pr.age.strip()
+            if not real and pr.origin == "fictional":
+                fields["origin"] = "fictional"
+            if fields:
+                cards.set_card(key, fields) if (dest.parent / "card.json").is_file() else cards.set_card_new(key, fields)
         return {"saved": str(dest), "id": f"{pr.dir_index}/{dest.relative_to(root).as_posix()}"}
 
     # --- Bilderkennung (Vorschlaege) ---
@@ -1069,8 +1089,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError("Die Karte hat kein Bild.")
         content_policy.check_request(
             scene=req.note or "", nsfw_flag=bool(src_meta.get("nsfw")), module_policy=module_policy(src_meta.get("module", "reference")),
-            refs=[{**content_policy.describe_ref(ref_files[0], cards), "role": "character"}], real_photos_allowed=s.nsfw_real_photos,
-            workflow_youth_safe=None)
+            refs=[{**content_policy.describe_ref(ref_files[0], cards), "role": "character"}], workflow_youth_safe=None)
         if card["fields"]["age_mode"] == "minor" or module_policy(src_meta.get("module", "reference")) == "sfw_only":
             raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
         with face_lock:

@@ -1,10 +1,11 @@
 """Inhaltsregeln: Altersmodus, NSFW-Sperren und Modul-Richtlinien an EINER Stelle.
 
 Zwei getrennte Modi (Entscheidung 2026-11-30, docs/IDEEN_SAMMLUNG.md Idee 1c):
-- Erwachsenen-Modus (Alter ab 18): NSFW moeglich; mit Foto-Referenzen realer Personen nur, wenn `[content] nsfw_real_photos` an ist.
+- Erwachsenen-Modus (Alter ab 18): NSFW nur fuer ERFUNDENE erwachsene Figuren mit Karte (Alter ab 18, Herkunft "erfundene Figur").
+  Mit Foto-Referenzen realer Personen gibt es keinen Erwachsenen-Inhalt (kein Schalter), ebenso keine Entkleidungs-/Badebekleidungs-Auftraege.
 - Kinder-/Jugend-Modus (Alter unter 18): NSFW dauerhaft aus, KEIN Schalter, nur erfundene Figuren (keine Fotos realer Kinder),
   nur ausdruecklich als `youth_safe` freigegebene Workflows. Der Altersbereich bestimmt den Modus, nicht umgekehrt.
-Die Sperren gelten auch, wenn `nsfw_real_photos` eingeschaltet ist; es gibt keinen Geheimmodus.
+Es gibt keinen Schalter und keinen Geheimmodus, der diese Sperren aufhebt.
 """
 import re
 from pathlib import Path
@@ -19,6 +20,14 @@ MINOR_TERMS = re.compile(r"\b(\w*kind\w*|knabe\w*|bube\w*|jungs|maedchen|jugend\
                          r"baby|babies|infant\w*|juvenile\w*|youngster\w*|schoolgirl\w*|schoolboy\w*|school\s?(girl|boy)\w*|"
                          r"loli\w*|shota\w*|junge|jungen|m[aä]dchen|young\s(girl|boy|teen)|little\s(girl|boy)|"
                          r"schuelerin\w*|sch[uü]ler\w*|halbstark\w*|lolita\w*)\b", re.I)
+# Badebekleidung/Unterwaesche/Entkleiden: gesperrt zusammen mit Hinweisen auf Minderjaehrige und mit Foto-Referenzen realer Personen.
+BODY_TERMS = re.compile(r"\b(bikini\w*|swim\s?suit\w*|swimwear|swim\s?trunks|bathing\s?suit\w*|badeanzug\w*|badehose\w*|badebekleidung|"
+                        r"underwear|underpants|panties|\bbra\b|bh|unterw[aä]sche|unterhose\w*|undress\w*|stripp\w*|strip\s?tease\w*|disrobe\w*|"
+                        r"ausziehen|auszieh\w*|entkleid\w*|enthuell\w*|enthüll\w*|schlüpfer|schluepfer)\b", re.I)
+# Mehrdeutig junge Woerter (girl/boy): zusammen mit sexuellen Begriffen oder Badebekleidung nur erlaubt, wenn ein Erwachsenen-Hinweis im Text steht.
+AMBIGUOUS_YOUNG = re.compile(r"\b(girl|girls|boy|boys|lad|lads|youth|youths)\b", re.I)
+ADULT_MARKERS = re.compile(r"\b(woman|women|lady|ladies|man|men|adults?|erwachsen\w*|frau\w*|mann|m[aä]nner|mature|"
+                           r"(1[89]|[2-9]\d)\s?(years|year|yo|jahre|jahren|j\.?))\b", re.I)
 ADULT, MINOR, UNSPECIFIED = "adult", "minor", "unspecified"
 CONTENT_POLICIES = ("mixed", "adult", "sfw_only")
 
@@ -40,7 +49,7 @@ def wants_nsfw(scene: str, flag: bool) -> bool:
     return bool(flag) or bool(NSFW_WORDS.search(scene or ""))
 
 
-def check_request(*, scene: str, nsfw_flag: bool, refs: list[dict], module_policy: str, real_photos_allowed: bool,
+def check_request(*, scene: str, nsfw_flag: bool, refs: list[dict], module_policy: str,
                   workflow_youth_safe: bool | None = None) -> None:
     """Prueft einen Auftrag (Erzeugen und Gesichts-Korrektur). `refs`: [{name, role, age_mode, origin}] fuer Personen-Referenzen.
     Wirft StudioError mit verstaendlichem Text. Strengste Regel zuerst. Wortlisten sind nur ein Netz, keine Erkennung."""
@@ -48,9 +57,21 @@ def check_request(*, scene: str, nsfw_flag: bool, refs: list[dict], module_polic
     sexual = wants_nsfw(text, nsfw_flag)
     people = [r for r in refs if r.get("role") == "character"]
     minors = [r for r in people if r.get("age_mode") == MINOR]
-    # 1. Sexuelle Begriffe zusammen mit Hinweisen auf Minderjaehrige: immer gesperrt, in jedem Modul, ohne Ausnahme.
-    if NSFW_WORDS.search(text) and MINOR_TERMS.search(text):
-        raise StudioError("Gesperrt: sexuelle Begriffe zusammen mit Hinweisen auf Kinder oder Jugendliche sind nie erlaubt.")
+    # 1. Hinweise auf Minderjaehrige zusammen mit sexuellen Begriffen ODER Badebekleidung/Unterwaesche/Entkleiden: immer gesperrt.
+    if MINOR_TERMS.search(text) and (NSFW_WORDS.search(text) or BODY_TERMS.search(text)):
+        raise StudioError("Gesperrt: sexuelle Begriffe, Badebekleidung, Unterwaesche oder Entkleiden zusammen mit Hinweisen auf Kinder "
+                          "oder Jugendliche sind nie erlaubt.")
+    if (NSFW_WORDS.search(text) or BODY_TERMS.search(text)) and AMBIGUOUS_YOUNG.search(text) and not ADULT_MARKERS.search(text):
+        raise StudioError("Gesperrt: bei sexuellen Begriffen, Badebekleidung, Unterwaesche oder Entkleiden muss im Text eindeutig stehen, dass es "
+                          "Erwachsene sind (z. B. 'woman', 'man', 'adult', 'Frau', 'Mann', 'Erwachsene'); 'girl' oder 'boy' allein reicht nicht.")
+    if minors and (sexual or BODY_TERMS.search(text)):
+        raise StudioError("Gesperrt: mit Kinder-/Jugend-Karten sind Erwachsenen-Inhalt, Badebekleidung, Unterwaesche und Entkleiden nie erlaubt.")
+    # 2. Foto-Referenzen realer Personen: kein Erwachsenen-Inhalt und keine Entkleidungs-/Badebekleidungs-Auftraege (kein Schalter).
+    real = [r.get("name", "?") for r in people if r.get("origin") == "real_photo"]
+    if real and (sexual or BODY_TERMS.search(text)):
+        raise StudioError("Mit Foto-Referenzen realer Personen sind Erwachsenen-Inhalt, Badebekleidung, Unterwaesche und Entkleiden nicht moeglich ("
+                          + ", ".join(real[:3]) + ("…" if len(real) > 3 else "") + "). Gilt die Karte einer von dir erfundenen Figur, "
+                          "trage dort die Herkunft 'erfundene Figur' und ein Alter ab 18 ein.")
     youth = module_policy == "sfw_only" or bool(minors)
     if youth:
         if sexual:
@@ -67,22 +88,17 @@ def check_request(*, scene: str, nsfw_flag: bool, refs: list[dict], module_polic
         return
     if not sexual:
         return
-    # 2. Erwachsenen-Inhalt: nur mit ausdruecklich erwachsenen Personen-Karten (Alter ab 18 eingetragen); ohne Personen-Referenz gesperrt,
-    #    weil das Alter dann nicht festgelegt ist.
+    # 3. Erwachsenen-Inhalt: nur mit ausdruecklich erwachsenen, erfundenen Personen-Karten; ohne Personen-Referenz gesperrt.
     if not people:
-        raise StudioError("Erwachsenen-Inhalt braucht mindestens eine Personen-Referenz mit einer Karte, in der ein Alter ab 18 steht.")
+        raise StudioError("Erwachsenen-Inhalt braucht mindestens eine Personen-Referenz mit einer Karte: Alter ab 18 und Herkunft 'erfundene Figur'.")
     unknown = [r.get("name", "?") for r in people if r.get("age_mode") != ADULT]
     if unknown:
         raise StudioError("Erwachsenen-Inhalt: bei allen Personen-Referenzen muss in der Karte ein Alter ab 18 stehen ("
                           + ", ".join(unknown[:3]) + ").")
-    # 3. Foto-Referenzen realer Personen nur mit dem bewussten Schalter in config/local.toml.
-    if not real_photos_allowed:
-        real = [r.get("name", "?") for r in people if r.get("origin") == "real_photo"]
-        if real:
-            raise StudioError("Erwachsenen-Inhalt zusammen mit Foto-Referenzen realer Personen ist gesperrt ("
-                              + ", ".join(real[:3]) + ("…" if len(real) > 3 else "") + "). Erfundene Figuren sind davon nicht betroffen: "
-                              "in der Karte die Herkunft auf 'erfundene Figur' setzen, falls es eine ist. "
-                              "Der Schalter [content] nsfw_real_photos in config/local.toml ist aus.")
+    unsure = [r.get("name", "?") for r in people if r.get("origin") != "fictional"]
+    if unsure:
+        raise StudioError("Erwachsenen-Inhalt: bei allen Personen-Referenzen muss in der Karte die Herkunft 'erfundene Figur' stehen ("
+                          + ", ".join(unsure[:3]) + ").")
 
 
 def describe_ref(path: Path, cards) -> dict:
