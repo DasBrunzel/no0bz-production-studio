@@ -49,6 +49,10 @@ Gedanken dazu (noch nicht geprüft/getestet):
     Schwellenwerte an eigenen Fotos messen. Profiländerung nur mit erneuter Live-Aufnahme.
   - Grenzen: kein Schutz gegen gezielte Angriffe (Zugriff auf den Rechner, eingespieltes Fake-Video); Fehlalarme bei starker Stilisierung möglich;
     braucht Webcam und Oberfläche, also frühestens Phase 3 (davor nur einfache Kommandozeilen-Variante). Reine Klick-Bestätigung ohne Webcam wurde verworfen (zu schwach).
+- Entscheidung des Benutzers (2026-11-30): Die Live-Verifikation wird erst vor einem echten Release gebaut, nicht in der Testphase.
+  Bis dahin gilt ein einfacher Schalter in `config/local.toml` (nicht versioniert): NSFW für Foto-Referenzen realer Personen
+  ist **standardmäßig aus**; der Benutzer schaltet ihn auf seinem eigenen Rechner ein. In Testversionen für andere bleibt er aus.
+  Erfundene Charaktere haben NSFW in jeder Version.
 - Ein Cheat-/Geheimmodus, der NSFW für beliebige reale Gesichter freischaltet, wird nicht gebaut. Für erfundene Charaktere ist NSFW ohnehin frei; optional globaler Erwachsenen-Schalter dafür.
 - Eingabe: ein einzelnes Gesichtsfoto genügt (Modus „Schnell“); Profil, Körper und weitere Ansichten werden erzeugt, der Körperbau
   wird über Auswahl/Slider festgelegt. Erwartung: Ähnlichkeit in Profilansicht und Körperbau geringer als mit vollständiger Foto-Anleitung (Modus „Genau“).
