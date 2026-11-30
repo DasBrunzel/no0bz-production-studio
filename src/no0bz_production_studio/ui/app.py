@@ -98,6 +98,12 @@ class AssistIn(BaseModel):
     use_llm: bool = True
 
 
+class ExportIn(BaseModel):
+    paths: list[str]
+    name: str = "export"
+    only_approved: bool = True
+
+
 class ClassifyIn(BaseModel):
     ids: list[str]
 
@@ -487,6 +493,36 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not j or j["preview"] is None:
             raise HTTPException(404, "Keine Vorschau.")
         return Response(j["preview"], media_type=j["preview_mime"], headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/export")
+    def export(e: ExportIn):
+        """Kopiert freigegebene Ergebnisse (Bild, Sidecar, Freigabe-Notiz) in <Ergebnisordner>/_export/<Datum>_<Name>/."""
+        import shutil
+        from datetime import date
+        if not e.paths or len(e.paths) > 500:
+            raise StudioError("Keine oder zu viele Bilder ausgewaehlt.")
+        base = s.data_dir / "_export"
+        stem = f"{date.today():%Y-%m-%d}_{safe_folder(e.name or 'export')}"
+        folder = base / stem
+        n = 1
+        while folder.exists():
+            n += 1
+            folder = base / f"{stem}_{n}"
+        copied, skipped = [], []
+        for rel in e.paths:
+            p = reviews.resolve(rel)
+            item = reviews.item(p)
+            if e.only_approved and item["status"] != "approved":
+                skipped.append({"path": rel, "reason": f"Status {item['status']} (nur freigegebene)"})
+                continue
+            folder.mkdir(parents=True, exist_ok=True)
+            for src in (p, reviews.sidecar(p), reviews.review_file(p)):
+                if src.is_file():
+                    dest = folder / f"{p.parent.parent.name}_{p.parent.name}_{src.name}"
+                    if not dest.exists():
+                        shutil.copy2(src, dest)
+            copied.append(rel)
+        return {"folder": str(folder) if copied else None, "copied": copied, "skipped": skipped}
 
     # --- Formate, Einstellungen, ComfyUI-Steuerung ---
     @app.get("/api/formats")

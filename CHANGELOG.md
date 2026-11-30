@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Export)
+- Export freigegebener Ergebnisse (`POST /api/export`: Bild, Sidecar und Freigabe-Notiz nach `<Ergebnisordner>/_export/<Datum>_<Name>/`, nie ueberschreiben); `_`-Ordner zaehlen nicht in der Galerie; 79 Tests.
+
 ### Added (2026-11-30, CachyOS, Einstellungen)
 - Konfiguration aus der Oberflaeche: `GET/PUT /api/config` (Pfade, Ports; Validierung, Sicherung `local.toml.bak`, Kommentare gehen verloren), `POST /api/restart` (nur nach Bestaetigung, nicht waehrend eines Auftrags), `GET /api/models/check` (fehlende Modelldateien je Workflow, braucht laufende ComfyUI); 78 Tests. Modell-Downloads ueber die Oberflaeche: noch offen.
 

@@ -153,6 +153,23 @@ class ApiTests(unittest.TestCase):
         r = self.c.post("/api/review", json={"path": "a", "status": "approved"}, headers={"origin": "http://evil.example"})
         self.assertEqual(r.status_code, 403)
 
+    def test_export_only_approved_and_hidden_from_gallery(self):
+        for name in ("a_v01.png", "b_v01.png"):
+            img = self.tmp / "data" / "p" / "2026-11-30" / name
+            make_png(img)
+            img.with_suffix(".json").write_text(json.dumps({"engine": "qwen", "references": []}))
+        self.c.post("/api/review", json={"path": "p/2026-11-30/a_v01.png", "status": "approved", "note": "ok"})
+        r = self.c.post("/api/export", json={"paths": ["p/2026-11-30/a_v01.png", "p/2026-11-30/b_v01.png"], "name": "Test Set"}).json()
+        self.assertEqual(r["copied"], ["p/2026-11-30/a_v01.png"])
+        self.assertEqual(len(r["skipped"]), 1)
+        files = sorted(x.name for x in Path(r["folder"]).iterdir())
+        self.assertEqual(len(files), 3)  # png, json, review.json
+        self.assertTrue(r["folder"].endswith("Test-Set"))
+        self.assertEqual(len(self.c.get("/api/results").json()), 2)  # Kopien im _export zaehlen nicht
+        r2 = self.c.post("/api/export", json={"paths": ["p/2026-11-30/a_v01.png"], "name": "Test Set"}).json()
+        self.assertNotEqual(r["folder"], r2["folder"])  # nie ueberschreiben
+        self.assertEqual(self.c.post("/api/export", json={"paths": []}).status_code, 400)
+
     def test_review_flow_via_api(self):
         img = self.tmp / "data" / "p" / "2026-11-30" / "s_v01.png"
         make_png(img)

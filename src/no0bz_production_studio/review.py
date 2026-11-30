@@ -63,7 +63,8 @@ class ReviewStore:
         items = []
         if not self.root.is_dir():
             return items
-        for dp, _dn, files in os.walk(self.root):
+        for dp, dn, files in os.walk(self.root):
+            dn[:] = [d for d in dn if not d.startswith("_")]  # _export u. a. nicht als Ergebnis zaehlen
             for fn in files:
                 p = Path(dp) / fn
                 if p.suffix.lower() in IMAGE_SUFFIXES:
