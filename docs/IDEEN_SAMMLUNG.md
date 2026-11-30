@@ -12,6 +12,13 @@ Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in 
 - Slider-LoRAs, MiniMax-H3-Paket und alles Weitere in dieser Datei ist **ungetestet**: erst recherchieren/testen, Downloads nur mit Freigabe,
   Tests in `docs/knowledge/modelltests.md` eintragen.
 
+## Pflege dieser Datei
+- Umgesetzte Ideen **nicht löschen**, sondern markieren: Zeile `**Status: umgesetzt (JJJJ-MM-TT, Commit <hash>)**` direkt unter der Überschrift der Idee
+  und kurz sagen, wo es im Code/in der Doku steht. Teilweise Umsetzung als `**Status: teilweise umgesetzt**` mit Angabe, was noch fehlt.
+- Verworfene Ideen ebenso mit `**Status: verworfen (Datum, Grund)**` markieren.
+- Neue Erkenntnisse aus Tests gehören in `docs/knowledge/modelltests.md`, nicht hierher; hier nur der Verweis.
+- Umgesetzte Punkte zusätzlich in `PROJECT_STATUS.md` und `CHANGELOG.md` eintragen.
+
 ## Entscheidungen des Benutzers
 - Umbenennung des Projekts in **no0bz Production Studio** (Dach mit Modulen Reference, Character, später Video).
   Umsetzung (Repo, Doku, Website-Texte) erst nach ausdrücklicher Freigabe. Das Python-Paket `no0bz_studio` ist bereits neutral.
