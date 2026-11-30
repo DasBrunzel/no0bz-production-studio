@@ -3,6 +3,15 @@
 Entstanden im Chat „Ideen Sammlung“ (CachyOS, 2026-11-29). Noch nichts davon ist umgesetzt oder verbindlich.
 Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in `PROJECT_STATUS.md`.
 
+## Hinweise für die Umsetzung in Phase 3 (für den Entwicklungs-Chat)
+- Oberfläche modular bauen, damit das Charakter-Modul (Idee 1, 1b) später einhängbar ist.
+- **NSFW-Schalter jetzt mit einbauen:** Option in `config/local.toml` (nicht versioniert, Vorlage in `config/local.example.toml`),
+  Standard **aus**, gilt für Foto-Referenzen realer Personen. Erfundene Charaktere sind davon nicht betroffen.
+- **Nicht bauen:** Live-Verifikation des Eigentümer-Profils (erst vor einem echten Release) und keinen Geheimmodus, der NSFW für beliebige reale Gesichter freischaltet.
+- Alters-Regler im Charakter-Editor: festes Mindestalter 18, nicht einstellbar.
+- Slider-LoRAs, MiniMax-H3-Paket und alles Weitere in dieser Datei ist **ungetestet**: erst recherchieren/testen, Downloads nur mit Freigabe,
+  Tests in `docs/knowledge/modelltests.md` eintragen.
+
 ## Entscheidungen des Benutzers
 - Umbenennung des Projekts in **no0bz Production Studio** (Dach mit Modulen Reference, Character, später Video).
   Umsetzung (Repo, Doku, Website-Texte) erst nach ausdrücklicher Freigabe. Das Python-Paket `no0bz_studio` ist bereits neutral.
