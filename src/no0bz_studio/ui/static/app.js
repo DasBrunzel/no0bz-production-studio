@@ -148,24 +148,25 @@ async function uploadRefs() {
 const folderLabel = f => f.replaceAll("-", " ");
 
 // ---- Kartei / Charakterkarten ----
-const CARD_LABELS = [["display_name", "Name"], ["category", "Kategorie"], ["role", "Rolle / Funktion"], ["age", "Alter"],
+const CARD_LABELS = [["display_name", "Name"], ["category", "Standard-Kategorie des Ordners"], ["role", "Rolle / Funktion"], ["age", "Alter"],
   ["description", "Beschreibung"], ["appearance", "Aussehen"], ["outfit", "Outfit"], ["traits", "Besonderheiten"], ["tags", "Tags (Komma)"], ["notes", "Notizen"]];
-const INFO_LABELS = [["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
+const INFO_LABELS = [["category", "Kategorie"], ["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
 S.cards = [];
 async function loadKartei() {
   try { S.cards = await api("/api/cards"); } catch (e) { return toast(e.message, true); }
-  const sel = $("#k-cat"), cur = sel.value; sel.replaceChildren(el("option", {value: ""}, "alle"), ...[...new Set(S.cards.map(c => c.category))].sort().map(v => el("option", {value: v}, v))); sel.value = cur;
+  const sel = $("#k-cat"), cur = sel.value; sel.replaceChildren(el("option", {value: ""}, "alle"), ...[...new Set(S.cards.flatMap(c => Object.keys(c.by_category)))].sort().map(v => el("option", {value: v}, v))); sel.value = cur;
   renderKartei();
 }
 function renderKartei() {
   const t = $("#k-search").value.toLowerCase(), cat = $("#k-cat").value, g = $("#kgrid"); g.replaceChildren();
-  const list = S.cards.filter(c => (!cat || c.category === cat) && (c.title + " " + c.role + " " + c.tags).toLowerCase().includes(t));
+  const list = S.cards.filter(c => (!cat || cat in c.by_category) && (c.title + " " + c.role + " " + c.tags).toLowerCase().includes(t));
   $("#kcount").textContent = `${list.length} von ${S.cards.length}`;
   if (!S.cards.length) g.append(el("p", {class: "muted"}, "Noch keine Karten. Lade im Tab „Referenzen“ Bilder in einen Ordner hoch – jeder Ordner bekommt automatisch eine Karte."));
-  list.forEach(c => g.append(el("div", {class: "kcard", onclick: () => openCard(c.key)},
-    el("img", {loading: "lazy", src: "/api/card-image?" + q({key: c.key, filename: c.main_image})}),
+  list.forEach(c => { const bc = cat ? c.by_category[cat] : null, shown = bc ? bc.main_image : c.main_image;
+    g.append(el("div", {class: "kcard", onclick: () => openCard(c.key, bc ? shown : undefined)},
+    el("img", {loading: "lazy", src: "/api/card-image?" + q({key: c.key, filename: shown})}),
     el("div", {class: "meta"}, el("h3", {}, c.title), el("div", {class: "muted small"}, c.role || "–"),
-      el("span", {class: "tag"}, c.category), el("span", {class: "tag"}, c.n_images + " Bild(er)"), c.has_card ? null : el("span", {class: "tag unreviewed"}, "Karte leer")))));
+      Object.entries(c.by_category).map(([k, v]) => el("span", {class: "tag"}, `${k} · ${v.n}`)), c.has_card ? null : el("span", {class: "tag unreviewed"}, "Karte leer"))));});
 }
 function openRef(r) {
   const [idx, rel] = r.id.split("/", 2).length && [r.id.slice(0, r.id.indexOf("/")), r.id.slice(r.id.indexOf("/") + 1)];
@@ -179,9 +180,12 @@ async function openCard(key, focus) {
   const draw = () => {
     body.replaceChildren();
     const img = d.images.find(i => i.name === cur) || d.images[0]; cur = img.name;
-    const strip = el("div", {class: "strip"}, d.images.map(i => el("img", {class: i.name === cur ? "on" : "", title: i.name, src: "/api/card-image?" + q({key, filename: i.name}), onclick: () => { cur = i.name; draw(); }})));
+    const strip = el("div", {class: "strip"}, d.images.map(i => el("img", {class: i.name === cur ? "on" : "", title: i.name + " · " + i.info.category, src: "/api/card-image?" + q({key, filename: i.name}), onclick: () => { cur = i.name; draw(); }})));
     const left = el("div", {}, el("img", {class: "main", src: "/api/card-image?" + q({key, filename: cur, thumb_: 0}), onclick: () => window.open("/api/card-image?" + q({key, filename: cur, thumb_: 0}))}), strip);
     left.append(el("p", {class: "muted small"}, cur + (cur === d.fields.main_image ? " · Hauptbild" : "")));
+    const quick = el("select", {onchange: async e => { try { d = await api("/api/card-image-info", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, filename: cur, fields: {category: e.target.value}})}); toast("Kategorie dieses Bildes gespeichert."); loadKartei(); draw(); } catch (er) { toast(er.message, true); } }},
+      el("option", {value: ""}, "wie Ordner (" + d.fields.category + ")"), d.categories.map(c => el("option", {value: c, selected: c === img.manual.category}, c)));
+    left.append(el("label", {style: "margin-top:8px"}, "Kategorie nur für dieses Bild", quick));
     // Karte
     const right = el("div", {});
     right.append(el("div", {class: "row"}, el("h2", {style: "margin:0;font-size:22px"}, d.fields.display_name), el("button", {onclick: () => { edit = !edit; draw(); }}, edit ? "Abbrechen" : "Karte bearbeiten")));
@@ -209,7 +213,7 @@ async function openCard(key, focus) {
     if (img.info.all_models) dl2.append(el("dt", {}, "Alle Modelle"), el("dd", {}, img.info.all_models.join("\n")));
     right.append(dl2);
     const f = {}, form2 = el("div", {class: "form"});
-    INFO_LABELS.forEach(([k, l]) => { const wide = k === "prompt" || k === "notes"; const inp = wide ? el("textarea", {rows: 2}, img.manual[k] ?? "") : el("input", {value: img.manual[k] ?? "", placeholder: img.auto[k] != null ? "auto: " + String(img.auto[k]).slice(0, 40) : ""}); f[k] = inp; form2.append(el("label", {class: wide ? "wide" : ""}, l + " (eigener Eintrag)", inp)); });
+    INFO_LABELS.forEach(([k, l]) => { const wide = k === "prompt" || k === "notes"; const inp = k === "category" ? el("select", {}, el("option", {value: ""}, "wie Ordner (" + d.fields.category + ")"), d.categories.map(c => el("option", {value: c, selected: c === img.manual.category}, c))) : wide ? el("textarea", {rows: 2}, img.manual[k] ?? "") : el("input", {value: img.manual[k] ?? "", placeholder: img.auto[k] != null ? "auto: " + String(img.auto[k]).slice(0, 40) : ""}); f[k] = inp; form2.append(el("label", {class: wide ? "wide" : ""}, k === "category" ? "Kategorie dieses Bildes" : l + " (eigener Eintrag)", inp)); });
     right.append(el("details", {}, el("summary", {}, "Angaben zum Bild eintragen / korrigieren"), form2,
       el("div", {class: "row"}, el("button", {class: "primary", onclick: async () => {
         const fields = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value]));

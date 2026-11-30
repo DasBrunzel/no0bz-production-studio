@@ -16,7 +16,7 @@ from .review import IMAGE_SUFFIXES
 CATEGORIES = ["Charakter", "Ort", "Requisit", "Sonstiges"]
 CARD_FIELDS = ["display_name", "category", "role", "age", "description", "appearance", "outfit",
                "traits", "tags", "notes", "main_image"]
-INFO_FIELDS = ["model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
+INFO_FIELDS = ["category", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
 MAX_TEXT = 5000
 TRASH = "_papierkorb"
 
@@ -130,7 +130,16 @@ class CardStore:
                 if not imgs:
                     continue
                 card = _read(d / "card.json")
-                out.append({"key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
+                folder_cat = card.get("category") or self._default_category(root)
+                by_cat: dict = {}
+                for im in imgs:
+                    c = _read(im.with_suffix(".info.json")).get("category") or folder_cat
+                    by_cat.setdefault(c, {"main_image": im.name, "n": 0})["n"] += 1
+                main = self._main(card, imgs)
+                main_cat = _read(Path(d / main).with_suffix(".info.json")).get("category") or folder_cat
+                if main_cat in by_cat:
+                    by_cat[main_cat]["main_image"] = main
+                out.append({"by_category": by_cat, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
                             "title": card.get("display_name") or d.name.replace("-", " "),
                             "category": card.get("category") or self._default_category(root),
                             "role": card.get("role", ""), "tags": card.get("tags", ""),
@@ -142,6 +151,7 @@ class CardStore:
         d = self.folder(key)
         card = _read(d / "card.json")
         imgs = _images(d)
+        fields_cat = card.get("category") or self._default_category(d.parent)
         images = []
         for p in imgs:
             manual = _read(p.with_suffix(".info.json"))
@@ -151,6 +161,7 @@ class CardStore:
                 merged["created"] = datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds")
             if "source" not in merged:
                 merged["source"] = "Upload / unbekannt"
+            merged["category"] = manual.get("category") or fields_cat
             images.append({"name": p.name, "info": merged, "manual": {k: manual[k] for k in INFO_FIELDS if k in manual},
                            "auto": auto})
         fields = {k: card.get(k, "") for k in CARD_FIELDS}
@@ -173,7 +184,10 @@ class CardStore:
 
     def set_info(self, key: str, filename: str, fields: dict) -> dict:
         p = self.image(key, filename)
-        info = {**_read(p.with_suffix(".info.json")), **_clean(fields, INFO_FIELDS)}
+        clean = _clean(fields, INFO_FIELDS)
+        if clean.get("category") and clean["category"] not in CATEGORIES:
+            raise StudioError(f"Kategorie muss eine von {', '.join(CATEGORIES)} sein.")
+        info = {**_read(p.with_suffix(".info.json")), **clean}
         _write(p.with_suffix(".info.json"), info)
         return self.get(key)
 

@@ -199,6 +199,21 @@ class CardTests(unittest.TestCase):
         self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"category": "Quatsch"}}).status_code, 400)
         self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"main_image": "../x.png"}}).status_code, 400)
 
+    def test_category_per_image(self):
+        key = "0/Jessy-Fraser"
+        r = self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"category": "Requisit"}}).json()
+        cats = {i["name"]: i["info"]["category"] for i in r["images"]}
+        self.assertEqual(cats, {"ganz.png": "Requisit", "portrait.png": "Charakter"})
+        card = next(c for c in self.c.get("/api/cards").json() if c["folder"] == "Jessy-Fraser")
+        self.assertEqual({k: v["n"] for k, v in card["by_category"].items()}, {"Charakter": 1, "Requisit": 1})
+        self.assertEqual(card["by_category"]["Requisit"]["main_image"], "ganz.png")
+        # Ordner-Kategorie aendern betrifft nur Bilder ohne eigene Kategorie
+        r = self.c.put("/api/card", json={"key": key, "fields": {"category": "Ort"}}).json()
+        self.assertEqual({i["name"]: i["info"]["category"] for i in r["images"]}, {"ganz.png": "Requisit", "portrait.png": "Ort"})
+        self.assertEqual(self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"category": "X"}}).status_code, 400)
+        r = self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"category": ""}}).json()
+        self.assertEqual(next(i for i in r["images"] if i["name"] == "ganz.png")["info"]["category"], "Ort")
+
     def test_manage_rename_move_trash(self):
         self.c.put("/api/card-image-info", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "fields": {"notes": "n"}})
         r = self.c.post("/api/card-image-rename", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "new_name": "ganz koerper"})

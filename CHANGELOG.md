@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Kartei)
+- Kategorie jetzt pro Bild einstellbar; Ordner-Kategorie ist nur die Vorgabe; Kartei-Filter und Kacheln beruecksichtigen Bild-Kategorien; 49 Tests.
+
 ### Added (2026-11-30, CachyOS, Karten verwalten)
 - Karte: Bild umbenennen, in anderen Ordner verschieben, in den Papierkorb legen, Ordner umbenennen (kein ueberschreiben, kein hartes Loeschen); 48 Tests.
 
