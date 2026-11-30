@@ -1,0 +1,80 @@
+"""Erzeugt workflows/models_catalog.json: Quellen, Groessen und SHA-256 der Modelldateien aus den Workflows.
+
+Groessen und Pruefsummen werden bei HuggingFace abgefragt (Dateiliste per API); GitHub-Dateien tragen die bekannte Pruefsumme.
+Civitai-Dateien sind nur als "manuell" gefuehrt (Anmeldung im Browser noetig). Aufruf: python scripts/build_model_catalog.py
+"""
+import json
+import urllib.request
+from pathlib import Path
+
+WF = Path(__file__).resolve().parents[1] / "workflows"
+HF = "https://huggingface.co/"
+
+
+def hf(repo, path, folder, license_, note=""):
+    return {"kind": "hf", "repo": repo, "path": path, "folder": folder, "license": license_, "note": note}
+
+
+# Datei -> Quelle. folder = Unterordner in ComfyUI/models/
+SOURCES = {
+    "flux-2-klein-4b-fp8.safetensors": hf("black-forest-labs/FLUX.2-klein-4b-fp8", "flux-2-klein-4b-fp8.safetensors", "diffusion_models", "Apache-2.0"),
+    "flux2-vae.safetensors": hf("Comfy-Org/flux2-dev", "split_files/vae/flux2-vae.safetensors", "vae", "FLUX.2 [dev] Non-Commercial (VAE)"),
+    "qwen_3_4b.safetensors": hf("Comfy-Org/flux2-klein-4b", "split_files/text_encoders/qwen_3_4b.safetensors", "text_encoders", "Apache-2.0 (Qwen3)"),
+    "qwen_3_8b_fp8mixed.safetensors": hf("Comfy-Org/flux2-klein-9b", "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors", "text_encoders", "Apache-2.0 (Qwen3)"),
+    "flux-2-klein-9b-Q8_0.gguf": hf("unsloth/FLUX.2-klein-9B-GGUF", "flux-2-klein-9b-Q8_0.gguf", "unet", "FLUX Non-Commercial License (nur privat)"),
+    "qwen-image-edit-2511-Q5_K_M.gguf": hf("unsloth/Qwen-Image-Edit-2511-GGUF", "qwen-image-edit-2511-Q5_K_M.gguf", "diffusion_models", "Apache-2.0",
+                                           "Die getestete Datei (15,03 GB) stammt aus einer anderen Quelle als dieser Katalogeintrag (15,40 GB); gleiche Quantisierung, Ergebnisse koennen leicht abweichen."),
+    "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors": hf("lightx2v/Qwen-Image-Edit-2511-Lightning", "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors", "loras", "Apache-2.0"),
+    "qwen-image-edit-2511-multiple-angles-lora.safetensors": hf("fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA", "qwen-image-edit-2511-multiple-angles-lora.safetensors", "loras", "Apache-2.0"),
+    "qwen_2.5_vl_7b_fp8_scaled.safetensors": hf("Comfy-Org/Qwen-Image_ComfyUI", "split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors", "text_encoders", "Apache-2.0 (Qwen2.5-VL)"),
+    "qwen_image_vae.safetensors": hf("Comfy-Org/Qwen-Image_ComfyUI", "split_files/vae/qwen_image_vae.safetensors", "vae", "Apache-2.0"),
+    "sam3.1_multiplex_fp16.safetensors": hf("Comfy-Org/sam3.1", "checkpoints/sam3.1_multiplex_fp16.safetensors", "checkpoints", "SAM-Lizenz von Meta (siehe Modellkarte)"),
+    "minimax_h3_image_pruned_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3-Image", "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors", "diffusion_models", "MiniMax H3 Community License (Nutzungsbedingungen pruefen)"),
+    "minimax_h3_image_vae_fp16.safetensors": hf("Comfy-Org/MiniMax-H3-Image", "vae/minimax_h3_image_vae_fp16.safetensors", "vae", "MiniMax H3 Community License"),
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "text_encoders", "MiniMax H3 Community License"),
+    "RealESRGAN_x2plus.pth": {"kind": "url", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
+                              "folder": "upscale_models", "license": "BSD-3-Clause (Real-ESRGAN)", "size": 67061725,
+                              "sha256": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb", "note": ""},
+    "CIV_RealSkin__RealSkin.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors (nur privat nutzen)",
+                                           "note": "LoRA 'RealSkin' fuer FLUX.2 Klein 9B von Civitai: Download nur im angemeldeten Browser, Datei als CIV_RealSkin__RealSkin.safetensors in den Ordner loras legen."},
+    "CIV_HighDetail__HighDetail.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors (nur privat nutzen)",
+                                               "note": "LoRA 'HighDetail' fuer FLUX.2 Klein 9B von Civitai: Download nur im angemeldeten Browser, Datei als CIV_HighDetail__HighDetail.safetensors in den Ordner loras legen."},
+}
+
+
+def hf_file(repo: str, path: str) -> dict:
+    parent = path.rsplit("/", 1)[0] if "/" in path else ""
+    url = f"{HF}api/models/{repo}/tree/main" + (f"/{parent}" if parent else "")
+    with urllib.request.urlopen(url, timeout=30) as r:
+        for t in json.load(r):
+            if t.get("path") == path:
+                return {"size": t["size"], "sha256": (t.get("lfs") or {}).get("oid", "")}
+    raise SystemExit(f"{repo}/{path} nicht gefunden")
+
+
+def main():
+    manifest = json.loads((WF / "manifest.json").read_text("utf-8"))
+    used = {}
+    for w in manifest["workflows"]:
+        for f in w["models"]:
+            used.setdefault(f, []).append(w["id"])
+    missing = sorted(set(used) - set(SOURCES))
+    if missing:
+        raise SystemExit("Quelle fehlt fuer: " + ", ".join(missing))
+    out = []
+    for fn, src in SOURCES.items():
+        e = {"file": fn, "folder": src["folder"], "kind": src["kind"], "license": src["license"], "note": src.get("note", ""),
+             "workflows": sorted(used.get(fn, []))}
+        if src["kind"] == "hf":
+            info = hf_file(src["repo"], src["path"])
+            e.update(url=f"{HF}{src['repo']}/resolve/main/{src['path']}", page=f"{HF}{src['repo']}", **info)
+        elif src["kind"] == "url":
+            e.update(url=src["url"], page="https://github.com/xinntao/Real-ESRGAN", size=src["size"], sha256=src["sha256"])
+        out.append(e)
+    (WF / "models_catalog.json").write_text(json.dumps({"version": 1, "models": out}, indent=1, ensure_ascii=False) + "\n", "utf-8")
+    total = sum(e.get("size", 0) for e in out)
+    print(f"{len(out)} Eintraege, zusammen {total / 2**30:.1f} GB")
+
+
+if __name__ == "__main__":
+    main()

@@ -18,7 +18,7 @@ from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
-from .. import trash, config_edit, prompt_assistant, translate as tr
+from .. import model_catalog, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import StudioError
@@ -829,6 +829,52 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             os.execv(sys.executable, [sys.executable, "-m", "no0bz_production_studio.ui.app"])
         threading.Thread(target=go, daemon=True).start()
         return {"restarting": True}
+
+    downloads = model_catalog.DownloadManager()
+
+    def _comfy_dir():
+        cfg = config_edit.current(config_file)
+        d = cfg.get("comfy_dir") or ""
+        return Path(d).expanduser() if d else (s.comfy_dir or None)
+
+    @app.get("/api/models/catalog")
+    def models_catalog():
+        cd = _comfy_dir()
+        out = []
+        for e in model_catalog.load_catalog():
+            p = model_catalog.find_installed(cd, e)
+            size = e.get("size", 0)
+            out.append({**{k: e.get(k) for k in ("file", "folder", "kind", "license", "note", "workflows", "url", "page", "sha256")},
+                        "size_mb": round(size / 2**20) if size else None, "installed": bool(p),
+                        "installed_path": str(p) if p else None,
+                        "size_matches": (p.stat().st_size == size) if p and size else None,
+                        "manual": e["kind"] == "manual"})
+        return {"comfy_dir": str(cd) if cd else None, "models": out,
+                "missing_gb": round(sum(m["size_mb"] or 0 for m in out if not m["installed"] and not m["manual"]) / 1024, 1)}
+
+    @app.post("/api/models/download")
+    def models_download(body: dict):
+        """Ein Modell laden: nur nach Bestaetigung, von huggingface.co/github.com, mit Pruefsumme, ohne Ueberschreiben."""
+        if not body.get("confirm"):
+            raise StudioError("Download nicht bestaetigt.")
+        fn = str(body.get("file", ""))
+        entry = next((e for e in model_catalog.load_catalog() if e["file"] == fn), None)
+        if not entry:
+            raise StudioError("Unbekanntes Modell.")
+        cd = _comfy_dir()
+        return downloads.start(entry, model_catalog.target_dir(cd, entry))
+
+    @app.get("/api/models/download")
+    def models_download_state():
+        st = dict(downloads.state)
+        st.pop("started", None)
+        return st
+
+    @app.post("/api/models/download/cancel")
+    def models_download_cancel():
+        if not downloads.cancel():
+            raise StudioError("Es laeuft kein Download.")
+        return {"ok": True}
 
     @app.get("/api/models/check")
     def models_check():
