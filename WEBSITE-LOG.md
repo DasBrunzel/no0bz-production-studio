@@ -220,3 +220,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Karteneintraege liegen als kleine Dateien neben den Bildern, Originale bleiben unveraendert.
 - Bildvorschlaege: Screenshot der Kartei mit mehreren Karten.
 
+## 2026-11-30 – Neue Studio-Oberfläche
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Vite, Node 26/npm, Python/FastAPI (unverändert), integrierter Browser der Claude-Desktop-App
+- Ergebnis: Die lokale Oberfläche ist neu gestaltet: ruhig, bildzentriert, dunkel oder hell, auch für schmale Bildschirme. Bilder lassen sich groß ansehen, durchblättern und in Originalgröße prüfen. Die bisherigen Funktionen sind übernommen, die Schnittstelle zum Backend blieb unverändert. 51 automatische Tests sind grün. Die Schreibfunktionen wurden mit kopierten Daten und einem simulierten ComfyUI geprüft, eine echte Bilderzeugung mit der neuen Oberfläche steht noch aus.
+- Schwierigkeiten: Wenn ein angeklickter Knopf nach der Aktion verschwand, reagierten die Tasten in der Bildansicht nicht mehr. Meldungen verdeckten außerdem Bedienelemente. Beides fiel beim Testen im Browser auf und ist behoben.
+- Entscheidungen: Svelte und eigenes CSS statt großer Bibliotheken. Das gebaute Ergebnis liegt im Repository, damit der Betrieb ohne Node und Internet funktioniert. Neutrale Grautöne sollen die Bildfarben nicht verfälschen. Freigeben und Ablehnen geht nur per Klick, ohne Tastenkürzel.
+- Bildvorschläge: Galerie und große Bildansicht (dunkel), Kartei im Raster, Vergleich alte und neue Oberfläche, schmale Ansicht (nur freigegebene Bilder zeigen).

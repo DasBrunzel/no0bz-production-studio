@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, neue Oberflaeche)
+- Oberflaeche neu mit Svelte 5 + Vite (Quellcode `src/no0bz_studio/ui/frontend/`, gebautes Ergebnis mitversioniert in `ui/static/`, Betrieb weiter ohne Node und Internet). Backend und API unveraendert, 51 Tests.
+- Neues Design: Seitenleiste bzw. untere Leiste auf schmalen Bildschirmen, dunkle und helle Darstellung, grosse Bildansicht mit Blaettern und Originalgroesse, eigene Adressen je Seite und Detailansicht.
+- Neu: Referenzauswahl auf "Erzeugen", Upload per Ziehen, Hinweis auf veraltete Prompt-Vorschau und fehlende Referenzdateien, Rueckfragen bei ungespeicherten Eingaben, Verschieben und Papierkorb.
+- Build-Skripte `scripts/linux/build_ui.sh` und `scripts/windows/build_ui.ps1` (Windows nicht getestet). `*.woff2` in `.gitattributes` als binaer.
+
 ### Changed (2026-11-30, CachyOS, Kartei)
 - Kartei: Gruppen-Ansicht (Kachel je Bild der Gruppe, ordnerubergreifend); Modellordner erscheinen, sobald Bilder darin gruppiert sind.
 

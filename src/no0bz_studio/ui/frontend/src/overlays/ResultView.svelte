@@ -1,0 +1,223 @@
+<script>
+  import { api, post, qs, resultImage } from "../lib/api.js";
+  import { STATUS, baseName, roleLabel, similarity } from "../lib/labels.js";
+  import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
+  import { store, loadResults, loadRefs } from "../lib/store.svelte.js";
+  import { fail, toast, unsaved } from "../lib/ui.svelte.js";
+  import Mark from "../components/Mark.svelte";
+  import Note from "../components/Note.svelte";
+  import Stage from "../components/Stage.svelte";
+  import Viewer from "../components/Viewer.svelte";
+
+  let { path } = $props();
+  let d = $state.raw(null);
+  let error = $state("");
+  let note = $state("");
+  let saving = $state(false);
+  let copying = $state(false);
+  let anyFace = $state(false);
+  let qcRef = $state("");
+  let targetDir = $state(0);
+  let zoomed = $state(false);
+
+  const current = $derived(d && d.path === path ? d : null);
+  const meta = $derived(current?.meta || {});
+  const qc = $derived(current?.review?.qc_face);
+  const index = $derived(store.sequence.indexOf(path));
+  const prev = $derived(index > 0 ? store.sequence[index - 1] : null);
+  const next = $derived(index >= 0 ? store.sequence[index + 1] : null);
+
+  $effect(() => {
+    const p = path;
+    error = "";
+    qcRef = "";
+    anyFace = false;
+    api("/api/result?" + qs({ path: p }))
+      .then((r) => {
+        if (p !== path) return;
+        d = r;
+        note = r.note || "";
+      })
+      .catch((e) => p === path && (error = e.message));
+  });
+  $effect(() => {
+    unsaved.note = !!current && note !== (current.note || "");
+    return () => (unsaved.note = false);
+  });
+
+  const go = (p) => p && swapOverlay({ ergebnis: p }, ["note"]);
+  const refreshList = () => loadResults().catch(fail);
+
+  // Einziger Weg zu Freigabe oder Ablehnung: Klick auf einen der Knoepfe (bewusst ohne Tastenkuerzel).
+  async function setStatus(status) {
+    const p = path;
+    saving = true;
+    try {
+      const r = await post("/api/review", { path: p, status, note });
+      if (p === path) {
+        d = r;
+        note = r.note || "";
+      }
+      toast("Gespeichert: " + STATUS[status].label);
+      refreshList();
+    } catch (e) {
+      fail(e);
+    }
+    saving = false;
+  }
+
+  async function measure() {
+    const p = path;
+    store.qcBusy = p;
+    toast("Gesichtsmetrik läuft. Der erste Aufruf lädt das Modell.");
+    try {
+      const r = await post("/api/qc", { path: p, any_face: anyFace, ref_ids: qcRef ? [qcRef] : [] });
+      if (p === path) {
+        const draft = note;
+        d = r;
+        note = draft;
+      }
+      refreshList();
+    } catch (e) {
+      fail(e);
+    }
+    store.qcBusy = "";
+  }
+
+  async function promote() {
+    copying = true;
+    try {
+      const r = await post("/api/promote", { path, dir_index: Number(targetDir) });
+      toast("Kopiert nach " + r.saved);
+      await loadRefs();
+    } catch (e) {
+      fail(e);
+    }
+    copying = false;
+  }
+
+  function keys(e) {
+    if (zoomed || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowLeft") go(prev);
+    if (e.key === "ArrowRight") go(next);
+  }
+</script>
+
+{#snippet stage()}
+  <Stage src={resultImage(path, true)} alt={baseName(path)} bind:zoomed
+    onprev={prev && (() => go(prev))} onnext={next && (() => go(next))}
+    position={index >= 0 ? `${index + 1} von ${store.sequence.length}` : ""} />
+{/snippet}
+
+{#snippet footer()}
+  {#if current}
+    <div class="decide">
+      <div class="row between">
+        <Mark {...STATUS[current.status]} />
+        {#if current.status !== "unreviewed"}
+          <button type="button" class="btn quiet" disabled={saving} onclick={() => setStatus("unreviewed")}>Zurück auf ungeprüft</button>
+        {/if}
+      </div>
+      <div class="pair">
+        <button type="button" class="btn reject" disabled={saving} onclick={() => setStatus("rejected")}>Ablehnen</button>
+        <button type="button" class="btn approve" disabled={saving} onclick={() => setStatus("approved")}>Freigeben</button>
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
+<Viewer label="Ergebnis prüfen" title={baseName(path)} onclose={closeOverlay} onkeydown={keys} {stage} {footer}>
+  {#if error}
+    <Note tone="bad">{error}</Note>
+  {:else if !current}
+    <p class="muted">Wird geladen …</p>
+  {:else}
+    <section>
+      <dl class="facts">
+        <dt>Projekt</dt><dd>{current.project}</dd>
+        <dt>Engine</dt><dd>{current.engine || "–"}</dd>
+        <dt>Workflow</dt><dd>{current.workflow || "–"}</dd>
+        <dt>Format</dt><dd>{current.format || "–"}</dd>
+        <dt>Seed</dt><dd class="mono">{current.seed ?? "–"}</dd>
+      </dl>
+      {#each current.warnings || [] as w}<Note tone="warn">{w}</Note>{/each}
+      <label class="field">
+        <span>Notiz (wird mit deiner Entscheidung unten gespeichert)</span>
+        <textarea rows="2" maxlength="2000" bind:value={note}></textarea>
+      </label>
+    </section>
+
+    <section>
+      <h2>Gesichtsmetrik</h2>
+      {#if qc}
+        <div class="row">
+          <span>Mittel</span><Mark {...similarity(qc.mean_similarity)} />
+          <span class="muted small">{qc.faces_in_generated} Gesicht(er), größtes {qc.largest_face_px} px</span>
+        </div>
+        {#if qc.hint}<Note tone="warn">{qc.hint}</Note>{/if}
+        {#each qc.references || [] as r}
+          <div class="qcref"><span class="mono" title={r.reference}>{baseName(r.reference)}</span><Mark {...similarity(r.similarity)} /></div>
+        {/each}
+        <p class="muted small">Nur ein Hinweis: ab 0,50 passt, 0,35 bis 0,50 unsicher, darunter weicht ab. Die Entscheidung triffst du.</p>
+      {/if}
+      <label class="field">
+        <span>Vergleich mit</span>
+        <select bind:value={qcRef}>
+          <option value="">Charakter-Referenzen dieses Bildes</option>
+          {#each store.refs as r (r.id)}<option value={r.id}>{r.kade ? "★ " : ""}{r.name}</option>{/each}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" bind:checked={anyFace} />Bestes Gesicht werten (Szene mit mehreren Personen)</label>
+      <div><button type="button" class="btn" disabled={!!store.qcBusy} onclick={measure}>{store.qcBusy ? "Misst …" : qc ? "Neu messen" : "Messen"}</button></div>
+    </section>
+
+    <section>
+      <h2>Prompt</h2>
+      <div class="prose">{meta.prompt || "Kein Prompt gespeichert."}</div>
+    </section>
+
+    <section>
+      <h2>Verwendete Referenzen</h2>
+      {#if meta.references?.length}
+        <dl class="facts">
+          {#each meta.references as r, i}
+            <dt>Bild {i + 1}, {roleLabel(r.role)}</dt><dd>{r.name ? r.name + "\n" : ""}<span class="mono">{baseName(r.file)}</span></dd>
+          {/each}
+        </dl>
+      {:else}
+        <p class="muted">Ohne Referenzen erzeugt.</p>
+      {/if}
+    </section>
+
+    <section>
+      <h2>Als Referenz ablegen</h2>
+      {#if store.info.ref_dir_names.length}
+        <div class="row end">
+          <label class="field grow">
+            <span>Ordner</span>
+            <select bind:value={targetDir}>
+              {#each store.info.ref_dir_names as n, i}<option value={i}>{n}</option>{/each}
+            </select>
+          </label>
+          <button type="button" class="btn" disabled={copying} onclick={promote}>{copying ? "Kopiert …" : "Kopieren"}</button>
+        </div>
+        <p class="muted small">Legt eine Kopie an. Der Prüfstatus bleibt, wie er ist.</p>
+      {:else}
+        <p class="muted">Kein Referenzordner in config/local.toml eingetragen.</p>
+      {/if}
+    </section>
+
+    <section>
+      <p class="muted small">Bilddatei und Begleitdaten bleiben unverändert. Entscheidung, Notiz und Messwerte stehen in einer eigenen Datei daneben.</p>
+    </section>
+  {/if}
+</Viewer>
+
+<style>
+  .decide { display: flex; flex-direction: column; gap: 8px; }
+  .between { justify-content: space-between; min-height: 36px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair .btn { min-height: 44px; font-weight: 600; }
+  .qcref { display: flex; justify-content: space-between; gap: 12px; }
+  .qcref > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>

@@ -1,0 +1,33 @@
+<script>
+  // Bilder, die nicht direkt in einem Kartenordner liegen (z. B. lose oder tief verschachtelt).
+  import { refImage } from "../lib/api.js";
+  import { baseName } from "../lib/labels.js";
+  import { closeOverlay } from "../lib/router.svelte.js";
+  import { store, addRef } from "../lib/store.svelte.js";
+  import Icon from "../components/Icon.svelte";
+  import Stage from "../components/Stage.svelte";
+  import Viewer from "../components/Viewer.svelte";
+
+  let { id } = $props();
+  const r = $derived(store.refs.find((x) => x.id === id));
+</script>
+
+{#snippet stage()}<Stage src={refImage(id, true)} alt={r?.name || baseName(id)} />{/snippet}
+
+<Viewer label="Referenz" title={r?.name || baseName(id)} onclose={closeOverlay} {stage}>
+  {#if r}
+    <section>
+      <dl class="facts">
+        <dt>Ordner</dt><dd>{r.label}</dd>
+        <dt>Datei</dt><dd class="mono">{baseName(r.id)}</dd>
+        <dt>Kategorie</dt><dd>{r.category}</dd>
+        {#if r.group}<dt>Gruppe</dt><dd>{r.group}</dd>{/if}
+        {#if r.kade}<dt>Kade</dt><dd>freigegeben</dd>{/if}
+      </dl>
+      <div><button type="button" class="btn primary" onclick={() => addRef(r)}><Icon name="plus" />Zur Szene</button></div>
+      <p class="muted small">Dieses Bild liegt nicht direkt in einem Kartenordner und hat deshalb keine Karte.</p>
+    </section>
+  {:else}
+    <section><p class="muted">Diese Referenz gibt es nicht mehr.</p></section>
+  {/if}
+</Viewer>
