@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Website und ccusage)
+- Update-Beitrag, Reiter „Die Oberfläche“, Tagebuch-Etappen 23 bis 30 und neue Testarchiv-Einträge auf brunzel.info (Entwurf); `reports/ccusage/cachyos/session_2026-11-30.json`.
+
 ### Changed (2026-11-30, CachyOS, Website)
 - Tagebuch der Projektseite auf brunzel.info als Zeitleiste (22 Etappen); Beitrag um den Abschnitt zum ChatGPT-Selbstinterview erweitert; ChatGPT in der Werkzeugliste.
 

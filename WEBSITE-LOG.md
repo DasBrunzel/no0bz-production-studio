@@ -331,3 +331,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Generator kannte nur Zeitleisten fuer die Projekte Warum und Banjo Man; fuer Texte aus Markdown musste ein eigener Baustein her. Uhrzeiten gibt es im Entwicklungslog nicht, deshalb steht dort „Etappe n“.
 - Entscheidungen: Aus dem Interview nur kurze, woertlich gepruefte Zitate uebernehmen; den vollen Text nicht veroeffentlichen.
 - Bildvorschlaege: Screenshot der Zeitleiste mit den ersten Etappen.
+
+## 2026-11-30 – Update-Beitrag, Oberflächen-Reiter und aktualisierter Aufwand auf der Website
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, System-Chromium (Screenshots), ccusage, Python (Seitengenerator von brunzel.info)
+- Ergebnis: Für die Website entstanden ein Update-Beitrag zur neuen Studio-Oberfläche, ein neuer Reiter „Die Oberfläche“ mit zehn Screenshots, die Tagebuch-Etappen 23 bis 30, zehn neue Einträge im Testarchiv und aktualisierte Zahlen im Reiter Aufwand: sechs Claude-Code-Sitzungen, 477 Millionen Tokens, theoretisch rund 97,57 US-Dollar (Sonnet 5.5 und Opus 5.5).
+- Schwierigkeiten: Der Screenshot-Weg der Claude-Desktop-App liefert nur kleine Bilder; für volle Auflösung kam der System-Chromium zum Einsatz. Ein Rechnerneustart löschte den Arbeitsordner mit der Demo-Kopie, sie wurde neu aufgebaut.
+- Entscheidungen: Screenshots stammen aus einer getrennten Demo-Kopie mit Puppenbildern und ohne Verbindung zum echten ComfyUI, damit keine Fotos realer Personen und keine privaten Pfade zu sehen sind. Der Erzeugen-Screenshot zeigt nur den oberen Teil, ohne die Schutzregel-Texte.
+- Bildvorschläge: Galerie mit freigegebenen Bildern; Erzeugen mit drei Referenzen.
