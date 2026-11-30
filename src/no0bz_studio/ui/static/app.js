@@ -217,6 +217,21 @@ async function openCard(key, focus) {
       }}, "Bildinfos speichern"), el("button", {onclick: async () => {
         try { d = await api("/api/card", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, fields: {main_image: cur}})}); toast("Hauptbild gesetzt."); loadKartei(); draw(); } catch (e) { toast(e.message, true); }
       }}, "Als Hauptbild"))));
+    const post_ = (url, b) => api(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)});
+    const done = async (msg, close) => { toast(msg); await loadKartei(); S.refs = await api("/api/refs"); renderRefs(); if (close) closeModal(); else openCard(key, undefined); };
+    const folders = [...new Set(S.cards.filter(c => c.key.split("/")[0] === key.split("/")[0]).map(c => c.folder))];
+    const newFolder = el("input", {placeholder: "oder neuer Ordnername (z. B. Jessy Fraser)"});
+    const target = el("select", {}, el("option", {value: ""}, "– Ordner wählen –"), folders.filter(f => f !== d.folder).map(f => el("option", {value: f}, f)));
+    right.append(el("div", {class: "sep"}), el("details", {}, el("summary", {}, "Bild verwalten (Fehler korrigieren)"),
+      el("div", {class: "row"}, el("button", {onclick: async () => { const n = prompt("Neuer Dateiname (ohne Endung):", cur.replace(/\.[^.]+$/, "")); if (!n) return; try { await post_("/api/card-image-rename", {key, filename: cur, new_name: n}); cur = null; await done("Umbenannt."); } catch (e) { toast(e.message, true); } }}, "Datei umbenennen")),
+      el("div", {class: "row"}, el("label", {}, "In anderen Ordner verschieben", target), el("label", {}, "Neuer Ordner", newFolder), el("button", {onclick: async () => {
+        const t = newFolder.value.trim() || target.value; if (!t) return toast("Bitte Zielordner wählen oder neuen Namen eingeben.", true);
+        try { await post_("/api/card-image-move", {key, filename: cur, target_folder: t}); await done(`Verschoben nach „${t}“.`, d.images.length === 1); } catch (e) { toast(e.message, true); } }}, "Verschieben")),
+      el("div", {class: "row"}, el("button", {class: "bad", onclick: async () => {
+        if (!confirm(`„${cur}“ in den Papierkorb legen? (Datei wird nach _papierkorb verschoben, nicht endgültig gelöscht)`)) return;
+        try { await post_("/api/card-image-trash", {key, filename: cur}); await done("In den Papierkorb gelegt.", d.images.length === 1); } catch (e) { toast(e.message, true); } }}, "Bild in den Papierkorb")),
+      el("div", {class: "row"}, el("button", {onclick: async () => { const n = prompt("Neuer Ordnername (Leerzeichen werden zu Bindestrichen):", d.folder.replaceAll("-", " ")); if (!n) return;
+        try { await post_("/api/card-rename", {key, new_name: n}); await done("Ordner umbenannt.", true); } catch (e) { toast(e.message, true); } }}, "Ordner/Karte umbenennen"))));
     body.append(el("div", {class: "kdetail"}, left, right));
   };
   draw(); $("#modal").hidden = false;

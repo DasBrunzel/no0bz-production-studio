@@ -5,6 +5,8 @@ Sidecar (falls vorhanden), eigene Eintraege der Karte ueberschreiben sie in der 
 """
 import json
 import os
+import re
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -16,6 +18,22 @@ CARD_FIELDS = ["display_name", "category", "role", "age", "description", "appear
                "traits", "tags", "notes", "main_image"]
 INFO_FIELDS = ["model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
 MAX_TEXT = 5000
+TRASH = "_papierkorb"
+
+
+def safe_folder(name: str) -> str:
+    """'Jessy Fraser' -> 'Jessy-Fraser'; nur Buchstaben, Ziffern, Bindestrich, Unterstrich."""
+    n = re.sub(r"[^\w\-]", "", "-".join(str(name).split()), flags=re.UNICODE).strip("-._")
+    if not n or n.startswith("_"):
+        raise StudioError("Ungueltiger Ordnername.")
+    return n
+
+
+def safe_stem(name: str) -> str:
+    n = re.sub(r"[^\w\-]", "_", Path(str(name)).stem, flags=re.UNICODE).strip("_")
+    if not n:
+        raise StudioError("Ungueltiger Dateiname.")
+    return n
 
 
 def _read(f: Path) -> dict:
@@ -107,7 +125,7 @@ class CardStore:
         for i, root in enumerate(self.roots):
             if not root.is_dir():
                 continue
-            for d in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in self.skip):
+            for d in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in self.skip and not p.name.startswith("_")):
                 imgs = _images(d)
                 if not imgs:
                     continue
@@ -158,3 +176,65 @@ class CardStore:
         info = {**_read(p.with_suffix(".info.json")), **_clean(fields, INFO_FIELDS)}
         _write(p.with_suffix(".info.json"), info)
         return self.get(key)
+
+    # --- Verwalten: umbenennen, verschieben, Papierkorb (nie hart loeschen, nie ueberschreiben) ---
+    COMPANIONS = (".json", ".info.json", ".review.json")
+
+    def _companions(self, p: Path):
+        return [p.with_name(p.stem + c) for c in self.COMPANIONS if p.with_name(p.stem + c).is_file()]
+
+    def _move(self, p: Path, dest_dir: Path, new_stem: str) -> Path:
+        dest = dest_dir / (new_stem + p.suffix.lower())
+        if dest.exists():
+            raise StudioError(f"{dest.name} existiert bereits in {dest_dir.name}.")
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        comps = self._companions(p)
+        for c in comps:  # vorab pruefen, damit nichts halb verschoben wird
+            if (dest_dir / (new_stem + c.name[len(p.stem):])).exists():
+                raise StudioError("Zieldatei der Begleitinfos existiert bereits.")
+        os.rename(p, dest)
+        for c in comps:
+            os.rename(c, dest_dir / (new_stem + c.name[len(p.stem):]))
+        return dest
+
+    def rename_image(self, key: str, filename: str, new_name: str) -> dict:
+        p = self.image(key, filename)
+        self._move(p, p.parent, safe_stem(new_name))
+        return self.get(key)
+
+    def move_image(self, key: str, filename: str, target_folder: str) -> dict:
+        p = self.image(key, filename)
+        target = self.roots[int(key.split("/", 1)[0])] / safe_folder(target_folder)
+        if target.resolve() == p.parent:
+            raise StudioError("Das Bild liegt schon in diesem Ordner.")
+        was_main = _read(p.parent / "card.json").get("main_image") == p.name
+        dest = self._move(p, target, p.stem)
+        if was_main:
+            card = _read(p.parent / "card.json")
+            card.pop("main_image", None)
+            _write(p.parent / "card.json", card)
+        return {"moved_to": f"{key.split('/', 1)[0]}/{target.name}", "file": dest.name}
+
+    def trash_image(self, key: str, filename: str) -> dict:
+        p = self.image(key, filename)
+        root = self.roots[int(key.split("/", 1)[0])]
+        stem = p.stem
+        d = root / TRASH / p.parent.name
+        for v in range(1, 1000):  # nie ueberschreiben: bei Namenskonflikt Nummer anhaengen
+            if not (d / f"{stem}{'' if v == 1 else f'_{v:02d}'}{p.suffix.lower()}").exists():
+                break
+        dest = self._move(p, d, stem if v == 1 else f"{stem}_{v:02d}")
+        return {"trashed_to": str(dest)}
+
+    def rename_folder(self, key: str, new_name: str) -> dict:
+        d = self.folder(key)
+        idx = key.split("/", 1)[0]
+        new = d.parent / safe_folder(new_name)
+        if new.exists():
+            raise StudioError(f"Ordner {new.name} existiert bereits.")
+        os.rename(d, new)
+        card = _read(new / "card.json")
+        if card and card.get("display_name") == d.name.replace("-", " "):
+            card["display_name"] = new.name.replace("-", " ")
+            _write(new / "card.json", card)
+        return {"key": f"{idx}/{new.name}"}

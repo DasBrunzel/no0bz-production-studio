@@ -82,6 +82,13 @@ class InfoIn(BaseModel):
     fields: dict = {}
 
 
+class ManageIn(BaseModel):
+    key: str
+    filename: str = ""
+    new_name: str = ""
+    target_folder: str = ""
+
+
 class QcIn(BaseModel):
     path: str
     any_face: bool = False
@@ -190,6 +197,8 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                 continue
             for p in sorted(root.rglob("*")):
                 if p.suffix.lower() in IMAGE_SUFFIXES and p.is_file():
+                    if "_papierkorb" in p.relative_to(root).parts:
+                        continue
                     if not kade_root and is_kade(p):
                         continue  # Kade-Bilder erscheinen nur einmal (als freigegebene Kade-Referenz)
                     rel = p.relative_to(root).as_posix()
@@ -260,6 +269,22 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     @app.put("/api/card-image-info")
     def card_info_put(i: InfoIn):
         return cards.set_info(i.key, i.filename, i.fields)
+
+    @app.post("/api/card-image-rename")
+    def card_img_rename(m: ManageIn):
+        return cards.rename_image(m.key, m.filename, m.new_name)
+
+    @app.post("/api/card-image-move")
+    def card_img_move(m: ManageIn):
+        return cards.move_image(m.key, m.filename, m.target_folder)
+
+    @app.post("/api/card-image-trash")
+    def card_img_trash(m: ManageIn):
+        return cards.trash_image(m.key, m.filename)
+
+    @app.post("/api/card-rename")
+    def card_rename(m: ManageIn):
+        return cards.rename_folder(m.key, m.new_name)
 
     @app.get("/api/ref-image")
     def ref_image(id: str, thumb_: int = 1):

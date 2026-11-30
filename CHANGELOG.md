@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Karten verwalten)
+- Karte: Bild umbenennen, in anderen Ordner verschieben, in den Papierkorb legen, Ordner umbenennen (kein ueberschreiben, kein hartes Loeschen); 48 Tests.
+
 ### Added (2026-11-30, CachyOS, Kartei)
 - Charakterkarten und Kartei (`cards.py`, Tab "Kartei"): Karte je Referenzordner (`card.json`), Erstellungsinfos je Bild (`.info.json`, automatisch aus Sidecar); Engine schreibt zusaetzlich `models` und `duration_s` ins Sidecar; 46 Tests.
 

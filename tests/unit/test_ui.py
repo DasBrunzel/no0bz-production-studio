@@ -199,6 +199,31 @@ class CardTests(unittest.TestCase):
         self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"category": "Quatsch"}}).status_code, 400)
         self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"main_image": "../x.png"}}).status_code, 400)
 
+    def test_manage_rename_move_trash(self):
+        self.c.put("/api/card-image-info", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "fields": {"notes": "n"}})
+        r = self.c.post("/api/card-image-rename", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "new_name": "ganz koerper"})
+        self.assertEqual(r.status_code, 200)
+        for suffix in (".png", ".json", ".info.json"):
+            self.assertTrue((self.d / f"ganz_koerper{suffix}").is_file(), suffix)
+        self.assertEqual(self.c.post("/api/card-image-rename", json={"key": "0/Jessy-Fraser", "filename": "ganz_koerper.png", "new_name": "portrait"}).status_code, 400)
+        r = self.c.post("/api/card-image-move", json={"key": "0/Jessy-Fraser", "filename": "ganz_koerper.png", "target_folder": "Aleksi Niemi"}).json()
+        self.assertEqual(r["moved_to"], "0/Aleksi-Niemi")
+        self.assertTrue((self.tmp / "ref" / "Aleksi-Niemi" / "ganz_koerper.info.json").is_file())
+        t = self.c.post("/api/card-image-trash", json={"key": "0/Aleksi-Niemi", "filename": "ganz_koerper.png"})
+        self.assertEqual(t.status_code, 200)
+        self.assertTrue((self.tmp / "ref" / "_papierkorb" / "Aleksi-Niemi" / "ganz_koerper.png").is_file())
+        keys = [c["key"] for c in self.c.get("/api/cards").json()]
+        self.assertNotIn("0/_papierkorb", keys)
+        self.assertNotIn("0/Aleksi-Niemi", keys)
+        self.assertFalse(any("_papierkorb" in x["id"] for x in self.c.get("/api/refs").json()))
+        self.assertEqual(self.c.post("/api/card-image-move", json={"key": "0/Jessy-Fraser", "filename": "portrait.png", "target_folder": "../x"}).status_code, 200)  # wird bereinigt zu 'x'
+        self.assertTrue((self.tmp / "ref" / "x" / "portrait.png").is_file())
+
+    def test_rename_folder(self):
+        r = self.c.post("/api/card-rename", json={"key": "0/Jessy-Fraser", "new_name": "Jessy Fraser Neu"})
+        self.assertEqual(r.json()["key"], "0/Jessy-Fraser-Neu")
+        self.assertEqual(self.c.post("/api/card-rename", json={"key": "0/Jessy-Fraser-Neu", "new_name": "orte modell"}).status_code, 200)
+
     def test_key_escape(self):
         for k in ("0/..", "0/../x", "5/a", "0/Jessy-Fraser/../.."):
             self.assertEqual(self.c.get("/api/card", params={"key": k}).status_code, 400, k)
