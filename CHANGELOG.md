@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Warteschlange)
+- Warteschlange fuer Auftraege (hoechstens 20, einer laeuft, kein Auto-Wiederholen): `/api/queue`, `/api/queue/remove|clear|move|pause`, `/api/job/cancel` (bricht ueber ComfyUI `/interrupt` ab); 62 Tests.
+
 ### Added (2026-11-30, CachyOS, Backend Paket A+B)
 - Formate/Aufloesung: neun Seitenverhaeltnisse, Stufen SD bis UHD, freie Breite/Hoehe (`GET /api/formats`, `width`/`height` im Auftrag); Experten-Modus und VRAM-Erkennung (`GET/PUT /api/settings`, `config/ui_settings.json`, `gpu.py`); Experte hebt Grenzen (16 Bilder, 8,4 MP).
 - ComfyUI aus der Oberflaeche starten/stoppen und Konsole lesen (`comfy_process.py`, `/api/comfy*`, startet mit `--preview-method auto`); Live-Fortschritt und Vorschaubild ueber ComfyUI-WebSocket (`progress.py`, `/api/job`, `/api/job/preview`).

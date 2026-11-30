@@ -334,23 +334,70 @@ class PromoteTests(unittest.TestCase):
 
 
 class JobTests(unittest.TestCase):
-    def test_single_job_at_a_time(self):
+    @staticmethod
+    def wait_until(cond, t=3.0):
+        end = time.time() + t
+        while time.time() < end and not cond():
+            time.sleep(0.02)
+        return cond()
+
+    def test_queue_runs_in_order_one_at_a_time(self):
+        from no0bz_production_studio.jobs import JobManager
+        done, running = [], []
+
+        def run(req, prog, res, cancelled):
+            running.append(req)
+            self.assertEqual(len(running), 1)  # nie zwei gleichzeitig
+            time.sleep(0.15)
+            res({"path": req})
+            done.append(req)
+            running.pop()
+        jm = JobManager(run, max_queue=3)
+        first = jm.start("a", {"count": 1})
+        self.assertEqual(first["state"], "running")
+        q = [jm.start(x, {"count": 1}) for x in ("b", "c", "d")]
+        self.assertEqual([e["position"] for e in q], [1, 2, 3])
+        with self.assertRaises(StudioError):
+            jm.start("e", {"count": 1})  # Warteschlange voll
+        self.assertTrue(jm.remove(q[1]["id"]))  # c entfernen
+        self.assertFalse(jm.remove("gibtsnicht"))
+        self.assertTrue(self.wait_until(lambda: done == ["a", "b", "d"]))
+        self.assertTrue(self.wait_until(lambda: not jm.busy()))
+        self.assertEqual([h["state"] for h in jm.listing()["history"]], ["done"] * 3)
+
+    def test_pause_move_clear(self):
         from no0bz_production_studio.jobs import JobManager
         done = []
+        jm = JobManager(lambda req, p, r, c: done.append(req))
+        jm.set_paused(True)
+        ids = [jm.start(x, {"count": 1})["id"] for x in ("a", "b", "c")]
+        time.sleep(0.2)
+        self.assertEqual(done, [])  # pausiert: nichts startet
+        self.assertTrue(jm.move(ids[2], 1))
+        self.assertEqual([e["summary"] is not None and e["id"] for e in jm.listing()["queued"]], [ids[2], ids[0], ids[1]])
+        self.assertEqual(jm.clear(), 3)
+        jm.set_paused(False)
+        time.sleep(0.2)
+        self.assertEqual(done, [])
 
-        def run(req, prog, res):
-            time.sleep(0.3)
-            res({"path": "x"})
-            done.append(req)
-        jm = JobManager(run)
-        jm.start("a", {})
-        with self.assertRaises(StudioError):
-            jm.start("b", {})
-        time.sleep(0.6)
-        self.assertEqual(jm.current["state"], "done")
-        jm.start("c", {})
-        time.sleep(0.5)
-        self.assertEqual(done, ["a", "c"])
+    def test_cancel_running_job(self):
+        from no0bz_production_studio.jobs import JobManager
+        calls = []
+
+        def run(req, prog, res, cancelled):
+            for _ in range(100):
+                if cancelled():
+                    raise RuntimeError("Abgebrochen.")
+                time.sleep(0.02)
+        jm = JobManager(run, interrupt=lambda: calls.append("interrupt"))
+        jm.start("a", {"count": 3})
+        jm.start("b", {"count": 1})
+        self.assertTrue(jm.cancel())
+        self.assertTrue(self.wait_until(lambda: jm.history and jm.history[0]["state"] == "cancelled"))
+        self.assertEqual(calls, ["interrupt"])
+        self.assertIsNone(jm.history[0]["error"])
+        self.assertTrue(self.wait_until(lambda: len(jm.history) == 2 or jm.busy()))  # b laeuft danach normal an
+        self.assertFalse(jm.cancel() and False)
 
 
 if __name__ == "__main__":

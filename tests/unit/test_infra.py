@@ -98,7 +98,7 @@ class JobProgressTests(unittest.TestCase):
             def stop(self):
                 pass
 
-        def run(req, prog, res):
+        def run(req, prog, res, cancelled=None):
             cb = holder["cb"]
             cb({"type": "phase", "phase": "loading"})
             cb({"type": "progress", "value": 1, "max": 4})

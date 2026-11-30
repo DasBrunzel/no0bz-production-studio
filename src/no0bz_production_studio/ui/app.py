@@ -124,8 +124,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     thumb_dir = ROOT / ".cache" / "thumbs"
     face_lock, face_holder = threading.Lock(), {}
 
-    def run_job(req, on_progress, on_result):
-        engine.generate(req, on_progress=on_progress, on_result=on_result)
+    def run_job(req, on_progress, on_result, cancelled):
+        engine.generate(req, on_progress=on_progress, on_result=on_result, cancelled=cancelled)
     settings_store = settings_store or SettingsStore()
     comfy_proc = ComfyProcess(s)
 
@@ -136,7 +136,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not hasattr(client, "client_id"):
             return None
         return ProgressListener(client.base, client.client_id, on_event)
-    jobs = JobManager(run_job, progress_factory)
+    jobs = JobManager(run_job, progress_factory, interrupt=getattr(client, "interrupt", None))
 
     # --- Schutz: nur lokale Aufrufe (Host-Pruefung gegen DNS-Rebinding, Origin-Pruefung gegen CSRF) ---
     @app.middleware("http")
@@ -391,8 +391,40 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
         if len(req.refs) != spec.n_refs:
             raise StudioError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), gewaehlt: {len(req.refs)}.")
-        job = jobs.start(req, {"workflow": spec.id, "count": req.count, "engine": req.engine, "scene": req.scene[:120]})
-        return {"job": job["id"]}
+        job = jobs.start(req, {"workflow": spec.id, "count": req.count, "engine": req.engine, "scene": req.scene[:120],
+                               "format": req.fmt, "refs": len(req.refs), "name": req.name, "project": req.project})
+        return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
+
+    @app.get("/api/queue")
+    def queue_list():
+        return {**jobs.listing(), "running": job()}
+
+    @app.post("/api/queue/remove")
+    def queue_remove(body: dict):
+        if not jobs.remove(str(body.get("id", ""))):
+            raise StudioError("Auftrag nicht (mehr) in der Warteschlange.")
+        return jobs.listing()
+
+    @app.post("/api/queue/clear")
+    def queue_clear():
+        return {"removed": jobs.clear(), **jobs.listing()}
+
+    @app.post("/api/queue/move")
+    def queue_move(body: dict):
+        if not jobs.move(str(body.get("id", "")), int(body.get("position", 1))):
+            raise StudioError("Auftrag nicht (mehr) in der Warteschlange.")
+        return jobs.listing()
+
+    @app.post("/api/queue/pause")
+    def queue_pause(body: dict | None = None):
+        jobs.set_paused(bool((body or {}).get("paused", True)))
+        return jobs.listing()
+
+    @app.post("/api/job/cancel")
+    def job_cancel():
+        if not jobs.cancel():
+            raise StudioError("Es laeuft kein Auftrag.")
+        return {"ok": True}
 
     @app.get("/api/job")
     def job():

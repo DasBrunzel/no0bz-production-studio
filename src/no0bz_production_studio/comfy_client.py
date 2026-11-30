@@ -70,6 +70,10 @@ class ComfyClient:
             raise ComfyError(f"Upload von {p.name} fehlgeschlagen (Status {code}).")
         return json.loads(body_r)["name"]
 
+    def interrupt(self) -> None:
+        """Bricht die gerade laufende Ausfuehrung in ComfyUI ab."""
+        self._json("POST", "/interrupt", {})
+
     def queue(self, workflow: dict) -> str:
         code, d = self._json("POST", "/prompt", {"prompt": workflow, "client_id": self.client_id})
         if code != 200:

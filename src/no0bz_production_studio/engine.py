@@ -50,7 +50,7 @@ class Engine:
         if missing:
             raise WorkflowError(f"In ComfyUI fehlen Nodes fuer {spec.id}: {', '.join(missing)}")
 
-    def generate(self, req: GenerationRequest, on_progress=None, on_result=None) -> list[dict]:
+    def generate(self, req: GenerationRequest, on_progress=None, on_result=None, cancelled=None) -> list[dict]:
         limit = MAX_COUNT_EXPERT if req.expert else MAX_COUNT
         if not 1 <= req.count <= limit:
             raise WorkflowError(f"count muss zwischen 1 und {limit} liegen (keine unbegrenzten Schleifen).")
@@ -72,6 +72,8 @@ class Engine:
         base_seed = req.seed if req.seed is not None else random.randint(0, 2**31 - 1)
         out = []
         for i in range(req.count):
+            if cancelled and cancelled():
+                raise WorkflowError("Abgebrochen.")
             seed = base_seed + i
             values = {"PROMPT": prompt, "SEED": seed, **merged_vars}
             for n, up in enumerate(uploaded, 1):
