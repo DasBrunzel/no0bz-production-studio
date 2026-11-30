@@ -1,5 +1,5 @@
 <script>
-  import { MIN_AGE, isAgeError } from "../lib/labels.js";
+  import { AGE_HELP, ORIGIN_OPTIONS, ageMode, ageModeLabel } from "../lib/labels.js";
   import { post } from "../lib/api.js";
   import { openOverlay } from "../lib/router.svelte.js";
   import { categories, reloadLibrary } from "../lib/store.svelte.js";
@@ -9,7 +9,9 @@
 
   let { category = "", onclose } = $props();
   // svelte-ignore state_referenced_locally
-  let card = $state({ name: "", category: categories().includes(category) ? category : "", role: "", age: "", description: "" });
+  let card = $state({ name: "", category: categories().includes(category) ? category : "", role: "", age: "", origin: "", description: "" });
+  const mode = $derived(ageMode(card.age));
+  $effect(() => { if (mode === "minor" && card.origin === "real_photo") card.origin = ""; });
   let busy = $state(false);
   let error = $state("");
 
@@ -17,7 +19,7 @@
     e.preventDefault();
     busy = true;
     error = "";
-    const fields = Object.fromEntries(["role", "age", "description"].map((k) => [k, card[k].trim()]).filter(([, v]) => v));
+    const fields = Object.fromEntries(["role", "age", "origin", "description"].map((k) => [k, card[k].trim()]).filter(([, v]) => v));
     try {
       const r = await post("/api/card-create", { name: card.name.trim(), category: card.category, fields });
       toast(`Karte „${r.fields.display_name}“ angelegt.`);
@@ -47,12 +49,19 @@
     </label>
     <label class="field"><span>Rolle oder Funktion (optional)</span><input class="input" bind:value={card.role} /></label>
     <label class="field"><span>Alter (optional)</span>
-      <input class="input" aria-invalid={isAgeError(error)} bind:value={card.age} oninput={() => isAgeError(error) && (error = "")} />
-      <small class={isAgeError(error) ? "t-bad" : "muted"}>{isAgeError(error) ? error : MIN_AGE}</small>
+      <input class="input" bind:value={card.age} />
+      <small class="muted">{AGE_HELP}</small>
+      <small class={mode === "minor" ? "t-warn" : "muted"}>Modus: <strong>{ageModeLabel(mode)}</strong>{mode === "minor" ? " · Erwachsenen-Inhalt dauerhaft gesperrt" : ""}</small>
+    </label>
+    <label class="field"><span>Herkunft</span>
+      <select bind:value={card.origin}>
+        {#each ORIGIN_OPTIONS as [v, t]}<option value={v} disabled={mode === "minor" && v === "real_photo"}>{t}</option>{/each}
+      </select>
+      <small class="muted">{mode === "minor" ? "Kinder-/Jugend-Karte: keine Fotos realer Kinder. „Erfundene Figur“ ausdrücklich wählen." : "Erwachsenen-Inhalt gibt es nur bei erfundenen Figuren ab 18, mit Fotos realer Personen nie."}</small>
     </label>
     <label class="field"><span>Beschreibung (optional)</span><textarea rows="3" maxlength="5000" bind:value={card.description}></textarea></label>
     <p class="muted small">Bilder fügst du danach auf der Karte hinzu.</p>
-    {#if error && !isAgeError(error)}<Note tone="bad">{error}</Note>{/if}
+    {#if error}<Note tone="bad">{error}</Note>{/if}
     <div class="row buttons">
       <button type="button" class="btn" disabled={busy} onclick={close}>Abbrechen</button>
       <button class="btn primary" disabled={busy || !card.name.trim() || !card.category}>Karte anlegen</button>

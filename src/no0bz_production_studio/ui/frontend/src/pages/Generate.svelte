@@ -159,6 +159,7 @@
         <label class="check"><input type="checkbox" bind:checked={form.single} /><span>Nur referenzierte Personen<small>Keine weiteren Personen im Bild</small></span></label>
         <label class="check"><input type="checkbox" bind:checked={form.realism} /><span>Realismus-Modus<small>Hängt den Anti-Filter-Text an</small></span></label>
         <label class="check"><input type="checkbox" bind:checked={form.raw} /><span>Prompt unverändert<small>Zum Beispiel für Kamera-LoRAs</small></span></label>
+        <label class="check"><input type="checkbox" bind:checked={form.nsfw} /><span>Erwachsenen-Inhalt (NSFW)<small>Nur mit erfundenen Erwachsenen: Karte mit Alter ab 18 und Herkunft „Erfundene Figur“. Mit Fotos realer Personen und mit Kinder-/Jugend-Karten nie. Auch Stichwörter im Text werden geprüft.</small></span></label>
       </div>
     </section>
 

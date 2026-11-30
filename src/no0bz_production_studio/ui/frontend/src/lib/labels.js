@@ -13,6 +13,7 @@ export const CARD_FIELDS = [
   ["category", "Kategorie (verschiebt den Ordner)"],
   ["role", "Rolle / Funktion"],
   ["age", "Alter"],
+  ["origin", "Herkunft"],
   ["description", "Beschreibung"],
   ["appearance", "Aussehen"],
   ["outfit", "Outfit"],
@@ -48,8 +49,21 @@ export function similarity(v) {
 export const usable = (w) => w.available !== false; // aeltere Server liefern das Feld nicht
 /** Wirksame Herkunft (nur Anzeige). Ohne Angabe gilt vorsichtshalber das Foto einer realen Person. */
 export const originLabel = (o) => (o === "fictional" ? "Erfunden" : o === "real_photo" ? "Foto" : "");
-export const MIN_AGE = "Charaktere sind immer erwachsen (Mindestalter 18, fest).";
-export const isAgeError = (text) => (text || "").startsWith("Mindestalter 18");
+export const AGE_HELP = "Das Alter bestimmt den Modus: ab 18 Erwachsenen-Modus, darunter Kinder-/Jugend-Modus (Erwachsenen-Inhalt dauerhaft gesperrt).";
+/** Spiegel der Backend-Regel (content_policy.age_mode), nur zur Anzeige; es entscheidet der Server. */
+export function ageMode(text) {
+  const t = (text || "").trim();
+  if (!t) return "unspecified";
+  if (/\b(kind|kinder|jugendlich\w*|teen\w*|child\w*|minor|minderj\w*|junge|maedchen|mädchen|boy|girl)\b/i.test(t)) return "minor";
+  const m = t.match(/\d+/);
+  return m ? (Number(m[0]) < 18 ? "minor" : "adult") : "unspecified";
+}
+export const ageModeLabel = (m) => (m === "adult" ? "Erwachsen" : m === "minor" ? "Kinder-/Jugend-Modus" : "Alter nicht angegeben");
+export const ORIGIN_OPTIONS = [
+  ["", "Nicht angegeben (gilt als Foto einer realen Person)"],
+  ["fictional", "Erfundene Figur"],
+  ["real_photo", "Foto einer realen Person"],
+];
 export const uniq = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, "de"));
 export const baseName = (p) => (p || "").split(/[\\/]/).pop();
 export const num = (v, digits = 1) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: digits });

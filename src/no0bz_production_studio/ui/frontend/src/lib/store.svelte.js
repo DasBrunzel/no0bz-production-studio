@@ -47,6 +47,7 @@ export const form = $state({
   raw: false,
   single: false,
   realism: false,
+  nsfw: false,
   engine: "",
   workflow: "",
   fmt: "",
@@ -196,6 +197,7 @@ export function requestBody() {
     vars,
     single_subject: form.single,
     realism: form.realism,
+    nsfw: form.nsfw,
     raw_prompt: form.raw,
   };
 }

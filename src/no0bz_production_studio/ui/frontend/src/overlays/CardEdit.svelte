@@ -1,6 +1,6 @@
 <script>
   import { post, put } from "../lib/api.js";
-  import { CARD_FIELDS, CARD_LONG, MIN_AGE, isAgeError } from "../lib/labels.js";
+  import { AGE_HELP, CARD_FIELDS, CARD_LONG, ORIGIN_OPTIONS, ageMode, ageModeLabel } from "../lib/labels.js";
   import { ask, fail, mayLeave, toast, unsaved } from "../lib/ui.svelte.js";
 
   let { card, onsaved, oncancel } = $props();
@@ -8,7 +8,9 @@
   const start = Object.fromEntries(CARD_FIELDS.map(([k]) => [k, card.fields[k] || ""]));
   let fields = $state({ ...start });
   let saving = $state(false);
-  let ageError = $state("");
+  const mode = $derived(ageMode(fields.age));
+  // Kinder-/Jugend-Karte: nur "Erfundene Figur" ist moeglich (keine Fotos realer Kinder); gesetzt werden muss es ausdruecklich.
+  $effect(() => { if (mode === "minor" && fields.origin === "real_photo") fields.origin = ""; });
 
   $effect(() => {
     unsaved.card = CARD_FIELDS.some(([k]) => fields[k] !== start[k]);
@@ -25,7 +27,6 @@
       confirm: "Speichern und verschieben",
     }))) return;
     saving = true;
-    ageError = "";
     try {
       // Erst speichern, dann verschieben: card.json wandert mit, und bei einem Konflikt ist nichts verloren.
       const d = await put("/api/card", { key: card.key, fields: rest });
@@ -45,8 +46,7 @@
       unsaved.card = false;
       onsaved(d, key);
     } catch (err) {
-      if (isAgeError(err.message)) ageError = err.message;
-      else fail(err);
+      fail(err);
     }
     saving = false;
   }
@@ -61,9 +61,20 @@
           <select bind:value={fields.category}>{#each card.categories as c}<option value={c}>{c}</option>{/each}</select>
         {:else if CARD_LONG.includes(k)}
           <textarea rows="3" maxlength="5000" bind:value={fields[k]}></textarea>
+        {:else if k === "origin"}
+          <select bind:value={fields.origin} aria-describedby="origin-help">
+            {#each ORIGIN_OPTIONS as [v, t]}<option value={v} disabled={mode === "minor" && v === "real_photo"}>{t}</option>{/each}
+          </select>
+          <small id="origin-help" class="muted">
+            {#if mode === "minor"}Kinder-/Jugend-Karte: keine Fotos realer Kinder. Bitte „Erfundene Figur“ ausdrücklich wählen, sonst bleibt sie für Aufträge gesperrt.
+            {:else}Bestimmt, ob Erwachsenen-Inhalt mit dieser Karte möglich ist: nur bei erfundenen Figuren ab 18. Mit Fotos realer Personen nie.{/if}
+          </small>
         {:else}
-          <input class="input" aria-invalid={k === "age" && !!ageError} aria-describedby={k === "age" ? "age-help" : undefined} bind:value={fields[k]} oninput={() => k === "age" && (ageError = "")} />
-          {#if k === "age"}<small id="age-help" class={ageError ? "t-bad" : "muted"}>{ageError || MIN_AGE}</small>{/if}
+          <input class="input" aria-describedby={k === "age" ? "age-help" : undefined} bind:value={fields[k]} />
+          {#if k === "age"}
+            <small id="age-help" class="muted">{AGE_HELP}</small>
+            <small class={mode === "minor" ? "t-warn" : "muted"}>Modus: <strong>{ageModeLabel(mode)}</strong>{mode === "minor" ? " · Erwachsenen-Inhalt dauerhaft gesperrt" : ""}</small>
+          {/if}
         {/if}
       </label>
     {/each}

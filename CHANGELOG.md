@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Oberflaeche zur mittleren Variante)
+- Oberflaeche an die Inhaltsregeln angepasst: Karte und "Neue Karte" mit Alter (Modus-Anzeige: Erwachsen / Kinder-/Jugend-Modus) und Herkunft (Auswahl, bei unter 18 ist "Foto einer realen Person" gesperrt), Haken "Erwachsenen-Inhalt (NSFW)" in "Erzeugen", Alter/Herkunft beim "Als Referenz ablegen", Einstellungen "Inhalte (Erwachsene)" ohne Schalter; alter Hinweis "Mindestalter 18" entfernt.
+
 ### Changed (2026-11-30, CachyOS, "mittlere Variante" der Inhaltsregeln, Entscheidung des Benutzers)
 - Schalter `[content] nsfw_real_photos` ENTFERNT: mit Foto-Referenzen realer Personen gibt es nie Erwachsenen-Inhalt; Erwachsenen-Inhalt nur fuer erfundene Figuren mit Karte (Alter ab 18, Herkunft `fictional`).
 - Neue Sperren: Hinweise auf Kinder/Jugendliche zusammen mit Badebekleidung/Unterwaesche/Entkleiden sowie mehrdeutig junge Woerter (`girl`, `boy`) ohne Erwachsenen-Hinweis; bei Foto-Referenzen realer Personen keine Badebekleidung/Unterwaesche/Entkleiden; Kinder-/Jugend-Karten: dasselbe.

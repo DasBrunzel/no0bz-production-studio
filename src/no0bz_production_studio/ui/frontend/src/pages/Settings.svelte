@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { route, swapOverlay } from "../lib/router.svelte.js";
   import { api, explain, put } from "../lib/api.js";
-  import { MIN_AGE, num } from "../lib/labels.js";
+  import { num } from "../lib/labels.js";
   import { store, reloadLimits } from "../lib/store.svelte.js";
   import { fail, toast } from "../lib/ui.svelte.js";
   import Icon from "../components/Icon.svelte";
@@ -189,16 +189,18 @@
   {#if store.info.content}
     <section id="abschnitt-schutz">
       <div class="stack about">
-        <h2>Schutz realer Personen</h2>
-        <p class="muted">Sexuelle Bilder realer Personen können schwer schaden. Ohne Angabe zur Herkunft gilt jede Referenz als Foto einer realen Person.</p>
+        <h2>Inhalte (Erwachsene)</h2>
+        <p class="muted">Es gibt hier keinen Schalter: Die Regeln sind fest und stehen in docs/CONTENT_POLICY.md.</p>
       </div>
       <div class="stack">
-        {#if store.info.content.nsfw_real_photos}
-          <Note tone="bad">Der Schutz ist ausgeschaltet. Schalte ihn in der lokalen Konfiguration wieder ein und starte das Studio neu.</Note>
-        {:else}
-          <Mark icon="shield" tone="ok" label="Schutz eingeschaltet" />
-        {/if}
-        <p class="muted small">Der Schutz hat noch Lücken und erkennt nicht jeden Fall. {MIN_AGE}</p>
+        <Mark icon="shield" tone="ok" label="Regeln aktiv" />
+        <ul class="muted small rules">
+          <li><strong>Erwachsenen-Inhalt</strong> (Haken „NSFW“ oder Stichwörter im Text) gibt es nur mit erfundenen Figuren: Karte mit Alter ab 18 und Herkunft „Erfundene Figur“.</li>
+          <li><strong>Fotos realer Personen:</strong> nie Erwachsenen-Inhalt, auch keine Badebekleidung, Unterwäsche oder Entkleiden.</li>
+          <li><strong>Kinder und Jugendliche</strong> (Alter unter 18 in der Karte oder entsprechende Hinweise im Text): nie sexuelle Begriffe, Badebekleidung, Unterwäsche oder Entkleiden. Kinder-/Jugend-Karten brauchen die ausdrücklich gesetzte Herkunft „Erfundene Figur“ und einen dafür freigegebenen Workflow (derzeit gibt es keinen).</li>
+          <li>Die Herkunft einer Karte ist deine Angabe; ohne Angabe gilt sie als Foto einer realen Person.</li>
+        </ul>
+        <p class="muted small">Grenzen: Stichwortlisten erkennen nicht jede Umschreibung, und ob eine Figur im Bild kindlich wirkt, wird nicht erkannt. Was ein Bildmodell bei einem erlaubten Auftrag zeichnet, steuert das Studio nicht.</p>
       </div>
     </section>
   {/if}

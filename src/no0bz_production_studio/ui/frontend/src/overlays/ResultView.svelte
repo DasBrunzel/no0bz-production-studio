@@ -1,6 +1,6 @@
 <script>
   import { api, post, qs, resultImage } from "../lib/api.js";
-  import { STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
+  import { AGE_HELP, STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
   import { cardFor } from "../lib/targets.js";
   import { trashResults } from "../lib/trash.js";
   import { viewerKeys } from "../lib/keys.js";
@@ -26,7 +26,7 @@
   let anyFace = $state(false);
   let qcRef = $state("");
   // Bleibt beim Blaettern stehen, um mehrere Bilder in denselben Ordner zu legen.
-  let target = $state({ name: "", category: "", group: "" });
+  let target = $state({ name: "", category: "", group: "", age: "", origin: "" });
   let zoomed = $state(false);
 
   // Gesichter: erst nach Klick erkannt; assign = { Index: Kartenschluessel }
@@ -73,8 +73,8 @@
     if (!current || !store.cardsLoaded || suggestedFor === current.path) return;
     suggestedFor = current.path;
     const card = cardFor(current.project, store.cards);
-    if (card) target = { name: card.folder.replaceAll("-", " "), category: card.category, group: "" };
-    else if (suggested) target = { name: "", category: "", group: "" };
+    if (card) target = { name: card.folder.replaceAll("-", " "), category: card.category, group: "", age: "", origin: "" };
+    else if (suggested) target = { name: "", category: "", group: "", age: "", origin: "" };
     suggested = !!card;
   });
 
@@ -140,7 +140,7 @@
     e.preventDefault();
     copying = true;
     try {
-      const r = await post("/api/promote", { path, name: target.name.trim(), category: target.category, group: target.group.trim() });
+      const r = await post("/api/promote", { path, name: target.name.trim(), category: target.category, group: target.group.trim(), age: target.age.trim(), origin: target.origin });
       toast("Kopiert nach " + r.saved);
       await reloadLibrary();
     } catch (e) {
@@ -265,6 +265,17 @@
             <label class="field"><span>Gruppe (optional)</span>
               <input class="input" list="promote-groups" placeholder="z. B. Instrumente" maxlength="60" bind:value={target.group} />
               <datalist id="promote-groups">{#each uniq(store.refs.map((r) => r.group)) as g}<option value={g}></option>{/each}</datalist>
+            </label>
+            <label class="field"><span>Alter der Figur (optional)</span>
+              <input class="input" bind:value={target.age} placeholder="z. B. 28" />
+              <small class="muted">{AGE_HELP}</small>
+            </label>
+            <label class="field"><span>Herkunft</span>
+              <select bind:value={target.origin}>
+                <option value="">Automatisch aus den Referenzen ableiten</option>
+                <option value="fictional">Erfundene Figur (ich habe sie erfunden)</option>
+              </select>
+              <small class="muted">Stammt das Bild von einem Foto einer realen Person, bleibt es ein Foto und kann nicht als erfunden abgelegt werden.</small>
             </label>
             <label class="field wide"><span>Name</span>
               <input class="input" list="promote-names" required placeholder="z. B. Jessy Fraser" bind:value={target.name} />
