@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import { duration } from "../lib/labels.js";
   import { store, galleryFilter, queueAction, setQueueOpen } from "../lib/store.svelte.js";
   import { ask, toast } from "../lib/ui.svelte.js";
@@ -16,6 +17,42 @@
   const q = $derived(store.queue);
   const history = $derived([...q.history].reverse()); // neueste zuerst
   const running = $derived(store.job.state === "running");
+  const marked = new SvelteSet();
+  // Markierungen verschwundener Auftraege (gestartet, entfernt) fallen weg
+  $effect(() => {
+    const ids = new Set(q.queued.map((j) => j.id));
+    for (const id of [...marked]) if (!ids.has(id)) marked.delete(id);
+  });
+  function toggleAll() {
+    if (marked.size === q.queued.length) marked.clear();
+    else for (const j of q.queued) marked.add(j.id);
+  }
+  async function removeMarked() {
+    const ids = [...marked];
+    const ok = await ask({
+      title: ids.length === 1 ? "Markierten Auftrag entfernen?" : `${ids.length} markierte Aufträge entfernen?`,
+      text: "Die Aufträge werden nicht ausgeführt, ihre Einstellungen gehen verloren. Der laufende Auftrag läuft weiter.",
+      confirm: "Entfernen",
+      danger: true,
+    });
+    if (ok && (await queueAction("remove-many", { ids }))) {
+      marked.clear();
+      toast("Markierte Aufträge entfernt.");
+    }
+  }
+  async function cancelAll() {
+    const ok = await ask({
+      title: "Alle Aufträge abbrechen?",
+      text: `Alle ${q.queued.length} wartenden Aufträge werden entfernt${running ? " und der laufende Auftrag wird abgebrochen. Fertige Bilder bleiben erhalten" : ""}. Das lässt sich nicht rückgängig machen.`,
+      confirm: "Alle abbrechen",
+      cancel: "Nichts abbrechen",
+      danger: true,
+    });
+    if (ok && (await queueAction("cancel-all"))) {
+      marked.clear();
+      toast("Alle Aufträge abgebrochen.");
+    }
+  }
 
   onMount(() => {
     setQueueOpen(true);
@@ -64,6 +101,7 @@
     <Icon name={q.paused ? "play" : "pause"} size={16} />{q.paused ? "Fortsetzen" : "Pausieren"}
   </button>
   <button type="button" class="btn" disabled={store.queueBusy || !q.queued.length} onclick={clear}><Icon name="trash" size={16} />Leeren</button>
+  <button type="button" class="btn" disabled={store.queueBusy || (!q.queued.length && !running)} onclick={cancelAll}><Icon name="stop" size={16} />Alle abbrechen</button>
 </header>
 
 <div class="page">
@@ -79,16 +117,23 @@
   {#if running}<JobPanel flush />{/if}
 
   <section class="stack">
-    <h2>Als Nächstes</h2>
+    <div class="row"><h2>Als Nächstes</h2>
+      {#if q.queued.length}
+        <button type="button" class="btn quiet" onclick={toggleAll}>{marked.size === q.queued.length ? "Auswahl aufheben" : "Alle markieren"}</button>
+        <button type="button" class="btn" disabled={!marked.size || store.queueBusy} onclick={removeMarked}><Icon name="x" size={16} />{marked.size ? `${marked.size} markierte entfernen` : "Markierte entfernen"}</button>
+      {/if}
+    </div>
     {#if q.queued.length}
       <ol>
         {#each q.queued as job, i (job.id)}
           <li>
+            <input type="checkbox" class="mark" aria-label="{job.summary.name} markieren" checked={marked.has(job.id)} onchange={(e) => (e.currentTarget.checked ? marked.add(job.id) : marked.delete(job.id))} />
             <span class="pos">{i + 1}</span>
             <div class="what">
               <b>{job.summary.name}</b>
               <p class="scene" title={job.summary.scene}>{job.summary.scene}</p>
               <p class="muted small">{details(job.summary)} <span class="mono">{job.summary.workflow}</span></p>
+              {#if job.summary.items}<p class="muted small">Testauftrag zählt als ein Auftrag. Reihenfolge nach Modell: <span class="mono">{job.summary.items.join(", ")}</span></p>{/if}
             </div>
             <div class="buttons">
               <button type="button" class="btn quiet icon" aria-label="{job.summary.name} als Nächstes" title="Als Nächstes" disabled={i === 0 || store.queueBusy} onclick={() => move(job, 1)}><Icon name="first" size={16} /></button>
@@ -115,6 +160,9 @@
               <p class="scene" title={job.summary.scene}>{job.summary.scene}</p>
               <p class="muted small">{job.n_results} von {images(job.summary.count)} erzeugt, {duration(job.elapsed)} <span class="mono">{job.summary.workflow}</span></p>
               {#if job.error}<Note tone="bad">{job.error}</Note>{/if}
+              {#if job.item_log?.length}
+                <ul class="items">{#each job.item_log as it}<li><span class="mono">{it.workflow}</span>: {it.state === "done" ? "fertig" : it.state === "cancelled" ? "abgebrochen" : "Fehler"}, {duration(it.elapsed)}{it.error ? ` (${it.error})` : ""}</li>{/each}</ul>
+              {/if}
             </div>
             {#if job.n_results}<a class="btn quiet" href="#/galerie" onclick={() => showResults(job.summary)}>Projekt in der Galerie</a>{/if}
           </li>
@@ -132,6 +180,9 @@
   ol, ul { margin: 0; padding: 0; list-style: none; }
   li { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line); }
   li:last-child { border-bottom: 1px solid var(--line); }
+  .mark { flex: none; width: 18px; height: 18px; }
+  .items { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+  .items li { padding: 1px 0; border: 0; display: block; }
   .pos { width: 24px; flex: none; font-size: 18px; font-weight: 620; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
   .what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
   .scene { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; max-width: 90ch; }

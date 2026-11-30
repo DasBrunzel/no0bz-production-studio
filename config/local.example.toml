@@ -30,3 +30,17 @@ port = 8765
 [python]
 # Optional: expliziter Interpreter; leer = .venv des Projekts
 interpreter = ""
+
+[network]
+# Zugriff aus dem Netz (Heimnetz, Tailscale). Standard: aus. Nur mit Passwort (python -m no0bz_production_studio.cli set-password).
+# HTTP ist unverschluesselt: im Heimnetz nur vertrauenswuerdig, besser ueber Tailscale (verschluesselt). Nicht ins Internet freigeben.
+enabled = false
+# Adresse, auf der die Oberflaeche lauscht, z. B. "0.0.0.0" (alle) oder die Tailscale-Adresse des Rechners
+bind = "127.0.0.1"
+# Namen/Adressen, unter denen du das Studio aufrufst (Schutz gegen fremde Host-Namen), z. B. ["rechner.tailnet.ts.net", "192.168.1.20"]
+allowed_hosts = []
+
+[ollama]
+# Optional: Ollama-Server im eigenen Netz (private Adresse, Tailscale oder lokaler Name). Oeffentliche Adressen werden abgelehnt.
+# Szenentexte gehen an diesen Rechner. Leer = lokaler Ollama aus den Einstellungen der Oberflaeche.
+url = ""

@@ -14,7 +14,7 @@ export function registerPage(moduleId, pageId, component, options = {}) {
 }
 
 // Icon-Namen des Backends → Symbole der Oberflaeche
-const ICONS = { generate: "create", queue: "queue", gallery: "gallery", cards: "card", references: "layers", settings: "gear", system: "terminal" };
+const ICONS = { generate: "create", queue: "queue", gallery: "gallery", cards: "card", references: "layers", settings: "gear", system: "terminal", home: "home", prop: "prop", location: "location", character: "character" };
 
 // Nur fuer Server, die /api/modules noch nicht kennen.
 const FALLBACK = [
@@ -40,7 +40,7 @@ export async function loadModules() {
   const seen = new Set();
   current = list
     // Das Systemmodul bleibt immer erreichbar, sonst kaeme man nicht mehr an die Einstellungen.
-    .filter((m) => m.enabled !== false || m.id === "system")
+    .filter((m) => (m.enabled !== false || m.id === "system") && !m.nav_hidden)
     .map((m) => ({
       ...m,
       pages: m.status !== "active" ? [] : (m.pages || [])

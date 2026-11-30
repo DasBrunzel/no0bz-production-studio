@@ -339,6 +339,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 "max_count": MAX_COUNT_EXPERT if expert() else MAX_COUNT, "expert": expert(),
                 "categories": cards.available_categories(),
                 "content": {"adult_content": "fictional_adults_only", "real_photos": "never"},
+                "network": {"enabled": s.network_enabled, "login_set": auth.configured()},
                 "ref_dir_names": [d.name for d in s.reference_dirs], "upload_dirs": [d.name for d in s.reference_dirs],
                 "ref_dirs": len(s.reference_dirs)}
 

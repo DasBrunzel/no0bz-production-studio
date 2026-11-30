@@ -10,6 +10,7 @@ export async function api(url, opts) {
   try {
     data = await r.json();
   } catch {}
+  if (r.status === 401 && !String(url).startsWith("/api/auth/")) window.dispatchEvent(new Event("studio-auth"));
   if (!r.ok) {
     const d = data && data.detail;
     const text = Array.isArray(d)

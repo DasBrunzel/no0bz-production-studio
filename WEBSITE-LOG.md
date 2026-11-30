@@ -339,3 +339,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Screenshot-Weg der Claude-Desktop-App liefert nur kleine Bilder; für volle Auflösung kam der System-Chromium zum Einsatz. Ein Rechnerneustart löschte den Arbeitsordner mit der Demo-Kopie, sie wurde neu aufgebaut.
 - Entscheidungen: Screenshots stammen aus einer getrennten Demo-Kopie mit Puppenbildern und ohne Verbindung zum echten ComfyUI, damit keine Fotos realer Personen und keine privaten Pfade zu sehen sind. Der Erzeugen-Screenshot zeigt nur den oberen Teil, ohne die Schutzregel-Texte.
 - Bildvorschläge: Galerie mit freigegebenen Bildern; Erzeugen mit drei Referenzen.
+
+## 2026-11-30 – Startseite, Testmodus, Netzzugriff und neue Module
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (FastAPI, SQLite), Svelte/Vite, Browser-Pruefung an einer Test-Kopie
+- Ergebnis: Das Studio hat eine Startseite mit Statistiken und Systemauslastung, einen Testmodus (ein Auftrag, mehrere Modelle, nach Modell sortiert), Sammel-Abbrechen in der Warteschlange, einen Menuepunkt „Charakter“ mit Erwachsenen- und Kinder-/Jugend-Bereich sowie Module fuer Requisiten und Orte. Optional gibt es Netzzugriff mit Passwort (aus dem Heimnetz oder ueber Tailscale) und einen Ollama-Server im eigenen Netz.
+- Schwierigkeiten: Eine Ideen-Vorgabe (Schalter fuer Erwachsenen-Inhalt mit Fotos realer Personen) widersprach einer spaeteren Entscheidung und wurde nicht gebaut. Das Teststeuerfeld fiel in einer flexiblen Spalte auf Hoehe null zusammen.
+- Entscheidungen: Netzzugriff standardmaessig aus, ohne Passwort startet er nicht; Ollama-Adressen nur im eigenen Netz.
+- Bildvorschlaege: Startseite mit Auslastung; Testmodus-Auswahl in „Erzeugen“.

@@ -48,6 +48,8 @@ export const form = $state({
   single: false,
   realism: false,
   nsfw: false,
+  test: false, // Testmodus: derselbe Auftrag mit mehreren Modellen
+  testPick: [],
   engine: "",
   workflow: "",
   fmt: "",
@@ -199,6 +201,7 @@ export function requestBody() {
     realism: form.realism,
     nsfw: form.nsfw,
     raw_prompt: form.raw,
+    test_workflows: form.test ? [...form.testPick] : [],
   };
 }
 
@@ -210,7 +213,17 @@ export async function generate() {
   if (store.starting) return null;
   store.starting = true;
   try {
+    if (form.test && !form.testPick.length) {
+      toast("Testmodus: bitte mindestens ein Modell auswählen.", true);
+      return null;
+    }
     const r = await post("/api/generate", requestBody());
+    if (r.skipped?.length) toast(`${r.skipped.length} Modell(e) übersprungen: ${r.skipped.map((s) => `${s.id} (${s.reason})`).join("; ")}`, true);
+    if (r.merged) {
+      await watch();
+      toast("Zum wartenden Testauftrag hinzugefügt (nach Modell sortiert, zählt als ein Auftrag).");
+      return "queued";
+    }
     if (r.state === "queued") {
       await watch();
       toast(`In der Warteschlange auf Platz ${r.position}.${store.queue.paused ? " Sie ist pausiert." : ""}`);

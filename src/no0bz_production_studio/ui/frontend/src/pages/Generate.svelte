@@ -3,6 +3,7 @@
   import { roleLabel, usable } from "../lib/labels.js";
   import { tick } from "svelte";
   import { checkSize } from "../lib/sizes.js";
+  import { api } from "../lib/api.js";
   import { store, form, generate, requestBody, startsNow } from "../lib/store.svelte.js";
   import JobPanel from "../components/JobPanel.svelte";
   import SizePicker from "../components/SizePicker.svelte";
@@ -43,6 +44,21 @@
   const sizeIgnored = $derived(!!workflow && workflow.size_from !== "format");
   const sizeProblem = $derived(form.quality === "custom" && !sizeIgnored ? checkSize(form.width, form.height, store.formats.limits, expert) : null);
   const blocked = $derived(sizeProblem?.tone === "bad" || !!lockedReason);
+  // Testmodus: Modelle, die zur Zahl der Referenzen passen
+  let candidates = $state.raw([]);
+  let candidateError = $state("");
+  $effect(() => {
+    if (!form.test) return;
+    const n = form.refs.length;
+    api("/api/test/candidates?refs=" + n).then((c) => {
+      candidates = c;
+      candidateError = "";
+      const ok = new Set(c.filter((x) => x.usable).map((x) => x.id));
+      form.testPick = form.testPick.filter((id) => ok.has(id));
+    }).catch((e) => (candidateError = e.message));
+  });
+  const usableCandidates = $derived(candidates.filter((c) => c.usable));
+  const testLabel = $derived(`Testauftrag mit ${form.testPick.length} ${form.testPick.length === 1 ? "Modell" : "Modellen"}`);
   const counts = $derived(Array.from({ length: maxCount }, (_, i) => [i + 1, String(i + 1)]));
 
   /** Nur was Prompt oder Workflow beeinflusst, macht die Vorschau ungültig. */
@@ -233,6 +249,31 @@
         <label class="field"><span><span class="mono">{v}</span> (Standard {workflow.defaults[v]})</span><input class="input" bind:value={form.vars[v]} /></label>
       {/each}
     {/if}
+    <label class="check"><input type="checkbox" bind:checked={form.test} /><span>Testmodus: mehrere Modelle<small>Derselbe Auftrag mit allen gewählten Modellen, gleicher Seed, ein Bild je Modell. Zählt als ein Auftrag, mehrere Testaufträge werden nach Modell sortiert.</small></span></label>
+    {#if form.test}
+      <div class="stack testbox">
+        {#if candidateError}<Note tone="bad">{candidateError}</Note>{/if}
+        <div class="row">
+          <button type="button" class="btn quiet" onclick={() => (form.testPick = usableCandidates.map((c) => c.id))}>Alle verwendbaren</button>
+          <button type="button" class="btn quiet" onclick={() => (form.testPick = [])}>Keins</button>
+        </div>
+        {#each usableCandidates as c (c.id)}
+          <label class="check">
+            <input type="checkbox" checked={form.testPick.includes(c.id)}
+              onchange={(e) => (form.testPick = e.currentTarget.checked ? [...form.testPick, c.id] : form.testPick.filter((x) => x !== c.id))} />
+            <span class="mono">{c.id}<small>{c.label}{c.experimental ? ", experimentell" : ""}{c.tested ? "" : ", ungetestet"}</small></span>
+          </label>
+        {:else}
+          <p class="muted small">Zu {form.refs.length} Referenz(en) passt kein verwendbares Modell.</p>
+        {/each}
+        {#if candidates.length > usableCandidates.length}
+          <details><summary class="small">{candidates.length - usableCandidates.length} nicht verwendbar</summary>
+            <dl class="facts">{#each candidates.filter((c) => !c.usable) as c (c.id)}<dt class="mono">{c.id}</dt><dd>{c.reason}</dd>{/each}</dl>
+          </details>
+        {/if}
+        {#if form.testPick.length}<p class="muted small">Pro Modell bis zu ca. 5 Minuten. Ergebnisse tauchen einzeln in der Galerie auf; trage Erkenntnisse in docs/knowledge/modelltests.md ein.</p>{/if}
+      </div>
+    {/if}
     <SizePicker problem={sizeProblem} fromReference={sizeIgnored} />
     {#if maxCount <= 4}
       <Segmented label="Anzahl Bilder" value={form.count} onchange={(v) => (form.count = v)} options={counts} />
@@ -254,7 +295,7 @@
       <button type="button" class="btn" disabled={previewing || sizeProblem?.tone === "bad"} onclick={showPreview}>Prompt-Vorschau</button>
       <button type="button" class="btn" class:primary={!direct} disabled={store.starting || blocked || (!direct && full)} onclick={generate}>In Warteschlange legen</button>
       <button type="button" class="btn main-action" class:primary={direct} disabled={!direct || store.starting || blocked} onclick={start}>
-        {running ? "Auftrag läuft …" : !direct ? (store.queue.paused ? "Warteschlange pausiert" : "Aufträge warten") : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}
+        {running ? "Auftrag läuft …" : !direct ? (store.queue.paused ? "Warteschlange pausiert" : "Aufträge warten") : form.test ? testLabel : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}
       </button>
     </div>
     {#if store.queue.queued.length || store.queue.paused}
@@ -290,6 +331,7 @@
   .add:hover { background: var(--surface); }
   .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; }
   .dim { opacity: 0.55; }
+  .testbox { flex: none; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); max-height: 260px; overflow-y: auto; }
   .settings { position: sticky; top: 88px; max-height: calc(100dvh - 104px); overflow-y: auto; gap: 14px; padding: 18px 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .settings > :last-child { padding-bottom: 18px; }
   .actions { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 12px 0; background: var(--surface); }

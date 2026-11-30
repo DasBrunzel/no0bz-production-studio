@@ -24,7 +24,7 @@
     }
   }
   const local = $derived(isLocal(url));
-  const changed = $derived(!!s && (provider !== s.provider || (provider === "ollama" && url.trim() !== s.url)));
+  const changed = $derived(!!s && (provider !== s.provider || (provider === "ollama" && !s.from_config && url.trim() !== s.url)));
   const models = $derived(s ? [...new Set([...(s.model ? [s.model] : []), ...s.models])] : []);
   // Ollama-Modelle mit „cloud“ im Tag rechnen auf fremden Servern.
   const isCloud = (m) => /[:-]cloud$/i.test(m);
@@ -57,6 +57,7 @@
   function submit(e) {
     e.preventDefault();
     if (provider === "none") save({ llm_provider: "none" }, "Sprachmodell ausgeschaltet.");
+    else if (s.from_config) save({ llm_provider: "ollama" }, "Ollama-Verbindung gespeichert.");
     else if (local) save({ llm_provider: "ollama", ollama_url: url.trim() }, "Ollama-Verbindung gespeichert.");
   }
   function chooseModel(e) {
@@ -75,12 +76,17 @@
   <form class="stack" onsubmit={submit}>
     <Segmented label="Sprachmodell" hideLabel value={provider} onchange={(v) => (provider = v)} options={[["none", "Aus"], ["ollama", "Ollama"]]} />
     {#if provider === "ollama"}
-      <label class="field"><span>Adresse</span>
-        <input class="input mono" spellcheck="false" autocapitalize="off" placeholder="http://127.0.0.1:11434" bind:value={url} />
-      </label>
-      {#if !local}<Note tone="bad">Nur dein eigener Rechner ist erlaubt, zum Beispiel http://127.0.0.1:11434 oder http://localhost:11434.</Note>{/if}
+      {#if s.from_config}
+        <p class="muted small">Adresse aus <span class="mono">config/local.toml</span> (Abschnitt <span class="mono">[ollama]</span>): <span class="mono">{s.url}</span></p>
+        {#if s.error}<Note tone="bad">{s.error}</Note>{/if}
+      {:else}
+        <label class="field"><span>Adresse</span>
+          <input class="input mono" spellcheck="false" autocapitalize="off" placeholder="http://127.0.0.1:11434" bind:value={url} />
+        </label>
+        {#if !local}<Note tone="bad">Hier ist nur dein eigener Rechner erlaubt, zum Beispiel http://127.0.0.1:11434. Ein Ollama-Server im eigenen Netz (auch Tailscale) wird in <span class="mono">config/local.toml</span> unter <span class="mono">[ollama] url</span> eingetragen; Szenentexte gehen dann an diesen Rechner.</Note>{/if}
+      {/if}
     {/if}
-    {#if changed}<div><button class="btn primary" disabled={busy || (provider === "ollama" && !local)}>Speichern</button></div>{/if}
+    {#if changed}<div><button class="btn primary" disabled={busy || (provider === "ollama" && !s.from_config && !local)}>Speichern</button></div>{/if}
   </form>
 
   {#if s.provider === "ollama" && provider === "ollama"}

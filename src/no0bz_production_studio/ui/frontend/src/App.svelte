@@ -12,6 +12,8 @@
   import Toasts from "./components/Toasts.svelte";
   import AskDialog from "./components/AskDialog.svelte";
   import Note from "./components/Note.svelte";
+  import Login from "./components/Login.svelte";
+  import { api, post } from "./lib/api.js";
   import ResultView from "./overlays/ResultView.svelte";
   import CardView from "./overlays/CardView.svelte";
   import CompareView from "./overlays/CompareView.svelte";
@@ -35,8 +37,24 @@
   );
 
   let modulesError = $state("");
+  let needLogin = $state(false);
+  let remote = $state(false); // Zugriff aus dem Netz: Abmelden anbieten
+  async function checkAuth() {
+    try {
+      const a = await api("/api/auth/state");
+      remote = a.required;
+      needLogin = a.required && !a.logged_in;
+    } catch {}
+    return !needLogin;
+  }
+  async function logout() {
+    await post("/api/auth/logout", {});
+    needLogin = true;
+    store.ready = false;
+  }
   async function start() {
     modulesError = "";
+    if (!(await checkAuth())) return;
     try {
       await loadModules();
       await boot();
@@ -45,6 +63,8 @@
     }
   }
   onMount(() => {
+    const onAuth = () => { needLogin = true; store.ready = false; };
+    window.addEventListener("studio-auth", onAuth);
     start();
     const timer = setInterval(() => store.ready && refreshStatus(), 15000);
     checkVersion();
@@ -54,6 +74,7 @@
       clearInterval(timer);
       clearInterval(versions);
       document.removeEventListener("visibilitychange", checkVersion);
+      window.removeEventListener("studio-auth", onAuth);
     };
   });
   async function reload() {
@@ -75,13 +96,16 @@
   });
 </script>
 
+{#if needLogin}
+  <Login onok={() => { needLogin = false; start(); }} />
+{:else}
 <div class="app">
   <nav class="rail" aria-label="Hauptbereiche">
     <span class="brand"><b>no0bz</b><span> Production Studio</span></span>
     <div class="links" bind:this={links}>
       {#each moduleList() as m (m.id)}
         <div class="module" role="group" aria-label={m.title}>
-          <span class="title" title={m.description}>{m.title}{#if m.status === "coming"}<em>bald</em>{/if}</span>
+          {#if !(m.pages.length === 1 && m.pages[0].title === m.title)}<span class="title" title={m.description}>{m.title}{#if m.status === "coming"}<em>bald</em>{/if}</span>{/if}
           {#each m.pages as p (p.id)}
             <a class:top={p.topOnMobile} href="#/{p.id}" aria-current={page?.id === p.id ? "page" : undefined}>
               <span class="ico"><Icon name={p.icon} size={21} />{#if p.badge}<p.badge />{/if}</span>
@@ -103,6 +127,7 @@
       <a class="comfy" href="#/system" title={comfy?.ok ? `ComfyUI ${comfy.version}, ${comfy.gpu}` : "Details unter System"}>
         <span class="t-{state.tone}"><Icon name={state.icon} size={15} /></span>{state.text}
       </a>
+      {#if remote}<button type="button" class="update" onclick={logout} title="Von diesem Gerät abmelden">Abmelden</button>{/if}
       <!-- Auf schmalen Bildschirmen oben statt in der unteren Leiste -->
       {#each top as p (p.id)}
         <a class="gear" href="#/{p.id}" aria-label={p.title} aria-current={page?.id === p.id ? "page" : undefined}><Icon name={p.icon} size={20} /></a>
@@ -132,7 +157,9 @@
   </main>
 </div>
 
-{#if store.ready}
+{/if}
+
+{#if store.ready && !needLogin}
   {#if route.params.ergebnis}
     <ResultView path={route.params.ergebnis} />
   {:else if route.params.vergleich && route.params.mit}

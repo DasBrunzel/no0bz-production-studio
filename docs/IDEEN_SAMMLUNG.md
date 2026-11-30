@@ -119,6 +119,7 @@ Figurentreue
 - **Recherche** auf civitaiarchive.com, Hugging Face, civitai.com und civitai.red: Workflows, LoRAs usw. für Gesichtstreue, auch für den NSFW-Teil. Downloads nur mit Freigabe.
 
 ### Entscheidungen zu den Beobachtungen (Benutzer, 2026-11-30)
+**Status (2026-11-30, nach Freigabe umgesetzt):** Prompt-Verbesserung (bestand), Prop- und Location-Generator (Module `props`, `locations`), Abbrechen mehrerer Auftraege + „Alle abbrechen“, Ollama-Server im Netz (`[ollama] url`), Testmodus mit Modellauswahl, Startseite (nur Linux), Menuepunkt „Charakter“ (Erwachsene/Kinder), Netzzugriff mit Anmeldung (`docs/NETWORK.md`). **Nicht umgesetzt:** der „NSFW-Schalter fuer Foto-Referenzen in `config/local.toml`“ aus den Punkten weiter unten; er wurde mit der Entscheidung „mittlere Variante“ (Fotos realer Personen: nie Erwachsenen-Inhalt) verworfen. Charakter-Editor weiter offen.
 Zur Umsetzung freigegeben (Phase 3, Entwicklungs-Chat):
 - Prompt-Verbesserung (Haken bei der Übersetzung; Original, Übersetzung und verbesserte Fassung sichtbar, nichts stillschweigend ersetzen).
 - Prop-Generator und Location-Generator.

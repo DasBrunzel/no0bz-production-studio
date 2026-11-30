@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, freigegebene Funktionen aus den Beobachtungen)
+- **Startseite** (Modul `home`): laufender Auftrag, letzte Bilder und Karteien, Statistiken (meistgenutztes/schnellstes Modell, Durchschnittszeit, meistgenutzte Kartei) aus einem SQLite-Auftragsprotokoll (`.cache/jobs.sqlite`), Systemauslastung (CPU, RAM, GPU, Temperaturen, Platte; nur Linux, sonst Hinweis).
+- **Netzzugriff mit Anmeldung** (`[network]` in `config/local.toml`, `docs/NETWORK.md`): Passwort per CLI (PBKDF2), signiertes Sitzungs-Cookie, Host-Liste, Sperre nach Fehlversuchen, Anmeldeseite und „Abmelden“ in der Oberflaeche. Standard aus; ohne Passwort startet der Netzmodus nicht.
+- **Ollama im eigenen Netz** (`[ollama] url`): nur private Adressen, Tailscale und lokale Namen; oeffentliche Adressen und Cloud-Modelle abgelehnt.
+- **Testmodus** in „Erzeugen“: derselbe Auftrag mit gewaehlten Modellen (gleicher Seed, ein Bild je Modell, Auswahl aus passenden Workflows), zaehlt als EIN Auftrag; mehrere Testauftraege werden zu einem Eintrag nach Modell sortiert (bis 24 Laeufe); Fehler bei einem Modell stoppen die anderen nicht; Verlauf zeigt Zeit je Modell.
+- **Warteschlange:** mehrere Auftraege markieren und entfernen, „Alle abbrechen“ (wartende entfernen, laufenden abbrechen, mit Rueckfrage).
+- **Menue „Charakter“** mit Wahl Erwachsene / Kinder und Jugend (Backend bleibt getrennt in zwei Modulen; `character_youth` erscheint nur hier). **Module Requisiten und Orte:** Gegenstaende/leere Orte aus Text erzeugen (ohne Personen, ohne Erwachsenen-Inhalt, Prompt-Vorlage sichtbar), danach „Als Referenz ablegen“.
+- Prompt-Verbesserung mit Original, Uebersetzung und verbesserter Fassung bestand bereits (Uebernehmen nur auf Klick).
+- **Nicht gebaut:** der in der Ideen-Datei genannte NSFW-Schalter fuer Fotos realer Personen (widerspricht der Entscheidung „mittlere Variante“ vom selben Tag).
+
 ### Added (2026-11-30, CachyOS, Website und ccusage)
 - Update-Beitrag, Reiter „Die Oberfläche“, Tagebuch-Etappen 23 bis 30 und neue Testarchiv-Einträge auf brunzel.info (Entwurf); `reports/ccusage/cachyos/session_2026-11-30.json`.
 
