@@ -21,6 +21,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – FLUX.2 Klein 9B über die neue Oberfläche – Live-Test Warteschlange, Vorschau, Abbrechen
+- System: CachyOS
+- Setup: ComfyUI per Klick in der Oberfläche gestartet (`--preview-method auto`), Text-zu-Bild `flux2_9b.text_to_image`, 16:9 1280x720, 3 Aufträge (Küche, Dach+Proberaum-Text), Warteschlange mit 1 wartendem Auftrag, ein Auftrag abgebrochen, ComfyUI per Klick beendet
+- Ergebnis: gut – Fortschritt (Schritt x von 4, Restzeit) und wachsendes Vorschaubild live sichtbar, Warteschlange nimmt Aufträge an und reiht sie ab, Abbrechen wird als „abgebrochen“ im Verlauf geführt, Start/Stop und Konsole funktionieren (auch nach Neustart der Oberfläche über die PID-Datei)
+- Stärken / Schwächen: Laufzeit 23-30 s je Bild; sehr schnell hintereinander angeklickte „In Warteschlange legen“-Klicks wurden verschluckt (Oberfläche sperrt kurz); beim Abbrechen kurz vor Schluss war das Bild schon gespeichert
+- Laufzeit / VRAM: 8 GB reichen, ComfyUI-Warnung zu CUDA 12.8 in der Konsole orange hervorgehoben
+- Empfehlung: UI-Pfad fuer Text-zu-Bild mit Klein 9B freigegeben; Mehrfachreferenzen und H3 ueber die Oberflaeche noch nicht getestet
+- Belege: lokal im Test-Ergebnisordner (Scratchpad), nicht im Repo
+
 ### 2026-11-30 – Opus-MT de-en (ONNX, quantisiert) – Szenenbeschreibung uebersetzen
 - System: CachyOS
 - Setup: lokal `models/opus_mt_de_en/`, ONNX Runtime auf der CPU, ueber die Studio-Oberflaeche; 1 Satz: "Eine Frau steht auf einer Dachterrasse und hält eine Gitarre, cinematic, Nahaufnahme."

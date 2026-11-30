@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Tested (2026-11-30, CachyOS, Live-Test Oberflaeche mit ComfyUI)
+- Start/Stop und Konsole, Warteschlange, Live-Vorschau mit Fortschritt, Abbrechen und Galerie mit echter ComfyUI geprueft (Klein 9B, Test-Instanz mit Kopien); Eintrag in `docs/knowledge/modelltests.md`.
+
 ### Fixed/Changed (2026-11-30, CachyOS, Haertung nach Frontend-Pruefung)
 - Sicherheit: Ollama-Adresse wird zerlegt und streng geprueft (kein `localhost.beispiel.de`, keine Zugangsdaten, keine Weiterleitungen, Cloud-Modelle abgelehnt); InsightFace-Modelle nur nach Bestaetigung geladen.
 - Workflow-Sperre durch VRAM auch im Backend; Warteschlange pausiert bei nicht erreichbarer ComfyUI; Abbrechen nur fuer den eigenen Prompt; Neustart bei wartenden Auftraegen abgelehnt; Zeitstempel-Sicherungen der `local.toml`; Gruppen bleiben beim Verschieben; Hauptbild folgt dem Umbenennen; Umlaute in Gruppen; Export ohne Begleitdaten; Review nur mit Notiz; 89 Tests.
