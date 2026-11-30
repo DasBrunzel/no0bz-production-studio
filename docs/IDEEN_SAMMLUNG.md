@@ -225,6 +225,23 @@ Kein verlässliches Ranking gefunden, nur einzelne Modellseiten; alles Kandidate
   Für Stil-Wechsel kann das Studio ein SDXL-Modell als eigene Engine bekommen (Modellwahl pro Funktion, wie vom Benutzer gewünscht: fehlendes Modell wird geladen und getestet).
 - **Hinweis:** Stil-LoRAs verschieben den Look und können die Gesichtstreue senken; Gesichtsmetrik (`docs/QC_FACE.md`) nach Anwendung mitprüfen.
 
+## Recherche civitai.com / civitai.red (2026-11-30, nur gelesen; Downloads/Tests im Phase-3-Chat)
+Vorgehen: Die Suchseiten laden in der Browser-Ansicht keine Ergebnisse; stattdessen die öffentliche Modellliste (`/api/v1/models`) lesend abgefragt (angemeldet als Benutzer, nur Lesen).
+civitai.red zeigt dieselbe Seite wie civitai.com (gleiche Navigation, Inhalt, Konto); Unterschied nicht geklärt. Modell-IDs unten gelten für https://civitai.com/models/<ID>.
+Neue Basismodelle auf der Seite, die wir nicht kannten: **Krea 2** (und Krea 2 Turbo), **MOSS Image**, **Qwen Image 2.1**, **Anima**, **Flux.3**, **MiniMax H3 Image**; Civitai bietet Training von H3-Image-LoRAs im Training Studio an (gegen Buzz). Das Training bleibt laut Benutzerentscheidung aus.
+- **Gesichts-/Identitätstreue (Kandidaten):**
+  - Krea 2: „Krea 2 Identity Edit“ (2761113, 41,6k Downloads), „Lonecat's Krea2 Identity Edit & Head Swap“ (2803688, Workflow), „Krea2 Img 2 Img Face Swap (Identity)“ (2854733), „Krea2 Identity Instant Pose & Outfit Generator“ (2809079).
+    Wir haben Krea 2 Turbo schon getestet (siehe `docs/knowledge/modelltests.md`); diese Identity-Edit-LoRAs wären der nächste Schritt dort.
+  - MiniMax H3 Image: **„BFS – Best Face Swap“** (2027766, 119k Downloads; dieselbe BFS-Reihe von Alissonerdx wie beim Qwen-Person-Swap). Nur mit Gesichtern nutzen, für die eine Zustimmung vorliegt (eigene Figuren, Benutzer selbst).
+  - Qwen 2.1: „Qwen Image 2.1 Outfit Swap Consistency LoRA“ (2983159) und „Qwen Image 2.1 Consistency LoRA“ (2969143); Flux.2 Klein: „Flux.2 Klein Mix Workflow“ (2443743, Konsistenz, I2I/T2I, In-/Outpaint, ControlNets).
+- **Charakterbögen/Turnaround:** „Flux Kontext Character Turnaround Sheet LoRA“ (1753109, Flux.1 Kontext, haben wir lokal), „IL/XL Charturn Merged, Multi-View, Turnaround, Model Sheet“ (362559, Illustrious), „MiniMax H3 Character Sheet“ (3022612, siehe oben).
+- **Pose/Look:** „Phone Photography (2000–2025)“ für MOSS Image (2537408), „InstaPic: Ultrareal“ (2168120, mehrere Basismodelle inkl. Klein, Krea 2, H3; Klein-Variante bereits getestet), „UltraReal – Moss, Krea2, Klein9b“ (2462105), Pose-LoRAs für Flux.1 D und SDXL (332248, 706978).
+- **Körperform- und NSFW-Teil (vom Benutzer gewünscht; nur Erwachsenen-Modus, nur erfundene Charaktere oder verifiziertes Eigentümer-Profil):**
+  - Körper-Slider: „Body weight slider (Skinny→Fat)“ MOSS Image (2513759), „Mature slider“ MOSS (2118055), „Hips slider“ MOSS (2546450), „Breasts slider“ Krea 2 (2100839, 27,8k), „[KREA 2] Breast Slider“ (2732158), „Thighs slider“ Krea 2 (2535632), „MOSS_age_slider“ (3053108; im Erwachsenen-Modus mit festem Mindestalter).
+  - Allgemeine NSFW-LoRAs/Checkpoints: „NSFW UNLOCKED [LORA] FLUX / FLUX2 KLEIN / Z_IMAGE / KREA2“ (2063193), „SNOFS“ (LoRA 1972981; Checkpoint Krea 2 Turbo 2416142), „Amateur nudes“ (764517, auch für H3 Image).
+    Basis für Klein 9B und H3 Image vorhanden; Slider gibt es vor allem für Krea 2 und MOSS Image, nicht für Klein. Das spricht für Krea 2 oder MOSS als Engine des Charakter-Editors, wenn die Regler im Editor wichtig sind.
+- **Nächste Schritte (Phase-3-Chat):** Krea-2-Identity-Edit und BFS-Face-Swap testen; Slider-Test auf Krea 2 oder MOSS Image (zuerst SFW-Slider wie Gewicht/Alter-Erwachsene); Ergebnisse in `docs/knowledge/modelltests.md` eintragen.
+
 ## Offene Recherche
 - Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen. **Teilweise erledigt (2026-11-30, nur Drittseiten, offizielle MiniMax-Doku nicht gefunden):** ComfyUI-Doku und mehrere Anbieter nennen bis zu 9 Referenzbilder (dazu 3 Videos und 3 Audio), 4–15 s, mindestens 1 Referenz; Auflösung widersprüchlich (768P/2K gegen nur 2K); Tag-Syntax `<Picture N>` (Multiframe/Template), die Bild-API-Node nutzt `@Image1`–`@Image16` (bis 16 Bilder). Lokal ist `h3image.multiref.9` als experimenteller Workflow angelegt (ungetestet, braucht eine große GPU).
 - Slider-LoRAs für Flux.1 Kontext und Qwen-Edit gezielt weitersuchen; Kandidaten erst nach Freigabe herunterladen und testen.
