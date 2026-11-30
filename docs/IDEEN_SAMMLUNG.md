@@ -28,6 +28,32 @@ Technische Einschätzung:
 - Paketinhalt für MiniMax H3 (Frontal, Profil, Dreiviertel, Ganzkörper, Gesicht-Closeup, Outfit-Varianten, neutraler Hintergrund)
   erst festlegen, nachdem die Anforderungen von Ref2Video (Anzahl, Format, Auflösung) nachgelesen wurden.
 
+### Idee 1b: „Ich als virtueller Charakter“ (Selbst-Avatar-Modus, 2026-11-30)
+Der Benutzer lädt eigene Fotos hoch und macht daraus einen virtuellen Charakter (Einstieg 1 des Charakter-Moduls, mit eigener Person als Referenz).
+Gedanken dazu (noch nicht geprüft/getestet):
+- Wähler „Ähnlichkeit“: von „inspiriert von mir“ (stilisiert, freier) bis „digitaler Zwilling“ (nah am Gesicht). Die vorhandene
+  Gesichtsmetrik (`docs/QC_FACE.md`) kann dafür Zielbereiche liefern, z. B. als Anzeige im Editor.
+- Stil wählbar: realistisch, Spielcharakter, Anime/Comic, Puppe (wie Reggae Puppets).
+- Aufnahmehinweise für die Fotos (Frontal, Profil, Dreiviertel, Ganzkörper, gleichmäßiges Licht), da Qualität der Referenzen das Ergebnis bestimmt.
+- Alles lokal, keine Cloud für die Fotos. Fotos des Benutzers sind Originaldaten, nie überschreiben.
+- Entscheidung des Benutzers (2026-11-30): NSFW soll auch für den Selbst-Avatar möglich sein.
+  Umsetzung nur als **Eigentümer-Profil** (Vorschlag, noch nicht umgesetzt): einmalige Einrichtung für den Benutzer selbst
+  (Bestätigung „erwachsen, eigene Person“, Verifikation per Live-Aufnahme/Gesichtsvergleich gegen die hochgeladenen Fotos).
+  NSFW ist nur für das verifizierte Eigentümer-Profil freigeschaltet, nicht für beliebige hochgeladene Gesichter.
+  Fotos anderer realer Personen bleiben ohne NSFW. Alles lokal, keine Cloud.
+- Verifikation des Eigentümer-Profils (Entwurf, nicht gebaut; Details der Gesichtsmetrik vorher in `docs/QC_FACE.md` prüfen):
+  - Einrichtung einmalig: Bestätigung (erwachsen, eigene Person), Webcam-Live-Aufnahme mit zufälligen Aufgaben
+    (z. B. Kopfdrehung, angezeigter Zahlencode), Gesichtsvergleich Live-Bilder gegen hochgeladene Fotos.
+  - Gespeichert wird nur der Gesichts-Fingerabdruck, lokal und nicht versioniert (wie `config/local.toml`).
+  - Betrieb: Bei jedem NSFW-Auftrag mit Foto-Referenz Vergleich mit dem Eigentümer-Profil; bei Abweichung bleibt NSFW gesperrt.
+    Schwellenwerte an eigenen Fotos messen. Profiländerung nur mit erneuter Live-Aufnahme.
+  - Grenzen: kein Schutz gegen gezielte Angriffe (Zugriff auf den Rechner, eingespieltes Fake-Video); Fehlalarme bei starker Stilisierung möglich;
+    braucht Webcam und Oberfläche, also frühestens Phase 3 (davor nur einfache Kommandozeilen-Variante). Reine Klick-Bestätigung ohne Webcam wurde verworfen (zu schwach).
+- Ein Cheat-/Geheimmodus, der NSFW für beliebige reale Gesichter freischaltet, wird nicht gebaut. Für erfundene Charaktere ist NSFW ohnehin frei; optional globaler Erwachsenen-Schalter dafür.
+- Eingabe: ein einzelnes Gesichtsfoto genügt (Modus „Schnell“); Profil, Körper und weitere Ansichten werden erzeugt, der Körperbau
+  wird über Auswahl/Slider festgelegt. Erwartung: Ähnlichkeit in Profilansicht und Körperbau geringer als mit vollständiger Foto-Anleitung (Modus „Genau“).
+- Foto-Anleitung mit Beispielbildern für jede Pose/jedes Lichtbeispiel, erzeugt mit ComfyUI aus erfundenen Beispielpersonen (keine realen Personen).
+
 ## Idee 2: Videoeditor (weite Zukunft)
 Eingebauter KI-Videoeditor; Backend (Generierung, Clips) wäre teilweise vorhanden. Vormerken für Phase 6, nicht planen.
 
