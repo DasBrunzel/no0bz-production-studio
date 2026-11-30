@@ -1,6 +1,6 @@
 // Meldungen, Rueckfragen, Darstellung und ungespeicherte Eingaben.
-export const ui = $state({ toasts: [], ask: null, theme: readTheme() });
-export const unsaved = $state({ card: false, info: false, note: false, faces: false });
+export const ui = $state({ toasts: [], ask: null, help: false, theme: readTheme() });
+export const unsaved = $state({ card: false, info: false, note: false, faces: false, config: false });
 
 let nextId = 1;
 export function toast(text, bad = false) {

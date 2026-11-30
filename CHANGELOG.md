@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Pfade, Workflows, Vergleich und Export, Frontend)
+- Einstellungen: Pfade und Ports, Neustart mit Warnung und automatischem Portwechsel, Modellpruefung je Engine.
+- Erzeugen und System: gesperrte und experimentelle Workflows gekennzeichnet; gesperrte lassen sich auch ueber "Automatisch" nicht starten.
+- Galerie: Auswahl, A/B-Vergleich, Export freigegebener Bilder; Leertaste fuer Originalgroesse und Tastenuebersicht (`?`). Freigeben und Ablehnen bleibt nur per Klick.
+
 ### Added (2026-11-30, CachyOS, Pakete D und E, Frontend)
 - Erzeugen: "Uebersetzen" und "Prompt verbessern" mit bearbeitbarem Vorschlag, Uebernehmen, Verwerfen und Rueckgaengig.
 - Einstellungen: Uebersetzer, Bilderkennung und optionales Ollama mit strenger Adresspruefung und Warnung bei Cloud-Modellen.

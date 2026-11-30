@@ -1,5 +1,6 @@
 <script>
   // Grosse Bildansicht: eingepasst oder Originalgroesse (1:1).
+  import { ui } from "../lib/ui.svelte.js";
   import Icon from "./Icon.svelte";
   let { src, alt, zoomed = $bindable(false), onprev, onnext, position = "", strip, overlay } = $props();
   $effect(() => {
@@ -28,6 +29,7 @@
       <button type="button" class="btn quiet icon" aria-label="Nächstes Bild" disabled={!onnext} onclick={onnext}><Icon name="right" /></button>
     {/if}
     <span class="gap"></span>
+    <button type="button" class="btn quiet icon" aria-label="Tastenkürzel anzeigen" title="Tastenkürzel anzeigen" onclick={() => (ui.help = true)}>?</button>
     <button type="button" class="btn quiet" aria-pressed={zoomed} onclick={() => (zoomed = !zoomed)}>{zoomed ? "Einpassen" : "Originalgröße"}</button>
     <a class="btn quiet icon" href={src} target="_blank" rel="noopener" aria-label="Originaldatei in neuem Tab öffnen" title="Originaldatei in neuem Tab öffnen"><Icon name="external" /></a>
   </div>

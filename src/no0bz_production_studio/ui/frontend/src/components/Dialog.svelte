@@ -7,6 +7,7 @@
 
   $effect(() => {
     el.showModal();
+    if (kind === "full") el.focus(); // kein Knopf im Fokus, sonst loest die Leertaste ihn aus
     return () => el.open && el.close();
   });
 
@@ -29,6 +30,7 @@
 <dialog
   bind:this={el}
   class={kind}
+  tabindex="-1"
   class:wide
   aria-label={label}
   oncancel={(e) => {
@@ -49,6 +51,7 @@
   dialog { padding: 0; border: 0; color: var(--text); background: var(--surface); max-width: none; max-height: none; overscroll-behavior: contain; }
   dialog::backdrop { background: var(--scrim); }
   .full { width: 100%; height: 100dvh; margin: 0; overflow: hidden; background: var(--bg); }
+  dialog:focus { outline: none; }
   .full .inner { height: 100%; }
   .full :global(.toasts) { top: 16px; bottom: auto; left: calc((100% - 420px) / 2); }
   .box { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; border: 1px solid var(--line); border-radius: 10px; overflow: auto; }

@@ -275,3 +275,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beschriftungen mehrerer Gesichter überdeckten sich und wurden aufgeteilt. Beim Prüfen fiel auf, dass das Backend auch Ollama-Adressen fremder Server annahm. Die Oberfläche blockiert sie, die Korrektur im Backend steht noch aus.
 - Entscheidungen: Gesichter werden erst nach Klick gesucht, die Werte sind nur ein Hinweis. Der Übersetzer wird nur per Klick heruntergeladen. Ein Sprachmodell ist optional, bei Cloud-Modellen erscheint eine Warnung.
 - Bildvorschläge: Vorschlag des Prompt-Assistenten, Gesichtervergleich mit zwei Personen (nur freigegebene Bilder zeigen).
+
+## 2026-11-30 – Vergleich, Export und Einstellungen (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, simuliertes ComfyUI, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Zwei Ergebnisse lassen sich nebeneinander oder mit einer Trennlinie übereinander vergleichen. Freigegebene Bilder lassen sich exportieren. Pfade und Ports sind in der Oberfläche einstellbar, samt Neustart. Workflows, für die der VRAM nicht reicht, sind in der Oberfläche gesperrt und werden mit Grund angezeigt.
+- Schwierigkeiten: Ein Neustart verwirft wartende Aufträge, und beim Speichern gehen Kommentare in der Konfigurationsdatei verloren. Auf beides weist die Oberfläche vorher hin. Der Neustart mit Portwechsel wurde an einer vollständig getrennten Kopie getestet.
+- Entscheidungen: Freigeben und Ablehnen bleibt vorerst nur per Klick. Tastenkürzel dafür widersprechen dem freigegebenen Plan und brauchen eine Entscheidung des Benutzers. Exportiert werden nur freigegebene Bilder, mit einem Hinweis auf private Angaben in den Begleitdaten.
+- Bildvorschläge: A/B-Vergleich mit Trennlinie, Auswahlleiste in der Galerie (nur freigegebene Bilder zeigen).

@@ -1,6 +1,7 @@
 <script>
   import { api, post, qs, resultImage } from "../lib/api.js";
   import { CATEGORIES, STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
+  import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
   import { store, loadCategories, loadResults, reloadLibrary } from "../lib/store.svelte.js";
   import { fail, toast, unsaved } from "../lib/ui.svelte.js";
@@ -120,9 +121,7 @@
   }
 
   function keys(e) {
-    if (zoomed || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === "ArrowLeft") go(prev);
-    if (e.key === "ArrowRight") go(next);
+    viewerKeys(e, { zoomed, prev: () => go(prev), next: () => go(next), toggleZoom: () => (zoomed = !zoomed) });
   }
 </script>
 

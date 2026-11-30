@@ -5,6 +5,8 @@
   import { store, reloadLimits } from "../lib/store.svelte.js";
   import { fail, toast } from "../lib/ui.svelte.js";
   import Icon from "../components/Icon.svelte";
+  import ConfigSettings from "../components/ConfigSettings.svelte";
+  import ModelsCheck from "../components/ModelsCheck.svelte";
   import LlmSettings from "../components/LlmSettings.svelte";
   import ModelSetup from "../components/ModelSetup.svelte";
   import Mark from "../components/Mark.svelte";
@@ -117,6 +119,23 @@
       </form>
     </section>
   {/if}
+
+  <section>
+    <div class="stack about">
+      <h2>Pfade und Ports</h2>
+      <p class="muted">Steht in config/local.toml. Änderungen gelten erst nach einem Neustart des Studios.</p>
+      <p class="muted small">Beim Speichern gehen eigene Kommentare in der Datei verloren. Nur die jeweils letzte Fassung bleibt als local.toml.bak erhalten. Brauchst du deine Kommentare noch, kopiere die Datei vorher.</p>
+    </div>
+    <ConfigSettings />
+  </section>
+
+  <section>
+    <div class="stack about">
+      <h2>Modelle</h2>
+      <p class="muted">Vergleicht die Modelldateien der Workflows mit denen, die ComfyUI findet. ComfyUI muss dafür laufen.</p>
+    </div>
+    <ModelsCheck />
+  </section>
 
   <section>
     <div class="stack about">

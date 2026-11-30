@@ -17,6 +17,8 @@
   import System from "./pages/System.svelte";
   import ResultView from "./overlays/ResultView.svelte";
   import CardView from "./overlays/CardView.svelte";
+  import CompareView from "./overlays/CompareView.svelte";
+  import ShortcutHelp from "./components/ShortcutHelp.svelte";
   import RefView from "./overlays/RefView.svelte";
 
   const VIEWS = { erzeugen: Generate, warteschlange: Queue, galerie: Gallery, kartei: Kartei, referenzen: References, einstellungen: Settings, system: System };
@@ -101,12 +103,15 @@
 {#if store.ready}
   {#if route.params.ergebnis}
     <ResultView path={route.params.ergebnis} />
+  {:else if route.params.vergleich && route.params.mit}
+    <CompareView a={route.params.vergleich} b={route.params.mit} />
   {:else if route.params.karte}
     {#key route.params.karte}<CardView key={route.params.karte} image={route.params.bild} />{/key}
   {:else if route.params.ansicht}
     <RefView id={route.params.ansicht} />
   {/if}
 {/if}
+{#if ui.help}<ShortcutHelp />{/if}
 <Toasts />
 {#if ui.ask}
   {#key ui.ask}<AskDialog ask={ui.ask} />{/key}

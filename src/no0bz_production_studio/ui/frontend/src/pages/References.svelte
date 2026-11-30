@@ -125,13 +125,9 @@
   .pick { position: absolute; top: 0; left: 0; padding: 10px 14px 14px 10px; cursor: pointer; }
   .pick input { display: block; width: 20px; height: 20px; }
   .scene { margin-top: 10px; min-height: 34px; }
-  .bulk { position: sticky; bottom: 16px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 24px; padding: 12px 14px; border: 1px solid var(--field); border-radius: 10px; background: var(--raised); }
-  .bulk b { margin-right: 8px; font-variant-numeric: tabular-nums; }
   .bulk .input { width: 230px; }
   .drop { position: fixed; inset: 12px 12px 12px calc(var(--rail) + 12px); z-index: 20; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; border: 2px dashed var(--select); border-radius: 10px; background: var(--scrim); color: #fff; pointer-events: none; }
   @media (max-width: 760px) {
-    .bulk { bottom: calc(72px + env(safe-area-inset-bottom)); }
     .bulk b, .bulk .input { width: 100%; }
-    .bulk .btn { flex: 1 1 auto; padding: 6px 8px; }
   }
 </style>

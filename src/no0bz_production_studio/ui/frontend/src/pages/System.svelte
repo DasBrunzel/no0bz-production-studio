@@ -6,6 +6,7 @@
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import ComfyControl from "../components/ComfyControl.svelte";
+  import { usable } from "../lib/labels.js";
   import Console from "../components/Console.svelte";
 
   let nodes = $state.raw(null);
@@ -52,12 +53,13 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="scroll" tabindex="0" role="region" aria-label="Workflows">
       <table>
-        <thead><tr><th>ID</th><th>Engine</th><th>Modus</th><th>Referenzen</th><th>Getestet</th><th>Nodes</th></tr></thead>
+        <thead><tr><th>ID</th><th>Engine</th><th>Modus</th><th>Referenzen</th><th>Getestet</th><th>VRAM</th><th>Nodes</th></tr></thead>
         <tbody>
           {#each store.workflows as w (w.id)}
             {@const gone = missing.get(w.id) || []}
             <tr class:broken={gone.length}>
-              <td class="mono">{w.id}</td><td>{w.engine}</td><td>{w.mode}</td><td>{w.refs.max}</td><td>{w.tested || "–"}</td>
+              <td class="mono">{w.id}</td><td>{w.engine}</td><td>{w.mode}</td><td>{w.refs.max}</td><td>{w.tested || "–"}{#if w.experimental}<br /><Mark icon="alert" tone="warn" label="experimentell" />{/if}</td>
+              <td>{w.min_vram_gb ? `ab ${w.min_vram_gb} GB` : "–"}{#if !usable(w)}<br /><span class="muted small" title={w.reason}>gesperrt</span>{/if}</td>
               <td>
                 {#if !nodes?.ok}<span class="muted">{nodes ? "nicht geprüft" : "…"}</span>
                 {:else if gone.length}<Note tone="bad">Fehlt: {gone.join(", ")}</Note>

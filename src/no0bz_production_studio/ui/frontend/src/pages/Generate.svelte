@@ -1,6 +1,6 @@
 <script>
   import { post, refImage } from "../lib/api.js";
-  import { roleLabel } from "../lib/labels.js";
+  import { roleLabel, usable } from "../lib/labels.js";
   import { tick } from "svelte";
   import { checkSize } from "../lib/sizes.js";
   import { store, form, generate, requestBody, startsNow } from "../lib/store.svelte.js";
@@ -33,9 +33,16 @@
   const job = $derived(store.job);
   const running = $derived(job.state === "running");
   const maxCount = $derived(store.info.max_count);
+  const locked = $derived(store.workflows.filter((w) => w.engine === form.engine && !usable(w)));
+  // „Automatisch“ waehlt nach der Zahl der Referenzen, ohne den VRAM zu pruefen. Gesperrtes hier abfangen.
+  const lockedReason = $derived.by(() => {
+    const n = form.refs.length;
+    const hits = workflow ? [workflow] : store.workflows.filter((w) => w.engine === form.engine && w.mode === "generate" && w.refs.min <= n && n <= w.refs.max);
+    return hits.length && !hits.some(usable) ? `${hits[0].id}: ${hits[0].reason || "nicht verfügbar"}` : "";
+  });
   const sizeIgnored = $derived(!!workflow && workflow.size_from !== "format");
   const sizeProblem = $derived(form.quality === "custom" && !sizeIgnored ? checkSize(form.width, form.height, store.formats.limits, expert) : null);
-  const blocked = $derived(sizeProblem?.tone === "bad");
+  const blocked = $derived(sizeProblem?.tone === "bad" || !!lockedReason);
   const counts = $derived(Array.from({ length: maxCount }, (_, i) => [i + 1, String(i + 1)]));
 
   /** Nur was Prompt oder Workflow beeinflusst, macht die Vorschau ungültig. */
@@ -95,6 +102,10 @@
     }
   }
 </script>
+
+{#snippet option(w)}
+  <option value={w.id} disabled={!usable(w)}>{w.id} ({w.refs.max} Ref., {w.mode}{w.experimental ? ", experimentell" : ""}{usable(w) ? "" : `, ab ${w.min_vram_gb} GB VRAM`})</option>
+{/snippet}
 
 <header class="toolbar"><h1>Erzeugen</h1></header>
 
@@ -197,14 +208,22 @@
         <option value="">Automatisch (nach Anzahl der Referenzen)</option>
         {#each groups as [engine, list] (engine)}
           {#if expert}
-            <optgroup label={engine}>{#each list as w (w.id)}<option value={w.id}>{w.id} ({w.refs.max} Ref., {w.mode})</option>{/each}</optgroup>
+            <optgroup label={engine}>{#each list as w (w.id)}{@render option(w)}{/each}</optgroup>
           {:else}
-            {#each list as w (w.id)}<option value={w.id}>{w.id} ({w.refs.max} Ref., {w.mode})</option>{/each}
+            {#each list as w (w.id)}{@render option(w)}{/each}
           {/if}
         {/each}
       </select>
     </label>
+    {#if lockedReason}<Note tone="bad">{lockedReason}</Note>{/if}
+    {#if locked.length}
+      <details>
+        <summary>{locked.length === 1 ? "1 Workflow gesperrt" : `${locked.length} Workflows gesperrt`}</summary>
+        <dl class="facts">{#each locked as w (w.id)}<dt class="mono">{w.id}</dt><dd>{w.reason}</dd>{/each}</dl>
+      </details>
+    {/if}
     {#if workflow}
+      {#if workflow.experimental}<Mark icon="alert" tone="warn" label="Experimentell, noch ungetestet" />{/if}
       <p class="muted small">{workflow.description}</p>
       {#each workflow.vars as v (v)}
         <label class="field"><span class="mono">{v}</span><input class="input" bind:value={form.vars[v]} /></label>
@@ -231,7 +250,7 @@
       <label class="field"><span>Name</span><input class="input" bind:value={form.name} /></label>
     </div>
     <div class="actions">
-      <button type="button" class="btn" disabled={previewing || blocked} onclick={showPreview}>Prompt-Vorschau</button>
+      <button type="button" class="btn" disabled={previewing || sizeProblem?.tone === "bad"} onclick={showPreview}>Prompt-Vorschau</button>
       <button type="button" class="btn" class:primary={!direct} disabled={store.starting || blocked || (!direct && full)} onclick={generate}>In Warteschlange legen</button>
       <button type="button" class="btn main-action" class:primary={direct} disabled={!direct || store.starting || blocked} onclick={start}>
         {running ? "Auftrag läuft …" : !direct ? (store.queue.paused ? "Warteschlange pausiert" : "Aufträge warten") : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}

@@ -2,6 +2,7 @@
   // Bilder, die nicht direkt in einem Kartenordner liegen (z. B. lose oder tief verschachtelt).
   import { refImage } from "../lib/api.js";
   import { baseName } from "../lib/labels.js";
+  import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay } from "../lib/router.svelte.js";
   import { store, addRef } from "../lib/store.svelte.js";
   import Icon from "../components/Icon.svelte";
@@ -9,12 +10,14 @@
   import Viewer from "../components/Viewer.svelte";
 
   let { id } = $props();
+  let zoomed = $state(false);
+  const keys = (e) => viewerKeys(e, { zoomed, prev() {}, next() {}, toggleZoom: () => (zoomed = !zoomed) });
   const r = $derived(store.refs.find((x) => x.id === id));
 </script>
 
-{#snippet stage()}<Stage src={refImage(id, true)} alt={r?.name || baseName(id)} />{/snippet}
+{#snippet stage()}<Stage src={refImage(id, true)} alt={r?.name || baseName(id)} bind:zoomed />{/snippet}
 
-<Viewer label="Referenz" title={r?.name || baseName(id)} onclose={closeOverlay} {stage}>
+<Viewer label="Referenz" title={r?.name || baseName(id)} onclose={closeOverlay} onkeydown={keys} {stage}>
   {#if r}
     <section>
       <dl class="facts">

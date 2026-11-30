@@ -1,7 +1,7 @@
 // Gemeinsamer Zustand: Daten vom Server, Formular „Erzeugen“, Filter, Auftrag.
 import { SvelteSet } from "svelte/reactivity";
 import { api, post, qs } from "./api.js";
-import { CATEGORIES } from "./labels.js";
+import { CATEGORIES, usable } from "./labels.js";
 import { pickSize } from "./sizes.js";
 import { ask, fail, toast } from "./ui.svelte.js";
 
@@ -18,6 +18,8 @@ class Store {
   cardsLoaded = $state(false);
   results = $state.raw([]);
   resultsLoaded = $state(false);
+  /** Gespeicherte Pfade oder Ports gelten erst nach einem Neustart. */
+  restartNeeded = $state(false);
   /** Reihenfolge zum Blaettern, so wie das Raster beim Oeffnen aussah. */
   sequence = $state.raw([]);
   job = $state.raw({ state: "idle" });
@@ -31,6 +33,8 @@ class Store {
 export const store = new Store();
 
 export const picked = new SvelteSet();
+/** Ausgewaehlte Ergebnisse der Galerie (Export, Vergleich) */
+export const chosen = new SvelteSet();
 export const galleryFilter = $state({ status: "", project: "", engine: "" });
 export const cardFilter = $state({ category: "", group: "", term: "" });
 export const refFilter = $state({ category: "", group: "", term: "" });
@@ -89,7 +93,7 @@ export function setRatio(id) {
 export async function reloadLimits() {
   await refreshStatus();
   store.workflows = await api("/api/workflows");
-  if (form.workflow && !store.workflows.some((w) => w.id === form.workflow)) {
+  if (form.workflow && !store.workflows.some((w) => w.id === form.workflow && usable(w))) {
     form.workflow = "";
     form.vars = {};
   }
@@ -120,6 +124,8 @@ export async function loadCards() {
 export async function loadResults() {
   store.results = await api("/api/results");
   store.resultsLoaded = true;
+  const paths = new Set(store.results.map((r) => r.path));
+  for (const p of [...chosen]) if (!paths.has(p)) chosen.delete(p);
 }
 /** Nach Aenderungen an Referenzdateien. Ein Ladefehler aendert nichts am Erfolg der Aktion. */
 export async function reloadLibrary() {

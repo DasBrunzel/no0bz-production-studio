@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import { api, cardImage, post, put, qs } from "../lib/api.js";
   import { CARD_FIELDS } from "../lib/labels.js";
+  import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
   import { store, addRef, reloadLibrary } from "../lib/store.svelte.js";
   import { ask, fail, mayLeave, toast } from "../lib/ui.svelte.js";
@@ -147,9 +148,7 @@
   }
 
   function keys(e) {
-    if (zoomed || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === "ArrowLeft") step(-1);
-    if (e.key === "ArrowRight") step(1);
+    viewerKeys(e, { zoomed, prev: () => step(-1), next: () => step(1), toggleZoom: () => (zoomed = !zoomed) });
   }
 </script>
 

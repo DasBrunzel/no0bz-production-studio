@@ -45,6 +45,7 @@ export function similarity(v) {
   return { label: n + " weicht ab", icon: "x", tone: "bad" };
 }
 
+export const usable = (w) => w.available !== false; // aeltere Server liefern das Feld nicht
 export const uniq = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, "de"));
 export const baseName = (p) => (p || "").split(/[\\/]/).pop();
 export const num = (v, digits = 1) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: digits });
