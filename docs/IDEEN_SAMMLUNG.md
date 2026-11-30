@@ -118,6 +118,24 @@ Figurentreue
   (Widerspruch zur Entscheidung 2026-11-29 „kein LoRA-Training“ prüfen: als Referenzset für Multi-Ref und Gesichtskorrektur ohne Training möglich; Training wäre eine neue Entscheidung.)
 - **Recherche** auf civitaiarchive.com, Hugging Face, civitai.com und civitai.red: Workflows, LoRAs usw. für Gesichtstreue, auch für den NSFW-Teil. Downloads nur mit Freigabe.
 
+### Entscheidungen zu den Beobachtungen (Benutzer, 2026-11-30)
+Zur Umsetzung freigegeben (Phase 3, Entwicklungs-Chat):
+- Prompt-Verbesserung (Haken bei der Übersetzung; Original, Übersetzung und verbesserte Fassung sichtbar, nichts stillschweigend ersetzen).
+- Prop-Generator und Location-Generator.
+- Mehrere Aufträge in der Warteschlange markieren und abbrechen, Button „alle abbrechen“.
+- Ollama-Server im Netzwerk eintragbar (Adresse nur in `config/local.toml`).
+- Testmodus „alle Modelle“ **mit Modellauswahl**; ein Testauftrag zählt in der Warteschlange als ein Auftrag, Aufträge nach Modell sortiert.
+- Startseite mit Statistiken und Systemauslastung **zunächst nur für Linux** (Windows später).
+- Menüpunkt „Charakter“ mit Wahl Erwachsene/Kinder innerhalb des Moduls (Trennung bleibt technisch, siehe Idee 1c).
+- Netzwerkzugriff (lokales Netz und Tailscale) **nur mit Anmeldung**, dann mit **allen** Funktionen, auch NSFW; Zugriff auf diese Netze hat nur der Benutzer.
+  Der Schalter für NSFW bei Foto-Referenzen bleibt eine Servereinstellung in `config/local.toml` (Standard aus). Keine Freigabe von Tailscale-Geräten an Dritte.
+  Ports/IPs nur in `config/local.toml`.
+- Charakter-Editor wird gemeinsam mit dem Benutzer in einem eigenen Arbeitsschritt gebaut.
+Klarstellung Datenset: Das große Datenset pro Charakter (viele Winkel/Perspektiven) entsteht ohnehin als Paket für MiniMax H3; es steht zusätzlich der
+Gesichtskorrektur als Datenbasis zur Verfügung. Kein LoRA-Training, die Entscheidung vom 2026-11-29 gilt weiter.
+Recherche (civitaiarchive.com, Hugging Face, civitai.com, civitai.red): nur lesen, Downloads nur mit Freigabe der konkreten Datei, Ergebnisse unten eintragen.
+Anmeldung auf den Seiten macht der Benutzer selbst im Browser.
+
 ## Recherche-Ergebnisse (2026-11-29, Websuche, noch nichts heruntergeladen/getestet)
 Slider-LoRAs:
 - Flux.2 Klein 9B: Slider-Sets von NO8D (Gewicht, Alter, Größe; Teile nur für Unterstützer), Klein 4B nur Gewichts-Slider ohne Weiterentwicklung.
