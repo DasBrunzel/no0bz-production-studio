@@ -166,6 +166,17 @@ Quellen sind Community-Seiten mit selbst berichteten Ergebnissen; vor Einsatz Mo
 - Qwen-Image-Edit 2511: bessere Figurentreue eingebaut (https://huggingface.co/Qwen/Qwen-Image-Edit-2511); Multiple-Angles-LoRA für Ansichtswechsel (Pose, keine Identität).
   Kein verifizierter Face-Detailer-Workflow gefunden.
 - Seiten: civarchive.com ist ein Suchindex ohne eigene Dateien (Hash-basiert, verweist auf Hugging Face u. a.); civitai.red nicht identifiziert, noch prüfen.
+- **civarchive.com gelesen (2026-11-30, Startseite und eine Workflow-Seite).** Entscheidung des Benutzers: Das Bildmodell ist für die Recherche egal; fehlt ein Modell lokal, wird es geladen und getestet (große Downloads vorher kurz mit Größe/Platz ankündigen).
+  - **„MiniMax H3 Character Sheet | Turnaround From One Photo“ v1.2 von AusBoss** (https://civarchive.com/models/3022612?modelVersionId=3466306):
+    ComfyUI-Workflow, aus **einem Foto** ein Charakterbogen mit Front, Dreiviertel, Seite, Rücken (3072x1536, je Ansicht 768x1536), optional Kopf-Closeups oder
+    vier Gesichtsausdrücke, 2x-Upscale mit SeedVR2, jede Ansicht einzeln speichern. Sehr nah an unserem Charakterpaket für Ref2Video; Ablauf laut Autor ca. 45 s pro Bogen auf RTX 5090.
+    Benötigt: ComfyUI 0.30+, AusBoss-Nodes 2.24+, `minimax_h3_ref2va_pruned_int8_convrot` (20,97 GB), Text-Encoder (15,69 GB nvfp4 oder 27,14 GB int8 für Karten vor RTX 50; wir haben den int8-Encoder schon),
+    Video-VAE (5,21 GB); für Upscale zusätzlich SeedVR2 (3,46 GB + 0,5 GB). Auf 8 GB VRAM ungetestet. Nur für Fotos getestet; Rücken ist eine Schätzung.
+  - **Lizenz-Hinweis (laut Workflow-Seite, nicht selbst am Originaltext geprüft):** Die MiniMax H3 Community License gilt nur im „Applicable Territory“, das EU, UK, Südkorea und USA **ausnimmt**;
+    die Einschränkung gilt auch für die erzeugten Bilder. Vor dem Einsatz am Originaltext prüfen, ob sie für den Standort des Benutzers eine Nutzung erlaubt.
+  - Weitere Treffer auf der Startseite (noch nicht gelesen): „MiniMax H3 Pika Person Swap“ (8 GB+, High/Low VRAM), „Qwen Image 2.1 Person Swap | Head or Full Body“,
+    „P-H3-Image Generate + Edit | 8 Pictures + Auto Prompt“, „Qwen Image 2.1 Consistency LoRA“, Realism Slider für MiniMax H3, Age Slider für MOSS Image und Qwen 2.1
+    (nur im Erwachsenen-Modus, siehe Idee 1c), ein alternativer „uncensored“ Text-Encoder („Heretic“) für H3.
 - Als Nächstes: Modellseiten direkt lesen (Lizenz, Basismodell, Beispielbilder), vor allem für den NSFW-Teil; Kandidaten mit Freigabe einzeln laden und in `docs/knowledge/modelltests.md` testen.
 
 ## Offene Recherche
