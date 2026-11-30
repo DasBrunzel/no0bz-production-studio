@@ -333,6 +333,55 @@ class PromoteTests(unittest.TestCase):
         self.assertEqual(c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png", "dir_index": 3}).status_code, 400)
 
 
+class ClassifyPromoteTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        for d in ("orte", "requsiten", "ref"):
+            (self.tmp / d).mkdir()
+        make_png(self.tmp / "ref" / "Test-Ordner" / "gitarre.png")
+        img = self.tmp / "data" / "p" / "2026-11-30" / "s_v01.png"
+        make_png(img)
+        img.with_suffix(".json").write_text(json.dumps({"engine": "flux2_9b", "references": []}))
+        self.c = TestClient(create_app(Settings(
+            comfy_url="http://x", data_dir=self.tmp / "data", workflows_dir=ROOT / "workflows", comfy_dir=self.tmp / "nix",
+            reference_dirs=[self.tmp / "orte", self.tmp / "requsiten", self.tmp / "ref"]),
+            client=FakeClient(), settings_store=SettingsStore(self.tmp / "st.json")))
+
+    def test_promote_with_name_category_group(self):
+        r = self.c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png", "name": "Jessy Fraser",
+                                              "category": "Charakter", "group": "Band"}).json()
+        saved = Path(r["saved"])
+        self.assertEqual(saved.parent, self.tmp / "ref" / "Jessy-Fraser")
+        self.assertEqual(json.loads(saved.with_suffix(".info.json").read_text())["group"], "Band")
+        self.assertTrue(saved.with_suffix(".json").is_file())  # Erstellungsinfos (Modell, Seed) wandern mit
+        self.assertEqual(self.c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png", "category": "Ort"}).status_code, 400)
+        self.assertEqual(self.c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png", "name": "x", "category": "Quatsch"}).status_code, 400)
+
+    def test_refs_apply_group_and_category(self):
+        ref = next(r for r in self.c.get("/api/refs").json() if r["file"] == "gitarre")
+        out = self.c.post("/api/refs-apply", json=[{"id": ref["id"], "group": "Instrumente", "category": "Requisit"}]).json()
+        self.assertTrue(out[0]["ok"], out)
+        moved = self.tmp / "requsiten" / "Test-Ordner" / "gitarre.png"
+        self.assertTrue(moved.is_file())
+        self.assertEqual(json.loads(moved.with_suffix(".info.json").read_text())["group"], "Instrumente")
+        bad = self.c.post("/api/refs-apply", json=[{"id": "9/x.png", "group": "a"}]).json()
+        self.assertFalse(bad[0]["ok"])
+
+    def test_classify_setup_requires_confirm_and_status(self):
+        self.assertEqual(self.c.post("/api/classify/setup", json={}).status_code, 400)
+        st = self.c.get("/api/classify/status").json()
+        self.assertIn("ready", st)
+        self.assertEqual(self.c.post("/api/classify", json={"ids": []}).status_code, 400)
+
+    @unittest.skipUnless((ROOT / "models" / "clip_onnx" / "tokenizer.json").is_file(), "CLIP-Modell nicht vorhanden")
+    def test_classify_real_model_on_synthetic_image(self):
+        ref = next(r for r in self.c.get("/api/refs").json() if r["file"] == "gitarre")
+        r = self.c.post("/api/classify", json={"ids": [ref["id"]]}).json()
+        self.assertEqual(r[0]["id"], ref["id"])
+        self.assertIn(r[0]["top"]["category"], ("Charakter", "Ort", "Requisit"))
+        self.assertTrue(0 < r[0]["top"]["prob"] <= 1)
+
+
 class JobTests(unittest.TestCase):
     @staticmethod
     def wait_until(cond, t=3.0):

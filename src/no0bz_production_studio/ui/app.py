@@ -10,7 +10,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from ..cards import CardStore
+from ..cards import CardStore, safe_folder
+from ..classify import Classifier, download_models, models_ready
 from ..comfy_client import ComfyClient
 from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
@@ -71,7 +72,20 @@ class ReviewIn(BaseModel):
 
 class PromoteIn(BaseModel):
     path: str
-    dir_index: int = 0       # Index in reference_dirs
+    dir_index: int = 0       # Index in reference_dirs (alt: Ablage im Modellordner, wenn keine Kategorie gegeben)
+    name: str = ""           # Ordner-/Kartenname, z. B. "Jessy Fraser"
+    category: str = ""       # Charakter | Ort | Requisit: Ablage in <Kategorie-Ordner>/<Name>/
+    group: str = ""          # optionale Gruppe, z. B. Instrumente
+
+
+class ClassifyIn(BaseModel):
+    ids: list[str]
+
+
+class ApplyItem(BaseModel):
+    id: str
+    group: str | None = None
+    category: str | None = None
 
 
 class CardIn(BaseModel):
@@ -533,10 +547,19 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         """Kopiert ein Ergebnis als neue Referenz nach <reference_dir>/<modellname>/ (nie ueberschreiben, Status bleibt)."""
         import shutil
         p = reviews.resolve(pr.path)
-        if not 0 <= pr.dir_index < len(s.reference_dirs):
-            raise StudioError("Unbekannter Referenzordner.")
-        engine_name = reviews.item(p).get("engine") or "unbekannt"
-        folder = s.reference_dirs[pr.dir_index].resolve() / MODEL_FOLDERS.get(engine_name, engine_name)
+        if pr.category:
+            if not pr.name.strip():
+                raise StudioError("Bitte einen Namen fuer die Ablage angeben.")
+            ri = cards.category_root(pr.category)
+            root = s.reference_dirs[ri].resolve()
+            folder = root / safe_folder(pr.name)
+            pr.dir_index = ri
+        else:
+            if not 0 <= pr.dir_index < len(s.reference_dirs):
+                raise StudioError("Unbekannter Referenzordner.")
+            root = s.reference_dirs[pr.dir_index].resolve()
+            engine_name = reviews.item(p).get("engine") or "unbekannt"
+            folder = root / MODEL_FOLDERS.get(engine_name, engine_name)
         folder.mkdir(parents=True, exist_ok=True)
         stem = f"{p.parent.parent.name}_{p.stem}"
         for v in range(1, 1000):
@@ -551,7 +574,93 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if side.is_file():
             with open(dest.with_suffix(".json"), "xb") as out:
                 out.write(side.read_bytes())
-        return {"saved": str(dest), "id": f"{pr.dir_index}/{dest.relative_to(s.reference_dirs[pr.dir_index].resolve()).as_posix()}"}
+        if pr.group.strip():
+            cards.set_group(dest, pr.group)
+        return {"saved": str(dest), "id": f"{pr.dir_index}/{dest.relative_to(root).as_posix()}"}
+
+    # --- Bilderkennung (Vorschlaege) ---
+    classifier = Classifier()
+    dl_state = {"running": False, "error": None, "progress": {}}
+    face_holder2 = {}
+
+    @app.get("/api/classify/status")
+    def classify_status():
+        try:
+            import importlib.util as iu
+            libs = all(iu.find_spec(m) for m in ("onnxruntime", "tokenizers", "numpy"))
+            faces = bool(iu.find_spec("insightface"))
+        except Exception:
+            libs = faces = False
+        return {"ready": models_ready() and libs, "models": models_ready(), "libs": libs, "faces": faces,
+                "downloading": dl_state["running"], "progress": dl_state["progress"], "error": dl_state["error"],
+                "model": "CLIP ViT-B/32 (ONNX, quantisiert, ca. 150 MB, huggingface.co)"}
+
+    @app.post("/api/classify/setup")
+    def classify_setup(body: dict):
+        if not body.get("confirm"):
+            raise StudioError("Download nicht bestaetigt.")
+        if dl_state["running"]:
+            raise StudioError("Der Download laeuft bereits.")
+
+        def work():
+            dl_state.update(running=True, error=None, progress={})
+            try:
+                download_models(dl_state["progress"])
+            except Exception as e:
+                dl_state["error"] = str(e)
+            dl_state["running"] = False
+        threading.Thread(target=work, daemon=True).start()
+        return classify_status()
+
+    @app.post("/api/classify")
+    def classify(c: ClassifyIn):
+        if not c.ids or len(c.ids) > 80:
+            raise StudioError("Bitte 1 bis 80 Bilder auswaehlen.")
+        paths = [ref_path(i) for i in c.ids]
+        res = classifier.classify([str(p) for p in paths])
+        faces_on = classify_status()["faces"]
+        for r, p in zip(res, paths):
+            if "top" not in r or not faces_on:
+                continue
+            try:
+                from ..qc.face import FaceEngine
+                with face_lock:
+                    fe = face_holder2.setdefault("e", FaceEngine())
+                    fl = fe.faces(str(p))
+                if fl and (fl[0].bbox[2] - fl[0].bbox[0]) >= 48 and fl[0].det_score >= 0.6:
+                    r["faces"] = len(fl)
+                    if r["top"]["category"] != "Charakter":
+                        r["suggestions"].insert(0, {"label": "Person (Gesicht erkannt)", "category": "Charakter", "group": "",
+                                                    "prob": round(float(fl[0].det_score), 3)})
+                        r["top"] = r["suggestions"][0]
+            except Exception:
+                pass
+        return [{"id": i, **r} for i, r in zip(c.ids, res)]
+
+    @app.post("/api/refs-apply")
+    def refs_apply(items: list[ApplyItem]):
+        """Uebernimmt bestaetigte Vorschlaege: Gruppe setzen und/oder in den Kategorie-Ordner verschieben."""
+        out = []
+        for it in items[:200]:
+            try:
+                p = ref_path(it.id)
+                idx, rel = it.id.split("/", 1)
+                parts = rel.split("/")
+                new_id = it.id
+                if it.category:
+                    if len(parts) != 2:
+                        raise StudioError("Bild liegt nicht in einem Ordner: Kategorie bitte per Karte aendern.")
+                    cur = cards.root_category(int(idx))
+                    if cur != it.category:
+                        r = cards.set_image_category(f"{idx}/{parts[0]}", parts[1], it.category)
+                        new_id = f"{r['moved_to']}/{r['file']}"
+                        p = ref_path(new_id)
+                if it.group is not None:
+                    cards.set_group(p, it.group)
+                out.append({"id": it.id, "new_id": new_id, "ok": True})
+            except (StudioError, HTTPException) as e:
+                out.append({"id": it.id, "ok": False, "error": getattr(e, "detail", None) or str(e)})
+        return out
 
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     return app

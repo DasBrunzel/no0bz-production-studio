@@ -1,0 +1,5 @@
+# Optional: automatische Bilderkennung (CLIP, ONNX)
+numpy
+onnxruntime
+tokenizers
+pillow
