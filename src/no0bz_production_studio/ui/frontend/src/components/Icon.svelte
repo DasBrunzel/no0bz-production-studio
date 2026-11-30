@@ -17,6 +17,7 @@
     pen: '<path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19 4 20ZM13.5 7l3.5 3.500"/>',
     undo: '<path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
     compare: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 3v18M7 10l-2 2 2 2M17 10l2 2-2 2"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
     minus: '<path d="M6 12h12"/>',

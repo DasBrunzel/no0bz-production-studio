@@ -8,6 +8,7 @@
   import Icon from "../components/Icon.svelte";
   import Cleanup from "../components/Cleanup.svelte";
   import ConfigSettings from "../components/ConfigSettings.svelte";
+  import ModelCatalog from "../components/ModelCatalog.svelte";
   import ModelsCheck from "../components/ModelsCheck.svelte";
   import LlmSettings from "../components/LlmSettings.svelte";
   import ModelSetup from "../components/ModelSetup.svelte";
@@ -196,9 +197,10 @@
   <section id="abschnitt-modelle">
     <div class="stack about">
       <h2>Modelle</h2>
-      <p class="muted">Vergleicht die Modelldateien der Workflows mit denen, die ComfyUI findet. ComfyUI muss dafür laufen.</p>
+      <p class="muted">„Modelle prüfen“ zeigt, welche Dateien ComfyUI für die Workflows findet. ComfyUI muss dafür laufen. Der Katalog darunter sucht direkt in den Ordnern und geht auch ohne.</p>
     </div>
     <ModelsCheck />
+    <div class="full"><ModelCatalog /></div>
   </section>
 
   <section id="abschnitt-helfer">
@@ -245,6 +247,7 @@
 </div>
 
 <style>
+  .full { grid-column: 1 / -1; padding-top: 18px; }
   nav { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
   nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 16px; text-decoration: none; font-size: 13px; }
   nav a:hover { background: var(--hover); }

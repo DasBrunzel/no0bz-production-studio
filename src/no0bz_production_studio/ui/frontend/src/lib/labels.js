@@ -49,8 +49,20 @@ export const usable = (w) => w.available !== false; // aeltere Server liefern da
 export const uniq = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, "de"));
 export const baseName = (p) => (p || "").split(/[\\/]/).pop();
 export const num = (v, digits = 1) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: digits });
+/** Groesse aus MB (wie das Backend: 1 MB = 2^20 Byte) */
+export const fileSize = (mb) => (mb == null ? "Größe unbekannt" : mb >= 1024 ? `${num(mb / 1024)} GB` : `${num(mb, 0)} MB`);
+/** Hostname einer https-Adresse, sonst "" (dann wird auch kein Link gezeigt). */
+export function host(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" ? u.hostname : "";
+  } catch {
+    return "";
+  }
+}
 export function duration(seconds) {
   const s = Math.max(0, Math.round(seconds || 0));
+  if (s >= 3600) return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")} h`;
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min`;
 }
 

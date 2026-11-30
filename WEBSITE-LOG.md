@@ -299,3 +299,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Direktlink zum Aufräumen landete anfangs an der falschen Stelle, weil Bereiche der Seite erst nachladen. Die Position wird jetzt nachgeführt. Die Bildzahl einer Karte zählte keine Unterordner, beim Löschen wandern sie aber mit. Die Rückfrage zählt sie deshalb selbst.
 - Entscheidungen: Ab vier Karten ist zusätzlich ein eingetippter Text nötig. Hat sich seit der Anzeige etwas geändert, wird nichts verschoben. Neu geladen wird nur nach Klick. Getestet wurde nur an einer getrennten Kopie.
 - Bildvorschläge: Sprungmarken in den Einstellungen, Mehrfachauswahl in der Kartei (nur freigegebene Bilder zeigen).
+
+## 2026-11-30 – Download-Katalog für Modelle (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, simulierter Download, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Ein Katalog zeigt, welche Modelle vorhanden sind oder fehlen, mit Größe, Lizenz und Quelle. Fehlende Modelle lassen sich nach einer Rückfrage laden, mit Fortschritt und Abbruch. Im Test wurde eine Datei mit falscher Prüfsumme verworfen. Getestet wurde nur mit simulierten Daten, es wurde kein Modell heruntergeladen.
+- Schwierigkeiten: ComfyUI kennt manche Modellordner unter zwei Namen. Dadurch könnten vorhandene Modelle auf anderen Rechnern als fehlend gelten. Auf dem Testrechner werden alle gefunden, eine Prüfung beider Namen im Backend steht noch aus.
+- Entscheidungen: Downloads starten nur nach Bestätigung, und es läuft immer nur einer. Direkt vor dem Start wird noch einmal geprüft, ob die Datei schon da ist. Dateien ohne Prüfsumme sind gekennzeichnet. Modelle von Civitai lädt man von Hand.
+- Bildvorschläge: Download-Katalog mit Filter, laufender Download mit Fortschritt (ohne private Ordnerpfade zeigen).

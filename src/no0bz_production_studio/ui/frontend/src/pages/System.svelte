@@ -49,6 +49,7 @@
 
   <section class="stack">
     <h2>Workflows</h2>
+    <p class="muted">Modelldateien prüfst du unter <a href="#/einstellungen?abschnitt=modelle">Einstellungen, Modelle</a>. Dort ist auch der Download-Katalog.</p>
     {#if nodes && !nodes.ok}<Note tone="warn">Die Nodes lassen sich gerade nicht prüfen, weil ComfyUI nicht antwortet.</Note>{/if}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="scroll" tabindex="0" role="region" aria-label="Workflows">

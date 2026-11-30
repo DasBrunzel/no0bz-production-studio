@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Download-Katalog, Frontend)
+- Einstellungen, Modelle: Download-Katalog mit Status, Lizenz, Quelle, Filter und Zusammenfassung, dazu Link unter System.
+- Modell-Download nach Rueckfrage, mit Fortschritt, Restzeit, Abbrechen und Meldung auf jeder Seite; der Neustart-Knopf ist waehrenddessen gesperrt.
+
 ### Added (2026-11-30, CachyOS, Download-Katalog fuer Modelle)
 - `workflows/models_catalog.json` (erzeugt von `scripts/build_model_catalog.py`): 17 Modelldateien der Workflows mit Quelle, Groesse und SHA-256 (zusammen rund 101 GB), Civitai-LoRAs nur als "manuell".
 - `model_catalog.py`: Installationsstatus (auch ueber `extra_model_paths.yaml`), Download mit Bestaetigung, nur huggingface.co/github.com (Weiterleitungen nur auf deren Datei-Server), Platzpruefung, SHA-256-Pruefung, `.part`-Datei, nie ueberschreiben, ein Download gleichzeitig, Abbrechen; `GET /api/models/catalog`, `POST|GET /api/models/download`, `POST /api/models/download/cancel`. Realer Download (Qwen-VAE, 253 MB) mit Weiterleitung und Pruefsumme getestet; 107 Tests.

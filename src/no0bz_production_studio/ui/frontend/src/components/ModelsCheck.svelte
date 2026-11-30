@@ -55,7 +55,7 @@
         </div>
       </details>
     {/each}
-    <p class="muted small">Fehlt in ComfyUI die passende Lade-Node, gelten auch vorhandene Dateien als fehlend. Die Nodes prüfst du unter <a href="#/system">System</a>. Ein Katalog zum Herunterladen folgt später.</p>
+    <p class="muted small">Fehlt in ComfyUI die passende Lade-Node, gelten auch vorhandene Dateien als fehlend. Die Nodes prüfst du unter <a href="#/system">System</a>. Fehlende Dateien lädst du im Download-Katalog darunter.</p>
   {/if}
 </div>
 

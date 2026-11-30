@@ -2,6 +2,7 @@
   // Pfade und Ports aus config/local.toml; gespeichert wird nur, was sich geaendert hat.
   import { onMount } from "svelte";
   import { api, explain, post, put } from "../lib/api.js";
+  import { dl, watchDownload } from "../lib/downloads.svelte.js";
   import { store } from "../lib/store.svelte.js";
   import { ask, fail, mayLeave, toast, unsaved } from "../lib/ui.svelte.js";
   import Dialog from "./Dialog.svelte";
@@ -59,9 +60,12 @@
   }
 
   const jobsOpen = $derived(store.job.state === "running" || store.queue.queued.length > 0);
+  const downloading = $derived(dl.job.state === "running");
 
   async function restart() {
     if (!(await mayLeave())) return;
+    await watchDownload().catch(() => {}); // auch Downloads aus einem anderen Fenster beachten
+    if (dl.job.state === "running") return;
     const ok = await ask({
       title: "Oberfläche neu starten?",
       text: "Die Seite lädt danach neu. Nicht abgeschickte Eingaben unter „Erzeugen“ gehen verloren." +
@@ -153,8 +157,8 @@
       </div>
     </form>
     <div class="row">
-      <button type="button" class="btn" class:primary={store.restartNeeded && !dirty} disabled={saving || jobsOpen} onclick={restart}><Icon name="reload" size={16} />Oberfläche neu starten</button>
-      {#if jobsOpen}<span class="muted small">Geht erst, wenn kein Auftrag läuft oder wartet.</span>{/if}
+      <button type="button" class="btn" class:primary={store.restartNeeded && !dirty} disabled={saving || jobsOpen || downloading} onclick={restart}><Icon name="reload" size={16} />Oberfläche neu starten</button>
+      {#if jobsOpen}<span class="muted small">Geht erst, wenn kein Auftrag läuft oder wartet.</span>{:else if downloading}<span class="muted small">Geht erst, wenn der Modell-Download beendet ist. Ein Neustart würde ihn abbrechen.</span>{/if}
     </div>
   {/if}
 </div>
