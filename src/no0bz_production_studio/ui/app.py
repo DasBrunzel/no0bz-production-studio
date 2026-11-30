@@ -17,6 +17,7 @@ from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
+from .. import prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import StudioError
@@ -76,6 +77,24 @@ class PromoteIn(BaseModel):
     name: str = ""           # Ordner-/Kartenname, z. B. "Jessy Fraser"
     category: str = ""       # Charakter | Ort | Requisit: Ablage in <Kategorie-Ordner>/<Name>/
     group: str = ""          # optionale Gruppe, z. B. Instrumente
+
+
+class FaceAssign(BaseModel):
+    index: int
+    key: str            # Karten-Schluessel des Charakters, z. B. "2/Jessy-Fraser"
+
+
+class FacesIn(BaseModel):
+    path: str           # Ergebnis-Pfad (wie /api/result)
+    assignments: list[FaceAssign] = []
+
+
+class AssistIn(BaseModel):
+    scene: str
+    engine: str = "qwen"
+    refs: list[dict] = []
+    realism: bool = False
+    use_llm: bool = True
 
 
 class ClassifyIn(BaseModel):
@@ -636,6 +655,135 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             except Exception:
                 pass
         return [{"id": i, **r} for i, r in zip(c.ids, res)]
+
+    # --- Uebersetzer, lokales Sprachmodell (optional), Prompt-Assistent ---
+    opus = tr.OpusMT()
+    tr_state = {"running": False, "error": None, "progress": {}}
+
+    def _libs_ok() -> bool:
+        import importlib.util as iu
+        return all(iu.find_spec(m) for m in ("onnxruntime", "sentencepiece", "numpy"))
+
+    def _ollama_models(cfg) -> list[str] | None:
+        import json as _json
+        import urllib.request
+        try:
+            with urllib.request.urlopen(cfg["ollama_url"] + "/api/tags", timeout=2) as r:
+                return [m["name"] for m in _json.load(r).get("models", [])]
+        except Exception:
+            return None
+
+    @app.get("/api/translate/status")
+    def translate_status():
+        return {"ready": tr.models_ready() and _libs_ok(), "models": tr.models_ready(), "libs": _libs_ok(),
+                "downloading": tr_state["running"], "progress": tr_state["progress"], "error": tr_state["error"],
+                "model": "Opus-MT de-en (ONNX, quantisiert, ca. 105 MB, huggingface.co)"}
+
+    @app.post("/api/translate/setup")
+    def translate_setup(body: dict):
+        if not body.get("confirm"):
+            raise StudioError("Download nicht bestaetigt.")
+        if tr_state["running"]:
+            raise StudioError("Der Download laeuft bereits.")
+
+        def work():
+            tr_state.update(running=True, error=None, progress={})
+            try:
+                tr.download_models(tr_state["progress"])
+            except Exception as e:
+                tr_state["error"] = str(e)
+            tr_state["running"] = False
+        threading.Thread(target=work, daemon=True).start()
+        return translate_status()
+
+    def _translator():
+        cfg = settings_store.load()
+        if cfg["llm_provider"] == "ollama" and cfg["ollama_model"]:
+            sysmsg = "Translate the user's German text into natural English for an image prompt. Output only the translation."
+            return lambda t: tr.ollama_chat(cfg["ollama_url"], cfg["ollama_model"], sysmsg, t)
+        return opus.translate
+
+    @app.post("/api/translate")
+    def translate_text(body: dict):
+        text = str(body.get("text", "")).strip()
+        if not text or len(text) > 4000:
+            raise StudioError("Text fehlt oder ist zu lang (max. 4000 Zeichen).")
+        cfg = settings_store.load()
+        used_llm = cfg["llm_provider"] == "ollama" and bool(cfg["ollama_model"])
+        out = prompt_assistant.fix_translation(text, _translator()(text))
+        return {"text": out, "provider": "ollama" if used_llm else "opus-mt"}
+
+    @app.get("/api/llm/status")
+    def llm_status():
+        cfg = settings_store.load()
+        models = _ollama_models(cfg) if cfg["llm_provider"] == "ollama" else None
+        return {"provider": cfg["llm_provider"], "url": cfg["ollama_url"], "model": cfg["ollama_model"],
+                "reachable": models is not None, "models": models or []}
+
+    @app.post("/api/assist")
+    def assist(a: AssistIn):
+        if not a.scene.strip() or len(a.scene) > 4000:
+            raise StudioError("Szenenbeschreibung fehlt oder ist zu lang.")
+        cfg = settings_store.load()
+        llm = None
+        if a.use_llm and cfg["llm_provider"] == "ollama" and cfg["ollama_model"]:
+            llm = lambda sysmsg, user: tr.ollama_chat(cfg["ollama_url"], cfg["ollama_model"], sysmsg, user)
+        translate = opus.translate if tr.models_ready() and _libs_ok() else (
+            _translator() if cfg["llm_provider"] == "ollama" and cfg["ollama_model"] else None)
+        return prompt_assistant.assist(a.scene, a.engine, a.refs, a.realism, translate=translate, llm=llm)
+
+    # --- Gesichter markieren, benennen und pruefen ---
+    def _face_engine():
+        from ..qc.face import FaceEngine
+        return face_holder.setdefault("e", FaceEngine())
+
+    @app.get("/api/faces/detect")
+    def faces_detect(path: str):
+        p = reviews.resolve(path)
+        from PIL import Image
+        with Image.open(p) as im:
+            w, h = im.size
+        with face_lock:
+            fl = _face_engine().faces(str(p))
+        fl = sorted(fl, key=lambda f: f.bbox[0])  # von links nach rechts
+        rev = reviews.item(p, full=True).get("review", {})
+        return {"size": [w, h], "assigned": rev.get("faces_assigned", {}),
+                "faces": [{"index": i, "bbox": [round(v) for v in f.bbox], "score": round(f.det_score, 3),
+                           "size_px": round(max(f.bbox[2] - f.bbox[0], f.bbox[3] - f.bbox[1]))}
+                          for i, f in enumerate(fl)]}
+
+    @app.post("/api/faces/compare")
+    def faces_compare(fi: FacesIn):
+        """Vergleicht jedes benannte Gesicht mit den Bildern der Charakterkarte; nur ein Hinweis, keine Freigabe."""
+        from ..qc.face import MIN_FACE_PX, cosine, verdict
+        p = reviews.resolve(fi.path)
+        if not fi.assignments:
+            raise StudioError("Keine Gesichter benannt.")
+        with face_lock:
+            fe = _face_engine()
+            faces = sorted(fe.faces(str(p)), key=lambda f: f.bbox[0])
+            results = []
+            for a in fi.assignments:
+                if not 0 <= a.index < len(faces):
+                    raise StudioError(f"Gesicht {a.index} existiert nicht.")
+                card = cards.get(a.key)
+                f = faces[a.index]
+                per_ref = []
+                for im in card["images"]:
+                    rf = fe.faces(str(cards.image(a.key, im["name"])))
+                    if rf:
+                        per_ref.append({"file": im["name"], "similarity": round(cosine(f.embedding, rf[0].embedding), 4)})
+                sims = [r["similarity"] for r in per_ref]
+                size = max(f.bbox[2] - f.bbox[0], f.bbox[3] - f.bbox[1])
+                results.append({
+                    "index": a.index, "key": a.key, "title": card["fields"]["display_name"], "faces_in_refs": len(per_ref),
+                    "similarity_max": round(max(sims), 4) if sims else None,
+                    "similarity_mean": round(sum(sims) / len(sims), 4) if sims else None,
+                    "verdict": verdict(max(sims) if sims else None), "per_ref": per_ref, "size_px": round(size),
+                    "hint": f"Gesicht nur {round(size)} px gross: Vergleich unzuverlaessig." if size < MIN_FACE_PX else None})
+        reviews.set_extra(fi.path, "faces_assigned", {str(a.index): a.key for a in fi.assignments})
+        reviews.set_extra(fi.path, "qc_faces", results)
+        return results
 
     @app.post("/api/refs-apply")
     def refs_apply(items: list[ApplyItem]):

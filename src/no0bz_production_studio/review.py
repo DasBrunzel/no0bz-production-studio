@@ -91,6 +91,15 @@ class ReviewStore:
         self._write(p, rev)
         return self.item(p, full=True)
 
+    def set_extra(self, rel: str, key: str, value) -> dict:
+        """Weitere Messwerte/Markierungen (z. B. `qc_faces`) in der review.json ablegen."""
+        p = self.resolve(rel)
+        rev = self._read(self.review_file(p))
+        rev.setdefault("status", "unreviewed")
+        rev[key] = value
+        self._write(p, rev)
+        return self.item(p, full=True)
+
     def set_qc(self, rel: str, qc: dict) -> dict:
         p = self.resolve(rel)
         rev = self._read(self.review_file(p))

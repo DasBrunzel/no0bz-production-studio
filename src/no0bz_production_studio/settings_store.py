@@ -6,7 +6,8 @@ from pathlib import Path
 from .config import ROOT
 from .errors import StudioError
 
-DEFAULTS = {"expert": False, "vram_gb_override": None, "comfy_extra_args": ""}
+DEFAULTS = {"expert": False, "vram_gb_override": None, "comfy_extra_args": "", "llm_provider": "none",
+            "ollama_url": "http://127.0.0.1:11434", "ollama_model": ""}
 FILE = ROOT / "config" / "ui_settings.json"
 
 
@@ -44,6 +45,17 @@ class SettingsStore:
                 v = " ".join(str(v).split())[:300]
                 if any(c in v for c in ";|&`$<>\n"):
                     raise StudioError("Zusatzargumente enthalten ungueltige Zeichen.")
+            elif k == "llm_provider":
+                if v not in ("none", "ollama"):
+                    raise StudioError("llm_provider: none oder ollama.")
+            elif k == "ollama_url":
+                v = str(v).strip().rstrip("/")
+                if not v.startswith(("http://127.0.0.1", "http://localhost")):
+                    raise StudioError("Ollama nur lokal (http://127.0.0.1:PORT oder http://localhost:PORT).")
+            elif k == "ollama_model":
+                v = str(v).strip()[:100]
+                if any(c in v for c in " ;|&`$<>\n"):
+                    raise StudioError("Ungueltiger Modellname.")
             cur[k] = v
         self.file.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.file.with_name(self.file.name + ".tmp")

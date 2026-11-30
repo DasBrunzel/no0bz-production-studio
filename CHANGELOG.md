@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Uebersetzer, Prompt-Assistent, Gesichter)
+- Uebersetzer Deutsch -> Englisch (`translate.py`, Opus-MT ONNX auf der CPU, Download ca. 105 MB, optional lokales Ollama), Prompt-Assistent (`prompt_assistant.py`: Uebersetzung, Bildverweise je Engine, Filter-Woerter, Hinweise aus den Modelltests, optional Sprachmodell); `/api/translate*`, `/api/llm/status`, `/api/assist`; Einstellungen `llm_provider`, `ollama_url`, `ollama_model`; Wissensbasis `docs/knowledge/prompt_guides.md`.
+- Gesichter benennen und vergleichen (`/api/faces/detect`, `/api/faces/compare`, Ergebnis in `.review.json`); 73 Tests.
+
 ### Added (2026-11-30, CachyOS, Warteschlange, Frontend)
 - Neue Seite "Warteschlange" (Reihenfolge, Entfernen, Pausieren, Leeren, Verlauf mit Fehlertext), Zaehler im Menue, "In Warteschlange legen" auf "Erzeugen", laufenden Auftrag mit Rueckfrage abbrechen.
 

@@ -373,6 +373,10 @@ class ClassifyPromoteTests(unittest.TestCase):
         self.assertIn("ready", st)
         self.assertEqual(self.c.post("/api/classify", json={"ids": []}).status_code, 400)
 
+    def test_faces_endpoints_validate_input(self):
+        self.assertEqual(self.c.get("/api/faces/detect", params={"path": "../x.png"}).status_code, 400)
+        self.assertEqual(self.c.post("/api/faces/compare", json={"path": "p/2026-11-30/s_v01.png", "assignments": []}).status_code, 400)
+
     @unittest.skipUnless((ROOT / "models" / "clip_onnx" / "tokenizer.json").is_file(), "CLIP-Modell nicht vorhanden")
     def test_classify_real_model_on_synthetic_image(self):
         ref = next(r for r in self.c.get("/api/refs").json() if r["file"] == "gitarre")
