@@ -227,3 +227,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Wenn ein angeklickter Knopf nach der Aktion verschwand, reagierten die Tasten in der Bildansicht nicht mehr. Meldungen verdeckten außerdem Bedienelemente. Beides fiel beim Testen im Browser auf und ist behoben.
 - Entscheidungen: Svelte und eigenes CSS statt großer Bibliotheken. Das gebaute Ergebnis liegt im Repository, damit der Betrieb ohne Node und Internet funktioniert. Neutrale Grautöne sollen die Bildfarben nicht verfälschen. Freigeben und Ablehnen geht nur per Klick, ohne Tastenkürzel.
 - Bildvorschläge: Galerie und große Bildansicht (dunkel), Kartei im Raster, Vergleich alte und neue Oberfläche, schmale Ansicht (nur freigegebene Bilder zeigen).
+
+## 2026-11-30 – Neues Design und neuer Name: no0bz Production Studio
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (zwei Sitzungen: Funktionen mit Sonnet, Design mit Opus), Svelte/Vite fuer die Oberflaeche
+- Ergebnis: Die Studio-Oberflaeche wurde im neuen, ruhigen und bildzentrierten Design neu gebaut; die gebaute Version liegt im Repository, der Betrieb braucht weiterhin kein Node. Das Projekt heisst jetzt offiziell no0bz Production Studio, das bisherige Reference Studio ist ein Modul darunter.
+- Schwierigkeiten: Die Umbenennung betrifft zunaechst nur Texte und Oberflaeche; Repository-Name, Paketname und die Website bleiben bewusst vorerst unveraendert, damit der Windows-Rechner und bestehende Links nicht brechen.
+- Entscheidungen: Alter Name bleibt in historischen Dokumenten; weitere Module (Character, spaeter Video) folgen unter dem gleichen Dach.
+- Bildvorschlaege: Screenshot der neuen Oberflaeche (Galerie und Kartei), Logo-Zeile mit neuem Namen.
+

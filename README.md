@@ -1,6 +1,6 @@
-# NO0BZ Reference Studio
+# no0bz Production Studio
 
-Lokales KI-Bildproduktions- und Multi-Reference-Management-System (ComfyUI-basiert) von no0bz.
+Lokales KI-Bildproduktions-Studio (ComfyUI-basiert) von no0bz. Dachname: **no0bz Production Studio**; dieses Repository ist das Modul **Reference Studio** (Multi-Reference-Management, Studio-Oberfläche). Weitere Module (Character, später Video) folgen. Paket, Repository und Dateinamen heißen aus Kompatibilitätsgründen weiter `no0bz_studio` bzw. `no0bz-reference-studio`.
 
 **Status:** Projektinitialisierung abgeschlossen, Anwendung noch nicht implementiert. Siehe [PROJECT_STATUS.md](PROJECT_STATUS.md).
 

@@ -2,7 +2,7 @@
 # Diagnose (FUNKTIONIERT): liest nur, veraendert nichts.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-echo "== NO0BZ Reference Studio - Diagnose (Linux) =="
+echo "== no0bz Production Studio (Reference Studio) - Diagnose (Linux) =="
 echo "Projekt: $ROOT"
 . /etc/os-release 2>/dev/null && echo "OS: ${PRETTY_NAME:-unbekannt}"
 echo "Kernel: $(uname -r)  Arch: $(uname -m)"

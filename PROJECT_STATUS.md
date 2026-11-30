@@ -31,7 +31,7 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument
-- Umbenennung in **no0bz Production Studio** (Dach mit Modulen Reference, Character, spaeter Video) ist beschlossen, aber noch nicht umgesetzt (Repo, Doku, Website; wartet auf Freigabe)
+- Umbenennung in **no0bz Production Studio** (Dach mit Modulen Reference, Character, spaeter Video): in Texten, Oberflaeche und Doku umgesetzt (2026-11-30, freigegeben). **Noch offen (nur nach Freigabe):** GitHub-Repository und Ordner `no0bz-reference-studio` umbenennen, Python-Paket `no0bz_studio` umbenennen, Website brunzel.info (Projektseite, Tagebuch; eigenes Repo) anpassen
 - Phase 3 bis 6
 - Offene Schwaechen: Text auf Requisiten, Beschriftungsreste, H3 Image mit 5 Referenzen auf 8 GB, Qwen vermischt Figuren ab 3 Referenzen
 - ccusage-Auswertung Windows 11 (CachyOS erledigt: `reports/ccusage/cachyos/`)
@@ -48,6 +48,7 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 - 2026-11-29: Klein 9B und Civitai-LoRAs nur privat/nicht-kommerziell nutzen.
 - 2026-11-29: **Kein LoRA-Training.** Stattdessen sehr gute Referenz- und Startbilder erzeugen (Entscheidung des Benutzers).
 
+- 2026-11-30: Umbenennung auf **no0bz Production Studio** freigegeben; dieses Repo ist das Modul **Reference Studio**. Repo-/Paketnamen bleiben zunaechst (Kompatibilitaet, Windows-Klon).
 - 2026-11-29: Projektname **no0bz Production Studio**; NSFW lokal nur mit erwachsenen Charakteren; Videoeditor erst in weiter Zukunft; Wissen bleibt als Markdown im Repo.
 
 ## Wissensbasis

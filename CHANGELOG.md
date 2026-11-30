@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Umbenennung)
+- Projekt heisst **no0bz Production Studio** (Modul Reference Studio): README, CLAUDE.md, Oberflaeche (Titel, Marke), API-Titel, Diagnose-Skripte; Oberflaeche neu gebaut. Repository-, Ordner- und Paketname bleiben unveraendert; historische Dokumente behalten den alten Namen.
+
 ### Changed (2026-11-30, CachyOS, neue Oberflaeche)
 - Oberflaeche neu mit Svelte 5 + Vite (Quellcode `src/no0bz_studio/ui/frontend/`, gebautes Ergebnis mitversioniert in `ui/static/`, Betrieb weiter ohne Node und Internet). Backend und API unveraendert, 51 Tests.
 - Neues Design: Seitenleiste bzw. untere Leiste auf schmalen Bildschirmen, dunkle und helle Darstellung, grosse Bildansicht mit Blaettern und Originalgroesse, eigene Adressen je Seite und Detailansicht.

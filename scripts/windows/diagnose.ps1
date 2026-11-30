@@ -2,7 +2,7 @@
 $ErrorActionPreference = "Continue"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $problems = 0
-Write-Host "== NO0BZ Reference Studio - Diagnose (Windows) =="
+Write-Host "== no0bz Production Studio (Reference Studio) - Diagnose (Windows) =="
 Write-Host "Projekt: $Root"
 $os = Get-CimInstance Win32_OperatingSystem
 Write-Host "OS: $($os.Caption) $($os.Version)  Arch: $($os.OSArchitecture)"

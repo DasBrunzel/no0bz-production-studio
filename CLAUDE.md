@@ -1,7 +1,7 @@
 # CLAUDE.md – Arbeitsanweisung für Claude Code
 
 ## Projekt
-**NO0BZ Reference Studio**: lokales KI-Bildproduktions- und Multi-Reference-Management-System auf Basis einer bestehenden ComfyUI-Installation. Ziel: mehrere Referenzbilder (Location, Charakter, Outfit, Objekte, Licht) kontrolliert zu einer Szene kombinieren, mit Quality Control, Freigabe durch den Benutzer und Ausgabe in 16:9 und 9:16.
+**no0bz Production Studio** (dieses Repository = Modul **Reference Studio**; früherer Name „NO0BZ Reference Studio“, Umbenennung vom Benutzer freigegeben 2026-11-30): lokales KI-Bildproduktions- und Multi-Reference-Management-System auf Basis einer bestehenden ComfyUI-Installation. Ziel: mehrere Referenzbilder (Location, Charakter, Outfit, Objekte, Licht) kontrolliert zu einer Szene kombinieren, mit Quality Control, Freigabe durch den Benutzer und Ausgabe in 16:9 und 9:16.
 
 Verbindliche Quellen (immer zuerst lesen):
 1. `no0bz_Reference_Studio_Übergabedokument.md` – Konzept, Architektur, Abnahmekriterien

@@ -36,7 +36,7 @@
     return () => clearInterval(timer);
   });
   $effect(() => {
-    document.title = `${PAGES.find((p) => p.id === route.page).label} – no0bz Studio`;
+    document.title = `${PAGES.find((p) => p.id === route.page).label} – no0bz Production Studio`;
   });
   $effect(() => {
     route.page;
@@ -46,7 +46,7 @@
 
 <div class="app">
   <nav class="rail" aria-label="Hauptbereiche">
-    <span class="brand"><b>no0bz</b><span> Studio</span></span>
+    <span class="brand"><b>no0bz</b><span> Production Studio</span></span>
     <div class="links">
       {#each PAGES as p (p.id)}
         <a href="#/{p.id}" aria-current={route.page === p.id ? "page" : undefined}><Icon name={p.icon} size={21} />{p.label}</a>

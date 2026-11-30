@@ -111,7 +111,7 @@ def _json_field(f: Path, key: str) -> str:
 
 def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     s = settings or load_settings()
-    app = FastAPI(title="no0bz Studio", docs_url=None, redoc_url=None)
+    app = FastAPI(title="no0bz Production Studio", docs_url=None, redoc_url=None)
     client = client or ComfyClient(s.comfy_url)
     registry = WorkflowRegistry(s.workflows_dir)
     store = ResultStore(s.data_dir)
