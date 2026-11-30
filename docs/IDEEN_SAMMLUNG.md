@@ -177,6 +177,24 @@ Quellen sind Community-Seiten mit selbst berichteten Ergebnissen; vor Einsatz Mo
   - Weitere Treffer auf der Startseite (noch nicht gelesen): „MiniMax H3 Pika Person Swap“ (8 GB+, High/Low VRAM), „Qwen Image 2.1 Person Swap | Head or Full Body“,
     „P-H3-Image Generate + Edit | 8 Pictures + Auto Prompt“, „Qwen Image 2.1 Consistency LoRA“, Realism Slider für MiniMax H3, Age Slider für MOSS Image und Qwen 2.1
     (nur im Erwachsenen-Modus, siehe Idee 1c), ein alternativer „uncensored“ Text-Encoder („Heretic“) für H3.
+- **Zweite Runde civarchive (2026-11-30, nur gelesen).** Entscheidung des Benutzers: Downloads, Einrichtung und Tests laufen im **Phase-3-Chat**, nicht im Ideen-Chat;
+  Lizenzen hat der Benutzer selbst geprüft (nicht erneut prüfen). Alle drei Workflows brauchen die ComfyUI-Nodes „AusBoss“ (Custom Node: Installation ist freigabepflichtig).
+  - **Qwen Image 2.1 Person Swap | Head or Full Body v1.0 (AusBoss)** (https://civarchive.com/models/2980685?modelVersionId=3378825):
+    Person in ein anderes Foto setzen oder nur den Kopf tauschen, gesteuert per Textangabe „wer wird ersetzt“; Basis sind die BFS-LoRAs von Alissonerdx (Body und Head, MIT).
+    Modelle: `qwen_image_2.1_int8_convrot` 7,26 GB, `qwen3vl_8b_int8_convrot` 9,35 GB, VAE 0,68 GB, zwei LoRAs je ca. 0,2 GB, optional 8-Schritt-Speed-LoRA 0,34 GB.
+    Laufzeit ca. 20 s auf RTX 5090 (8 s mit Speed-LoRA). Tipps des Autors: Charakterbild von Kopf bis Knie, Hände unten, schlichter Hintergrund, keine Schilder/Becher im Bild.
+    Lizenz des Basismodells nur nicht-kommerziell. Der Autor bittet, nur Bilder von Personen zu nutzen, die zugestimmt haben (passt zur NSFW-Regel für Foto-Referenzen).
+    Relevanz: Figur in Szenen setzen, Gesichts-/Kopftausch bei bestehenden Bildern; konkurriert mit unseren Outfit-Tausch- und Gesichtskorrektur-Workflows.
+  - **Qwen Image 2.1 Consistency LoRA v1.0 (AusBoss)** (https://civarchive.com/models/2969143?modelVersionId=3364470):
+    Edits bleiben exakt auf dem Bildrahmen des Originals (kein Verrutschen/Zoomen); Restyle-Versatz im Median von 24,3 px auf 1,6 px laut Autor. Stärke 1.0, kein Triggerwort.
+    Grenzen: hält die alte Pose (bei neuer Pose abschalten), bei großen Entfernungen bleibt ein Geisterbild. Relevant für Masken, Stitching und Video-Frames; keine Identitäts-LoRA.
+  - **MiniMax H3 Pika Person Swap | High + Low VRAM, 8 GB+ v1.2 (AusBoss)** (https://civarchive.com/models/3040833?modelVersionId=3475436):
+    **Video**-Workflow: Person aus einem Foto in einen Clip (bis 10 s) einsetzen, Ort, Bewegung, Kamera und Ton bleiben. Modelle: Ref2VA 21 GB (Low VRAM: 16 GB w6a8), Text-Encoder 15,7 GB,
+    Video-VAE 2,8 GB, Audio-VAE 0,6 GB, Pika-H3-Flex-LoRA 2 GB, optional SeedVR2. Laut Autor auf 8 GB mit Low VRAM und Fast-Vorschau möglich; 9-s-Clip ca. 3,5 min auf 12–24 GB.
+    „Describe @1“ braucht ca. 60 GB RAM (bei 62 GB RAM knapp; Zeile selbst schreiben). Vorbehalt: Clip-Gesicht muss groß sein und sich zur Kamera drehen. Gehört zu Phase 5/6 (Video).
+  - Gemeinsamer Hinweis: Das Ref2VA-Modell (21 GB) ist für den Charakterbogen-Workflow und den Person-Swap derselbe; einmal laden, zweimal nutzen.
+- Noch ungelesen auf civarchive: „MiniMax H3 Image Generate, Edit + Upscale | 8 Pictures“ (8 Referenzbilder, relevant für das 5-Referenzen-OOM-Problem auf 8 GB), „MiniMax H3 Image Character Sheet | 16 MP“,
+  Realism Slider für MiniMax H3, Age Slider (MOSS, Qwen 2.1; nur Erwachsenen-Modus), „Super-Detail“-Refiner. Weitere Seiten (Hugging Face, civitai.com, civitai.red) stehen noch aus.
 - Als Nächstes: Modellseiten direkt lesen (Lizenz, Basismodell, Beispielbilder), vor allem für den NSFW-Teil; Kandidaten mit Freigabe einzeln laden und in `docs/knowledge/modelltests.md` testen.
 
 ## Offene Recherche
