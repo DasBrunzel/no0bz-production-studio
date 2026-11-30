@@ -33,6 +33,8 @@ class Store {
 export const store = new Store();
 
 export const picked = new SvelteSet();
+/** Ausgewaehlte Karten der Kartei */
+export const chosenCards = new SvelteSet();
 /** Ausgewaehlte Ergebnisse der Galerie (Export, Vergleich) */
 export const chosen = new SvelteSet();
 export const galleryFilter = $state({ status: "", project: "", engine: "" });
@@ -120,6 +122,8 @@ export async function loadRefs() {
 export async function loadCards() {
   store.cards = await api("/api/cards");
   store.cardsLoaded = true;
+  const keys = new Set(store.cards.map((c) => c.key));
+  for (const k of [...chosenCards]) if (!keys.has(k)) chosenCards.delete(k);
 }
 export async function loadResults() {
   store.results = await api("/api/results");
@@ -157,6 +161,7 @@ export async function moveToTrash(kind, list) {
   } catch (e) {
     fail(e);
   }
+  return n > 0;
 }
 
 /** Bilder haben nach dem Verschieben eine neue ID: Szene und Auswahl mitziehen. */

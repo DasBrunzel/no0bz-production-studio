@@ -13,6 +13,7 @@
   import Stage from "../components/Stage.svelte";
   import Viewer from "../components/Viewer.svelte";
   import CardEdit from "./CardEdit.svelte";
+  import TrashCards from "./TrashCards.svelte";
   import UploadDialog from "./UploadDialog.svelte";
   import ImageInfo from "./ImageInfo.svelte";
 
@@ -23,6 +24,7 @@
   let editing = $state(false);
   let busy = $state(false);
   let uploading = $state(false);
+  let deleting = $state(false);
   let zoomed = $state(false);
   let target = $state("");
   let newFolder = $state("");
@@ -265,8 +267,15 @@
         </div>
       </details>
     </section>
+
+    <section>
+      <h2>Karte löschen</h2>
+      <p class="muted small">Verschiebt den ganzen Ordner mit allen Bildern und Angaben in den Papierkorb.</p>
+      <div><button type="button" class="btn danger" disabled={busy} onclick={async () => { if (await mayLeave()) { editing = false; deleting = true; } }}><Icon name="trash" size={16} />Karte löschen …</button></div>
+    </section>
   {/if}
 </Viewer>
+{#if deleting}<TrashCards keys={[key]} ondone={() => { deleting = false; closeOverlay(); }} onclose={() => (deleting = false)} />{/if}
 {#if uploading && d}<UploadDialog preset={{ dir: Number(root), folder: d.folder }} onclose={uploaded} />{/if}
 
 <style>

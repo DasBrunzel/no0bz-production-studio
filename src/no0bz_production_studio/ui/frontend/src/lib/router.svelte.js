@@ -1,4 +1,5 @@
 // Adressen: #/<seite>?ergebnis=<pfad> | ?karte=<key>&bild=<datei> | ?ansicht=<ref-id> | ?vergleich=<pfad>&mit=<pfad>
+// Einstellungen: ?abschnitt=<name>
 import { mayLeave, unsaved } from "./ui.svelte.js";
 
 export const PAGES = [

@@ -291,3 +291,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Im ersten Entwurf war der erste Ordner im Löschdialog nicht zu sehen, weil der Dialog ans Ende gesprungen ist. Das ist behoben. Beim Prüfen fiel ein Fehler im Backend auf: Begleitdateien gleichnamiger Bilder können sich im Papierkorb überschreiben. Die Korrektur steht noch aus.
 - Entscheidungen: Nichts ist vorausgewählt, und der Fokus liegt auf „Abbrechen“. Direkt vor dem Ausführen prüft die Oberfläche die Angaben noch einmal. Getestet wurde nur an einer getrennten Kopie, die Originale wurden per Prüfsumme verglichen.
 - Bildvorschläge: Karte ohne Bild mit Platzhalter, Bereich „Aufräumen“ (ohne private Ordnerpfade zeigen).
+
+## 2026-11-30 – Karten löschen und Aufräumen schneller finden (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Karten lassen sich einzeln oder zu mehreren in den Papierkorb legen, einzelne Bilder auch aus der Detailansicht. In den Einstellungen führen Sprungmarken direkt zum Aufräumen. Offene Seiten melden, wenn es eine neue Version gibt.
+- Schwierigkeiten: Der Direktlink zum Aufräumen landete anfangs an der falschen Stelle, weil Bereiche der Seite erst nachladen. Die Position wird jetzt nachgeführt. Die Bildzahl einer Karte zählte keine Unterordner, beim Löschen wandern sie aber mit. Die Rückfrage zählt sie deshalb selbst.
+- Entscheidungen: Ab vier Karten ist zusätzlich ein eingetippter Text nötig. Hat sich seit der Anzeige etwas geändert, wird nichts verschoben. Neu geladen wird nur nach Klick. Getestet wurde nur an einer getrennten Kopie.
+- Bildvorschläge: Sprungmarken in den Einstellungen, Mehrfachauswahl in der Kartei (nur freigegebene Bilder zeigen).

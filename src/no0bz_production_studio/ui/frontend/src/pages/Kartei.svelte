@@ -4,12 +4,14 @@
   import { CATEGORIES, images as imageCount, isModelFolder, plural, uniq } from "../lib/labels.js";
   import { openRef } from "../lib/open.js";
   import { openOverlay } from "../lib/router.svelte.js";
-  import { store, cardFilter as f, categories as configured, reloadLibrary } from "../lib/store.svelte.js";
+  import { store, cardFilter as f, chosenCards, categories as configured, reloadLibrary } from "../lib/store.svelte.js";
+  import TrashCards from "../overlays/TrashCards.svelte";
   import NewCardDialog from "../overlays/NewCardDialog.svelte";
   import Icon from "../components/Icon.svelte";
   import More from "../components/More.svelte";
 
   let creating = $state(false);
+  let deleting = $state.raw(null); // Kartenschluessel, null = zu
   let limit = $state(120);
   onMount(reloadLibrary);
 
@@ -44,6 +46,11 @@
   // Treffer je Reiter, damit die Suche auch zeigt, wo sonst etwas liegt
   const hits = (c) =>
     cards.filter((x) => x.category === c && cardHit(x)).length + store.refs.filter((r) => r.category === c && !hasCard(r) && imageHit(r)).length;
+
+  const hiddenChosen = $derived.by(() => {
+    const shown = new Set(shownCards.map((c) => c.key));
+    return [...chosenCards].filter((k) => !shown.has(k)).length;
+  });
 
   function choose(c) {
     f.category = c;
@@ -85,7 +92,7 @@
       {#if sections.length}<h2>Karten</h2>{/if}
       <div class="grid portraits">
         {#each shownCards.slice(0, limit) as c (c.key)}
-          <article class="tile">
+          <article class="tile" class:selected={chosenCards.has(c.key)}>
             <button type="button" class="open" onclick={() => openOverlay({ karte: c.key })}>
               <span class="frame">
                 {#if c.main_image}<img loading="lazy" src={cardImage(c.key, c.main_image)} alt="" />{:else}<span class="none"><Icon name="card" size={30} />Noch kein Bild</span>{/if}
@@ -98,6 +105,9 @@
                 {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
               </span>
             </button>
+            <label class="pick" title="Karte auswählen">
+              <input type="checkbox" aria-label="Karte {c.title} auswählen" checked={chosenCards.has(c.key)} onchange={(e) => (e.currentTarget.checked ? chosenCards.add(c.key) : chosenCards.delete(c.key))} />
+            </label>
           </article>
         {/each}
       </div>
@@ -126,9 +136,20 @@
   <More total={longest} bind:limit />
 {/if}
 
+{#if chosenCards.size}
+  <div class="bulk">
+    <b>{chosenCards.size} {chosenCards.size === 1 ? "Karte" : "Karten"} ausgewählt{hiddenChosen ? `, davon ${hiddenChosen} nicht in dieser Ansicht` : ""}</b>
+    <button type="button" class="btn danger" onclick={() => (deleting = [...chosenCards])}><Icon name="trash" size={16} />Ausgewählte Karten löschen …</button>
+    <button type="button" class="btn quiet" onclick={() => chosenCards.clear()}>Auswahl aufheben</button>
+  </div>
+{/if}
+
+{#if deleting}<TrashCards keys={deleting} ondone={() => (deleting = null)} onclose={() => (deleting = null)} />{/if}
 {#if creating}<NewCardDialog {category} onclose={() => (creating = false)} />{/if}
 
 <style>
+  .pick { position: absolute; top: 0; left: 0; padding: 10px 14px 14px 10px; cursor: pointer; }
+  .pick input { display: block; width: 20px; height: 20px; }
   .none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; color: var(--muted); }
   .tabs { order: 1; flex-basis: 100%; display: flex; gap: 26px; margin-bottom: -14px; overflow-x: auto; }
   .tabs button { flex: none; padding: 10px 0 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 15px; font-weight: 560; cursor: pointer; }

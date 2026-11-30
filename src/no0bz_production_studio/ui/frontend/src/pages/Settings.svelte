@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import { route, swapOverlay } from "../lib/router.svelte.js";
   import { api, explain, put } from "../lib/api.js";
   import { num } from "../lib/labels.js";
   import { store, reloadLimits } from "../lib/store.svelte.js";
@@ -13,6 +14,59 @@
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import ThemeSwitch from "../components/ThemeSwitch.svelte";
+
+  const PARTS = [
+    ["allgemein", "Allgemein"],
+    ["pfade", "Pfade und Ports"],
+    ["modelle", "Modelle"],
+    ["helfer", "Sprache und Erkennung"],
+    ["darstellung", "Darstellung"],
+    ["aufraeumen", "Aufräumen & Papierkorb"],
+  ];
+  let page = $state();
+  let stopFollowing = () => {};
+
+  /**
+   * Zum Abschnitt springen. Die Bereiche darueber laden nach und verschieben ihn:
+   * kurz nachfuehren, bis der Benutzer selbst etwas tut.
+   */
+  function jump(part) {
+    stopFollowing();
+    const scroll = () => document.getElementById("abschnitt-" + part)?.scrollIntoView({ block: "start" });
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const began = Date.now();
+    let height = 0;
+    let changed = began;
+    // Zeitgeber statt ResizeObserver: laeuft auch, wenn der Tab gerade nicht gezeichnet wird.
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (page.offsetHeight !== height) {
+        height = page.offsetHeight;
+        changed = now;
+        scroll();
+      }
+      if (now - changed > 5000 || now - began > 20000) stop();
+    }, 150);
+    const stop = () => {
+      clearInterval(timer);
+      events.forEach((e) => removeEventListener(e, stop));
+    };
+    events.forEach((e) => addEventListener(e, stop, { passive: true }));
+    stopFollowing = stop;
+    scroll();
+  }
+  $effect(() => {
+    const part = route.params.abschnitt;
+    if (page && PARTS.some(([id]) => id === part)) jump(part);
+    return () => stopFollowing();
+  });
+  function open(e, part) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // neuer Tab
+    e.preventDefault();
+    // Gleiche Seite: ohne Nachfrage, ungespeicherte Eingaben bleiben stehen.
+    if (route.params.abschnitt === part) jump(part);
+    else swapOverlay({ abschnitt: part }, []);
+  }
 
   let s = $state.raw(null);
   let error = $state("");
@@ -59,9 +113,18 @@
   }
 </script>
 
-<header class="toolbar"><h1>Einstellungen</h1></header>
+<header class="toolbar">
+  <h1>Einstellungen</h1>
+  <nav aria-label="Abschnitte">
+    {#each PARTS as [id, label] (id)}
+      <a class:danger={id === "aufraeumen"} href="#/einstellungen?abschnitt={id}" aria-current={route.params.abschnitt === id ? "true" : undefined} onclick={(e) => open(e, id)}>
+        {#if id === "aufraeumen"}<Icon name="trash" size={15} />{/if}{label}
+      </a>
+    {/each}
+  </nav>
+</header>
 
-<div class="page">
+<div class="page" bind:this={page}>
   {#if error}
     <section class="stack">
       <Note tone="warn">{error}</Note>
@@ -70,7 +133,7 @@
   {:else if !s}
     <p class="muted">Wird geladen …</p>
   {:else}
-    <section>
+    <section id="abschnitt-allgemein">
       <div class="stack about">
         <h2>Experten-Modus</h2>
         <p class="muted">Hebt Sperren auf: mehr Bilder pro Auftrag, größere Auflösungen, alle Workflows. Statt Verboten gibt es Warnungen.</p>
@@ -121,7 +184,7 @@
     </section>
   {/if}
 
-  <section>
+  <section id="abschnitt-pfade">
     <div class="stack about">
       <h2>Pfade und Ports</h2>
       <p class="muted">Steht in config/local.toml. Änderungen gelten erst nach einem Neustart des Studios.</p>
@@ -130,7 +193,7 @@
     <ConfigSettings />
   </section>
 
-  <section>
+  <section id="abschnitt-modelle">
     <div class="stack about">
       <h2>Modelle</h2>
       <p class="muted">Vergleicht die Modelldateien der Workflows mit denen, die ComfyUI findet. ComfyUI muss dafür laufen.</p>
@@ -138,7 +201,7 @@
     <ModelsCheck />
   </section>
 
-  <section>
+  <section id="abschnitt-helfer">
     <div class="stack about">
       <h2>Übersetzer</h2>
       <p class="muted">Übersetzt Szenenbeschreibungen vom Deutschen ins Englische, direkt auf deinem Rechner.</p>
@@ -170,7 +233,7 @@
     <ModelSetup kind="faces" intro={false} />
   </section>
 
-  <section>
+  <section id="abschnitt-darstellung">
     <div class="stack about">
       <h2>Darstellung</h2>
       <p class="muted">Gilt nur in diesem Browser.</p>
@@ -178,10 +241,17 @@
     <div><ThemeSwitch /></div>
   </section>
 
-  <Cleanup />
+  <div id="abschnitt-aufraeumen" class="cleanup"><Cleanup /></div>
 </div>
 
 <style>
+  nav { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+  nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 16px; text-decoration: none; font-size: 13px; }
+  nav a:hover { background: var(--hover); }
+  nav a[aria-current] { border-color: var(--select); background: var(--hover); font-weight: 600; }
+  nav a.danger { border-color: var(--bad); color: var(--bad); }
+  [id^="abschnitt-"] { scroll-margin-top: 124px; }
+  .cleanup { padding-top: 40px; }
   .page { max-width: 980px; }
   section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 48px; padding: 26px 0; border-top: 1px solid var(--line); }
   section:first-child { border-top: 0; padding-top: 10px; }
@@ -193,4 +263,8 @@
   .switch input:checked { background: var(--accent); border-color: var(--accent); }
   .switch input:checked::after { transform: translateX(20px); background: var(--on-accent); }
   @media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    nav a { min-height: 40px; border-radius: 20px; }
+    [id^="abschnitt-"] { scroll-margin-top: 60px; }
+  }
 </style>

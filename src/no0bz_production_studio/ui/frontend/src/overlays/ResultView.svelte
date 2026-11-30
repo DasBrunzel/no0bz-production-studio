@@ -2,12 +2,14 @@
   import { api, post, qs, resultImage } from "../lib/api.js";
   import { STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
   import { cardFor } from "../lib/targets.js";
+  import { trashResults } from "../lib/trash.js";
   import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
   import { store, categories, loadCards, loadResults, reloadLibrary } from "../lib/store.svelte.js";
-  import { fail, toast, unsaved } from "../lib/ui.svelte.js";
+  import { fail, mayLeave, toast, unsaved } from "../lib/ui.svelte.js";
   import FaceMarks from "../components/FaceMarks.svelte";
   import FacePanel from "../components/FacePanel.svelte";
+  import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import Stage from "../components/Stage.svelte";
@@ -19,6 +21,7 @@
   let note = $state("");
   let saving = $state(false);
   let copying = $state(false);
+  let trashing = $state(false);
   let anyFace = $state(false);
   let qcRef = $state("");
   // Bleibt beim Blaettern stehen, um mehrere Bilder in denselben Ordner zu legen.
@@ -117,6 +120,19 @@
   async function reloadResult(p) {
     const r = await api("/api/result?" + qs({ path: p }));
     if (p === path) d = r;
+  }
+
+  async function trash() {
+    if (!(await mayLeave(["note", "faces"]))) return;
+    trashing = true;
+    const item = current;
+    const after = next || prev;
+    if (await trashResults([item])) {
+      store.sequence = store.sequence.filter((p) => p !== item.path);
+      if (after) await swapOverlay({ ergebnis: after }, []);
+      else await closeOverlay();
+    }
+    trashing = false;
   }
 
   async function promote(e) {
@@ -263,7 +279,12 @@
     </section>
 
     <section>
-      <p class="muted small">Bilddatei und Begleitdaten bleiben unverändert. Entscheidung, Notiz und Messwerte stehen in einer eigenen Datei daneben.</p>
+      <h2>Bild entfernen</h2>
+      <div><button type="button" class="btn danger" disabled={trashing || saving || copying || store.qcBusy === path} onclick={trash}><Icon name="trash" size={16} />In den Papierkorb</button></div>
+    </section>
+
+    <section>
+      <p class="muted small">Bilddatei und Begleitdaten bleiben beim Prüfen unverändert. Entscheidung, Notiz und Messwerte stehen in einer eigenen Datei daneben.</p>
     </section>
   {/if}
 </Viewer>

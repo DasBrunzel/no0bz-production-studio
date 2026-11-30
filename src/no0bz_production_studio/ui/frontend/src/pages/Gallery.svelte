@@ -1,11 +1,12 @@
 <script>
   import { onMount } from "svelte";
   import { resultImage } from "../lib/api.js";
-  import { STATUS, images, similarity, uniq } from "../lib/labels.js";
+  import { STATUS, similarity, uniq } from "../lib/labels.js";
   import { openOverlay } from "../lib/router.svelte.js";
-  import { store, chosen, galleryFilter as f, loadResults, moveToTrash } from "../lib/store.svelte.js";
+  import { store, chosen, galleryFilter as f, loadResults } from "../lib/store.svelte.js";
   import ExportDialog from "../overlays/ExportDialog.svelte";
-  import { ask, fail, ui } from "../lib/ui.svelte.js";
+  import { trashResults } from "../lib/trash.js";
+  import { fail, ui } from "../lib/ui.svelte.js";
   import Filter from "../components/Filter.svelte";
   import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
@@ -42,17 +43,8 @@
     openOverlay({ vergleich: a, mit: b });
   }
   async function trash() {
-    const paths = selected.map((r) => r.path);
-    const ok = selected.filter((r) => r.status === "approved").length;
-    if (!(await ask({
-      title: `${images(paths.length)} in den Papierkorb?`,
-      text: (ok ? `Darunter ${ok === 1 ? "ist 1 freigegebenes Bild" : `sind ${ok} freigegebene Bilder`}. ` : "") +
-        (hidden ? `${hidden} davon ${hidden === 1 ? "ist" : "sind"} gerade durch Filter ausgeblendet. ` : "") +
-        "Samt Begleitdateien wird alles in _papierkorb verschoben, nicht endgültig gelöscht.",
-      confirm: "In den Papierkorb", danger: true,
-    }))) return;
     trashing = true;
-    await moveToTrash("results", paths);
+    await trashResults(selected, hidden);
     trashing = false;
   }
   function keys(e) {

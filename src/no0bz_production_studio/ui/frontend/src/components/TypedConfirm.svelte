@@ -1,11 +1,11 @@
 <script>
-  // Zwei getrennte Bestaetigungen: erst pruefen, dann den Text exakt eintippen.
+  // Erst pruefen, dann den Text exakt eintippen. Ohne „phrase“ entfaellt die zweite Stufe.
   import Dialog from "./Dialog.svelte";
   import Note from "./Note.svelte";
 
   // check(): Fehlertext, wenn sich seit der Anzeige etwas geaendert hat, sonst "".
   // action(): fuehrt aus, wirft bei Fehlern.
-  let { title, phrase, confirm, final = false, check, action, ondone, onclose, children } = $props();
+  let { title, phrase = "", confirm, final = false, check, action, ondone, onclose, children } = $props();
   let step = $state(1);
   let typed = $state("");
   let busy = $state(false);
@@ -18,7 +18,8 @@
 
   async function run(e) {
     e.preventDefault();
-    if (typed !== phrase || busy) return; // Enter loest im Formular auch ohne Knopf aus
+    // Enter loest im Formular auch ohne Knopf aus
+    if (busy || (phrase && (step !== 2 || typed !== phrase))) return;
     busy = true;
     error = "";
     try {
@@ -34,6 +35,7 @@
       }
     } catch (err) {
       error = err.message;
+      step = 1; // Angaben neu pruefen
       typed = "";
     }
     busy = false;
@@ -44,7 +46,7 @@
 <Dialog wide={step === 1} label={title} onclose={close}>
   <form class="stack" onsubmit={run}>
     <div>
-      <p class="muted small">Schritt {step} von 2</p>
+      {#if phrase}<p class="muted small">Schritt {step} von 2</p>{/if}
       <h2>{title}</h2>
     </div>
     {#if step === 1}
@@ -52,8 +54,12 @@
       {#if error}<Note tone="bad">{error}</Note>{/if}
       <div class="row buttons">
         <!-- svelte-ignore a11y_autofocus -->
-        <button type="button" class="btn" autofocus onclick={close}>Abbrechen</button>
-        <button type="button" class="btn danger" onclick={() => { step = 2; error = ""; }}>Weiter</button>
+        <button type="button" class="btn" autofocus disabled={busy} onclick={close}>Abbrechen</button>
+        {#if phrase}
+          <button type="button" class="btn danger" onclick={() => { step = 2; error = ""; }}>Weiter</button>
+        {:else}
+          <button type="button" class="btn danger" disabled={busy} onclick={run}>{busy ? "Wird ausgeführt …" : confirm}</button>
+        {/if}
       </div>
     {:else}
       {#if final}<Note tone="bad">Das lässt sich nicht rückgängig machen.</Note>{/if}

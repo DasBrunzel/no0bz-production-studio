@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { route, PAGES } from "./lib/router.svelte.js";
   import { duration } from "./lib/labels.js";
-  import { ui } from "./lib/ui.svelte.js";
+  import { checkVersion, version } from "./lib/version.svelte.js";
+  import { ask, mayLeave, ui } from "./lib/ui.svelte.js";
   import { store, boot, refreshStatus } from "./lib/store.svelte.js";
   import Icon from "./components/Icon.svelte";
   import Toasts from "./components/Toasts.svelte";
@@ -40,8 +41,23 @@
   onMount(() => {
     boot();
     const timer = setInterval(() => store.ready && refreshStatus(), 15000);
-    return () => clearInterval(timer);
+    checkVersion();
+    const versions = setInterval(checkVersion, 120000);
+    document.addEventListener("visibilitychange", checkVersion);
+    return () => {
+      clearInterval(timer);
+      clearInterval(versions);
+      document.removeEventListener("visibilitychange", checkVersion);
+    };
   });
+  async function reload() {
+    if (!(await mayLeave())) return;
+    if (await ask({
+      title: "Neue Version laden?",
+      text: "Die Seite lädt neu. Nicht abgeschickte Eingaben unter „Erzeugen“ gehen verloren. Laufende und wartende Aufträge sind nicht betroffen.",
+      confirm: "Neu laden",
+    })) location.reload();
+  }
   $effect(() => {
     document.title = `${PAGES.find((p) => p.id === route.page).label} – no0bz Production Studio`;
   });
@@ -70,6 +86,7 @@
       {/each}
     </div>
     <div class="status">
+      {#if version.outdated}<button type="button" class="update" title="Es gibt eine neue Version der Oberfläche" onclick={reload}><Icon name="reload" size={16} /><span>Neue Version laden</span></button>{/if}
       {#if running}
         <a class="job" href="#/erzeugen" title="Laufenden Auftrag ansehen">
           <span class="meter" class:open={part == null} aria-hidden="true"><i style:width={part == null ? undefined : `${part * 100}%`}></i></span>
@@ -135,6 +152,8 @@
   .badge { position: absolute; left: 15px; top: -7px; display: flex; align-items: center; justify-content: center; gap: 1px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .badge.paused { padding: 0 4px; }
   .links a[aria-current] .badge :global(svg) { color: inherit; }
+  .update { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid var(--select); border-radius: var(--r); background: none; color: var(--text); font-size: 12px; line-height: 1.3; cursor: pointer; }
+  .update:hover { background: var(--hover); }
   .status .gear { display: none; }
   .status { margin-top: auto; padding: 14px 6px 16px; display: flex; flex-direction: column; gap: 14px; text-align: center; font-size: 12px; line-height: 1.35; }
   .status a { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -156,7 +175,10 @@
     .status { margin: 0 0 0 auto; padding: 0; flex-direction: row; align-items: center; }
     .status a { flex-direction: row; min-height: 44px; white-space: nowrap; }
     .status:has(.job) .comfy { display: none; }
-    .rail:has(.job) .brand span { display: none; }
+    .rail:has(.job) .brand span, .rail:has(.update) .brand span { display: none; }
+    .update { flex-direction: row; min-height: 36px; padding: 4px 10px; white-space: nowrap; }
+    .status:has(.update) .comfy { display: none; }
+    .status:has(.job) .update span { display: none; }
     .links .einstellungen { display: none; }
     .status .gear { display: grid; place-items: center; width: 44px; margin-right: -12px; }
     .status .gear[aria-current] { color: var(--select); }

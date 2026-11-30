@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Karten loeschen und Sprungmarken, Frontend)
+- Einstellungen: Sprungmarken und Direktlink zu "Aufraeumen & Papierkorb".
+- Kartei: Karten einzeln oder per Mehrfachauswahl in den Papierkorb, ab vier Karten mit eingetipptem Text.
+- Einzelne Bilder auch in den Detailansichten von Galerie und Referenzen loeschen.
+- Hinweis "Neue Version laden", wenn der Server eine neuere Oberflaeche ausliefert.
+
 ### Fixed (2026-11-30, CachyOS, Cache)
 - `index.html` wird mit `Cache-Control: no-cache` ausgeliefert, damit der Browser nach Updates nie eine alte Oberflaeche zeigt; 98 Tests.
 

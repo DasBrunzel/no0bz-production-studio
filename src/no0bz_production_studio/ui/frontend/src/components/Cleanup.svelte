@@ -103,7 +103,7 @@
 
 <section class="danger-zone">
   <div class="head">
-    <h2><Icon name="alert" size={18} />Aufräumen</h2>
+    <h2><Icon name="alert" size={18} />Aufräumen und Papierkorb</h2>
     <button type="button" class="btn quiet" disabled={loading} onclick={load}><Icon name="reload" size={16} />Neu laden</button>
   </div>
   {#if notice}<Note tone="ok" icon="check">{notice}</Note>{/if}
@@ -165,7 +165,7 @@
 {/if}
 
 <style>
-  .danger-zone { display: flex; flex-direction: column; gap: 18px; margin-top: 40px; padding: 22px 24px; border: 1px solid var(--bad); border-radius: 10px; background: color-mix(in srgb, var(--bad) 5%, var(--bg)); }
+  .danger-zone { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px; border: 1px solid var(--bad); border-radius: 10px; background: color-mix(in srgb, var(--bad) 5%, var(--bg)); }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .head h2 { display: flex; align-items: center; gap: 8px; color: var(--bad); }
   .block { display: flex; flex-direction: column; gap: 12px; max-width: 78ch; }
