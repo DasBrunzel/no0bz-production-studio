@@ -4,6 +4,7 @@ Keine automatischen Schleifen: ein Aufruf erzeugt hoechstens `count` Bilder (max
 jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
 """
 import random
+import time
 from dataclasses import dataclass
 
 from .comfy_client import ComfyClient
@@ -73,6 +74,7 @@ class Engine:
             if spec.size_from == "format":
                 values["WIDTH"], values["HEIGHT"] = resolve_size(req.fmt, spec.data.get("force_quality", req.quality))
             wf = spec.render(values)
+            t0 = time.time()
             images = self.client.wait(self.client.queue(wf), on_progress=on_progress)
             final = images[-1] if spec.id != "qwen.segment_swap" else _pick(images, "composite")
             meta = {
@@ -82,6 +84,7 @@ class Engine:
                 "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
                                for r in req.refs],
                 "warnings": warnings, "realism": req.realism,
+                "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
             path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)

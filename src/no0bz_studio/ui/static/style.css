@@ -42,3 +42,16 @@ label input,label select{color:var(--fg)}
 .detail img.big{width:100%;border-radius:8px;background:#000}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;font-size:13px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:90px;height:90px;object-fit:cover;border-radius:6px}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.kcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s}
+.kcard:hover{transform:translateY(-3px);border-color:var(--acc)}
+.kcard img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#000}
+.kcard .meta{padding:10px 12px}.kcard h3{margin:0 0 2px;font-size:16px}
+.kdetail{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}@media(max-width:900px){.kdetail{grid-template-columns:1fr}}
+.kdetail img.main{width:100%;border-radius:10px;background:#000;max-height:80vh;object-fit:contain}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.strip img{width:64px;height:64px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}.strip img.on{border-color:var(--acc)}
+dl.facts{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0}dl.facts dt{color:var(--muted)}dl.facts dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .wide{grid-column:1/-1}
+.form label input,.form label select,.form label textarea{width:100%}
+.sep{border-top:1px solid var(--line);margin:16px 0 4px}

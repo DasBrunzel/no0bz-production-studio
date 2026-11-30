@@ -212,3 +212,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Hochgeladen wird nur in die konfigurierten Referenzordner; Dateinamen und Ordner werden bereinigt, damit nichts ausserhalb landet.
 - Bildvorschlaege: Screenshot der Referenzen-Seite mit Upload-Feld.
 
+## 2026-11-30 – Charakterkarten und Kartei im Studio
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-Oberflaeche
+- Ergebnis: Jeder Referenzordner bekommt eine Karte wie in einer Schauspielerkartei: Hauptbild, Name, Rolle, Alter, Beschreibung, Aussehen, Outfit, Notizen und alle Bilder des Ordners. Zu jedem Bild stehen die Erstellungsdaten (Modell, LoRAs, Dauer, Seed, Prompt); sie werden automatisch aus dem Ergebnis uebernommen und lassen sich von Hand ergaenzen. Eine scrollbare Kartei zeigt alle Karten mit Filter und Suche.
+- Schwierigkeiten: Aeltere Ergebnisse haben keine Dauer und keine Modellliste; sie koennen von Hand nachgetragen werden.
+- Entscheidungen: Karteneintraege liegen als kleine Dateien neben den Bildern, Originale bleiben unveraendert.
+- Bildvorschlaege: Screenshot der Kartei mit mehreren Karten.
+

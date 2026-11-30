@@ -11,6 +11,9 @@
 3. **Referenzen:** Upload mehrerer Bilder in einen Ordner (Leerzeichen im Namen werden zu Bindestrichen: „Jessy Fraser“ -> `Jessy-Fraser`, Anzeige wieder mit Leerzeichen; nie ueberschreibend, nur png/jpg/webp bis 50 MB, Bildpruefung). Bibliothek der in `config/local.toml` (`[paths] reference_dirs`, `kade_dirs`) eingetragenen Ordner, nur lesend.
 4. **System:** ComfyUI-Status, Workflow-Liste mit Pruefung fehlender Nodes.
 
+5. **Kartei (Charakterkarten):** Jeder Unterordner eines Referenzordners (z. B. `ref/Kade-Vance`) hat eine Karte; Modell-Unterordner wie `orte/flux2_klein_9b` zaehlen nicht. Uebersicht als scrollbares Raster mit Hauptbild (Filter Kategorie, Suche), Klick oeffnet die Karte: alle Bilder des Ordners, Felder Name, Kategorie (Charakter/Ort/Requisit/Sonstiges), Rolle, Alter, Beschreibung, Aussehen, Outfit, Besonderheiten, Tags, Notizen, Hauptbild. Pro Bild die Erstellungsinfos (Modell/Workflow, LoRAs, Dauer, Seed, Prompt, Erstellt, Quelle), automatisch aus dem Engine-Sidecar (`duration_s` und `models` werden seit 2026-11-30 mitgeschrieben; aeltere Sidecars haben sie nicht), eigene Eintraege ueberschreiben die Anzeige. Klick auf ein Bild im Tab Referenzen oeffnet die Karte seines Ordners.
+   Speicherung: `<ordner>/card.json` und `<bild>.info.json`; Bilder und Engine-Sidecars werden nur gelesen. Hochgeladene Bilder ohne Sidecar zeigen "Upload / unbekannt" bis Angaben eingetragen werden.
+
 ## Regeln, die im Code durchgesetzt werden
 - **Keine Auto-Freigabe:** Neue Bilder haben den Status `unreviewed`. Nur `POST /api/review` (Klick des Benutzers) setzt `approved`/`rejected`.
 - **Keine Schleifen:** ein Auftrag erzeugt hoechstens `count` <= 4 Bilder; es laeuft nur ein Auftrag gleichzeitig (`jobs.JobManager`, sonst Fehler), kein automatisches Wiederholen.

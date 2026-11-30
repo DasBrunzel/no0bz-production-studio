@@ -160,6 +160,51 @@ class UploadTests(unittest.TestCase):
         self.assertTrue(Path(r.json()["saved"]).resolve().is_relative_to((self.tmp / "ref").resolve()))
 
 
+class CardTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.d = self.tmp / "ref" / "Jessy-Fraser"
+        make_png(self.d / "portrait.png")
+        make_png(self.d / "ganz.png")
+        (self.d / "ganz.json").write_text(json.dumps({
+            "engine": "qwen", "workflow": {"id": "qwen.multiref.1"}, "seed": 3, "prompt": "p", "format": "9:16",
+            "saved_at": "2026-11-30T10:00:00", "duration_s": 42.5,
+            "models": ["qwen.gguf", "Qwen-Lightning-4steps.safetensors", "vae.safetensors"]}))
+        make_png(self.tmp / "ref" / "orte_modell" / "x.png")
+        self.c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
+                                                reference_dirs=[self.tmp / "ref"]), client=FakeClient()))
+
+    def test_list_and_default_main(self):
+        cards = {c["folder"]: c for c in self.c.get("/api/cards").json()}
+        self.assertEqual(cards["Jessy-Fraser"]["title"], "Jessy Fraser")
+        self.assertEqual(cards["Jessy-Fraser"]["main_image"], "portrait.png")
+        self.assertEqual(cards["Jessy-Fraser"]["category"], "Charakter")
+
+    def test_auto_info_from_sidecar_and_manual_override(self):
+        key = "0/Jessy-Fraser"
+        d = self.c.get("/api/card", params={"key": key}).json()
+        ganz = next(i for i in d["images"] if i["name"] == "ganz.png")
+        self.assertEqual((ganz["info"]["duration_s"], ganz["info"]["seed"]), (42.5, 3))
+        self.assertIn("Lightning", ganz["info"]["lora"])
+        up = self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"lora": "eigenes", "evil": "x"}}).json()
+        self.assertEqual(next(i for i in up["images"] if i["name"] == "ganz.png")["info"]["lora"], "eigenes")
+        self.assertTrue((self.d / "ganz.info.json").is_file())
+        self.assertNotIn("evil", (self.d / "ganz.info.json").read_text())
+
+    def test_card_edit_keeps_images_and_sidecars(self):
+        before = (self.d / "ganz.json").read_text(), (self.d / "ganz.png").read_bytes()
+        r = self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"role": "Sängerin", "category": "Charakter", "main_image": "ganz.png"}})
+        self.assertEqual(r.json()["fields"]["role"], "Sängerin")
+        self.assertEqual(before, ((self.d / "ganz.json").read_text(), (self.d / "ganz.png").read_bytes()))
+        self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"category": "Quatsch"}}).status_code, 400)
+        self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"main_image": "../x.png"}}).status_code, 400)
+
+    def test_key_escape(self):
+        for k in ("0/..", "0/../x", "5/a", "0/Jessy-Fraser/../.."):
+            self.assertEqual(self.c.get("/api/card", params={"key": k}).status_code, 400, k)
+        self.assertEqual(self.c.get("/api/card-image", params={"key": "0/Jessy-Fraser", "filename": "../../x.png"}).status_code, 400)
+
+
 class PromoteTests(unittest.TestCase):
     def test_promote_copies_without_overwrite_or_approval(self):
         tmp = Path(tempfile.mkdtemp())

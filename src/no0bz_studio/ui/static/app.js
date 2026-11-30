@@ -27,7 +27,7 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab
 function showTab(t) {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
   document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "tab-" + t);
-  if (t === "gallery") loadGallery(); if (t === "system") loadSystem(); if (t === "refs") renderRefs();
+  if (t === "gallery") loadGallery(); if (t === "system") loadSystem(); if (t === "refs") renderRefs(); if (t === "kartei") loadKartei();
 }
 
 // ---- Start ----
@@ -46,7 +46,7 @@ async function init() {
   $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
   $("#u-dir").append(...S.info.upload_dirs.map((n, i) => el("option", {value: i}, n)));
-  $("#u-go").onclick = uploadRefs;
+  $("#u-go").onclick = uploadRefs; $("#k-search").oninput = renderKartei; $("#k-cat").onchange = renderKartei;
   renderSel(); resumeJob(); setInterval(updateBadge, 15000);
 }
 async function updateBadge() {
@@ -127,7 +127,7 @@ function renderRefs() {
   $("#rcount").textContent = `${list.length} von ${S.refs.length}`;
   if (!S.refs.length) g.append(el("p", {class: "muted"}, "Keine Referenzordner konfiguriert: in config/local.toml unter [paths] reference_dirs / kade_dirs eintragen."));
   list.slice(0, 400).forEach(r => g.append(el("div", {class: "card"},
-    el("img", {loading: "lazy", src: "/api/ref-image?" + q({id: r.id}), onclick: () => window.open("/api/ref-image?" + q({id: r.id, thumb_: 0}))}),
+    el("img", {loading: "lazy", src: "/api/ref-image?" + q({id: r.id}), onclick: () => openRef(r)}),
     el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, folderLabel(r.folder)), el("br"), r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
       el("button", {onclick: () => addRef(r)}, "Zur Szene")))));
 }
@@ -146,6 +146,81 @@ async function uploadRefs() {
   if (ok) { toast(`${ok} von ${files.length} Bild(ern) in „${last}“ abgelegt.`); $("#u-files").value = ""; S.refs = await api("/api/refs"); renderRefs(); }
 }
 const folderLabel = f => f.replaceAll("-", " ");
+
+// ---- Kartei / Charakterkarten ----
+const CARD_LABELS = [["display_name", "Name"], ["category", "Kategorie"], ["role", "Rolle / Funktion"], ["age", "Alter"],
+  ["description", "Beschreibung"], ["appearance", "Aussehen"], ["outfit", "Outfit"], ["traits", "Besonderheiten"], ["tags", "Tags (Komma)"], ["notes", "Notizen"]];
+const INFO_LABELS = [["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
+S.cards = [];
+async function loadKartei() {
+  try { S.cards = await api("/api/cards"); } catch (e) { return toast(e.message, true); }
+  const sel = $("#k-cat"), cur = sel.value; sel.replaceChildren(el("option", {value: ""}, "alle"), ...[...new Set(S.cards.map(c => c.category))].sort().map(v => el("option", {value: v}, v))); sel.value = cur;
+  renderKartei();
+}
+function renderKartei() {
+  const t = $("#k-search").value.toLowerCase(), cat = $("#k-cat").value, g = $("#kgrid"); g.replaceChildren();
+  const list = S.cards.filter(c => (!cat || c.category === cat) && (c.title + " " + c.role + " " + c.tags).toLowerCase().includes(t));
+  $("#kcount").textContent = `${list.length} von ${S.cards.length}`;
+  if (!S.cards.length) g.append(el("p", {class: "muted"}, "Noch keine Karten. Lade im Tab „Referenzen“ Bilder in einen Ordner hoch – jeder Ordner bekommt automatisch eine Karte."));
+  list.forEach(c => g.append(el("div", {class: "kcard", onclick: () => openCard(c.key)},
+    el("img", {loading: "lazy", src: "/api/card-image?" + q({key: c.key, filename: c.main_image})}),
+    el("div", {class: "meta"}, el("h3", {}, c.title), el("div", {class: "muted small"}, c.role || "–"),
+      el("span", {class: "tag"}, c.category), el("span", {class: "tag"}, c.n_images + " Bild(er)"), c.has_card ? null : el("span", {class: "tag unreviewed"}, "Karte leer")))));
+}
+function openRef(r) {
+  const [idx, rel] = r.id.split("/", 2).length && [r.id.slice(0, r.id.indexOf("/")), r.id.slice(r.id.indexOf("/") + 1)];
+  const parts = rel.split("/");
+  if (parts.length === 2) openCard(idx + "/" + parts[0], parts[1]); else window.open("/api/ref-image?" + q({id: r.id, thumb_: 0}));
+}
+async function openCard(key, focus) {
+  let d; try { d = await api("/api/card?" + q({key})); } catch (e) { return toast(e.message, true); }
+  const body = $("#m-body"); body.replaceChildren();
+  let cur = focus || d.fields.main_image, edit = false;
+  const draw = () => {
+    body.replaceChildren();
+    const img = d.images.find(i => i.name === cur) || d.images[0]; cur = img.name;
+    const strip = el("div", {class: "strip"}, d.images.map(i => el("img", {class: i.name === cur ? "on" : "", title: i.name, src: "/api/card-image?" + q({key, filename: i.name}), onclick: () => { cur = i.name; draw(); }})));
+    const left = el("div", {}, el("img", {class: "main", src: "/api/card-image?" + q({key, filename: cur, thumb_: 0}), onclick: () => window.open("/api/card-image?" + q({key, filename: cur, thumb_: 0}))}), strip);
+    left.append(el("p", {class: "muted small"}, cur + (cur === d.fields.main_image ? " · Hauptbild" : "")));
+    // Karte
+    const right = el("div", {});
+    right.append(el("div", {class: "row"}, el("h2", {style: "margin:0;font-size:22px"}, d.fields.display_name), el("button", {onclick: () => { edit = !edit; draw(); }}, edit ? "Abbrechen" : "Karte bearbeiten")));
+    if (!edit) {
+      const dl = el("dl", {class: "facts"});
+      CARD_LABELS.slice(1).forEach(([k, l]) => dl.append(el("dt", {}, l), el("dd", {}, d.fields[k] || "–")));
+      right.append(dl);
+    } else {
+      const form = el("div", {class: "form"}), inputs = {};
+      CARD_LABELS.forEach(([k, l]) => {
+        const wide = ["description", "appearance", "outfit", "traits", "notes"].includes(k);
+        const inp = k === "category" ? el("select", {}, d.categories.map(c => el("option", {value: c, selected: c === d.fields.category}, c)))
+          : wide ? el("textarea", {rows: 3}, d.fields[k] || "") : el("input", {value: d.fields[k] || ""});
+        inputs[k] = inp; form.append(el("label", {class: wide ? "wide" : ""}, l, inp));
+      });
+      right.append(form, el("div", {class: "row"}, el("button", {class: "primary", onclick: async () => {
+        const fields = Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, v.value]));
+        try { d = await api("/api/card", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, fields})}); edit = false; toast("Karte gespeichert."); loadKartei(); draw(); } catch (e) { toast(e.message, true); }
+      }}, "Speichern")));
+    }
+    // Bild-Infos
+    right.append(el("div", {class: "sep"}), el("h2", {}, "Erstellung dieses Bildes"));
+    const dl2 = el("dl", {class: "facts"});
+    INFO_LABELS.forEach(([k, l]) => { const v = img.info[k]; dl2.append(el("dt", {}, l), el("dd", {}, v == null || v === "" ? "–" : String(v))); });
+    if (img.info.all_models) dl2.append(el("dt", {}, "Alle Modelle"), el("dd", {}, img.info.all_models.join("\n")));
+    right.append(dl2);
+    const f = {}, form2 = el("div", {class: "form"});
+    INFO_LABELS.forEach(([k, l]) => { const wide = k === "prompt" || k === "notes"; const inp = wide ? el("textarea", {rows: 2}, img.manual[k] ?? "") : el("input", {value: img.manual[k] ?? "", placeholder: img.auto[k] != null ? "auto: " + String(img.auto[k]).slice(0, 40) : ""}); f[k] = inp; form2.append(el("label", {class: wide ? "wide" : ""}, l + " (eigener Eintrag)", inp)); });
+    right.append(el("details", {}, el("summary", {}, "Angaben zum Bild eintragen / korrigieren"), form2,
+      el("div", {class: "row"}, el("button", {class: "primary", onclick: async () => {
+        const fields = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value]));
+        try { d = await api("/api/card-image-info", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, filename: cur, fields})}); toast("Bildinfos gespeichert."); draw(); } catch (e) { toast(e.message, true); }
+      }}, "Bildinfos speichern"), el("button", {onclick: async () => {
+        try { d = await api("/api/card", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, fields: {main_image: cur}})}); toast("Hauptbild gesetzt."); loadKartei(); draw(); } catch (e) { toast(e.message, true); }
+      }}, "Als Hauptbild"))));
+    body.append(el("div", {class: "kdetail"}, left, right));
+  };
+  draw(); $("#modal").hidden = false;
+}
 
 // ---- Galerie ----
 async function loadGallery() {

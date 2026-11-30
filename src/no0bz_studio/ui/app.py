@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ..cards import CardStore
 from ..comfy_client import ComfyClient
 from ..config import ROOT, Settings, load_settings
 from ..engine import MAX_COUNT, Engine, GenerationRequest
@@ -68,6 +69,17 @@ class ReviewIn(BaseModel):
 class PromoteIn(BaseModel):
     path: str
     dir_index: int = 0       # Index in reference_dirs (nicht kade_dirs)
+
+
+class CardIn(BaseModel):
+    key: str
+    fields: dict = {}
+
+
+class InfoIn(BaseModel):
+    key: str
+    filename: str
+    fields: dict = {}
 
 
 class QcIn(BaseModel):
@@ -224,6 +236,30 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         else:
             raise StudioError("Kein freier Dateiname.")
         return {"saved": str(dest), "folder": name, "file": dest.name}
+
+    # --- Karten / Kartei ---
+    cards = CardStore(ref_roots(), skip_names=set(MODEL_FOLDERS.values()))
+
+    @app.get("/api/cards")
+    def cards_list():
+        return cards.list()
+
+    @app.get("/api/card")
+    def card_get(key: str):
+        return cards.get(key)
+
+    @app.get("/api/card-image")
+    def card_image(key: str, filename: str, thumb_: int = 1):
+        p = cards.image(key, filename)
+        return thumb(p, 640) if thumb_ else FileResponse(p)
+
+    @app.put("/api/card")
+    def card_put(c: CardIn):
+        return cards.set_card(c.key, c.fields)
+
+    @app.put("/api/card-image-info")
+    def card_info_put(i: InfoIn):
+        return cards.set_info(i.key, i.filename, i.fields)
 
     @app.get("/api/ref-image")
     def ref_image(id: str, thumb_: int = 1):
