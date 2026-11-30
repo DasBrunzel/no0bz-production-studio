@@ -155,6 +155,8 @@ async function openDetail(path) {
   const anyFace = el("input", {type: "checkbox"});
   const qcRef = el("select", {}, el("option", {value: ""}, "Charakter-Referenzen aus dem Sidecar"), S.refs.map(r => el("option", {value: r.id}, (r.kade ? "★ " : "") + r.name)));
   const runQc = async () => { try { toast("Gesichtsmetrik läuft … (erster Aufruf lädt das Modell)"); await post("/api/qc", {path, any_face: anyFace.checked, ref_ids: qcRef.value ? [qcRef.value] : []}); await loadGallery(); openDetail(path); } catch (e) { toast(e.message, true); } };
+  const promoDir = el("select", {}, S.info.ref_dir_names.map((n, i) => el("option", {value: i}, n)));
+  const promote = async () => { try { const r = await post("/api/promote", {path, dir_index: Number(promoDir.value)}); S.refs = await api("/api/refs"); toast("Kopiert nach " + r.saved); } catch (e) { toast(e.message, true); } };
   const qc = rev.qc_face, qcBox = el("div");
   if (qc) {
     qcBox.append(el("p", {}, "Mittel: ", simTag(qc.mean_similarity), " ", el("b", {}, qc.verdict || ""), ` · ${qc.faces_in_generated} Gesicht(er), größtes ${qc.largest_face_px} px`));
@@ -170,6 +172,7 @@ async function openDetail(path) {
         el("button", {onclick: () => setStatus("unreviewed")}, "Zurück auf ungeprüft")), note,
       el("h2", {}, "Gesichtsmetrik"), qcBox,
       el("div", {class: "row"}, el("label", {}, "Vergleich mit", qcRef), el("button", {onclick: runQc}, qc ? "Neu messen" : "Messen"), el("label", {class: "check"}, anyFace, "bestes Gesicht (Mehrpersonen-Szene)")),
+      el("div", {class: "row"}, el("label", {}, "Als Referenz ablegen in", promoDir), el("button", {onclick: promote}, "Kopieren")),
       (d.warnings || []).map(w => el("p", {class: "warn"}, "⚠ " + w)),
       el("h2", {}, "Prompt"), el("div", {class: "box"}, m.prompt || ""),
       el("h2", {}, "Referenzen"), el("table", {}, (m.references || []).map((r, i) => el("tr", {}, el("td", {}, "Bild " + (i + 1)), el("td", {}, r.role), el("td", {}, (r.file || "").split("/").pop())))),

@@ -21,6 +21,24 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – FLUX.2 Klein 9B (GGUF Q8_0 + RealSkin/HighDetail) – Text-zu-Bild: Orte und Requisiten fuer die Referenzbibliothek
+- System: CachyOS
+- Setup: `flux2_9b.text_to_image` ueber die Studio-Oberflaeche (`/api/generate`), 16:9 (1280x720), Seed 7; 4 leere Orte (Probenraum, Clubbuehne, Kueche, Dachterrasse; mit `--realism`-Text) und 4 Requisiten (Bass, Mikrofon, CRT-Fernseher, Akustikgitarre; neutraler grauer Hintergrund, ohne Realismus-Text); ComfyUI `--lowvram`
+- Ergebnis: gut fuer Requisiten und Orte; Einzelbilder mit Fehlern: Clubbuehne zeigt am Bildrand einen Menschen trotz "No people", Dachterrasse und Clubbuehne tragen eine Smartphone-Kamera-Oberflaeche (Realismus-Text "smartphone snapshot" erzeugt Handy-Overlay)
+- Stärken / Schwächen: Orte glaubwuerdig, mehr Details als 4B (Kuechenmoebel, Dachrand); Requisiten sauber, Mikrofon-Staender plausibel; "No people" wird nicht verlaesslich befolgt
+- Laufzeit / VRAM: 24-34 s je Bild, 8 GB reichen
+- Empfehlung: einsetzen fuer Orts- und Requisiten-Referenzen; fuer Orte statt "smartphone snapshot" einen Text ohne Handy-Bezug testen und Personen-Bilder vor Nutzung pruefen
+- Belege: lokal `Bilder/orte/flux2_klein_9b/`, `Bilder/requsiten/flux2_klein_9b/` (nicht im Repo)
+
+### 2026-11-30 – FLUX.2 Klein 4B – Text-zu-Bild: Orte und Requisiten fuer die Referenzbibliothek
+- System: CachyOS
+- Setup: `flux2.text_to_image` ueber die Studio-Oberflaeche, gleiche 8 Prompts, 16:9, Seed 7 wie beim 9B-Eintrag
+- Ergebnis: brauchbar bis gut – Requisiten sauber, Orte etwas leerer/einfacher; Clubbuehne mit Person am linken Rand, Smartphone-Overlay auf Probenraum
+- Stärken / Schwächen: sehr schnell; weniger Detail als 9B; gleiche "No people"-Schwaeche
+- Laufzeit / VRAM: 6 s je Bild (erstes 16 s mit Modellladen)
+- Empfehlung: einsetzen fuer schnelle Orts-/Requisiten-Entwuerfe; fuer die Bibliothek eher 9B
+- Belege: lokal `Bilder/orte/flux2_klein_4b/`, `Bilder/requsiten/flux2_klein_4b/` (nicht im Repo)
+
 ### 2026-11-30 – Qwen-Image-Edit-2511 (Studio-Oberflaeche) – Integrationstest Erzeugen ueber die UI
 - System: CachyOS
 - Setup: Oberflaeche -> `POST /api/generate`, Workflow `qwen.multiref.1` (Q5_K_M GGUF + Lightning 4 Steps), 1 Referenz (Kade-Puppe, Rolle character, Kade-Modus), 9:16 (720x1280), Seed 11, ComfyUI mit `--lowvram`

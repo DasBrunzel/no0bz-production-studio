@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Referenzbibliothek)
+- UI: "Als Referenz ablegen" (`POST /api/promote`) kopiert ein Ergebnis nach `<Referenzordner>/<modellname>/` (nie ueberschreiben, Freigabestatus bleibt unveraendert); Test `PromoteTests` (39 Tests). `Bilder/` in `.gitignore`.
+- 16 Testbilder (Orte und Requisiten, je Klein 4B und 9B) ueber die Oberflaeche erzeugt und in die Referenzordner abgelegt; zwei Modelltest-Eintraege.
+
 ### Added (2026-11-30, CachyOS, Phase 3)
 - Studio-Oberflaeche (FastAPI, lokal): Seiten Erzeugen, Galerie/Freigabe, Referenzen, System (`src/no0bz_studio/ui/`), `review.py` (Freigabe in `.review.json`), `jobs.py` (ein Auftrag gleichzeitig), `docs/UI.md`, `requirements-ui.txt`, `scripts/linux|windows/start`, Config `reference_dirs`, `kade_dirs`, `[ui] port`, `Engine.generate(on_result=...)`, 11 UI-Tests (insgesamt 38); Integrationstest Erzeugen ueber die UI (Qwen, 9:16) erfolgreich.
 

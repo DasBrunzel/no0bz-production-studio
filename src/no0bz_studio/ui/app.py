@@ -29,6 +29,8 @@ ENGINES = {
     "h3image": "MiniMax H3 Image (Ort + mehrere Figuren, langsam)",
     "flux2": "FLUX.2 Klein 4B (schnelle Entwuerfe)",
 }
+MODEL_FOLDERS = {"qwen": "qwen_image_edit_2511", "flux2": "flux2_klein_4b", "flux2_9b": "flux2_klein_9b",
+                 "h3image": "minimax_h3_image"}
 REF12 = re.compile(r"(^|[^a-z0-9])ref[ _-]?[12]([^0-9]|$)", re.I)
 
 
@@ -60,6 +62,11 @@ class ReviewIn(BaseModel):
     path: str
     status: str
     note: str | None = None
+
+
+class PromoteIn(BaseModel):
+    path: str
+    dir_index: int = 0       # Index in reference_dirs (nicht kade_dirs)
 
 
 class QcIn(BaseModel):
@@ -145,7 +152,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             comfy = {"ok": False, "error": str(e)}
         return {"comfy": comfy, "busy": jobs.busy(), "comfy_url": s.comfy_url,
                 "formats": UI_FORMATS, "engines": ENGINES, "roles": list(ROLES), "max_count": MAX_COUNT,
-                "has_kade_dirs": bool(s.kade_dirs), "ref_dirs": len(s.reference_dirs) + len(s.kade_dirs)}
+                "ref_dir_names": [d.name for d in s.reference_dirs], "has_kade_dirs": bool(s.kade_dirs), "ref_dirs": len(s.reference_dirs) + len(s.kade_dirs)}
 
     @app.get("/api/workflows")
     def workflows():
@@ -276,6 +283,31 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         for e in res["references"]:
             e["verdict"] = verdict(e["similarity"])
         return reviews.set_qc(q.path, res)
+
+    @app.post("/api/promote")
+    def promote(pr: PromoteIn):
+        """Kopiert ein Ergebnis als neue Referenz nach <reference_dir>/<modellname>/ (nie ueberschreiben, Status bleibt)."""
+        import shutil
+        p = reviews.resolve(pr.path)
+        if not 0 <= pr.dir_index < len(s.reference_dirs):
+            raise StudioError("Unbekannter Referenzordner.")
+        engine_name = reviews.item(p).get("engine") or "unbekannt"
+        folder = s.reference_dirs[pr.dir_index].resolve() / MODEL_FOLDERS.get(engine_name, engine_name)
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = f"{p.parent.parent.name}_{p.stem}"
+        for v in range(1, 1000):
+            dest = folder / (f"{stem}.png" if v == 1 else f"{stem}_{v:02d}.png")
+            if not dest.exists() and not dest.with_suffix(".json").exists():
+                break
+        else:
+            raise StudioError("Kein freier Dateiname.")
+        with open(p, "rb") as src, open(dest, "xb") as out:
+            shutil.copyfileobj(src, out)
+        side = reviews.sidecar(p)
+        if side.is_file():
+            with open(dest.with_suffix(".json"), "xb") as out:
+                out.write(side.read_bytes())
+        return {"saved": str(dest), "id": f"{pr.dir_index}/{dest.relative_to(s.reference_dirs[pr.dir_index].resolve()).as_posix()}"}
 
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     return app

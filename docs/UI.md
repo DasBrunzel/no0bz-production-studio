@@ -18,6 +18,8 @@
 - **Kade-Modus:** nur Bilder aus `kade_dirs`, Dateinamen wie `Ref1`/`Ref2` werden abgelehnt (Entscheidung 2026-11-29).
 - Nur 16:9 und 9:16 in der UI (die Engine kennt weitere Formate fuer Requisiten, CLI).
 
+- **Als Referenz ablegen:** Galerie-Detail -> kopiert Bild + Sidecar nach `<reference_dir>/<modellname>/` (z. B. `orte/flux2_klein_9b/`), nie ueberschreibend. Das ist keine Freigabe; der Status des Ergebnisses bleibt wie er ist. Orte und Requisiten lassen sich so mit demselben Werkzeug (Text-zu-Bild, 0 Referenzen) erzeugen.
+
 ## Datenhaltung
 Ergebnisse: `<data_dir>/<projekt>/<datum>/<name>_vNN.png` + `.json` (Engine) + `.review.json` (UI). Thumbnails: `.cache/thumbs/` (nicht versioniert). Keine Datenbank; die Galerie liest die Ordner. Ergebnisordner per `[paths] data_dir` oder `STUDIO_DATA_DIR`.
 

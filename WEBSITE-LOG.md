@@ -196,3 +196,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Keine automatische Freigabe, ein Auftrag gleichzeitig, hoechstens vier Bilder pro Klick; Freigaben stehen in einer eigenen Datei neben dem Bild, Originale bleiben unveraendert; nur lokaler Zugriff.
 - Bildvorschlaege: Screenshot der Galerie mit Freigabe-Buttons; Screenshot der Prompt-Vorschau.
 
+## 2026-11-30 – Orte und Requisiten fuer die Referenzbibliothek erzeugen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-Oberflaeche, ComfyUI, FLUX.2 Klein 4B und 9B
+- Ergebnis: Mit dem Studio selbst wurden je Modell vier leere Orte (Probenraum, Clubbuehne, Kueche, Dachterrasse) und vier Requisiten (Bass, Mikrofon, Fernseher, Gitarre) erzeugt und per neuer Funktion "Als Referenz ablegen" in Modell-Unterordner der Referenzbibliothek kopiert. Das 9B-Modell braucht etwa 25 Sekunden je Bild, das 4B etwa 6.
+- Schwierigkeiten: "Keine Personen" im Prompt wird nicht zuverlaessig befolgt (zwei Orte zeigen einen Menschen am Rand); der Text "Smartphone-Schnappschuss" erzeugt teils Handy-Bedienelemente im Bild.
+- Entscheidungen: Ablegen ist keine Freigabe; Freigabe bleibt allein beim Benutzer. Lokale Bildordner sind in `.gitignore`.
+- Bildvorschlaege: Uebersichtsbild 4B gegen 9B (Orte und Requisiten).
+

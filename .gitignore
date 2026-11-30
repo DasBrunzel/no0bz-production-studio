@@ -80,3 +80,6 @@ Thumbs.db
 
 # Studio-Ergebnisse (lokal)
 studio_data/
+
+# Lokale Bild-Ordner (Referenzen, Ergebnisse) - nie einchecken
+Bilder/

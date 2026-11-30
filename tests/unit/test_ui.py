@@ -122,6 +122,25 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.c.get("/api/result-image", params={"path": "../x.png"}).status_code, 400)
 
 
+class PromoteTests(unittest.TestCase):
+    def test_promote_copies_without_overwrite_or_approval(self):
+        tmp = Path(tempfile.mkdtemp())
+        refs = tmp / "orte"
+        refs.mkdir()
+        img = tmp / "data" / "p" / "2026-11-30" / "s_v01.png"
+        make_png(img)
+        img.with_suffix(".json").write_text(json.dumps({"engine": "flux2_9b", "references": []}))
+        c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=tmp / "data", workflows_dir=ROOT / "workflows",
+                                           reference_dirs=[refs]), client=FakeClient()))
+        r1 = c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png"}).json()
+        r2 = c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png"}).json()
+        self.assertNotEqual(r1["saved"], r2["saved"])
+        self.assertTrue((refs / "flux2_klein_9b").is_dir())
+        self.assertEqual(len(list((refs / "flux2_klein_9b").glob("*.png"))), 2)
+        self.assertEqual(c.get("/api/results").json()[0]["status"], "unreviewed")
+        self.assertEqual(c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png", "dir_index": 3}).status_code, 400)
+
+
 class JobTests(unittest.TestCase):
     def test_single_job_at_a_time(self):
         from no0bz_studio.jobs import JobManager
