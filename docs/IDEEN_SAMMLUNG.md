@@ -193,6 +193,20 @@ Quellen sind Community-Seiten mit selbst berichteten Ergebnissen; vor Einsatz Mo
     Video-VAE 2,8 GB, Audio-VAE 0,6 GB, Pika-H3-Flex-LoRA 2 GB, optional SeedVR2. Laut Autor auf 8 GB mit Low VRAM und Fast-Vorschau möglich; 9-s-Clip ca. 3,5 min auf 12–24 GB.
     „Describe @1“ braucht ca. 60 GB RAM (bei 62 GB RAM knapp; Zeile selbst schreiben). Vorbehalt: Clip-Gesicht muss groß sein und sich zur Kamera drehen. Gehört zu Phase 5/6 (Video).
   - Gemeinsamer Hinweis: Das Ref2VA-Modell (21 GB) ist für den Charakterbogen-Workflow und den Person-Swap derselbe; einmal laden, zweimal nutzen.
+- **Dritte Runde (2026-11-30, nur gelesen; Downloads/Tests im Phase-3-Chat):**
+  - **Hugging Face `akatz-ai/MiniMax-H3-Image-Character-Swap-LoRA` (V1)** (https://huggingface.co/akatz-ai/MiniMax-H3-Image-Character-Swap-LoRA):
+    Ersetzt eine Person in einem Standbild durch eine Figur von einem **Charakterbogen**; übernimmt Gesicht, Kostüm und Stil, folgt Pose, Bildausschnitt und Licht der Quelle.
+    **Läuft mit dem H3-Image-Modell, das wir schon lokal haben** (`minimax_h3_image_pruned_int8_convrot`, VAE fp16); neu wäre nur die LoRA `h3_image_character_swap_v1.safetensors` (Rang 16).
+    Native ComfyUI-Nodes, keine Custom Nodes. Getestete Werte: LoRA 1.0, 6 Schritte, CFG 1, euler/simple, ca. 1 MP, Negativ = ConditioningZeroOut.
+    Prompt-Muster: „Replace the <Person> in <Picture 1> with the character from <Picture 2>. Keep her position, pose, and expression …“. Sehr guter erster Kandidat für „Figur sieht immer wie die erstellte Figur aus“.
+    Das passt zum Charakterbogen als Referenz (unser Charakterpaket).
+  - **civarchive „MiniMax H3 Image Generate, Edit + Upscale | 8 Pictures v1.3“ (AusBoss)** (https://civarchive.com/models/3046048?modelVersionId=3489220):
+    Bis zu 8 Referenzbilder (Bild 2–8, im Prompt benannt), Edit Lock (hält Unverändertes fest), Upscale auf 16 MP. **Low-VRAM-Modell `minimax_h3_image_pruned_w4a8` (12,5 GB)** statt 21 GB;
+    laut Autor auf einer 8-GB-RTX-3070 ca. 3 min für ein neues 16-MP-Bild. **Fast-LoRA `minimax_h3_pdmd_2nfe_comfyui` (1,96 GB)**: 2 statt 6 Schritte (aber Schrift schlechter, Bild enger).
+    Optionale `ostris_h3_image_vae_fp16` für „bessere kleine Gesichter“. Wir haben das 5-Referenzen-OOM auf 8 GB (Text-Encoder 32B); ob Low-VRAM/w4a8 oder anderer Encoder das löst, ist ungetestet.
+  - Hugging Face, weitere Treffer zu H3 (nur Titel gesehen, nicht gelesen): `supermansundies/Minimax-H3-Image-Pose-Transfer-Lora` (Pose-Transfer, relevant für mehr Winkel), `Alissonerdx/Minimax-H3-ComfyUI`,
+    `Alissonerdx/TE-PK-Minimax-H3`, `Wuli-art/Gemma4-for-MiniMax-H3-Prompt-Extend` (Prompt-Verbesserung), `LBH-123-AI/Minimax_h3_latent_Upscaler`.
+  - Noch nicht gelesen: civitai.com, civitai.red.
 - Noch ungelesen auf civarchive: „MiniMax H3 Image Generate, Edit + Upscale | 8 Pictures“ (8 Referenzbilder, relevant für das 5-Referenzen-OOM-Problem auf 8 GB), „MiniMax H3 Image Character Sheet | 16 MP“,
   Realism Slider für MiniMax H3, Age Slider (MOSS, Qwen 2.1; nur Erwachsenen-Modus), „Super-Detail“-Refiner. Weitere Seiten (Hugging Face, civitai.com, civitai.red) stehen noch aus.
 - Als Nächstes: Modellseiten direkt lesen (Lizenz, Basismodell, Beispielbilder), vor allem für den NSFW-Teil; Kandidaten mit Freigabe einzeln laden und in `docs/knowledge/modelltests.md` testen.
