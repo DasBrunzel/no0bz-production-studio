@@ -5,6 +5,7 @@
   import { store, reloadLimits } from "../lib/store.svelte.js";
   import { fail, toast } from "../lib/ui.svelte.js";
   import Icon from "../components/Icon.svelte";
+  import Cleanup from "../components/Cleanup.svelte";
   import ConfigSettings from "../components/ConfigSettings.svelte";
   import ModelsCheck from "../components/ModelsCheck.svelte";
   import LlmSettings from "../components/LlmSettings.svelte";
@@ -124,7 +125,7 @@
     <div class="stack about">
       <h2>Pfade und Ports</h2>
       <p class="muted">Steht in config/local.toml. Änderungen gelten erst nach einem Neustart des Studios.</p>
-      <p class="muted small">Beim Speichern gehen eigene Kommentare in der Datei verloren. Nur die jeweils letzte Fassung bleibt als local.toml.bak erhalten. Brauchst du deine Kommentare noch, kopiere die Datei vorher.</p>
+      <p class="muted small">Beim Speichern gehen eigene Kommentare in der Datei verloren. Die letzten zehn Fassungen bleiben daneben als local.toml.bak-Datum erhalten.</p>
     </div>
     <ConfigSettings />
   </section>
@@ -163,11 +164,21 @@
 
   <section>
     <div class="stack about">
+      <h2>Gesichtsvergleich</h2>
+      <p class="muted">Vergleicht Gesichter in Ergebnissen mit deinen Referenzen, direkt auf deinem Rechner.</p>
+    </div>
+    <ModelSetup kind="faces" intro={false} />
+  </section>
+
+  <section>
+    <div class="stack about">
       <h2>Darstellung</h2>
       <p class="muted">Gilt nur in diesem Browser.</p>
     </div>
     <div><ThemeSwitch /></div>
   </section>
+
+  <Cleanup />
 </div>
 
 <style>

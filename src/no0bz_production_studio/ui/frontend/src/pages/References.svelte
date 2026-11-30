@@ -1,10 +1,10 @@
 <script>
   import { onMount } from "svelte";
   import { post, refImage } from "../lib/api.js";
-  import { uniq } from "../lib/labels.js";
+  import { images, uniq } from "../lib/labels.js";
   import { openRef } from "../lib/open.js";
-  import { store, picked, refFilter as f, addRef, form, loadRefs } from "../lib/store.svelte.js";
-  import { fail, toast } from "../lib/ui.svelte.js";
+  import { store, picked, refFilter as f, addRef, form, loadRefs, moveToTrash } from "../lib/store.svelte.js";
+  import { ask, fail, toast } from "../lib/ui.svelte.js";
   import Filter from "../components/Filter.svelte";
   import Icon from "../components/Icon.svelte";
   import More from "../components/More.svelte";
@@ -41,6 +41,23 @@
     } catch (e) {
       fail(e);
     }
+    saving = false;
+  }
+
+  async function trash() {
+    const ids = [...picked];
+    const scene = form.refs.filter((r) => picked.has(r.id)).length;
+    const jobs = store.job.state === "running" || store.queue.queued.length > 0;
+    if (!(await ask({
+      title: `${images(ids.length)} in den Papierkorb?`,
+      text: (hiddenPicks ? `${hiddenPicks} davon ${hiddenPicks === 1 ? "ist" : "sind"} gerade durch Filter ausgeblendet. ` : "") +
+        (scene ? `${images(scene)} davon ${scene === 1 ? "gehört" : "gehören"} zur aktuellen Szene. ` : "") +
+        (jobs ? "Laufende oder wartende Aufträge mit diesen Bildern können danach fehlschlagen. " : "") +
+        "Samt Begleitdateien wird alles in _papierkorb verschoben, nicht endgültig gelöscht.",
+      confirm: "In den Papierkorb", danger: true,
+    }))) return;
+    saving = true;
+    await moveToTrash("refs", ids);
     saving = false;
   }
 
@@ -112,6 +129,7 @@
     <button class="btn primary" disabled={saving || !groupName.trim()}>Gruppe setzen</button>
     <button type="button" class="btn" disabled={saving} onclick={() => setGroup("")}>Gruppe entfernen</button>
     <button type="button" class="btn" disabled={saving} onclick={() => (classify = store.refs.filter((r) => picked.has(r.id)))}><Icon name="scan" size={16} />Automatisch erkennen</button>
+    <button type="button" class="btn danger" disabled={saving} onclick={trash}><Icon name="trash" size={16} />In den Papierkorb</button>
     <button type="button" class="btn quiet" onclick={() => picked.clear()}>Auswahl aufheben</button>
   </form>
 {/if}

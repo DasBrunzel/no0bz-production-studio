@@ -1,9 +1,10 @@
 <script>
   import { api, post, qs, resultImage } from "../lib/api.js";
-  import { CATEGORIES, STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
+  import { STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
+  import { cardFor } from "../lib/targets.js";
   import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
-  import { store, loadCategories, loadResults, reloadLibrary } from "../lib/store.svelte.js";
+  import { store, categories, loadCards, loadResults, reloadLibrary } from "../lib/store.svelte.js";
   import { fail, toast, unsaved } from "../lib/ui.svelte.js";
   import FaceMarks from "../components/FaceMarks.svelte";
   import FacePanel from "../components/FacePanel.svelte";
@@ -22,7 +23,6 @@
   let qcRef = $state("");
   // Bleibt beim Blaettern stehen, um mehrere Bilder in denselben Ordner zu legen.
   let target = $state({ name: "", category: "", group: "" });
-  let categories = $state.raw(CATEGORIES);
   let zoomed = $state(false);
 
   // Gesichter: erst nach Klick erkannt; assign = { Index: Kartenschluessel }
@@ -33,7 +33,7 @@
   const current = $derived(d && d.path === path ? d : null);
   const meta = $derived(current?.meta || {});
   const qc = $derived(current?.review?.qc_face);
-  const folders = $derived(uniq(store.cards.filter((c) => c.category === target.category && !isModelFolder(c.folder)).map((c) => c.folder.replaceAll("-", " "))));
+  const folders = $derived(uniq(store.cards.filter((c) => c.category === target.category && !isModelFolder(c)).map((c) => c.folder.replaceAll("-", " "))));
   const known = $derived(folders.includes(target.name.trim().replace(/[\s-]+/g, " ")));
   const index = $derived(store.sequence.indexOf(path));
   const prev = $derived(index > 0 ? store.sequence[index - 1] : null);
@@ -60,7 +60,19 @@
     return () => (unsaved.note = false);
   });
 
-  loadCategories().then((c) => (categories = c)).catch(fail);
+  if (!store.cardsLoaded) loadCards().catch(fail);
+
+  // Gehoert das Projekt zu einer Karte, deren Name und Kategorie vorschlagen (einmal je Bild).
+  let suggestedFor = "";
+  let suggested = false;
+  $effect(() => {
+    if (!current || !store.cardsLoaded || suggestedFor === current.path) return;
+    suggestedFor = current.path;
+    const card = cardFor(current.project, store.cards);
+    if (card) target = { name: card.folder.replaceAll("-", " "), category: card.category, group: "" };
+    else if (suggested) target = { name: "", category: "", group: "" };
+    suggested = !!card;
+  });
 
   const go = (p) => p && swapOverlay({ ergebnis: p }, ["note", "faces"]);
   const refreshList = () => loadResults().catch(fail);
@@ -176,7 +188,7 @@
 
     <section>
       <h2>Gesichtsmetrik</h2>
-      <p class="muted small">Fehlt das Modell von InsightFace, lädt es sich beim ersten Messen selbst herunter.</p>
+      <p class="muted small">Braucht das Modell von InsightFace. Fehlt es, richtest du es unter <a href="#/einstellungen">Einstellungen</a> ein.</p>
       {#if qc}
         <div class="row">
           <span>Mittel</span><Mark {...similarity(qc.mean_similarity)} />
@@ -227,7 +239,7 @@
             <label class="field"><span>Kategorie</span>
               <select required bind:value={target.category}>
                 <option value="" disabled>Bitte wählen</option>
-                {#each categories as c}<option value={c}>{c}</option>{/each}
+                {#each categories() as c}<option value={c}>{c}</option>{/each}
               </select>
             </label>
             <label class="field"><span>Gruppe (optional)</span>

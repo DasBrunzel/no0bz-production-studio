@@ -16,7 +16,7 @@
 
   const results = $derived(saved?.qc_faces || []);
   const shown = $derived(faces?.path === path);
-  const people = $derived(store.cards.filter((c) => c.category === "Charakter" && !isModelFolder(c.folder)));
+  const people = $derived(store.cards.filter((c) => c.category === "Charakter" && c.n_images > 0 && !isModelFolder(c)));
   const known = $derived(new Set(people.map((c) => c.key)));
   const named = $derived(Object.entries(assign).filter(([, key]) => known.has(key)).map(([i, key]) => ({ index: Number(i), key })));
   const resultFor = (i) => results.find((r) => r.index === i && r.key === assign[i]);
@@ -103,7 +103,7 @@
 
   {#if !shown}
     <p class="muted">Markiert alle Gesichter im Bild. Du ordnest sie Charakteren zu und vergleichst sie mit den Bildern der Karten.</p>
-    <p class="muted small">Fehlt das Modell von InsightFace, lädt es sich beim ersten Mal selbst herunter.</p>
+    <p class="muted small">Braucht das Modell von InsightFace. Fehlt es, richtest du es unter <a href="#/einstellungen">Einstellungen</a> ein.</p>
     {#each results as r (r.index)}
       <div class="face"><b>{r.index + 1}. {r.title}</b>{@render detail(r)}</div>
     {/each}
@@ -112,7 +112,7 @@
     <p>In diesem Bild wurde kein Gesicht gefunden.</p>
     <div><button type="button" class="btn quiet" onclick={hide}>Schließen</button></div>
   {:else}
-    <p class="muted small">Nummeriert von links nach rechts. Wählbar sind Charaktere mit eigener Karte.</p>
+    <p class="muted small">Nummeriert von links nach rechts. Wählbar sind Charaktere, deren Karte Bilder hat.</p>
     <div class="stack" bind:this={list}>
       {#each faces.faces as f (f.index)}
         {@const r = resultFor(f.index)}
@@ -120,7 +120,7 @@
           <label class="field"><span>Gesicht {f.index + 1}: Wer ist das?</span>
             <select value={assign[f.index] || ""} disabled={busy === "compare"} onfocus={() => (active = f.index)} onchange={(e) => (assign = { ...assign, [f.index]: e.currentTarget.value })}>
               <option value="">Nicht zuordnen</option>
-              {#if assign[f.index] && !known.has(assign[f.index])}<option value={assign[f.index]}>Karte nicht mehr vorhanden</option>{/if}
+              {#if assign[f.index] && !known.has(assign[f.index])}<option value={assign[f.index]}>Karte fehlt oder hat keine Bilder</option>{/if}
               {#each people as c (c.key)}<option value={c.key}>{c.title}</option>{/each}
             </select>
           </label>

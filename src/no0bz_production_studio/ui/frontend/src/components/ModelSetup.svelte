@@ -9,9 +9,10 @@
   const KINDS = {
     classify: { name: "Bilderkennung", size: "ca. 150 MB", text: "Die Erkennung schlägt für jedes Bild Kategorie und Gruppe vor. Sie läuft auf deinem Rechner, deine Bilder werden nicht hochgeladen." },
     translate: { name: "Übersetzer", size: "ca. 105 MB", text: "Übersetzt Szenenbeschreibungen vom Deutschen ins Englische. Das läuft auf deinem Rechner, dein Text wird nicht hochgeladen." },
+    faces: { name: "Gesichtsvergleich", size: "ca. 280 MB", source: "der InsightFace-Quelle", text: "Vergleicht Gesichter mit deinen Referenzen. Das läuft auf deinem Rechner, deine Bilder werden nicht hochgeladen.", packages: "requirements-qc.txt" },
   };
 
-  // kind: "classify" oder "translate"; intro: Erklaerung mit anzeigen
+  // kind: "classify", "translate" oder "faces"; intro: Erklaerung mit anzeigen
   let { kind, onready, intro = true } = $props();
   const k = $derived(KINDS[kind]);
   let s = $state.raw(null);
@@ -23,7 +24,8 @@
   async function load() {
     clearTimeout(timer);
     try {
-      s = await api(`/api/${kind}/status`);
+      const r = await api(`/api/${kind}/status`);
+      s = { ...r, libs: r.libs ?? r.package };
       error = "";
       if (s.ready) onready?.();
       else if (s.downloading) timer = setTimeout(load, 1000);
@@ -63,7 +65,7 @@
     {/if}
     {#if !s.libs}
       <Note tone="warn">Es fehlen Python-Pakete. Installiere sie in der Umgebung des Studios (.venv) und starte es danach neu:</Note>
-      <pre>pip install -r requirements-classify.txt</pre>
+      <pre>pip install -r {k.packages || "requirements-classify.txt"}</pre>
     {/if}
     {#if s.downloading}
       <div class="stack">
@@ -73,7 +75,7 @@
       </div>
     {:else if !s.models}
       {#if s.error}<Note tone="bad">{s.error}</Note>{/if}
-      <div><button type="button" class="btn primary" disabled={sending} onclick={setup}><Icon name="down" size={16} />{k.name} einrichten ({k.size} Download von huggingface.co)</button></div>
+      <div><button type="button" class="btn primary" disabled={sending} onclick={setup}><Icon name="down" size={16} />{k.name} einrichten ({k.size} Download von {k.source || "huggingface.co"})</button></div>
       <p class="muted small">{s.model}</p>
     {/if}
     {#if !s.downloading && !s.ready}<div><button type="button" class="btn" onclick={load}><Icon name="reload" size={16} />Erneut prüfen</button></div>{/if}

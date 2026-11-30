@@ -1,9 +1,9 @@
 <script>
   // Vorschlaege fuer Kategorie und Gruppe pruefen. Nichts wird ohne Haken und Klick uebernommen.
   import { post, refImage } from "../lib/api.js";
-  import { CATEGORIES, uniq } from "../lib/labels.js";
-  import { store, loadCategories, picked, reloadLibrary, renameRefs } from "../lib/store.svelte.js";
-  import { ask, fail, toast } from "../lib/ui.svelte.js";
+  import { uniq } from "../lib/labels.js";
+  import { store, categories, picked, reloadLibrary, renameRefs } from "../lib/store.svelte.js";
+  import { ask, toast } from "../lib/ui.svelte.js";
   import Dialog from "../components/Dialog.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
@@ -22,7 +22,6 @@
     movable: r.id.split("/").length === 3, // <Index>/<Ordner>/<Datei>
     suggestions: [], faces: 0, state: "open", error: "", take: false,
   })));
-  let categories = $state.raw(CATEGORIES);
   let phase = $state("setup"); // setup | detecting | review | applying
   let useGroup = $state(true);
   let useCategory = $state(false);
@@ -34,7 +33,6 @@
   const chosen = $derived(changed.filter((r) => r.take));
   const groups = $derived(uniq([...store.refs.map((r) => r.group), ...rows.map((r) => r.group)]));
 
-  loadCategories().then((c) => (categories = c)).catch(fail);
   $effect(() => () => (closed = true));
 
   /** Was bei dieser Zeile tatsaechlich geaendert wuerde; null = nichts. */
@@ -183,7 +181,7 @@
                 <div class="edit">
                   <label class="field"><span>Kategorie</span>
                     <select bind:value={r.category} disabled={!useCategory || !r.movable || phase === "applying"}>
-                      {#each uniq([...categories, r.was.category, r.category]) as k}<option value={k}>{k}</option>{/each}
+                      {#each uniq([...categories(), r.was.category, r.category]) as k}<option value={k}>{k}</option>{/each}
                     </select>
                   </label>
                   <label class="field"><span>Gruppe</span>

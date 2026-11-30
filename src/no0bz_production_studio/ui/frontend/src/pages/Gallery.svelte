@@ -1,11 +1,11 @@
 <script>
   import { onMount } from "svelte";
   import { resultImage } from "../lib/api.js";
-  import { STATUS, similarity, uniq } from "../lib/labels.js";
+  import { STATUS, images, similarity, uniq } from "../lib/labels.js";
   import { openOverlay } from "../lib/router.svelte.js";
-  import { store, chosen, galleryFilter as f, loadResults } from "../lib/store.svelte.js";
+  import { store, chosen, galleryFilter as f, loadResults, moveToTrash } from "../lib/store.svelte.js";
   import ExportDialog from "../overlays/ExportDialog.svelte";
-  import { fail, ui } from "../lib/ui.svelte.js";
+  import { ask, fail, ui } from "../lib/ui.svelte.js";
   import Filter from "../components/Filter.svelte";
   import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
@@ -13,6 +13,7 @@
 
   let limit = $state(120);
   let loading = $state(false);
+  let trashing = $state(false);
   let exporting = $state.raw(null); // Ergebnisse fuer den Export, null = zu
   const list = $derived(
     store.results.filter((r) => (!f.status || r.status === f.status) && (!f.project || r.project === f.project) && (!f.engine || r.engine === f.engine))
@@ -39,6 +40,20 @@
   function compare() {
     const [a, b] = [...chosen]; // in der Reihenfolge der Auswahl
     openOverlay({ vergleich: a, mit: b });
+  }
+  async function trash() {
+    const paths = selected.map((r) => r.path);
+    const ok = selected.filter((r) => r.status === "approved").length;
+    if (!(await ask({
+      title: `${images(paths.length)} in den Papierkorb?`,
+      text: (ok ? `Darunter ${ok === 1 ? "ist 1 freigegebenes Bild" : `sind ${ok} freigegebene Bilder`}. ` : "") +
+        (hidden ? `${hidden} davon ${hidden === 1 ? "ist" : "sind"} gerade durch Filter ausgeblendet. ` : "") +
+        "Samt Begleitdateien wird alles in _papierkorb verschoben, nicht endgültig gelöscht.",
+      confirm: "In den Papierkorb", danger: true,
+    }))) return;
+    trashing = true;
+    await moveToTrash("results", paths);
+    trashing = false;
   }
   function keys(e) {
     if (e.key !== "?" || e.defaultPrevented || e.target.closest?.("input, textarea, select") || document.querySelector("dialog[open]")) return;
@@ -105,6 +120,7 @@
     <b>{selected.length} ausgewählt{hidden ? `, davon ${hidden} ausgeblendet` : ""}</b>
     <button type="button" class="btn" class:primary={selected.length === 2} disabled={selected.length !== 2} onclick={compare}><Icon name="compare" size={16} />{selected.length === 2 ? "Vergleichen" : "Vergleichen (genau 2 wählen)"}</button>
     <button type="button" class="btn" onclick={() => (exporting = selected)}><Icon name="upload" size={16} />Freigegebene exportieren</button>
+    <button type="button" class="btn danger" disabled={trashing} onclick={trash}><Icon name="trash" size={16} />In den Papierkorb</button>
     <button type="button" class="btn quiet" onclick={() => chosen.clear()}>Auswahl aufheben</button>
   </div>
 {/if}

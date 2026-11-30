@@ -54,9 +54,9 @@ export function duration(seconds) {
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min`;
 }
 
-// Wie MODEL_FOLDERS im Backend: Ablage nach Modell, keine Karte einer Figur, eines Orts oder Requisits.
-const MODEL_FOLDERS = new Set(["qwen_image_edit_2511", "flux2_klein_4b", "flux2_klein_9b", "minimax_h3_image"]);
-export const isModelFolder = (name) => MODEL_FOLDERS.has(name);
+/** Ablage nach Modell (flux2_klein_9b …), keine Karte einer Figur, eines Orts oder Requisits. */
+export const isModelFolder = (card) => !!card.is_model_folder;
+export const images = (n) => `${n} ${n === 1 ? "Bild" : "Bilder"}`;
 export const CATEGORIES = ["Charakter", "Ort", "Requisit"];
 const PLURAL = { Charakter: "Charaktere", Ort: "Orte", Requisit: "Requisiten" };
 export const plural = (c) => PLURAL[c] || c;

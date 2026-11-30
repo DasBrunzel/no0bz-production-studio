@@ -4,7 +4,8 @@
   import { CARD_FIELDS } from "../lib/labels.js";
   import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
-  import { store, addRef, reloadLibrary } from "../lib/store.svelte.js";
+  import { remember } from "../lib/targets.js";
+  import { store, addRef, form, reloadLibrary } from "../lib/store.svelte.js";
   import { ask, fail, mayLeave, toast } from "../lib/ui.svelte.js";
   import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
@@ -12,6 +13,7 @@
   import Stage from "../components/Stage.svelte";
   import Viewer from "../components/Viewer.svelte";
   import CardEdit from "./CardEdit.svelte";
+  import UploadDialog from "./UploadDialog.svelte";
   import ImageInfo from "./ImageInfo.svelte";
 
   // Wird je Karte neu erzeugt ({#key}); das gezeigte Bild steht in der Adresse.
@@ -20,6 +22,7 @@
   let error = $state("");
   let editing = $state(false);
   let busy = $state(false);
+  let uploading = $state(false);
   let zoomed = $state(false);
   let target = $state("");
   let newFolder = $state("");
@@ -36,8 +39,8 @@
   async function load() {
     try {
       const r = await api("/api/card?" + qs({ key }));
-      error = r.images.length ? "" : "In diesem Ordner liegen keine Bilder mehr.";
-      d = r.images.length ? r : null;
+      error = "";
+      d = r;
     } catch (e) {
       error = e.message;
     }
@@ -48,6 +51,21 @@
   $effect(() => {
     if (img) tick().then(() => stripEl?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" }));
   });
+
+  /** Adresse der Karte; ohne Bild bleibt „bild“ weg. */
+  const params = (karte, bild) => (bild ? { karte, bild } : { karte });
+
+  async function generateFor() {
+    if (!(await mayLeave())) return;
+    form.project = d.fields.display_name;
+    remember(form.project, key); // fuer „Als Referenz ablegen“
+    toast(`Projekt „${form.project}“ ist eingestellt.`);
+    location.hash = "#/erzeugen";
+  }
+  async function uploaded() {
+    uploading = false;
+    await load();
+  }
 
   const show = (name) => swapOverlay({ karte: key, bild: name }, ["info"]);
   const step = (by) => d?.images[index + by] && show(d.images[index + by].name);
@@ -75,7 +93,7 @@
 
   function saved(data, newKey) {
     editing = false;
-    if (newKey !== key) swapOverlay({ karte: newKey, bild: img.name }, []);
+    if (newKey !== key) swapOverlay(params(newKey, img?.name), []);
     else d = data;
     reloadLibrary();
   }
@@ -143,8 +161,8 @@
       input: { label: "Neuer Ordnername", value: d.folder.replaceAll("-", " "), hint: "Aus Leerzeichen werden Bindestriche." },
     });
     if (!new_name) return;
-    const name = img.name;
-    await run(() => post("/api/card-rename", { key, new_name }), "Ordner umbenannt.", (r) => swapOverlay({ karte: r.key, bild: name }, []));
+    const name = img?.name;
+    await run(() => post("/api/card-rename", { key, new_name }), "Ordner umbenannt.", (r) => swapOverlay(params(r.key, name), []));
   }
 
   function keys(e) {
@@ -170,7 +188,7 @@
       onprev={index > 0 ? () => step(-1) : null} onnext={index < d.images.length - 1 ? () => step(1) : null}
       position="{index + 1} von {d.images.length}" />
   {:else}
-    <div class="blank"></div>
+    <div class="blank">{#if d}<Icon name="card" size={40} /><span>Noch kein Bild</span>{/if}</div>
   {/if}
 {/snippet}
 
@@ -193,6 +211,16 @@
     </section>
 
     <section>
+      <h2>Bilder hinzufügen</h2>
+      <div class="row">
+        <button type="button" class="btn" class:primary={!img} onclick={() => (uploading = true)}><Icon name="upload" size={16} />Bilder hochladen</button>
+        <button type="button" class="btn" onclick={generateFor}><Icon name="create" size={16} />Bild für diese Karte erzeugen</button>
+      </div>
+      <p class="muted small">Beim Erzeugen wird der Kartenname als Projekt eingestellt. Legst du ein Ergebnis später als Referenz ab, sind Name und Kategorie dieser Karte schon eingetragen.</p>
+    </section>
+
+    {#if img}
+    <section>
       <div class="file">
         <span class="mono">{img.name}</span>
         {#if isMain}<Mark icon="check" tone="ok" label="Hauptbild" />{/if}
@@ -210,11 +238,13 @@
     </section>
 
     {#key img}<ImageInfo cardKey={key} image={img} onsaved={(data) => { d = data; reloadLibrary(); }} />{/key}
+    {/if}
 
     <section>
       <details>
         <summary>Dateien verwalten</summary>
         <div class="stack manage">
+          {#if img}
           <div><button type="button" class="btn" disabled={busy} onclick={renameImage}>Datei umbenennen</button></div>
           <form class="stack" onsubmit={moveImage}>
             <div class="form-grid">
@@ -230,12 +260,14 @@
           </form>
           <div><button type="button" class="btn danger" disabled={busy} onclick={trashImage}><Icon name="trash" size={16} />Bild in den Papierkorb</button></div>
           <hr />
+          {/if}
           <div><button type="button" class="btn" disabled={busy} onclick={renameFolder}>Ordner umbenennen</button></div>
         </div>
       </details>
     </section>
   {/if}
 </Viewer>
+{#if uploading && d}<UploadDialog preset={{ dir: Number(root), folder: d.folder }} onclose={uploaded} />{/if}
 
 <style>
   .strip { display: flex; gap: 6px; padding: 8px 20px; overflow-x: auto; flex: none; }
@@ -243,7 +275,7 @@
   .strip button:hover { opacity: 1; }
   .strip button[aria-current] { opacity: 1; outline: 2px solid var(--select); outline-offset: 2px; }
   .strip img { width: 100%; height: 100%; object-fit: cover; }
-  .blank { background: var(--mat); min-height: 40dvh; }
+  .blank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 40dvh; background: var(--mat); color: var(--muted); }
   .file { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
   .file .mono { overflow-wrap: anywhere; min-width: 0; }
   .manage { gap: 18px; }

@@ -1,17 +1,20 @@
 <script>
   import { onMount } from "svelte";
   import { cardImage, refImage } from "../lib/api.js";
-  import { CATEGORIES, isModelFolder, plural, uniq } from "../lib/labels.js";
+  import { CATEGORIES, images as imageCount, isModelFolder, plural, uniq } from "../lib/labels.js";
   import { openRef } from "../lib/open.js";
   import { openOverlay } from "../lib/router.svelte.js";
-  import { store, cardFilter as f, reloadLibrary } from "../lib/store.svelte.js";
+  import { store, cardFilter as f, categories as configured, reloadLibrary } from "../lib/store.svelte.js";
+  import NewCardDialog from "../overlays/NewCardDialog.svelte";
+  import Icon from "../components/Icon.svelte";
   import More from "../components/More.svelte";
 
+  let creating = $state(false);
   let limit = $state(120);
   onMount(reloadLibrary);
 
   // Karten sind benannte Ordner. Modellordner (flux2_klein_4b …) sind keine, ihre Bilder erscheinen einzeln.
-  const cards = $derived(store.cards.filter((c) => !isModelFolder(c.folder)));
+  const cards = $derived(store.cards.filter((c) => !isModelFolder(c)));
   const cardKeys = $derived(new Set(cards.map((c) => c.key)));
   const cardKey = (r) => r.id.split("/").slice(0, 2).join("/");
   const hasCard = (r) => r.id.split("/").length === 3 && cardKeys.has(cardKey(r));
@@ -21,7 +24,7 @@
   const imageHit = (r) => `${r.name} ${r.file} ${r.label} ${r.group}`.toLowerCase().includes(term);
 
   const categories = $derived.by(() => {
-    const all = uniq([...store.cards.map((c) => c.category), ...store.refs.map((r) => r.category)]);
+    const all = uniq([...configured(), ...store.cards.map((c) => c.category), ...store.refs.map((r) => r.category)]);
     return [...CATEGORIES.filter((c) => all.includes(c)), ...all.filter((c) => !CATEGORIES.includes(c))];
   });
   const category = $derived(categories.includes(f.category) ? f.category : categories[0]);
@@ -52,6 +55,7 @@
 <header class="toolbar">
   <h1>Kartei</h1>
   <label class="field search"><span>Suche</span><input class="input" type="search" placeholder="Name, Rolle, Tags, Gruppe" bind:value={f.term} /></label>
+  <button type="button" class="btn primary" disabled={!configured().length} onclick={() => (creating = true)}><Icon name="plus" />Neue Karte</button>
   <div class="tabs" role="group" aria-label="Kategorie">
     {#each categories as c (c)}
       <button type="button" aria-pressed={c === category} onclick={() => choose(c)}>{plural(c)} <span>{hits(c)}</span></button>
@@ -64,7 +68,7 @@
 {:else if !categories.length}
   <div class="empty">
     <h2>Noch keine Karten</h2>
-    <p>Jeder Ordner mit Referenzbildern bekommt automatisch eine Karte. <a href="#/referenzen">Bilder hochladen</a></p>
+    <p>Richte zuerst unter <a href="#/einstellungen">Einstellungen</a> einen Referenzordner ein.</p>
   </div>
 {:else}
   {#if groups.length}
@@ -83,11 +87,13 @@
         {#each shownCards.slice(0, limit) as c (c.key)}
           <article class="tile">
             <button type="button" class="open" onclick={() => openOverlay({ karte: c.key })}>
-              <span class="frame"><img loading="lazy" src={cardImage(c.key, c.main_image)} alt="" /></span>
+              <span class="frame">
+                {#if c.main_image}<img loading="lazy" src={cardImage(c.key, c.main_image)} alt="" />{:else}<span class="none"><Icon name="card" size={30} />Noch kein Bild</span>{/if}
+              </span>
               <span class="caption">
                 <b title={c.title}>{c.title}</b>
                 {#if c.role}<span class="line muted" title={c.role}>{c.role}</span>{/if}
-                <span class="line muted">{c.n_images} {c.n_images === 1 ? "Bild" : "Bilder"}</span>
+                {#if c.n_images}<span class="line muted">{imageCount(c.n_images)}</span>{/if}
                 {#if c.groups.length}<span class="tags">{#each c.groups as g}<span class="tag group">{g}</span>{/each}</span>{/if}
                 {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
               </span>
@@ -115,12 +121,15 @@
   {/each}
 
   {#if !shownCards.length && !sections.length}
-    <p class="empty">Hier passt nichts zur Suche. Die Zahlen an den Kategorien zeigen, wo es Treffer gibt.</p>
+    <p class="empty">{term ? "Hier passt nichts zur Suche. Die Zahlen an den Kategorien zeigen, wo es Treffer gibt." : "Hier gibt es noch nichts. Lege eine neue Karte an oder lade unter Referenzen Bilder hoch."}</p>
   {/if}
   <More total={longest} bind:limit />
 {/if}
 
+{#if creating}<NewCardDialog {category} onclose={() => (creating = false)} />{/if}
+
 <style>
+  .none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; color: var(--muted); }
   .tabs { order: 1; flex-basis: 100%; display: flex; gap: 26px; margin-bottom: -14px; overflow-x: auto; }
   .tabs button { flex: none; padding: 10px 0 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 15px; font-weight: 560; cursor: pointer; }
   .tabs button:hover { color: var(--text); }

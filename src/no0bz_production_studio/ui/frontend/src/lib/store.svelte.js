@@ -1,7 +1,7 @@
 // Gemeinsamer Zustand: Daten vom Server, Formular „Erzeugen“, Filter, Auftrag.
 import { SvelteSet } from "svelte/reactivity";
-import { api, post, qs } from "./api.js";
-import { CATEGORIES, usable } from "./labels.js";
+import { api, post } from "./api.js";
+import { CATEGORIES, images, usable } from "./labels.js";
 import { pickSize } from "./sizes.js";
 import { ask, fail, toast } from "./ui.svelte.js";
 
@@ -137,11 +137,26 @@ export async function reloadLibrary() {
 }
 
 /** Kategorien, fuer die ein Referenzordner eingerichtet ist. */
-export async function loadCategories() {
-  if (!store.cardsLoaded) await loadCards();
-  const any = store.cards[0];
-  // Ohne Karten laesst sich die Liste nicht abfragen; das Backend lehnt nicht eingerichtete Kategorien ab.
-  return any ? (await api("/api/card?" + qs({ key: any.key }))).categories : CATEGORIES;
+export const categories = () => store.info.categories || CATEGORIES;
+
+/**
+ * Bilder in den Papierkorb verschieben. kind: "results" (Pfade) oder "refs" (IDs).
+ * Danach immer neu laden: Bei einem Fehler kann ein Teil schon verschoben sein.
+ */
+export async function moveToTrash(kind, list) {
+  const field = kind === "results" ? "paths" : "ids";
+  let n = 0;
+  try {
+    for (let i = 0; i < list.length; i += 500) n += (await post(`/api/${kind}/trash`, { [field]: list.slice(i, i + 500) })).trashed;
+    toast(`${images(n)} in den Papierkorb verschoben.`);
+  } catch (e) {
+    fail(new Error(`${e.message} Ein Teil kann schon verschoben sein, die Liste wird neu geladen.`));
+  }
+  try {
+    await (kind === "results" ? loadResults() : reloadLibrary());
+  } catch (e) {
+    fail(e);
+  }
 }
 
 /** Bilder haben nach dem Verschieben eine neue ID: Szene und Auswahl mitziehen. */
@@ -296,7 +311,7 @@ export async function cancelJob() {
       toast("Dieser Auftrag war schon beendet. Es wurde nichts abgebrochen.");
     } else {
       store.cancelling = id;
-      await post("/api/job/cancel", {});
+      await post("/api/job/cancel", { id });
     }
   } catch (e) {
     store.cancelling = "";

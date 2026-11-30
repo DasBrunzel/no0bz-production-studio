@@ -58,19 +58,15 @@
     saving = false;
   }
 
+  const jobsOpen = $derived(store.job.state === "running" || store.queue.queued.length > 0);
+
   async function restart() {
     if (!(await mayLeave())) return;
-    let waiting = store.queue.queued.length;
-    try {
-      waiting = (await api("/api/queue")).queued.length;
-    } catch {}
     const ok = await ask({
       title: "Oberfläche neu starten?",
       text: "Die Seite lädt danach neu. Nicht abgeschickte Eingaben unter „Erzeugen“ gehen verloren." +
-        (waiting ? (waiting === 1 ? " Auch der wartende Auftrag in der Warteschlange geht verloren." : ` Auch alle ${waiting} wartenden Aufträge in der Warteschlange gehen verloren.`) : "") +
         " ComfyUI bleibt davon unberührt.",
       confirm: "Neu starten",
-      danger: waiting > 0,
     });
     if (!ok) return;
     try {
@@ -157,8 +153,8 @@
       </div>
     </form>
     <div class="row">
-      <button type="button" class="btn" class:primary={store.restartNeeded && !dirty} disabled={saving || store.job.state === "running"} onclick={restart}><Icon name="reload" size={16} />Oberfläche neu starten</button>
-      {#if store.job.state === "running"}<span class="muted small">Geht erst, wenn kein Auftrag läuft.</span>{/if}
+      <button type="button" class="btn" class:primary={store.restartNeeded && !dirty} disabled={saving || jobsOpen} onclick={restart}><Icon name="reload" size={16} />Oberfläche neu starten</button>
+      {#if jobsOpen}<span class="muted small">Geht erst, wenn kein Auftrag läuft oder wartet.</span>{/if}
     </div>
   {/if}
 </div>

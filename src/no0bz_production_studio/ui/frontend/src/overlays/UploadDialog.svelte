@@ -7,13 +7,16 @@
   import Icon from "../components/Icon.svelte";
   import Note from "../components/Note.svelte";
 
-  let { initial = [], onclose } = $props();
+  // preset: { dir, folder } belegt das Ziel vor
+  let { initial = [], preset, onclose } = $props();
   let nextId = 0;
   const wrap = (list) => [...list].map((file) => ({ id: nextId++, file, error: "" }));
   // svelte-ignore state_referenced_locally
   let files = $state.raw(wrap(initial));
-  let dir = $state(0);
-  let folder = $state("");
+  // svelte-ignore state_referenced_locally
+  let dir = $state(preset?.dir ?? 0);
+  // svelte-ignore state_referenced_locally
+  let folder = $state(preset?.folder ?? "");
   let done = $state(-1); // -1 = kein Upload aktiv
   let total = $state(0);
 
