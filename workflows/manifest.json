@@ -893,6 +893,59 @@
    "min_vram_gb": 8
   },
   {
+   "id": "krea2.identity_edit.2",
+   "engine": "krea2",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_identity_edit_2.json",
+   "description": "Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch (z. B. 'Replace the woman with this person. Keep pose, framing and background.'). Ref-Boost 4, 10 Schritte, CFG 1. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_identity_edit_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "EmptySD3LatentImage",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
    "id": "h3image.multiref.2",
    "engine": "h3image",
    "mode": "generate",

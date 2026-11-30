@@ -23,6 +23,21 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke, Nodes comfyui-krea2edit) – Person in Szene einsetzen
+- System: CachyOS
+- Setup: Workflow `krea2.identity_edit.2` (neu, experimentell): Krea 2 Turbo fp8 scaled, Qwen3-VL-4B fp8 (type krea2), qwen_image_vae, LoRA `krea2_identity_edit_v2` (1,83 GB, SHA-256 mit HF-Repo identisch, Staerke 1,0), Nodes `Krea2EditModelPatch` (ref_boost 4, fit) und `Krea2EditGroundedEncode` (grounding 768), 10 Schritte, CFG 1, euler/simple, 3:4 hd, Seed 4242. Bild 1 = Jessy-Ganzkoerper (Szene), Bild 2 = Kade-Portrait (Person). Prompt: "Replace the woman with this person. Keep her pose, framing and the background." Die Custom-Node-Gruppe `comfyui-krea2edit` (keine zusaetzlichen Python-Pakete) wurde mit Freigabe des Benutzers aus der alten ComfyUI-Installation in die Studio-Installation kopiert.
+- Ergebnis: gut – Gesichtsmetrik 0,83 zu Kade ("passt", besser als H3-Swap 0,72), 0,05 zu Jessy; Glatze mit Tribal-Tattoos, Bart mit Zopf, Sonnenbrille, Arm-Tattoos klar Kade.
+- Stärken / Schwächen: schaerfste Gesichtstreue bisher bei einem Swap. Schwaechen: es war nur ein Portrait als Person vorhanden, Koerper/Kleidung stammen teils aus der Szene (Cargohose, Doc Martens von Jessy) und teils erfunden (Stulpen mit Ketten an beiden Armen, laut Karte nur rechts); Kleidungstreue braucht ein Ganzkoerper-Referenzbild der Person. Nur eine Quelle getestet, keine echte Szene mit Nebenfiguren.
+- Laufzeit / VRAM: 158 s fuer 1 Bild (ca. 1 MP, erster Lauf inkl. Modellladen) auf 8 GB, ohne Speicherfehler.
+- Empfehlung: einsetzen fuer Gesichts-/Personentausch mit Portrait-Referenz; naechster Test mit Ganzkoerper-Referenz und echter Szene. Lizenz (LICENSE_V2 im HF-Repo) vor dauerhafter Nutzung pruefen.
+- Belege: lokal `Bilder/Data/modelltest/2026-11-30/krea2_idedit_v01.png` (+ Sidecar), nicht im Repo.
+
+### 2026-11-30 – BFS Best Face Swap fuer H3 Image (v0.1, civitai 2027766) – NICHT getestet
+- System: CachyOS
+- Setup: LoRA (71,5 MB) und Workflow-JSON liegen vor, Workflow geprueft. Benoetigt die Custom-Node-Gruppe BFSNodes (alisson-anjos/ComfyUI-BFSNodes), KJNodes (Set/Get), SAM 3.1 und ein Molmo-Modell sowie ein **interaktives Auswahlfenster** in der ComfyUI-Oberflaeche (Personen per Farb-Reiter markieren); per API/Studio nicht ausloesbar.
+- Ergebnis: nicht eingesetzt, Installation und Test zurueckgestellt (siehe Empfehlung).
+- Empfehlung: nur auf Wunsch gemeinsam in der ComfyUI-Oberflaeche testen; fuer den Studio-Alltag sind die beiden Swap-Verfahren oben (H3-LoRA 0,72; Krea 2 Identity Edit 0,83) ohne Zusatz-Nodes bzw. mit einer kleinen Node-Gruppe ausreichend.
+
 ### 2026-11-30 – H3 Image Character-Swap-LoRA V1 (akatz-ai) – Charakter in eine Quellfigur einsetzen
 - System: CachyOS
 - Setup: Workflow `h3image.charswap.2` (Kopie von `h3image.multiref.2` mit `LoraLoaderModelOnly`), LoRA `h3_image_character_swap_v1.safetensors` (155,1 MB, SHA-256 geprueft, Staerke 1,0), Basis H3 Image INT8 ConvRot, 6 Schritte, CFG 1, euler/simple, 3:4 (hd), Seed 4242. Bild 1 = Jessy-Ganzkoerper (Quelle), Bild 2 = Kade-Ganzkoerper (Charakter). Prompt: "Replace the woman in <Picture 1> with the character from <Picture 2>. Keep her position, pose and framing. Preserve the background. Carry over the reference character's face, costume and materials, and match the light in the source shot."
