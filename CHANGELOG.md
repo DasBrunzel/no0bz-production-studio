@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Einstellungen)
+- Konfiguration aus der Oberflaeche: `GET/PUT /api/config` (Pfade, Ports; Validierung, Sicherung `local.toml.bak`, Kommentare gehen verloren), `POST /api/restart` (nur nach Bestaetigung, nicht waehrend eines Auftrags), `GET /api/models/check` (fehlende Modelldateien je Workflow, braucht laufende ComfyUI); 78 Tests. Modell-Downloads ueber die Oberflaeche: noch offen.
+
 ### Added (2026-11-30, CachyOS, Paket G, Frontend)
 - Referenzen: "Automatisch erkennen" mit Pruefdialog (nichts ist vorausgewaehlt), Einrichtung der Bilderkennung mit Fortschritt, nur nach Klick.
 - "Als Referenz ablegen" mit Kategorie, Name und optionaler Gruppe.

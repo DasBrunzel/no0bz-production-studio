@@ -3,6 +3,7 @@ import hashlib
 import io
 import re
 import threading
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -17,7 +18,7 @@ from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
-from .. import prompt_assistant, translate as tr
+from .. import config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import StudioError
@@ -145,7 +146,8 @@ def _json_field(f: Path, key: str) -> str:
         return ""
 
 
-def create_app(settings: Settings | None = None, client=None, settings_store: SettingsStore | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, client=None, settings_store: SettingsStore | None = None,
+               config_file: Path | None = None) -> FastAPI:
     s = settings or load_settings()
     app = FastAPI(title="no0bz Production Studio", docs_url=None, redoc_url=None)
     client = client or ComfyClient(s.comfy_url)
@@ -160,6 +162,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def run_job(req, on_progress, on_result, cancelled):
         engine.generate(req, on_progress=on_progress, on_result=on_result, cancelled=cancelled)
     settings_store = settings_store or SettingsStore()
+    config_file = config_file or config_edit.FILE
     comfy_proc = ComfyProcess(s)
 
     def expert() -> bool:
@@ -664,6 +667,52 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             except Exception:
                 pass
         return [{"id": i, **r} for i, r in zip(c.ids, res)]
+
+    # --- Konfiguration (config/local.toml), Neustart, Modellpruefung ---
+    @app.get("/api/config")
+    def config_get():
+        return config_edit.current(config_file)
+
+    @app.put("/api/config")
+    def config_put(body: dict):
+        create = bool(body.pop("create_dirs", False))
+        out = config_edit.update(body, config_file, create_dirs=create)
+        return {**out, "restart_needed": True}
+
+    @app.post("/api/restart")
+    def restart(body: dict):
+        if not body.get("confirm"):
+            raise StudioError("Neustart nicht bestaetigt.")
+        if jobs.busy():
+            raise StudioError("Es laeuft ein Auftrag. Erst abwarten (oder abbrechen), dann neu starten.")
+        import os
+        import sys
+
+        def go():
+            time.sleep(0.8)
+            os.execv(sys.executable, [sys.executable, "-m", "no0bz_production_studio.ui.app"])
+        threading.Thread(target=go, daemon=True).start()
+        return {"restarting": True}
+
+    @app.get("/api/models/check")
+    def models_check():
+        """Welche Modelldateien der Workflows fehlen in ComfyUI (Abgleich mit /object_info der Loader)."""
+        try:
+            info = client.object_info()
+        except StudioError as e:
+            raise StudioError(f"ComfyUI muss laufen, um die Modelle zu pruefen: {e}")
+        names = set()
+        for node in info.values():
+            for grp in ("required", "optional"):
+                for v in (node.get("input", {}).get(grp) or {}).values():
+                    if isinstance(v, list) and v and isinstance(v[0], list):
+                        names.update(x for x in v[0] if isinstance(x, str))
+        out, missing_all = [], set()
+        for w in registry.specs:
+            miss = [m for m in w.models if m not in names]
+            missing_all.update(miss)
+            out.append({"id": w.id, "missing": miss, "ok": not miss})
+        return {"workflows": out, "missing": sorted(missing_all), "known_files": len(names)}
 
     # --- Uebersetzer, lokales Sprachmodell (optional), Prompt-Assistent ---
     opus = tr.OpusMT()

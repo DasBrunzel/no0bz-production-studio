@@ -49,6 +49,12 @@ class ComfyClient:
             raise ComfyError(f"ComfyUI antwortete mit Status {code} auf /system_stats.")
         return d
 
+    def object_info(self) -> dict:
+        code, d = self._json("GET", "/object_info")
+        if code != 200:
+            raise ComfyError(f"/object_info nicht lesbar (Status {code}).")
+        return d
+
     def available_nodes(self) -> set[str]:
         code, d = self._json("GET", "/object_info")
         if code != 200:
