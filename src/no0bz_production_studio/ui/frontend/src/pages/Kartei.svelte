@@ -6,7 +6,6 @@
   import { store, cardFilter as f, loadCards } from "../lib/store.svelte.js";
   import { fail } from "../lib/ui.svelte.js";
   import Filter from "../components/Filter.svelte";
-  import Mark from "../components/Mark.svelte";
   import More from "../components/More.svelte";
 
   let limit = $state(120);
@@ -66,7 +65,7 @@
               {#each Object.entries(c.by_category) as [k, v]}<span class="tag">{k}, {v.n} {v.n === 1 ? "Bild" : "Bilder"}</span>{/each}
               {#each c.groups as g}<span class="tag group">{g}</span>{/each}
             </span>
-            {#if !c.has_card}<Mark icon="pending" tone="warn" label="Karte noch leer" />{/if}
+            {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
           </span>
         </button>
       </article>

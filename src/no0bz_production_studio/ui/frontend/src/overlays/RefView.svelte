@@ -22,7 +22,6 @@
         <dt>Datei</dt><dd class="mono">{baseName(r.id)}</dd>
         <dt>Kategorie</dt><dd>{r.category}</dd>
         {#if r.group}<dt>Gruppe</dt><dd>{r.group}</dd>{/if}
-        {#if r.kade}<dt>Kade</dt><dd>freigegeben</dd>{/if}
       </dl>
       <div><button type="button" class="btn primary" onclick={() => addRef(r)}><Icon name="plus" />Zur Szene</button></div>
       <p class="muted small">Dieses Bild liegt nicht direkt in einem Kartenordner und hat deshalb keine Karte.</p>

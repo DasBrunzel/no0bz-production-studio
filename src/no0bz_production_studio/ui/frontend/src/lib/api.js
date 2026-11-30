@@ -12,11 +12,17 @@ export async function api(url, opts) {
   } catch {}
   if (!r.ok) {
     const d = data && data.detail;
-    if (Array.isArray(d)) throw new Error(d.map((x) => `${(x.loc || []).slice(1).join(".")}: ${x.msg}`).join("; "));
-    throw new Error(typeof d === "string" ? d : d ? JSON.stringify(d) : `Fehler ${r.status}`);
+    const text = Array.isArray(d)
+      ? d.map((x) => `${(x.loc || []).slice(1).join(".")}: ${x.msg}`).join("; ")
+      : typeof d === "string" ? d : d ? JSON.stringify(d) : `Fehler ${r.status}`;
+    throw Object.assign(new Error(text), { status: r.status });
   }
   return data;
 }
+
+/** 404 auf einen festen Endpunkt: Der laufende Server kennt ihn noch nicht. */
+export const OUTDATED = "Der laufende Studio-Server kennt diese Funktion noch nicht. Bitte das Studio neu starten.";
+export const explain = (e) => (e.status === 404 ? OUTDATED : e.message);
 
 const send = (method) => (url, body) =>
   api(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

@@ -6,7 +6,8 @@ export const PAGES = [
   { id: "galerie", label: "Galerie", icon: "gallery" },
   { id: "kartei", label: "Kartei", icon: "card" },
   { id: "referenzen", label: "Referenzen", icon: "layers" },
-  { id: "system", label: "System", icon: "sliders" },
+  { id: "einstellungen", label: "Einstellungen", icon: "gear" },
+  { id: "system", label: "System", icon: "terminal" },
 ];
 
 function parse() {

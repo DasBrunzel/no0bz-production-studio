@@ -164,7 +164,7 @@
         <span>Vergleich mit</span>
         <select bind:value={qcRef}>
           <option value="">Charakter-Referenzen dieses Bildes</option>
-          {#each store.refs as r (r.id)}<option value={r.id}>{r.kade ? "★ " : ""}{r.name}</option>{/each}
+          {#each store.refs as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
         </select>
       </label>
       <label class="check"><input type="checkbox" bind:checked={anyFace} />Bestes Gesicht werten (Szene mit mehreren Personen)</label>

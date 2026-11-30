@@ -7,7 +7,6 @@
   import { fail, toast } from "../lib/ui.svelte.js";
   import Filter from "../components/Filter.svelte";
   import Icon from "../components/Icon.svelte";
-  import Mark from "../components/Mark.svelte";
   import More from "../components/More.svelte";
   import UploadDialog from "../overlays/UploadDialog.svelte";
 
@@ -73,7 +72,7 @@
     {#if store.info.ref_dirs}
       <p>Lade Bilder hoch oder ziehe sie auf diese Seite.</p>
     {:else}
-      <p>Trage in config/local.toml unter [paths] deine Ordner bei reference_dirs und kade_dirs ein. Starte danach das Studio neu.</p>
+      <p>Trage in config/local.toml unter [paths] deine Ordner bei reference_dirs ein. Starte danach das Studio neu.</p>
     {/if}
   </div>
 {:else if !list.length}
@@ -88,7 +87,6 @@
             <b title={r.name}>{r.name}</b>
             <span class="line muted" title={r.label}>{r.label}</span>
             <span class="tags"><span class="tag">{r.category}</span>{#if r.group}<span class="tag group">{r.group}</span>{/if}</span>
-            {#if r.kade}<Mark icon="check" tone="ok" label="Kade, freigegeben" />{/if}
           </span>
         </button>
         <label class="pick" title="Für eine Gruppe auswählen">

@@ -236,3 +236,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Alter Name bleibt in historischen Dokumenten; weitere Module (Character, spaeter Video) folgen unter dem gleichen Dach.
 - Bildvorschlaege: Screenshot der neuen Oberflaeche (Galerie und Kartei), Logo-Zeile mit neuem Namen.
 
+## 2026-11-30 – Einstellungen, ComfyUI-Steuerung und Live-Vorschau (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (zwei parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI (Mock), integrierter Browser der Claude-Desktop-App
+- Ergebnis: Die Oberfläche hat eine Einstellungsseite mit Experten-Modus, eine ComfyUI-Steuerung mit Konsole, wählbare Auflösungen und eine Fortschrittsanzeige, in der das Bild sichtbar entsteht. Geprüft mit simulierten Endpunkten, Teile davon auch mit einer Kopie des neuen Backends. Echtes ComfyUI ist damit noch nicht getestet.
+- Schwierigkeiten: Frontend und Backend entstanden gleichzeitig, deshalb muss die Oberfläche auch mit einem noch nicht neu gestarteten Server funktionieren. Der Abgleich mit dem echten Backend zeigte Details, die in der Absprache fehlten (z. B. Größen nur für den Experten-Modus).
+- Entscheidungen: Ein Auftrag bleibt begrenzt (4 Bilder, im Experten-Modus 16), freigegeben wird weiter nur per Klick. Die Konsole zeigt die Ausgabe nur als Text an. Der Kade-Modus entfällt in der Oberfläche und soll später durch eine Einstellung pro Karte ersetzt werden.
+- Bildvorschläge: Live-Vorschau während der Erzeugung, Konsole mit farbigen Meldungen, Einstellungsseite.

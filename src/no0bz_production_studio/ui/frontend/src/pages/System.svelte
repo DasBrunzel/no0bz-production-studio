@@ -5,11 +5,12 @@
   import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
-  import ThemeSwitch from "../components/ThemeSwitch.svelte";
+  import ComfyControl from "../components/ComfyControl.svelte";
+  import Console from "../components/Console.svelte";
 
   let nodes = $state.raw(null);
   let checking = $state(false);
-  const c = $derived(store.info.comfy);
+  const reachable = $derived(store.info.comfy.ok);
   const missing = $derived(new Map((nodes?.workflows || []).map((w) => [w.id, w.missing])));
 
   async function check() {
@@ -23,6 +24,14 @@
     checking = false;
   }
   onMount(check);
+  // Nach Start oder Ende von ComfyUI die Nodes neu pruefen
+  let was = store.info.comfy.ok;
+  $effect(() => {
+    if (reachable !== was) {
+      was = reachable;
+      check();
+    }
+  });
 </script>
 
 <header class="toolbar">
@@ -31,30 +40,10 @@
 </header>
 
 <div class="stack page">
+  {#if !store.online}<Note tone="bad">Der Studio-Server antwortet nicht. Die Angaben können veraltet sein.</Note>{/if}
   <div class="top">
-    <section class="stack">
-      <h2>ComfyUI</h2>
-      {#if !store.online}
-        <Note tone="bad">Der Studio-Server antwortet nicht. Die Angaben unten können veraltet sein.</Note>
-      {/if}
-      {#if c.ok}
-        <Mark icon="check" tone="ok" label={store.info.busy ? "Erreichbar, Auftrag läuft" : "Erreichbar und frei"} />
-        <dl class="facts">
-          <dt>Version</dt><dd>{c.version}</dd>
-          <dt>Grafikkarte</dt><dd>{c.gpu}</dd>
-          <dt>Freier VRAM</dt><dd>{c.vram_free_mib.toLocaleString("de-DE")} MiB</dd>
-          <dt>Adresse</dt><dd class="mono">{store.info.comfy_url}</dd>
-        </dl>
-      {:else}
-        <Note tone="bad">{c.error}</Note>
-      {/if}
-      <p class="muted small">Das Studio startet, beendet oder ändert ComfyUI nicht.</p>
-    </section>
-    <section class="stack">
-      <h2>Darstellung</h2>
-      <div><ThemeSwitch /></div>
-      <p class="muted small">Gilt nur in diesem Browser.</p>
-    </section>
+    <section class="stack"><ComfyControl /></section>
+    <section class="stack"><Console /></section>
   </div>
 
   <section class="stack">
@@ -83,12 +72,14 @@
 </div>
 
 <style>
-  .page { gap: 40px; max-width: 1100px; }
-  .top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 32px 48px; }
+  .page { gap: 40px; max-width: 1500px; }
+  .top { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr); gap: 32px 40px; }
   .top > section { justify-content: flex-start; }
   .scroll { overflow-x: auto; }
   table { width: 100%; min-width: 680px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  td:not(:last-child) { white-space: nowrap; }
   .broken td { background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  @media (max-width: 1000px) { .top { grid-template-columns: minmax(0, 1fr); } }
 </style>

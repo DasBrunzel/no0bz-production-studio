@@ -1,7 +1,7 @@
 <script>
   // Auswahl direkt auf der Seite „Erzeugen“.
   import { refImage } from "../lib/api.js";
-  import { kadeOk, uniq } from "../lib/labels.js";
+  import { uniq } from "../lib/labels.js";
   import { store, form, addRef } from "../lib/store.svelte.js";
   import Dialog from "../components/Dialog.svelte";
   import Filter from "../components/Filter.svelte";
@@ -14,9 +14,8 @@
   let group = $state("");
   let limit = $state(60);
 
-  const pool = $derived(form.kade ? store.refs.filter(kadeOk) : store.refs);
   const list = $derived(
-    pool.filter((r) => (!category || r.category === category) && (!group || r.group === group) &&
+    store.refs.filter((r) => (!category || r.category === category) && (!group || r.group === group) &&
       `${r.name} ${r.file} ${r.label} ${r.group}`.toLowerCase().includes(term.toLowerCase()))
   );
   const position = (id) => form.refs.findIndex((x) => x.id === id);
@@ -33,11 +32,10 @@
     <button type="button" class="btn primary" onclick={onclose}>Fertig ({form.refs.length})</button>
   </div>
   <div class="row end filters">
-    <Filter label="Kategorie" bind:value={category} options={uniq(pool.map((r) => r.category))} />
-    <Filter label="Gruppe" bind:value={group} options={uniq(pool.map((r) => r.group))} />
+    <Filter label="Kategorie" bind:value={category} options={uniq(store.refs.map((r) => r.category))} />
+    <Filter label="Gruppe" bind:value={group} options={uniq(store.refs.map((r) => r.group))} />
     <label class="field grow"><span>Suche</span><input class="input" type="search" placeholder="Name, Ordner, Gruppe" bind:value={term} /></label>
   </div>
-  {#if form.kade}<p class="muted small">Kade-Modus: Es erscheinen nur freigegebene Kade-Bilder.</p>{/if}
   <div class="grid pick">
     {#each list.slice(0, limit) as r (r.id)}
       {@const n = position(r.id)}

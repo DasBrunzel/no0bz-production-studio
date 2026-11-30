@@ -1,8 +1,11 @@
 <script>
-  import { post, refImage, resultImage } from "../lib/api.js";
-  import { baseName, kadeOk, roleLabel } from "../lib/labels.js";
-  import { openOverlay } from "../lib/router.svelte.js";
+  import { post, refImage } from "../lib/api.js";
+  import { roleLabel } from "../lib/labels.js";
+  import { tick } from "svelte";
+  import { checkSize } from "../lib/sizes.js";
   import { store, form, generate, requestBody } from "../lib/store.svelte.js";
+  import JobPanel from "../components/JobPanel.svelte";
+  import SizePicker from "../components/SizePicker.svelte";
   import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
@@ -14,16 +17,25 @@
   let previewError = $state("");
   let previewFor = $state("");
   let previewing = $state(false);
+  let previewOpen = $state(true);
   let previewBox = $state();
+  let jobBox = $state();
+  let previewRun = 0;
 
-  const workflows = $derived(store.workflows.filter((w) => w.engine === form.engine));
-  const workflow = $derived(workflows.find((w) => w.id === form.workflow));
+  const expert = $derived(!!store.info.expert);
+  // Normal nur Workflows der gewaehlten Engine, im Experten-Modus alle (nach Engine gruppiert).
+  const groups = $derived(Object.entries(Object.groupBy(store.workflows.filter((w) => expert || w.engine === form.engine), (w) => w.engine)));
+  const workflow = $derived(store.workflows.find((w) => w.id === form.workflow));
   const extraVars = $derived(workflow ? Object.keys(workflow.defaults || {}).filter((k) => !workflow.vars.includes(k)) : []);
   const known = $derived(new Map(store.refs.map((r) => [r.id, r])));
   const stale = $derived((preview || previewError) && previewFor !== promptInputs(requestBody()));
   const job = $derived(store.job);
   const running = $derived(job.state === "running");
-  const counts = $derived(Array.from({ length: store.info.max_count }, (_, i) => [i + 1, String(i + 1)]));
+  const maxCount = $derived(store.info.max_count);
+  const sizeIgnored = $derived(!!workflow && workflow.size_from !== "format");
+  const sizeProblem = $derived(form.quality === "custom" && !sizeIgnored ? checkSize(form.width, form.height, store.formats.limits, expert) : null);
+  const blocked = $derived(sizeProblem?.tone === "bad");
+  const counts = $derived(Array.from({ length: maxCount }, (_, i) => [i + 1, String(i + 1)]));
 
   /** Nur was Prompt oder Workflow beeinflusst, macht die Vorschau ungültig. */
   function promptInputs({ count, seed, project, name, vars, ...rest }) {
@@ -32,6 +44,7 @@
   function setWorkflow(id) {
     form.workflow = id;
     const w = store.workflows.find((x) => x.id === id);
+    if (w && w.engine in store.info.engines) form.engine = w.engine;
     form.vars = w ? { ...Object.fromEntries(w.vars.map((v) => [v, w.defaults?.[v] ?? ""])), ...w.defaults } : {};
   }
   function setEngine(e) {
@@ -44,21 +57,38 @@
   }
   async function showPreview() {
     const body = requestBody();
+    const run = ++previewRun;
+    previewOpen = true;
     previewing = true;
     previewError = "";
     preview = null;
+    let result = null;
+    let problem = "";
     try {
-      preview = await post("/api/preview", body);
+      result = await post("/api/preview", body);
     } catch (e) {
-      previewError = e.message;
+      problem = e.message;
     }
+    if (run !== previewRun) return; // inzwischen geschlossen oder neu angefordert
+    preview = result;
+    previewError = problem;
     previewFor = promptInputs(body);
     previewing = false;
     requestAnimationFrame(() => previewBox?.scrollIntoView({ block: "nearest" }));
   }
-  function openResult(path) {
-    store.sequence = job.results.map((r) => r.path);
-    openOverlay({ ergebnis: path });
+  function closePreview() {
+    previewRun++;
+    previewing = false;
+    preview = null;
+    previewError = "";
+  }
+  async function start() {
+    await generate();
+    await tick();
+    if (store.job.state !== "idle") {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      jobBox?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    }
   }
 </script>
 
@@ -94,8 +124,6 @@
               </div>
               {#if !ref}
                 <Note tone="bad">Datei nicht mehr vorhanden, vielleicht verschoben. Bitte entfernen und neu auswählen.</Note>
-              {:else if form.kade && !kadeOk(ref)}
-                <Note tone="warn">Im Kade-Modus nicht erlaubt.</Note>
               {/if}
             </div>
           </article>
@@ -106,7 +134,6 @@
           {#if !form.refs.length}<span class="muted small">Ohne Referenz entsteht das Bild nur aus dem Text.</span>{/if}
         </button>
       </div>
-      <label class="check"><input type="checkbox" bind:checked={form.kade} /><span>Kade-Modus<small>Nur freigegebene Kade-Bilder, keine Ref1/Ref2</small></span></label>
     </section>
 
     <section class="stack">
@@ -123,8 +150,15 @@
       <section class="stack" bind:this={previewBox} aria-live="polite">
         <div class="row between">
           <h2>Prompt-Vorschau</h2>
-          {#if stale}<Mark icon="alert" tone="warn" label="Eingaben geändert, Vorschau veraltet" />{/if}
+          <div class="row">
+            {#if stale}<Mark icon="alert" tone="warn" label="Eingaben geändert, Vorschau veraltet" />{/if}
+            <button type="button" class="btn quiet" aria-expanded={previewOpen} aria-controls="prompt-preview" onclick={() => (previewOpen = !previewOpen)}>
+              <Icon name={previewOpen ? "up" : "down"} size={16} />{previewOpen ? "Einklappen" : "Ausklappen"}
+            </button>
+            <button type="button" class="btn quiet icon" aria-label="Prompt-Vorschau schließen" title="Schließen" onclick={closePreview}><Icon name="x" size={16} /></button>
+          </div>
         </div>
+        <div class="stack" id="prompt-preview" hidden={!previewOpen}>
         {#if previewing}
           <p class="muted">Wird erstellt …</p>
         {:else if previewError}
@@ -141,6 +175,7 @@
           {#each preview.warnings as w}<Note tone="warn">{w}</Note>{/each}
           {#each preview.tips as t}<Note>{t}</Note>{/each}
         {/if}
+        </div>
       </section>
     {/if}
   </div>
@@ -155,7 +190,13 @@
     <label class="field"><span>Workflow</span>
       <select value={form.workflow} onchange={(e) => setWorkflow(e.currentTarget.value)}>
         <option value="">Automatisch (nach Anzahl der Referenzen)</option>
-        {#each workflows as w (w.id)}<option value={w.id}>{w.id} ({w.refs.max} Ref., {w.mode})</option>{/each}
+        {#each groups as [engine, list] (engine)}
+          {#if expert}
+            <optgroup label={engine}>{#each list as w (w.id)}<option value={w.id}>{w.id} ({w.refs.max} Ref., {w.mode})</option>{/each}</optgroup>
+          {:else}
+            {#each list as w (w.id)}<option value={w.id}>{w.id} ({w.refs.max} Ref., {w.mode})</option>{/each}
+          {/if}
+        {/each}
       </select>
     </label>
     {#if workflow}
@@ -167,50 +208,35 @@
         <label class="field"><span><span class="mono">{v}</span> (Standard {workflow.defaults[v]})</span><input class="input" bind:value={form.vars[v]} /></label>
       {/each}
     {/if}
-    <Segmented label="Format" value={form.fmt} onchange={(v) => (form.fmt = v)}
-      options={store.info.formats.map((x) => [x, x, parseInt(x) > parseInt(x.split(":")[1]) ? "landscape" : "portrait"])} />
-    <Segmented label="Qualität" value={form.quality} onchange={(v) => (form.quality = v)} options={[["standard", "Standard"], ["hd", "HD"]]} />
-    <Segmented label="Anzahl Bilder" value={form.count} onchange={(v) => (form.count = v)} options={counts} />
+    <SizePicker problem={sizeProblem} fromReference={sizeIgnored} />
+    {#if maxCount <= 4}
+      <Segmented label="Anzahl Bilder" value={form.count} onchange={(v) => (form.count = v)} options={counts} />
+    {:else}
+      <label class="field"><span>Anzahl Bilder (1 bis {maxCount})</span>
+        <input class="input" type="number" min="1" max={maxCount} step="1" value={form.count}
+          onchange={(e) => {
+            form.count = Math.min(maxCount, Math.max(1, Math.round(Number(e.currentTarget.value) || 1)));
+            e.currentTarget.value = form.count;
+          }} />
+      </label>
+    {/if}
     <label class="field"><span>Seed (leer = zufällig)</span><input class="input mono" type="number" step="1" min="0" bind:value={form.seed} /></label>
     <div class="form-grid">
       <label class="field"><span>Projekt</span><input class="input" bind:value={form.project} /></label>
       <label class="field"><span>Name</span><input class="input" bind:value={form.name} /></label>
     </div>
     <div class="actions">
-      <button type="button" class="btn" disabled={previewing} onclick={showPreview}>Prompt-Vorschau</button>
-      <button type="button" class="btn primary" disabled={running || store.starting} onclick={generate}>
+      <button type="button" class="btn" disabled={previewing || blocked} onclick={showPreview}>Prompt-Vorschau</button>
+      <button type="button" class="btn primary" disabled={running || store.starting || blocked} onclick={start}>
         {running ? "Auftrag läuft …" : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}
       </button>
     </div>
-    {#if !store.info.comfy.ok}<Note tone="warn">ComfyUI ist nicht erreichbar. Die Vorschau funktioniert trotzdem.</Note>{/if}
-    <p class="muted small">Ein Klick startet genau einen Auftrag. Nichts wird automatisch wiederholt oder freigegeben.</p>
+    {#if !store.info.comfy.ok}<Note tone="warn">ComfyUI ist nicht erreichbar. Du kannst es unter <a href="#/system">System</a> starten. Die Vorschau funktioniert trotzdem.</Note>{/if}
+    <p class="muted small">Ein Klick startet genau einen Auftrag. Nichts wird automatisch wiederholt oder freigegeben.{expert ? " Der Experten-Modus ist an." : ""}</p>
   </aside>
 </div>
 
-{#if job.state !== "idle"}
-  <section class="job stack">
-    <div class="row">
-      <h2>{running ? "Laufender Auftrag" : "Letzter Auftrag"}</h2>
-      {#if running}
-        <Mark icon="pending" tone="warn" label="läuft seit {job.elapsed} s, {job.results.length} von {job.summary?.count} fertig" />
-      {:else if job.state === "done"}
-        <Mark icon="check" tone="ok" label="fertig nach {job.elapsed} s" />
-      {:else}
-        <Mark icon="alert" tone="bad" label="fehlgeschlagen nach {job.elapsed} s" />
-      {/if}
-      {#if job.summary?.workflow}<span class="muted mono">{job.summary.workflow}</span>{/if}
-    </div>
-    {#if job.error}<Note tone="bad">{job.error}</Note>{/if}
-    {#if job.results.length}
-      <div class="results">
-        {#each job.results as r (r.path)}
-          <button type="button" aria-label="{baseName(r.path)} prüfen" onclick={() => openResult(r.path)}><img src={resultImage(r.path, true)} alt="" /></button>
-        {/each}
-      </div>
-      <p class="muted small">Klick auf ein Bild, um es zu prüfen. Neue Bilder sind „ungeprüft“, bis du sie freigibst oder ablehnst.</p>
-    {/if}
-  </section>
-{/if}
+{#if job.state !== "idle"}<div class="jobbox" bind:this={jobBox}><JobPanel /></div>{/if}
 
 {#if picking}<RefPicker onclose={() => (picking = false)} />{/if}
 
@@ -234,12 +260,7 @@
   .settings { position: sticky; top: 88px; max-height: calc(100dvh - 104px); overflow-y: auto; gap: 14px; padding: 18px 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .settings > :last-child { padding-bottom: 18px; }
   .actions { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 12px 0; background: var(--surface); }
-  .job { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
-  .job .row { gap: 6px 14px; }
-  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 14px; }
-  .results button { padding: 0; border: 0; border-radius: var(--r-img); background: var(--mat); cursor: pointer; }
-  .results { align-items: start; }
-  .results img { width: 100%; max-height: 80vh; object-fit: contain; }
+  .jobbox { scroll-margin-top: 48px; }
   @media (max-width: 1000px) {
     .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
     .settings { position: static; max-height: none; overflow: visible; }

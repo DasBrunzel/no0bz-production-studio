@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Oberflaeche Paket A+B, Frontend)
+- Neu: Seite "Einstellungen" (Experten-Modus, VRAM, Startparameter, Darstellung), ComfyUI-Steuerung und Konsole unter "System", Fortschritt mit Live-Vorschau, Seitenverhaeltnis und Aufloesung waehlbar, auch als eigene Groesse. Benoetigt die neuen Backend-Endpunkte; ohne sie erscheint ein Hinweis zum Neustart.
+- Prompt-Vorschau laesst sich einklappen und schliessen. Kartei: dezenter Hinweis "Karte nicht ausgefuellt".
+- Entfernt: Kade-Modus und Kade-Kennzeichnung in der Oberflaeche.
+
 ### Changed (2026-11-30, CachyOS, Umbenennung Repo und Paket)
 - Python-Paket `no0bz_studio` heisst jetzt `no0bz_production_studio` (`src/no0bz_production_studio`, Aufruf `python -m no0bz_production_studio.cli`); GitHub-Repository `no0bz-production-studio`. Aeltere Eintraege und Berichte nennen noch die alten Namen. Lokaler Ordner unveraendert.
 

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { route, PAGES } from "./lib/router.svelte.js";
+  import { duration } from "./lib/labels.js";
   import { ui } from "./lib/ui.svelte.js";
   import { store, boot, refreshStatus } from "./lib/store.svelte.js";
   import Icon from "./components/Icon.svelte";
@@ -11,14 +12,16 @@
   import Gallery from "./pages/Gallery.svelte";
   import Kartei from "./pages/Kartei.svelte";
   import References from "./pages/References.svelte";
+  import Settings from "./pages/Settings.svelte";
   import System from "./pages/System.svelte";
   import ResultView from "./overlays/ResultView.svelte";
   import CardView from "./overlays/CardView.svelte";
   import RefView from "./overlays/RefView.svelte";
 
-  const VIEWS = { erzeugen: Generate, galerie: Gallery, kartei: Kartei, referenzen: References, system: System };
+  const VIEWS = { erzeugen: Generate, galerie: Gallery, kartei: Kartei, referenzen: References, einstellungen: Settings, system: System };
   const View = $derived(VIEWS[route.page]);
   const running = $derived(store.job.state === "running");
+  const part = $derived(running && store.job.max_steps > 0 ? Math.min(1, (store.job.step || 0) / store.job.max_steps) : null);
   const comfy = $derived(store.info?.comfy);
   const state = $derived(
     !store.online
@@ -55,9 +58,9 @@
     <div class="status">
       {#if running}
         <a class="job" href="#/erzeugen" title="Laufenden Auftrag ansehen">
-          <span class="meter" aria-hidden="true"></span>
+          <span class="meter" class:open={part == null} aria-hidden="true"><i style:width={part == null ? undefined : `${part * 100}%`}></i></span>
           <span>{store.job.results.length}/{store.job.summary?.count ?? "?"} fertig</span>
-          <span>{store.job.elapsed} s</span>
+          <span>{duration(store.job.elapsed)}</span>
         </a>
       {/if}
       <a class="comfy" href="#/system" title={comfy?.ok ? `ComfyUI ${comfy.version}, ${comfy.gpu}` : "Details unter System"}>
@@ -104,7 +107,7 @@
   .brand span { color: var(--muted); }
   a { text-decoration: none; color: var(--muted); }
   .links { display: flex; flex-direction: column; }
-  .links a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px; font-size: 12.5px; transition: color var(--ease); }
+  .links a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px; font-size: 12px; transition: color var(--ease); }
   .links a:hover { color: var(--text); }
   .links a[aria-current] { color: var(--text); font-weight: 600; }
   .links a[aria-current] :global(svg) { color: var(--select); }
@@ -114,7 +117,8 @@
   .status a:hover { color: var(--text); }
   .job { font-variant-numeric: tabular-nums; color: var(--text); }
   .meter { width: 56px; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; position: relative; margin-bottom: 3px; }
-  .meter::after { content: ""; position: absolute; inset: 0 60% 0 0; border-radius: inherit; background: var(--accent); animation: run 1.6s ease-in-out infinite alternate; }
+  .meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 500ms linear; }
+  .meter.open i { width: 40%; animation: run 1.6s ease-in-out infinite alternate; }
   @keyframes run { to { transform: translateX(150%); } }
 
   @media (max-width: 760px) {
@@ -124,9 +128,10 @@
     .brand { padding: 0; font-size: 15px; white-space: nowrap; }
     .brand b { display: inline; margin-right: 0.3em; font-size: 15px; }
     .links { position: fixed; inset: auto 0 0 0; flex-direction: row; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-    .links a { flex: 1; min-width: 0; padding: 9px 0; gap: 3px; font-size: 11px; }
+    .links a { flex: 1 1 auto; padding: 9px 2px; gap: 3px; font-size: 11px; }
     .status { margin: 0 0 0 auto; padding: 0; flex-direction: row; align-items: center; }
-    .status a { flex-direction: row; min-height: 44px; }
+    .status a { flex-direction: row; min-height: 44px; white-space: nowrap; }
+    .status:has(.job) .comfy { display: none; }
     .job { gap: 8px; }
     .meter { width: 24px; margin: 0; }
   }

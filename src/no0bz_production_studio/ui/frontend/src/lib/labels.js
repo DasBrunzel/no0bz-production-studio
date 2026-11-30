@@ -47,6 +47,17 @@ export function similarity(v) {
 
 export const uniq = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, "de"));
 export const baseName = (p) => (p || "").split(/[\\/]/).pop();
-/** Wie REF12 im Backend; dient nur als Hinweis, geprueft wird dort. */
-export const isRef12 = (file) => /(^|[^a-z0-9])ref[ _-]?[12]([^0-9]|$)/i.test(file);
-export const kadeOk = (ref) => !!ref && ref.kade && !isRef12(baseName(ref.id));
+export const num = (v, digits = 1) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: digits });
+export function duration(seconds) {
+  const s = Math.max(0, Math.round(seconds || 0));
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min`;
+}
+
+const PHASES = {
+  queued: "Wartet in ComfyUI",
+  loading: "Modelle werden geladen",
+  sampling: "Bild entsteht",
+  decoding: "Bild wird dekodiert",
+  saving: "Bild wird gespeichert",
+};
+export const phaseLabel = (p) => PHASES[p] || "Wird vorbereitet";

@@ -1,6 +1,7 @@
 // Gemeinsamer Zustand: Daten vom Server, Formular „Erzeugen“, Filter, Auftrag.
 import { SvelteSet } from "svelte/reactivity";
 import { api, post } from "./api.js";
+import { pickSize } from "./sizes.js";
 import { fail, toast } from "./ui.svelte.js";
 
 class Store {
@@ -9,6 +10,8 @@ class Store {
   online = $state(true);
   info = $state.raw(null);
   workflows = $state.raw([]);
+  /** Seitenverhaeltnisse und Groessen; limits = null: keine freie Groesse moeglich (alter Server). */
+  formats = $state.raw({ ratios: [], limits: null });
   refs = $state.raw([]);
   cards = $state.raw([]);
   cardsLoaded = $state(false);
@@ -30,14 +33,15 @@ export const refFilter = $state({ category: "", group: "", term: "" });
 export const form = $state({
   refs: [], // { id, name, role, label }
   scene: "",
-  kade: false,
   raw: false,
   single: false,
   realism: false,
   engine: "",
   workflow: "",
   fmt: "",
-  quality: "standard",
+  quality: "standard", // Groessen-ID oder "custom"
+  width: 1280,
+  height: 720,
   count: 1,
   seed: null,
   project: "default",
@@ -48,10 +52,19 @@ export const form = $state({
 export async function boot() {
   store.bootError = "";
   try {
-    const [info, workflows, refs] = await Promise.all([api("/api/status"), api("/api/workflows"), api("/api/refs")]);
+    const [info, workflows, refs, formats] = await Promise.all([
+      api("/api/status"), api("/api/workflows"), api("/api/refs"),
+      api("/api/formats").catch((e) => { if (e.status !== 404) throw e; return null; }),
+    ]);
+    // Ein noch nicht neu gestarteter Server kennt /api/formats nicht: dann die bisherige Auswahl anbieten.
+    store.info = info;
+    store.formats = formats || {
+      ratios: info.formats.map((id) => ({ id, label: id, sizes: [{ id: "standard", label: "Standard" }, { id: "hd", label: "HD" }] })),
+      limits: null,
+    };
     Object.assign(store, { info, workflows, refs });
     form.engine ||= Object.keys(info.engines)[0];
-    form.fmt ||= info.formats[0];
+    setRatio(form.fmt || store.formats.ratios[0]?.id);
     store.ready = true;
     watchJob();
   } catch (e) {
@@ -59,10 +72,30 @@ export async function boot() {
   }
 }
 
+/** Seitenverhaeltnis waehlen; die Groesse bleibt, wenn es sie dort auch gibt. */
+export function setRatio(id) {
+  const ratio = store.formats.ratios.find((r) => r.id === id) || store.formats.ratios[0];
+  if (!ratio) return;
+  form.fmt = ratio.id;
+  if (form.quality !== "custom") form.quality = pickSize(ratio.sizes, form.quality, store.info.expert);
+}
+
+/** Nach Aenderungen an den Einstellungen: Grenzen und Workflows neu laden. */
+export async function reloadLimits() {
+  await refreshStatus();
+  store.workflows = await api("/api/workflows");
+  if (form.workflow && !store.workflows.some((w) => w.id === form.workflow)) {
+    form.workflow = "";
+    form.vars = {};
+  }
+}
+
 export async function refreshStatus() {
   try {
     store.info = await api("/api/status");
     store.online = true;
+    form.count = Math.min(form.count, store.info.max_count);
+    setRatio(form.fmt); // Groesse neu waehlen, falls sie nur im Experten-Modus erlaubt ist
     // Auftrag aus einem anderen Fenster uebernehmen
     if (store.info.busy && store.job.state !== "running") watchJob();
   } catch {
@@ -108,7 +141,7 @@ export function requestBody() {
     scene: form.scene,
     refs: form.refs.map((r) => ({ id: r.id, role: r.role, name: r.label })),
     fmt: form.fmt,
-    quality: form.quality,
+    ...(form.quality === "custom" ? { width: form.width, height: form.height } : { quality: form.quality }),
     engine: form.engine,
     workflow_id: form.workflow || null,
     project: form.project,
@@ -119,7 +152,6 @@ export function requestBody() {
     single_subject: form.single,
     realism: form.realism,
     raw_prompt: form.raw,
-    kade_mode: form.kade,
   };
 }
 
@@ -147,7 +179,7 @@ export async function watchJob() {
   try {
     const job = await api("/api/job");
     store.job = job;
-    if (job.state === "running") jobTimer = setTimeout(watchJob, 2000);
+    if (job.state === "running") jobTimer = setTimeout(watchJob, 700);
     else if (wasRunning) {
       refreshStatus();
       if (job.state === "error") toast("Auftrag fehlgeschlagen. Details unter Erzeugen.", true);
