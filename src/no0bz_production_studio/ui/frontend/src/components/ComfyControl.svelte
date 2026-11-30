@@ -103,6 +103,6 @@
   {:else}
     <div><button type="button" class="btn" disabled={sending || busy || c.state === "external" || c.state === "stopping"} onclick={stop}><Icon name="stop" size={16} />ComfyUI beenden</button></div>
     {#if busy && c.state !== "external"}<p class="muted small">Während eines Auftrags lässt sich ComfyUI nicht beenden.</p>{/if}
-    {#if c.state === "external"}<p class="muted small">Beende es dort, wo du es gestartet hast. Seine Ausgabe steht nicht in der Konsole.</p>{/if}
+    {#if c.state === "external"}<p class="muted small">Beende es dort, wo du es gestartet hast. Seine Ausgabe steht nicht in der Konsole, und beim Erzeugen gibt es keine Live-Vorschau.</p>{/if}
   {/if}
 {/if}
