@@ -8,12 +8,14 @@
   import Filter from "../components/Filter.svelte";
   import Icon from "../components/Icon.svelte";
   import More from "../components/More.svelte";
+  import ClassifyDialog from "../overlays/ClassifyDialog.svelte";
   import UploadDialog from "../overlays/UploadDialog.svelte";
 
   let limit = $state(120);
   let groupName = $state("");
   let saving = $state(false);
   let upload = $state.raw(null); // Dateien fuer den Upload-Dialog, null = zu
+  let classify = $state.raw(null); // Bilder fuer die Erkennung, null = zu
   let dragging = $state(false);
 
   const list = $derived(
@@ -47,12 +49,12 @@
     if (!hasFiles(e)) return;
     e.preventDefault();
     dragging = false;
-    if (!upload && store.info.upload_dirs.length) upload = [...e.dataTransfer.files];
+    if (!upload && !classify && store.info.upload_dirs.length) upload = [...e.dataTransfer.files];
   }
 </script>
 
 <svelte:window
-  ondragover={(e) => { if (hasFiles(e)) { e.preventDefault(); dragging = !upload; } }}
+  ondragover={(e) => { if (hasFiles(e)) { e.preventDefault(); dragging = !upload && !classify; } }}
   ondragleave={(e) => { if (!e.relatedTarget) dragging = false; }}
   ondrop={drop}
 />
@@ -63,6 +65,7 @@
   <Filter label="Kategorie" bind:value={f.category} options={uniq(store.refs.map((r) => r.category))} />
   <Filter label="Gruppe" bind:value={f.group} options={uniq(store.refs.filter((r) => !f.category || r.category === f.category).map((r) => r.group))} />
   <label class="field search"><span>Suche</span><input class="input" type="search" placeholder="Name, Ordner, Gruppe" bind:value={f.term} /></label>
+  <button type="button" class="btn" disabled={!list.length} title="Kategorie und Gruppe für alle Bilder dieser Ansicht vorschlagen" onclick={() => (classify = list)}><Icon name="scan" />{list.length === 1 ? "1 Bild" : `${list.length} Bilder`} erkennen</button>
   <button type="button" class="btn primary" disabled={!store.info.upload_dirs.length} onclick={() => (upload = [])}><Icon name="upload" />Hochladen</button>
 </header>
 
@@ -89,7 +92,7 @@
             <span class="tags"><span class="tag">{r.category}</span>{#if r.group}<span class="tag group">{r.group}</span>{/if}</span>
           </span>
         </button>
-        <label class="pick" title="Für eine Gruppe auswählen">
+        <label class="pick" title="Für Gruppe oder Erkennung auswählen">
           <input type="checkbox" aria-label="{r.name} auswählen" checked={picked.has(r.id)} onchange={(e) => (e.currentTarget.checked ? picked.add(r.id) : picked.delete(r.id))} />
         </label>
         <button type="button" class="btn scene" disabled={inScene.has(r.id)} onclick={() => addRef(r)}>
@@ -108,11 +111,13 @@
     <datalist id="groups">{#each uniq(store.refs.map((r) => r.group)) as g}<option value={g}></option>{/each}</datalist>
     <button class="btn primary" disabled={saving || !groupName.trim()}>Gruppe setzen</button>
     <button type="button" class="btn" disabled={saving} onclick={() => setGroup("")}>Gruppe entfernen</button>
+    <button type="button" class="btn" disabled={saving} onclick={() => (classify = store.refs.filter((r) => picked.has(r.id)))}><Icon name="scan" size={16} />Automatisch erkennen</button>
     <button type="button" class="btn quiet" onclick={() => picked.clear()}>Auswahl aufheben</button>
   </form>
 {/if}
 
 {#if dragging}<div class="drop"><Icon name="upload" size={28} /><b>Bilder hier ablegen</b></div>{/if}
+{#if classify}<ClassifyDialog refs={classify} onclose={() => (classify = null)} />{/if}
 {#if upload}<UploadDialog initial={upload} onclose={() => (upload = null)} />{/if}
 
 <style>

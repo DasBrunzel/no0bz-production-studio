@@ -1,75 +1,141 @@
 <script>
   import { onMount } from "svelte";
-  import { cardImage } from "../lib/api.js";
-  import { uniq } from "../lib/labels.js";
+  import { cardImage, refImage } from "../lib/api.js";
+  import { CATEGORIES, isModelFolder, plural, uniq } from "../lib/labels.js";
+  import { openRef } from "../lib/open.js";
   import { openOverlay } from "../lib/router.svelte.js";
-  import { store, cardFilter as f, loadCards } from "../lib/store.svelte.js";
-  import { fail } from "../lib/ui.svelte.js";
-  import Filter from "../components/Filter.svelte";
+  import { store, cardFilter as f, reloadLibrary } from "../lib/store.svelte.js";
   import More from "../components/More.svelte";
 
   let limit = $state(120);
-  const list = $derived(
-    store.cards.filter((c) => (!f.category || f.category in c.by_category) && (!f.group || c.groups.includes(f.group)) &&
-      `${c.title} ${c.role} ${c.tags}`.toLowerCase().includes(f.term.toLowerCase()))
-  );
-  // Mit Gruppen-Filter: eine Kachel je Bild der Gruppe, auch aus mehreren Ordnern.
-  const groupTiles = $derived(f.group ? list.flatMap((c) => (c.group_images[f.group] || []).map((im) => ({ c, im }))) : null);
+  onMount(reloadLibrary);
 
-  onMount(() => loadCards().catch(fail));
-  const open = (key, bild) => openOverlay(bild ? { karte: key, bild } : { karte: key });
+  // Karten sind benannte Ordner. Modellordner (flux2_klein_4b …) sind keine, ihre Bilder erscheinen einzeln.
+  const cards = $derived(store.cards.filter((c) => !isModelFolder(c.folder)));
+  const cardKeys = $derived(new Set(cards.map((c) => c.key)));
+  const cardKey = (r) => r.id.split("/").slice(0, 2).join("/");
+  const hasCard = (r) => r.id.split("/").length === 3 && cardKeys.has(cardKey(r));
+
+  const term = $derived(f.term.trim().toLowerCase());
+  const cardHit = (c) => `${c.title} ${c.role} ${c.tags}`.toLowerCase().includes(term);
+  const imageHit = (r) => `${r.name} ${r.file} ${r.label} ${r.group}`.toLowerCase().includes(term);
+
+  const categories = $derived.by(() => {
+    const all = uniq([...store.cards.map((c) => c.category), ...store.refs.map((r) => r.category)]);
+    return [...CATEGORIES.filter((c) => all.includes(c)), ...all.filter((c) => !CATEGORIES.includes(c))];
+  });
+  const category = $derived(categories.includes(f.category) ? f.category : categories[0]);
+  const images = $derived(store.refs.filter((r) => r.category === category && imageHit(r)));
+  const groups = $derived(uniq(store.refs.filter((r) => r.category === category).map((r) => r.group)));
+  const group = $derived(groups.includes(f.group) ? f.group : "");
+
+  const shownCards = $derived(group ? [] : cards.filter((c) => c.category === category && cardHit(c)));
+  // Charaktere: Karten zuerst, Gruppen nur auf Wunsch. Orte und Requisiten: nach Gruppen gegliedert.
+  const sections = $derived.by(() => {
+    if (group) return [{ title: group, list: images.filter((r) => r.group === group) }];
+    const grouped = category === "Charakter" ? [] : groups.map((g) => ({ title: g, list: images.filter((r) => r.group === g) }));
+    const rest = images.filter((r) => !hasCard(r) && (category === "Charakter" || !r.group));
+    return [...grouped, { title: category === "Charakter" ? "Bilder ohne Karte" : "Ohne Gruppe", list: rest }].filter((s) => s.list.length);
+  });
+  const longest = $derived(Math.max(0, shownCards.length, ...sections.map((s) => s.list.length)));
+  // Treffer je Reiter, damit die Suche auch zeigt, wo sonst etwas liegt
+  const hits = (c) =>
+    cards.filter((x) => x.category === c && cardHit(x)).length + store.refs.filter((r) => r.category === c && !hasCard(r) && imageHit(r)).length;
+
+  function choose(c) {
+    f.category = c;
+    f.group = "";
+    limit = 120;
+  }
 </script>
 
 <header class="toolbar">
   <h1>Kartei</h1>
-  <span class="count">{groupTiles ? `${groupTiles.length} Bild(er) in „${f.group}“` : `${list.length} von ${store.cards.length}`}</span>
-  <Filter label="Kategorie" bind:value={f.category} options={uniq(store.cards.flatMap((c) => Object.keys(c.by_category)))} />
-  <Filter label="Gruppe" bind:value={f.group} options={uniq(store.cards.flatMap((c) => c.groups))} />
-  <label class="field search"><span>Suche</span><input class="input" type="search" placeholder="Name, Rolle, Tags" bind:value={f.term} /></label>
+  <label class="field search"><span>Suche</span><input class="input" type="search" placeholder="Name, Rolle, Tags, Gruppe" bind:value={f.term} /></label>
+  <div class="tabs" role="group" aria-label="Kategorie">
+    {#each categories as c (c)}
+      <button type="button" aria-pressed={c === category} onclick={() => choose(c)}>{plural(c)} <span>{hits(c)}</span></button>
+    {/each}
+  </div>
 </header>
 
 {#if !store.cardsLoaded}
   <p class="empty">Wird geladen …</p>
-{:else if !store.cards.length}
+{:else if !categories.length}
   <div class="empty">
     <h2>Noch keine Karten</h2>
     <p>Jeder Ordner mit Referenzbildern bekommt automatisch eine Karte. <a href="#/referenzen">Bilder hochladen</a></p>
   </div>
-{:else if groupTiles}
-  <div class="grid portraits">
-    {#each groupTiles.slice(0, limit) as { c, im } (c.key + "/" + im.name)}
-      <article class="tile">
-        <button type="button" class="open" onclick={() => open(c.key, im.name)}>
-          <span class="frame"><img loading="lazy" src={cardImage(c.key, im.name)} alt="" /></span>
-          <span class="caption">
-            <b title={im.title}>{im.title}</b>
-            <span class="line muted">{c.title}</span>
-            <span class="tags"><span class="tag">{c.category}</span><span class="tag group">{f.group}</span></span>
-          </span>
-        </button>
-      </article>
-    {:else}<p class="muted">Kein Bild passt zu diesen Filtern.</p>{/each}
-  </div>
-  <More total={groupTiles.length} bind:limit />
 {:else}
-  <div class="grid portraits">
-    {#each list.slice(0, limit) as c (c.key)}
-      {@const shown = f.category ? c.by_category[f.category]?.main_image : c.main_image}
-      <article class="tile">
-        <button type="button" class="open" onclick={() => open(c.key, f.category ? shown : "")}>
-          <span class="frame"><img loading="lazy" src={cardImage(c.key, shown)} alt="" /></span>
-          <span class="caption">
-            <b title={c.title}>{c.title}</b>
-            {#if c.role}<span class="line muted" title={c.role}>{c.role}</span>{/if}
-            <span class="tags">
-              {#each Object.entries(c.by_category) as [k, v]}<span class="tag">{k}, {v.n} {v.n === 1 ? "Bild" : "Bilder"}</span>{/each}
-              {#each c.groups as g}<span class="tag group">{g}</span>{/each}
-            </span>
-            {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
-          </span>
-        </button>
-      </article>
-    {:else}<p class="muted">Keine Karte passt zu diesen Filtern.</p>{/each}
-  </div>
-  <More total={list.length} bind:limit />
+  {#if groups.length}
+    <div class="chips" role="group" aria-label="Gruppe">
+      <button type="button" aria-pressed={!group} onclick={() => (f.group = "")}>Alle</button>
+      {#each groups as g (g)}
+        <button type="button" aria-pressed={g === group} onclick={() => (f.group = g)}>{g} <span>{images.filter((r) => r.group === g).length}</span></button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if shownCards.length}
+    <section>
+      {#if sections.length}<h2>Karten</h2>{/if}
+      <div class="grid portraits">
+        {#each shownCards.slice(0, limit) as c (c.key)}
+          <article class="tile">
+            <button type="button" class="open" onclick={() => openOverlay({ karte: c.key })}>
+              <span class="frame"><img loading="lazy" src={cardImage(c.key, c.main_image)} alt="" /></span>
+              <span class="caption">
+                <b title={c.title}>{c.title}</b>
+                {#if c.role}<span class="line muted" title={c.role}>{c.role}</span>{/if}
+                <span class="line muted">{c.n_images} {c.n_images === 1 ? "Bild" : "Bilder"}</span>
+                {#if c.groups.length}<span class="tags">{#each c.groups as g}<span class="tag group">{g}</span>{/each}</span>{/if}
+                {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
+              </span>
+            </button>
+          </article>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  {#each sections as s (s.title)}
+    <section>
+      <h2>{s.title} <span class="muted">{s.list.length}</span></h2>
+      <div class="grid">
+        {#each s.list.slice(0, limit) as r (r.id)}
+          <article class="tile">
+            <button type="button" class="open" onclick={() => openRef(r)}>
+              <span class="frame"><img loading="lazy" src={refImage(r.id)} alt="" /></span>
+              <span class="caption"><b title={r.name}>{r.name}</b><span class="line muted" title={r.label}>{r.label}</span></span>
+            </button>
+          </article>
+        {/each}
+      </div>
+    </section>
+  {/each}
+
+  {#if !shownCards.length && !sections.length}
+    <p class="empty">Hier passt nichts zur Suche. Die Zahlen an den Kategorien zeigen, wo es Treffer gibt.</p>
+  {/if}
+  <More total={longest} bind:limit />
 {/if}
+
+<style>
+  .tabs { order: 1; flex-basis: 100%; display: flex; gap: 26px; margin-bottom: -14px; overflow-x: auto; }
+  .tabs button { flex: none; padding: 10px 0 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 15px; font-weight: 560; cursor: pointer; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-pressed="true"] { color: var(--text); border-color: var(--select); }
+  .tabs button:focus-visible { outline-offset: -2px; }
+  .tabs span, .chips span { margin-left: 3px; color: var(--muted); font-weight: 450; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+  .chips button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 16px; background: none; cursor: pointer; }
+  .chips button:hover { background: var(--hover); }
+  .chips button[aria-pressed="true"] { background: var(--hover); border-color: var(--select); font-weight: 600; }
+  section + section { margin-top: 40px; }
+  section h2 { margin-bottom: 14px; font-size: 17px; }
+  section h2 span { margin-left: 4px; font-weight: 450; }
+  @media (max-width: 760px) {
+    .tabs { gap: 20px; }
+    .chips button { min-height: 40px; border-radius: 20px; }
+  }
+</style>

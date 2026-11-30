@@ -251,3 +251,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Während der Rückfrage zum Abbrechen kann bereits der nächste Auftrag laufen. Die Oberfläche prüft deshalb direkt vor dem Abbruch, ob es noch derselbe ist. Dieser Fall trat im Test auf, und es wurde nichts Falsches abgebrochen. Noch offen: Fällt ComfyUI aus, schlagen die wartenden Aufträge nacheinander fehl.
 - Entscheidungen: Höchstens 20 wartende Aufträge, einer läuft. Jeder Auftrag wird bewusst per Klick angelegt, nichts wird automatisch wiederholt oder freigegeben.
 - Bildvorschläge: Warteschlange mit laufendem Auftrag, Verlauf mit fertigen, abgebrochenen und fehlgeschlagenen Aufträgen.
+
+## 2026-11-30 – Bilderkennung und neue Kartei (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, CLIP ViT-B/32 (ONNX Runtime), InsightFace, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Das Studio schlägt für Referenzbilder Kategorie und Gruppe vor, die Erkennung läuft lokal auf der CPU. Bei den 34 Testbildern war die vorgeschlagene Kategorie immer richtig. Die Kartei ist nach Charakteren, Orten und Requisiten gegliedert. Ergebnisse lassen sich mit Name, Kategorie und Gruppe als Referenz ablegen.
+- Schwierigkeiten: Beide Clubbühnen wurden als Probenraum erkannt, einige Porträts als Illustration. Die Stichprobe ist klein, deshalb bleiben es Vorschläge. Noch offen ist, dass die Gesichtserkennung auf einem neuen Rechner eigene Modelle laden kann.
+- Entscheidungen: Kein Vorschlag ist vorausgewählt, und vor dem Verschieben wird gefragt. Der CLIP-Download startet nur per Klick. Vorhandene Gruppen werden durch einen Vorschlag ohne Gruppe nicht gelöscht.
+- Bildvorschläge: Prüfdialog mit Vorschlägen für Instrumente, Kartei mit Reitern und Gruppen (nur freigegebene Bilder zeigen).

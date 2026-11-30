@@ -1,8 +1,8 @@
 <script>
   import { api, post, qs, resultImage } from "../lib/api.js";
-  import { STATUS, baseName, roleLabel, similarity } from "../lib/labels.js";
+  import { CATEGORIES, STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
-  import { store, loadResults, loadRefs } from "../lib/store.svelte.js";
+  import { store, loadCategories, loadResults, reloadLibrary } from "../lib/store.svelte.js";
   import { fail, toast, unsaved } from "../lib/ui.svelte.js";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
@@ -17,12 +17,16 @@
   let copying = $state(false);
   let anyFace = $state(false);
   let qcRef = $state("");
-  let targetDir = $state(0);
+  // Bleibt beim Blaettern stehen, um mehrere Bilder in denselben Ordner zu legen.
+  let target = $state({ name: "", category: "", group: "" });
+  let categories = $state.raw(CATEGORIES);
   let zoomed = $state(false);
 
   const current = $derived(d && d.path === path ? d : null);
   const meta = $derived(current?.meta || {});
   const qc = $derived(current?.review?.qc_face);
+  const folders = $derived(uniq(store.cards.filter((c) => c.category === target.category && !isModelFolder(c.folder)).map((c) => c.folder.replaceAll("-", " "))));
+  const known = $derived(folders.includes(target.name.trim().replace(/[\s-]+/g, " ")));
   const index = $derived(store.sequence.indexOf(path));
   const prev = $derived(index > 0 ? store.sequence[index - 1] : null);
   const next = $derived(index >= 0 ? store.sequence[index + 1] : null);
@@ -44,6 +48,8 @@
     unsaved.note = !!current && note !== (current.note || "");
     return () => (unsaved.note = false);
   });
+
+  loadCategories().then((c) => (categories = c)).catch(fail);
 
   const go = (p) => p && swapOverlay({ ergebnis: p }, ["note"]);
   const refreshList = () => loadResults().catch(fail);
@@ -84,12 +90,13 @@
     store.qcBusy = "";
   }
 
-  async function promote() {
+  async function promote(e) {
+    e.preventDefault();
     copying = true;
     try {
-      const r = await post("/api/promote", { path, dir_index: Number(targetDir) });
+      const r = await post("/api/promote", { path, name: target.name.trim(), category: target.category, group: target.group.trim() });
       toast("Kopiert nach " + r.saved);
-      await loadRefs();
+      await reloadLibrary();
     } catch (e) {
       fail(e);
     }
@@ -192,15 +199,28 @@
     <section>
       <h2>Als Referenz ablegen</h2>
       {#if store.info.ref_dir_names.length}
-        <div class="row end">
-          <label class="field grow">
-            <span>Ordner</span>
-            <select bind:value={targetDir}>
-              {#each store.info.ref_dir_names as n, i}<option value={i}>{n}</option>{/each}
-            </select>
-          </label>
-          <button type="button" class="btn" disabled={copying} onclick={promote}>{copying ? "Kopiert …" : "Kopieren"}</button>
-        </div>
+        <form class="stack" onsubmit={promote}>
+          <div class="form-grid">
+            <label class="field"><span>Kategorie</span>
+              <select required bind:value={target.category}>
+                <option value="" disabled>Bitte wählen</option>
+                {#each categories as c}<option value={c}>{c}</option>{/each}
+              </select>
+            </label>
+            <label class="field"><span>Gruppe (optional)</span>
+              <input class="input" list="promote-groups" placeholder="z. B. Instrumente" maxlength="60" bind:value={target.group} />
+              <datalist id="promote-groups">{#each uniq(store.refs.map((r) => r.group)) as g}<option value={g}></option>{/each}</datalist>
+            </label>
+            <label class="field wide"><span>Name</span>
+              <input class="input" list="promote-names" required placeholder="z. B. Jessy Fraser" bind:value={target.name} />
+              <datalist id="promote-names">{#each folders as n}<option value={n}></option>{/each}</datalist>
+              {#if target.category && target.name.trim()}
+                <small class="muted">{known ? "Kommt zur vorhandenen Karte." : "Es wird ein neuer Ordner angelegt, falls es ihn noch nicht gibt."}</small>
+              {/if}
+            </label>
+          </div>
+          <div><button class="btn" disabled={copying || !target.category || !target.name.trim()}>{copying ? "Kopiert …" : "Kopie ablegen"}</button></div>
+        </form>
         <p class="muted small">Legt eine Kopie an. Der Prüfstatus bleibt, wie er ist.</p>
       {:else}
         <p class="muted">Kein Referenzordner in config/local.toml eingetragen.</p>

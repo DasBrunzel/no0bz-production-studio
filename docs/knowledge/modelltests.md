@@ -21,6 +21,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – CLIP ViT-B/32 (ONNX, quantisiert) + InsightFace – Kategorie und Gruppe vorschlagen
+- System: CachyOS
+- Setup: `Xenova/clip-vit-base-patch32` (lokal `models/clip_onnx/`, ONNX Runtime auf der CPU) mit den 27 festen Begriffen aus `classify.py`, dazu Gesichtserkennung mit InsightFace `buffalo_l`; ueber die Studio-Oberflaeche mit Kopien von 33 Referenzbildern und 1 Ergebnisbild, alle zusammen in Paketen zu 8 Bildern
+- Ergebnis: gut fuer Kategorien, als Vorschlag brauchbar fuer Gruppen – bei allen 34 Bildern war die erste Kategorie richtig; ein Fernseher im Ordner `orte` wurde als Requisit erkannt
+- Stärken / Schwächen: Alle 14 Requisitenbilder richtig benannt (Instrumente 74–100 %, Fernseher 99 %). Beide Clubbuehnen als "Probenraum" (67–68 %) erkannt, also Gruppe "Innenraum" statt "Buehne". 6 von 11 Charakterbildern als "Figur / Illustration" (37–73 %) eingeordnet, die Kategorie Charakter stimmte trotzdem. Bei 3 Bildern kam der erste Vorschlag "Charakter" aus der Gesichtserkennung. Kleine, einseitige Stichprobe; die Prozentwerte sind keine Trefferquote
+- Laufzeit / VRAM: nicht gemessen; CLIP und InsightFace laufen auf der CPU
+- Empfehlung: einsetzen fuer Vorschlaege, die der Benutzer prueft; nicht einsetzen fuer automatisches Verschieben oder Gruppieren
+- Belege: Test mit temporaeren Kopien, keine Bilder aufbewahrt
+
 ### 2026-11-30 – FLUX.2 Klein 9B (GGUF Q8_0 + RealSkin/HighDetail) – Text-zu-Bild: Orte und Requisiten fuer die Referenzbibliothek
 - System: CachyOS
 - Setup: `flux2_9b.text_to_image` ueber die Studio-Oberflaeche (`/api/generate`), 16:9 (1280x720), Seed 7; 4 leere Orte (Probenraum, Clubbuehne, Kueche, Dachterrasse; mit `--realism`-Text) und 4 Requisiten (Bass, Mikrofon, CRT-Fernseher, Akustikgitarre; neutraler grauer Hintergrund, ohne Realismus-Text); ComfyUI `--lowvram`

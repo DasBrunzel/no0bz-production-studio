@@ -53,6 +53,13 @@ export function duration(seconds) {
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min`;
 }
 
+// Wie MODEL_FOLDERS im Backend: Ablage nach Modell, keine Karte einer Figur, eines Orts oder Requisits.
+const MODEL_FOLDERS = new Set(["qwen_image_edit_2511", "flux2_klein_4b", "flux2_klein_9b", "minimax_h3_image"]);
+export const isModelFolder = (name) => MODEL_FOLDERS.has(name);
+export const CATEGORIES = ["Charakter", "Ort", "Requisit"];
+const PLURAL = { Charakter: "Charaktere", Ort: "Orte", Requisit: "Requisiten" };
+export const plural = (c) => PLURAL[c] || c;
+
 const PHASES = {
   queued: "Wartet in ComfyUI",
   loading: "Modelle werden geladen",

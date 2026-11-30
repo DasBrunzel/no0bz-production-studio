@@ -12,6 +12,7 @@
     stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
     queue: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><path d="M4 14.5h16M4 19h16"/>',
     first: '<path d="M5 5h14M6.5 15 12 9.5l5.5 5.5M12 9.5V20"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
     minus: '<path d="M6 12h12"/>',

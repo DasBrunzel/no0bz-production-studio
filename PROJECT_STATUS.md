@@ -14,6 +14,8 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 
 **Paket C, Warteschlange, Frontend (2026-11-30):** umgesetzt und im Browser mit einer isolierten Kopie des echten Warteschlangen-Backends (dca4f8c) und simuliertem ComfyUI geprueft: Anlegen, automatischer Start des naechsten Auftrags, Fehler, Reihenfolge, Entfernen, Leeren, Pause und Fortsetzen, Abbruch mitten in einer Serie, volle Liste (20), 375 px Breite. **Nicht geprueft:** Abbruch mit echtem ComfyUI. **Offenes Risiko (Backend):** Faellt ComfyUI aus, schlagen alle wartenden Auftraege nacheinander fehl; die Liste sollte dann automatisch pausieren. Weitere Wuensche: `docs/UI.md`.
 
+**Paket G, Kategorien und Bilderkennung, Frontend (2026-11-30):** umgesetzt und im Browser mit einer isolierten Backend-Kopie (738828e) und Datenkopien geprueft: Kartei, Ablegen, Erkennung von 34 Bildern mit dem echten CLIP-Modell (Ergebnis in `docs/knowledge/modelltests.md`), Uebernehmen von Gruppe und Kategorie. Einrichtung mit simuliertem Download geprueft, auch Fehler und zweiter Versuch; Erkennungsdialog und Kartei zusaetzlich bei 375 px. **Nicht geprueft:** echter Download, fehlende Pakete, abgelehntes Verschieben (Konflikt) im Dialog. Die 5 Kade-Bilder sind jetzt in der Kartei unter "Bilder ohne Karte" sichtbar, verschoben wurde nichts (Entscheidung Benutzer offen). **Offenes Risiko (Backend):** InsightFace kann auf einem neuen Rechner beim Erkennen ungefragt Modelle herunterladen.
+
 ## Vorhandene Dateien
 - Übergabedokumente (Kopie vom NAS): `no0bz_Reference_Studio_Übergabedokument.md`, `no0bz_Reference_Studio_Autonomous_Development.md`
 - `README.md`, `CLAUDE.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `WEBSITE-LOG.md`

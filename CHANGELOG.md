@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Paket G, Frontend)
+- Referenzen: "Automatisch erkennen" mit Pruefdialog (nichts ist vorausgewaehlt), Einrichtung der Bilderkennung mit Fortschritt, nur nach Klick.
+- "Als Referenz ablegen" mit Kategorie, Name und optionaler Gruppe.
+- Kartei nach Kategorien und Gruppen gegliedert; Modellordner erscheinen nicht mehr als Karten, Bilder ohne Karte sind sichtbar.
+
 ### Added (2026-11-30, CachyOS, Workflows nach VRAM)
 - Neue Workflows (ungetestet, `experimental`): `flux2.multiref.4` (Klein 4B, 4 Referenzen), `h3image.multiref.5..8` (erzeugt von `scripts/make_extra_workflows.py`); Manifest-Felder `min_vram_gb` (Schaetzung) und `experimental`; `/api/workflows` meldet `available`/`reason` je nach erkannter VRAM-Klasse und Experten-Modus; 74 Tests.
 

@@ -1,6 +1,7 @@
 // Gemeinsamer Zustand: Daten vom Server, Formular „Erzeugen“, Filter, Auftrag.
 import { SvelteSet } from "svelte/reactivity";
-import { api, post } from "./api.js";
+import { api, post, qs } from "./api.js";
+import { CATEGORIES } from "./labels.js";
 import { pickSize } from "./sizes.js";
 import { ask, fail, toast } from "./ui.svelte.js";
 
@@ -127,6 +128,20 @@ export async function reloadLibrary() {
   } catch (e) {
     fail(e);
   }
+}
+
+/** Kategorien, fuer die ein Referenzordner eingerichtet ist. */
+export async function loadCategories() {
+  if (!store.cardsLoaded) await loadCards();
+  const any = store.cards[0];
+  // Ohne Karten laesst sich die Liste nicht abfragen; das Backend lehnt nicht eingerichtete Kategorien ab.
+  return any ? (await api("/api/card?" + qs({ key: any.key }))).categories : CATEGORIES;
+}
+
+/** Bilder haben nach dem Verschieben eine neue ID: Szene und Auswahl mitziehen. */
+export function renameRefs(map) {
+  for (const r of form.refs) if (map.has(r.id)) r.id = map.get(r.id);
+  for (const id of [...picked]) if (map.has(id)) { picked.delete(id); picked.add(map.get(id)); }
 }
 
 // --- Erzeugen ---
