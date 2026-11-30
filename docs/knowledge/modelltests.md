@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – MiniMax H3 Image w4a8 (Low-VRAM, 12,5 GB) mit 5 Referenzen – Speicherfehler-Test
+- System: CachyOS
+- Setup: Workflow `h3image.w4a8.5` (Kopie von `h3image.multiref.5`, nur Modelldatei `minimax_h3_image_pruned_w4a8.safetensors`, SHA-256 geprueft), Text-Encoder wie bisher int8 32B, 6 Schritte, CFG 1, 16:9 hd, Seed 4242. Referenzen: Buehne (Ort), Kade-Portrait, Jessy-Portrait, DJ-Rig (Objekt), Kade-Portrait ohne Brille. Kein AusBoss-Workflow und keine Custom Nodes; nur die Modelldatei aus dem AusBoss-Rezept "8 Pictures" uebernommen. Fast-LoRA (2 Schritte) liegt vor, **nicht** getestet.
+- Ergebnis: gut – 5 Referenzen laufen auf 8 GB ohne Speicherfehler (mit dem int8-Modell war ab 5 ein Fehler). Alle Referenzen kommen vor: Buehne mit Backsteinwand, Kade links, Jessy rechts, Rig mit Keyboard in der Mitte, zweiter Mann hinter dem Pult. Gesichtsmetrik (3 Gesichter, 171 px): Kade 0,65 und Jessy 0,67 ("passt" fuer beide).
+- Stärken / Schwächen: Gesichter und Outfits (Tattoos, Zopf, Stulpen, Brille, Blondhaar, Brust-Tattoo) gut uebernommen; Rig deutlich anders als die Vorlage (nur sinngemaess, Laptop und Keyboard erfunden); unsinnige Schrift unten links und Logo-Artefakt unten rechts im Bild. Zweiter Mann ist erwartungsgemaess ein zweiter Kade (gleiche Referenz). Pose/Anordnung folgt dem Prompt nur grob (Personen stehen vorn, nicht auf der Buehne verteilt wie beschrieben).
+- Laufzeit / VRAM: 300 s fuer 1 Bild (16:9 hd, 5 Referenzen) auf 8 GB, ohne Speicherfehler. 4 Referenzen mit int8 brauchten 280 s: das kleinere Modell bringt keine Zeitersparnis, nur mehr Referenzen.
+- Empfehlung: einsetzen, wenn 5 Referenzen noetig sind (Experten-Modus nicht mehr noetig, `min_vram_gb` 8); fuer weniger Referenzen bleibt int8. Fast-LoRA und 6-8 Referenzen als naechster Schritt pruefen.
+- Belege: lokal `Bilder/Data/modelltest/2026-12-01/w4a8_5refs_v01.png` (+ Sidecar), nicht im Repo.
+
 ### 2026-11-30 – Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke, Nodes comfyui-krea2edit) – Person in Szene einsetzen
 - System: CachyOS
 - Setup: Workflow `krea2.identity_edit.2` (neu, experimentell): Krea 2 Turbo fp8 scaled, Qwen3-VL-4B fp8 (type krea2), qwen_image_vae, LoRA `krea2_identity_edit_v2` (1,83 GB, SHA-256 mit HF-Repo identisch, Staerke 1,0), Nodes `Krea2EditModelPatch` (ref_boost 4, fit) und `Krea2EditGroundedEncode` (grounding 768), 10 Schritte, CFG 1, euler/simple, 3:4 hd, Seed 4242. Bild 1 = Jessy-Ganzkoerper (Szene), Bild 2 = Kade-Portrait (Person). Prompt: "Replace the woman with this person. Keep her pose, framing and the background." Die Custom-Node-Gruppe `comfyui-krea2edit` (keine zusaetzlichen Python-Pakete) wurde mit Freigabe des Benutzers aus der alten ComfyUI-Installation in die Studio-Installation kopiert.

@@ -243,7 +243,8 @@
     "h3image.multiref.6",
     "h3image.multiref.7",
     "h3image.multiref.8",
-    "h3image.multiref.9"
+    "h3image.multiref.9",
+    "h3image.w4a8.5"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image",
@@ -266,7 +267,8 @@
     "h3image.multiref.6",
     "h3image.multiref.7",
     "h3image.multiref.8",
-    "h3image.multiref.9"
+    "h3image.multiref.9",
+    "h3image.w4a8.5"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
@@ -320,6 +322,20 @@
    "workflows": [
     "krea2.identity_edit.2"
    ]
+  },
+  {
+   "file": "minimax_h3_image_pruned_w4a8.safetensors",
+   "folder": "diffusion_models",
+   "kind": "hf",
+   "license": "MiniMax H3 Community License",
+   "note": "",
+   "workflows": [
+    "h3image.w4a8.5"
+   ],
+   "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_w4a8.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image",
+   "size": 12549794530,
+   "sha256": "517cc19b85348386f4df7c806dce80d839d0899e7cdaa3e1dbb09de964381dbb"
   },
   {
    "file": "RealESRGAN_x2plus.pth",

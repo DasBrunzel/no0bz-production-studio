@@ -1253,6 +1253,58 @@
    "min_vram_gb": 16
   },
   {
+   "id": "h3image.w4a8.5",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3image_w4a8_5.json",
+   "description": "MiniMax H3 Image mit Low-VRAM-Modell w4a8 (12,5 GB), 5 Referenzen, 6 Schritte. Soll den Speicherfehler ab 5 Referenzen auf 8 GB umgehen (Idee aus dem AusBoss-Workflow '8 Pictures'). Experimentell.",
+   "refs": {
+    "min": 5,
+    "max": 5
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_w4a8.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
    "id": "h3image.multiref.6",
    "engine": "h3image",
    "mode": "generate",
