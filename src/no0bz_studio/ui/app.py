@@ -96,6 +96,14 @@ class QcIn(BaseModel):
     ref_ids: list[str] = []   # Vergleichsreferenzen aus der Bibliothek; leer = Charakter-Referenzen des Sidecars
 
 
+def _json_field(f: Path, key: str) -> str:
+    import json
+    try:
+        return str(json.loads(f.read_text("utf-8")).get(key) or "") if f.is_file() else ""
+    except (ValueError, OSError):
+        return ""
+
+
 def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     s = settings or load_settings()
     app = FastAPI(title="no0bz Studio", docs_url=None, redoc_url=None)
@@ -203,8 +211,15 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                     if not kade_root and is_kade(p):
                         continue  # Kade-Bilder erscheinen nur einmal (als freigegebene Kade-Referenz)
                     rel = p.relative_to(root).as_posix()
-                    out.append({"id": f"{i}/{rel}", "name": p.stem, "folder": root.name + ("/" + str(Path(rel).parent) if str(Path(rel).parent) != "." else ""),
-                                "kade": kade_root})
+                    parent = Path(rel).parent
+                    folder = root.name + ("/" + str(parent) if str(parent) != "." else "")
+                    label = folder
+                    if str(parent) != ".":
+                        title = _json_field(p.parent / "card.json", "display_name")
+                        label = root.name + "/" + (title or parent.name.replace("-", " "))
+                    out.append({"id": f"{i}/{rel}", "file": p.stem,
+                                "name": _json_field(p.with_suffix(".info.json"), "title") or p.stem,
+                                "folder": folder, "label": label, "kade": kade_root})
         return out
 
     @app.post("/api/upload")

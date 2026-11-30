@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Referenzen)
+- Referenzen-Galerie zeigt den Karten-Namen des Ordners und einen optionalen Anzeigenamen je Bild (`title` in `.info.json`); Suche beruecksichtigt beides; 50 Tests.
+
 ### Changed (2026-11-30, CachyOS, Kartei)
 - Kategorie = Referenzordner: Kategorie aendern verschiebt Ordner bzw. einzelnes Bild in den Ordner der Kategorie (`/api/card-category`, `/api/card-image-category`); die zuvor gespeicherte Bild-/Ordner-Kategorie in den JSON-Dateien entfaellt (wird ignoriert).
 

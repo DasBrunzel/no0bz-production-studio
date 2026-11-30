@@ -123,12 +123,12 @@ function renderJob(j) {
 // ---- Referenzen ----
 function renderRefs() {
   const term = $("#r-search").value.toLowerCase(), g = $("#refgrid"); g.replaceChildren();
-  const list = S.refs.filter(r => (r.name + " " + r.folder).toLowerCase().includes(term));
+  const list = S.refs.filter(r => (r.name + " " + r.file + " " + r.label).toLowerCase().includes(term));
   $("#rcount").textContent = `${list.length} von ${S.refs.length}`;
   if (!S.refs.length) g.append(el("p", {class: "muted"}, "Keine Referenzordner konfiguriert: in config/local.toml unter [paths] reference_dirs / kade_dirs eintragen."));
   list.slice(0, 400).forEach(r => g.append(el("div", {class: "card"},
     el("img", {loading: "lazy", src: "/api/ref-image?" + q({id: r.id}), onclick: () => openRef(r)}),
-    el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, folderLabel(r.folder)), el("br"), r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
+    el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, r.label), el("br"), r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
       el("button", {onclick: () => addRef(r)}, "Zur Szene")))));
 }
 
@@ -150,7 +150,7 @@ const folderLabel = f => f.replaceAll("-", " ");
 // ---- Kartei / Charakterkarten ----
 const CARD_LABELS = [["display_name", "Name"], ["category", "Kategorie (verschiebt den Ordner)"], ["role", "Rolle / Funktion"], ["age", "Alter"],
   ["description", "Beschreibung"], ["appearance", "Aussehen"], ["outfit", "Outfit"], ["traits", "Besonderheiten"], ["tags", "Tags (Komma)"], ["notes", "Notizen"]];
-const INFO_LABELS = [["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
+const INFO_LABELS = [["title", "Anzeigename"], ["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
 S.cards = [];
 async function loadKartei() {
   try { S.cards = await api("/api/cards"); } catch (e) { return toast(e.message, true); }

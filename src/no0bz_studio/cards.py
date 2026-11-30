@@ -16,7 +16,7 @@ from .review import IMAGE_SUFFIXES
 CATEGORIES = ["Charakter", "Ort", "Requisit", "Sonstiges"]
 CARD_FIELDS = ["display_name", "role", "age", "description", "appearance", "outfit",
                "traits", "tags", "notes", "main_image"]
-INFO_FIELDS = ["model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
+INFO_FIELDS = ["title", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
 MAX_TEXT = 5000
 TRASH = "_papierkorb"
 

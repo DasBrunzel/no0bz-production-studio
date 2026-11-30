@@ -226,6 +226,14 @@ class CardTests(unittest.TestCase):
         cats = sorted((x["key"], x["category"]) for x in c.get("/api/cards").json())
         self.assertEqual(cats, [("0/Jessy-Fraser", "Ort"), ("1/Jessy-Fraser", "Requisit"), ("2/Jessy-Fraser", "Charakter"), ("2/orte_modell", "Charakter")])
 
+    def test_gallery_shows_card_and_image_names(self):
+        self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"display_name": "Jessy Fraser Neu"}})
+        self.c.put("/api/card-image-info", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "fields": {"title": "Ganzkoerper Studio"}})
+        refs = {r["file"]: r for r in self.c.get("/api/refs").json() if "Jessy" in r["folder"]}
+        self.assertEqual(refs["portrait"]["label"], "ref/Jessy Fraser Neu")
+        self.assertEqual(refs["ganz"]["name"], "Ganzkoerper Studio")
+        self.assertEqual(refs["portrait"]["name"], "portrait")
+
     def test_manage_rename_move_trash(self):
         self.c.put("/api/card-image-info", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "fields": {"notes": "n"}})
         r = self.c.post("/api/card-image-rename", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "new_name": "ganz koerper"})
