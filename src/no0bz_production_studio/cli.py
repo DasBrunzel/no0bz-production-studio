@@ -1,4 +1,4 @@
-"""Kommandozeile: python -m no0bz_studio.cli status | workflows | generate ..."""
+"""Kommandozeile: python -m no0bz_production_studio.cli status | workflows | generate ..."""
 import argparse
 import sys
 
@@ -20,7 +20,7 @@ def _parse_ref(s: str) -> Reference:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="no0bz_studio")
+    ap = argparse.ArgumentParser(prog="no0bz_production_studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
     sub.add_parser("workflows")

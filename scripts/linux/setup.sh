@@ -9,4 +9,4 @@ for c in /usr/bin/python3.11 /usr/bin/python3.12 /usr/bin/python3.13 /usr/bin/py
 if [ -d "$ROOT/.venv" ]; then echo ".venv existiert bereits - nichts geaendert."; else
   echo "Lege .venv an mit $PY ..."; "$PY" -m venv "$ROOT/.venv"; echo "OK: $("$ROOT/.venv/bin/python" --version)"; fi
 [ -f "$ROOT/config/local.toml" ] || { cp "$ROOT/config/local.example.toml" "$ROOT/config/local.toml"; echo "config/local.toml aus Vorlage erstellt - bitte Pfade eintragen."; }
-echo "Hinweis: Der Kern (src/no0bz_studio) braucht keine Pakete. Optional fuer die Gesichtsmetrik: .venv/bin/pip install -r requirements-qc.txt"
+echo "Hinweis: Der Kern (src/no0bz_production_studio) braucht keine Pakete. Optional fuer die Gesichtsmetrik: .venv/bin/pip install -r requirements-qc.txt"

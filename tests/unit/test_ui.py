@@ -11,10 +11,10 @@ sys.path.insert(0, str(ROOT / "src"))
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from no0bz_studio.config import Settings  # noqa: E402
-from no0bz_studio.errors import StudioError  # noqa: E402
-from no0bz_studio.review import ReviewStore  # noqa: E402
-from no0bz_studio.ui.app import create_app  # noqa: E402
+from no0bz_production_studio.config import Settings  # noqa: E402
+from no0bz_production_studio.errors import StudioError  # noqa: E402
+from no0bz_production_studio.review import ReviewStore  # noqa: E402
+from no0bz_production_studio.ui.app import create_app  # noqa: E402
 
 
 class FakeClient:
@@ -307,7 +307,7 @@ class PromoteTests(unittest.TestCase):
 
 class JobTests(unittest.TestCase):
     def test_single_job_at_a_time(self):
-        from no0bz_studio.jobs import JobManager
+        from no0bz_production_studio.jobs import JobManager
         done = []
 
         def run(req, prog, res):

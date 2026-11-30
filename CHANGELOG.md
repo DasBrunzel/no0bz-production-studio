@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Umbenennung Repo und Paket)
+- Python-Paket `no0bz_studio` heisst jetzt `no0bz_production_studio` (`src/no0bz_production_studio`, Aufruf `python -m no0bz_production_studio.cli`); GitHub-Repository `no0bz-production-studio`. Aeltere Eintraege und Berichte nennen noch die alten Namen. Lokaler Ordner unveraendert.
+
 ### Changed (2026-11-30, CachyOS, Umbenennung)
 - Projekt heisst **no0bz Production Studio** (Modul Reference Studio): README, CLAUDE.md, Oberflaeche (Titel, Marke), API-Titel, Diagnose-Skripte; Oberflaeche neu gebaut. Repository-, Ordner- und Paketname bleiben unveraendert; historische Dokumente behalten den alten Namen.
 

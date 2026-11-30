@@ -7,13 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from no0bz_studio.comfy_client import ComfyClient  # noqa: E402
-from no0bz_studio.engine import Engine, GenerationRequest  # noqa: E402
-from no0bz_studio.errors import ComfyConnectionError, ComfyError, WorkflowError  # noqa: E402
-from no0bz_studio.formats import resolve_size  # noqa: E402
-from no0bz_studio.results import ResultStore  # noqa: E402
-from no0bz_studio.roles import Reference, build_prompt  # noqa: E402
-from no0bz_studio.workflows import WorkflowRegistry  # noqa: E402
+from no0bz_production_studio.comfy_client import ComfyClient  # noqa: E402
+from no0bz_production_studio.engine import Engine, GenerationRequest  # noqa: E402
+from no0bz_production_studio.errors import ComfyConnectionError, ComfyError, WorkflowError  # noqa: E402
+from no0bz_production_studio.formats import resolve_size  # noqa: E402
+from no0bz_production_studio.results import ResultStore  # noqa: E402
+from no0bz_production_studio.roles import Reference, build_prompt  # noqa: E402
+from no0bz_production_studio.workflows import WorkflowRegistry  # noqa: E402
 
 
 class FakeHttp:
@@ -75,7 +75,7 @@ class TestRoles(unittest.TestCase):
         self.assertIn("He plays bass.", p)
 
     def test_filter_words_and_realism(self):
-        from no0bz_studio.roles import REALISM_SUFFIX, filter_words
+        from no0bz_production_studio.roles import REALISM_SUFFIX, filter_words
         self.assertEqual(filter_words("A cinematic, dramatic sunset"), ["cinematic", "dramatic"])
         self.assertEqual(filter_words("plain rooftop"), [])
         self.assertIn("no filter", REALISM_SUFFIX)
@@ -271,7 +271,7 @@ if __name__ == "__main__":
 
 class TestFaceMetric(unittest.TestCase):
     def test_cosine_and_verdict(self):
-        from no0bz_studio.qc.face import cosine, verdict
+        from no0bz_production_studio.qc.face import cosine, verdict
         self.assertAlmostEqual(cosine([1, 0], [2, 0]), 1.0)
         self.assertAlmostEqual(cosine([1, 0], [0, 3]), 0.0)
         self.assertEqual(verdict(0.8), "passt")
@@ -280,7 +280,7 @@ class TestFaceMetric(unittest.TestCase):
         self.assertEqual(verdict(None), "kein Gesicht erkannt")
 
     def test_compare_with_stub_faces(self):
-        from no0bz_studio.qc.face import Face, FaceEngine
+        from no0bz_production_studio.qc.face import Face, FaceEngine
         eng = FaceEngine()
         data = {"gen.png": [Face([1, 0], (0, 0, 200, 200), 0.9), Face([0, 1], (0, 0, 50, 50), 0.9)],
                 "ref.png": [Face([1, 0], (0, 0, 100, 100), 0.9)], "none.png": []}

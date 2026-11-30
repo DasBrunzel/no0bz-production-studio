@@ -2,7 +2,7 @@
 
 ## Verfahren
 - ArcFace-Embeddings aus InsightFace `buffalo_l` (Erkennung + Erkennungsmodell, CPU reicht), Kosinus-Aehnlichkeit.
-- Modul `src/no0bz_studio/qc/face.py`, CLI: `python -m no0bz_studio.cli qc-face BILD --ref REF [--ref ...] [--any-face]`.
+- Modul `src/no0bz_production_studio/qc/face.py`, CLI: `python -m no0bz_production_studio.cli qc-face BILD --ref REF [--ref ...] [--any-face]`.
 - Abhaengigkeiten optional (`requirements-qc.txt`, Projekt-`.venv` mit Python 3.11; `scripts/linux/setup.sh` bevorzugt jetzt 3.11-3.13). Modelle (ca. 280 MB) lädt InsightFace nach `~/.insightface`; Lizenz des Modellpakets: nur nicht-kommerzielle Nutzung, fuer das private Projekt ok.
 - Ergebnis ist ein **Hinweis**, keine automatische Freigabe oder Ablehnung (Freigabe nur durch den Benutzer).
 

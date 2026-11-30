@@ -7,6 +7,6 @@ if (-not (Test-Path $py)) { Write-Host "Keine .venv: zuerst scripts\windows\setu
 if ($LASTEXITCODE -ne 0) { Write-Host "Fehlende Pakete: $py -m pip install -r requirements-ui.txt" -ForegroundColor Red; exit 1 }
 $env:PYTHONPATH = Join-Path $root "src"
 Set-Location $root
-$port = & $py -c "from no0bz_studio.config import load_settings; print(load_settings().ui_port)"
+$port = & $py -c "from no0bz_production_studio.config import load_settings; print(load_settings().ui_port)"
 Write-Host "Studio-Oberflaeche: http://127.0.0.1:$port  (Beenden mit Strg+C)"
-& $py -m no0bz_studio.ui.app
+& $py -m no0bz_production_studio.ui.app
