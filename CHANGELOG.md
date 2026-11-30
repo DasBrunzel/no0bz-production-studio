@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Removed (2026-11-30, CachyOS, auf Wunsch des Benutzers)
+- Lokale Test-Bilder unter `~/no0bz-reference-studio-comfyui/studio_data/` (122 Bilder, 120 Sidecars, 2 erzeugte Notizdateien) und der Vorschau-Cache `.cache/thumbs` geloescht; Beleg-Pfade in der Wissensbasis zeigen ins Leere.
+
 ### Fixed (2026-11-30, CachyOS, Papierkorb)
 - Papierkorb: `a.json` von `a.jpg` ueberschrieb `a.json` von `a.png` (gleicher Stamm, andere Endung). Jetzt muss jede Datei `<Stamm>.*` im Ziel fehlen, sonst wird ein neuer Name vergeben; zusaetzlich bricht das Verschieben ab statt zu ueberschreiben. Test ergaenzt (96 Tests). Gleiche Namensregel gilt fuer Sidecars allgemein: gleicher Dateiname mit anderer Endung im selben Ordner teilt sich Begleitdateien (bekannte Grenze).
 

@@ -6,6 +6,8 @@ Die Tests vom 2026-11-29 (CachyOS, Sitzung „Phase 1/2 und Modelltests“) wurd
 die tatsächliche Reihenfolge, neuester oben. Alle Zeiten auf der RTX 3060 Ti (8 GB VRAM), 62 GB RAM, ComfyUI 0.46.0 mit dynamischem Offloading,
 sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-studio-comfyui/studio_data/` (nicht im Repo, Projektmaterial).
 
+**Hinweis (2026-11-30):** Die lokalen Beleg-Bilder unter `~/no0bz-reference-studio-comfyui/studio_data/` (122 Bilder und Sidecars) wurden auf Wunsch des Benutzers geloescht. Die Eintraege bleiben als Text gueltig, ihre "Belege"-Pfade zeigen auf nicht mehr vorhandene Dateien.
+
 ## Format
 
 ```
