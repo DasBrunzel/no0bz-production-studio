@@ -47,7 +47,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "qwen.multiref.2",
@@ -96,7 +98,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "qwen.multiref.3",
@@ -146,7 +150,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2.multiref.1",
@@ -195,7 +201,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2.multiref.2",
@@ -245,7 +253,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2.multiref.3",
@@ -296,7 +306,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2.text_to_image",
@@ -340,7 +352,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "qwen.edit.keep_size.2",
@@ -387,7 +401,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "qwen.camera_angle",
@@ -434,7 +450,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "qwen.segment_swap",
@@ -493,7 +511,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2.refine",
@@ -544,7 +564,9 @@
    "outputs": [
     "images"
    ],
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2_9b.text_to_image",
@@ -592,7 +614,9 @@
     "images"
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2_9b.multiref.1",
@@ -645,7 +669,9 @@
     "images"
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2_9b.multiref.2",
@@ -699,7 +725,9 @@
     "images"
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2_9b.multiref.3",
@@ -754,7 +782,9 @@
     "images"
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "flux2_9b.multiref.4",
@@ -810,7 +840,9 @@
     "images"
    ],
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "h3image.multiref.1",
@@ -856,7 +888,9 @@
     "images"
    ],
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "h3image.multiref.2",
@@ -903,7 +937,9 @@
     "images"
    ],
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "h3image.multiref.3",
@@ -951,7 +987,9 @@
     "images"
    ],
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
   },
   {
    "id": "h3image.multiref.4",
@@ -1000,7 +1038,277 @@
     "images"
    ],
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
-   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt"
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": false,
+   "min_vram_gb": 8
+  },
+  {
+   "id": "flux2.multiref.4",
+   "engine": "flux2",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "flux2/multiref_4.json",
+   "description": "FLUX.2 Klein 4B, 4 Referenzen (Maximum von Klein). Neu, noch nicht getestet.",
+   "refs": {
+    "min": 4,
+    "max": 4
+   },
+   "size_from": "format",
+   "vars": [],
+   "models": [
+    "flux-2-klein-4b-fp8.safetensors",
+    "flux2-vae.safetensors",
+    "qwen_3_4b.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "ImageScaleToTotalPixels",
+    "KSamplerSelect",
+    "LoadImage",
+    "RandomNoise",
+    "ReferenceLatent",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
+   "id": "h3image.multiref.5",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_5.json",
+   "description": "MiniMax H3 Image, 5 Referenzen (experimentell, fuer groessere GPUs; auf 8 GB Speicherfehler ab 5). Mindest-VRAM ist eine Schaetzung, ungetestet.",
+   "refs": {
+    "min": 5,
+    "max": 5
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 16
+  },
+  {
+   "id": "h3image.multiref.6",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_6.json",
+   "description": "MiniMax H3 Image, 6 Referenzen (experimentell, fuer groessere GPUs; auf 8 GB Speicherfehler ab 5). Mindest-VRAM ist eine Schaetzung, ungetestet.",
+   "refs": {
+    "min": 6,
+    "max": 6
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5",
+    "REF6"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 16
+  },
+  {
+   "id": "h3image.multiref.7",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_7.json",
+   "description": "MiniMax H3 Image, 7 Referenzen (experimentell, fuer groessere GPUs; auf 8 GB Speicherfehler ab 5). Mindest-VRAM ist eine Schaetzung, ungetestet.",
+   "refs": {
+    "min": 7,
+    "max": 7
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5",
+    "REF6",
+    "REF7"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 24
+  },
+  {
+   "id": "h3image.multiref.8",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_8.json",
+   "description": "MiniMax H3 Image, 8 Referenzen (experimentell, fuer groessere GPUs; auf 8 GB Speicherfehler ab 5). Mindest-VRAM ist eine Schaetzung, ungetestet.",
+   "refs": {
+    "min": 8,
+    "max": 8
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5",
+    "REF6",
+    "REF7",
+    "REF8"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 24
   }
  ]
 }

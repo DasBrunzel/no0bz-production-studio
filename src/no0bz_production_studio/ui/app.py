@@ -234,9 +234,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
     @app.get("/api/workflows")
     def workflows():
-        return [{"id": w.id, "engine": w.engine, "mode": w.mode, "refs": w.data["refs"], "vars": w.vars,
-                 "defaults": w.defaults, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
-                 "size_from": w.size_from} for w in registry.specs]
+        g = _gpu_info()
+        vram, ex = g["effective_vram_gb"] or 8.0, expert()
+        out = []
+        for w in registry.specs:
+            need = w.data.get("min_vram_gb", 8)
+            ok = ex or vram + 0.5 >= need
+            out.append({"id": w.id, "engine": w.engine, "mode": w.mode, "refs": w.data["refs"], "vars": w.vars,
+                        "defaults": w.defaults, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
+                        "size_from": w.size_from, "min_vram_gb": need, "experimental": bool(w.data.get("experimental")),
+                        "available": ok,
+                        "reason": None if ok else f"Braucht ca. {need:g} GB VRAM (erkannt: {vram:g} GB). Experten-Modus schaltet alles frei."})
+        return out
 
     @app.get("/api/nodes")
     def nodes():

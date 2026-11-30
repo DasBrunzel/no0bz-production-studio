@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Workflows nach VRAM)
+- Neue Workflows (ungetestet, `experimental`): `flux2.multiref.4` (Klein 4B, 4 Referenzen), `h3image.multiref.5..8` (erzeugt von `scripts/make_extra_workflows.py`); Manifest-Felder `min_vram_gb` (Schaetzung) und `experimental`; `/api/workflows` meldet `available`/`reason` je nach erkannter VRAM-Klasse und Experten-Modus; 74 Tests.
+
 ### Added (2026-11-30, CachyOS, Uebersetzer, Prompt-Assistent, Gesichter)
 - Uebersetzer Deutsch -> Englisch (`translate.py`, Opus-MT ONNX auf der CPU, Download ca. 105 MB, optional lokales Ollama), Prompt-Assistent (`prompt_assistant.py`: Uebersetzung, Bildverweise je Engine, Filter-Woerter, Hinweise aus den Modelltests, optional Sprachmodell); `/api/translate*`, `/api/llm/status`, `/api/assist`; Einstellungen `llm_provider`, `ollama_url`, `ollama_model`; Wissensbasis `docs/knowledge/prompt_guides.md`.
 - Gesichter benennen und vergleichen (`/api/faces/detect`, `/api/faces/compare`, Ergebnis in `.review.json`); 73 Tests.

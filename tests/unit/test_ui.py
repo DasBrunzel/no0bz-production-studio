@@ -116,6 +116,21 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "engine": "flux2", "fmt": "16:9", "quality": "uhd"}).status_code, 200)
         self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "count": 20}).status_code, 422)
 
+    def test_workflow_availability_by_vram_and_expert(self):
+        self.c.put("/api/settings", json={"vram_gb_override": 8})
+        wf = {w["id"]: w for w in self.c.get("/api/workflows").json()}
+        self.assertTrue(wf["qwen.multiref.1"]["available"])
+        self.assertFalse(wf["h3image.multiref.8"]["available"])
+        self.assertIn("Experten", wf["h3image.multiref.8"]["reason"])
+        self.assertTrue(wf["h3image.multiref.8"]["experimental"])
+        self.c.put("/api/settings", json={"vram_gb_override": 16})
+        wf = {w["id"]: w for w in self.c.get("/api/workflows").json()}
+        self.assertTrue(wf["h3image.multiref.5"]["available"])
+        self.assertFalse(wf["h3image.multiref.8"]["available"])
+        self.c.put("/api/settings", json={"expert": True, "vram_gb_override": 8})
+        wf = {w["id"]: w for w in self.c.get("/api/workflows").json()}
+        self.assertTrue(wf["h3image.multiref.8"]["available"])
+
     def test_settings_validation(self):
         self.assertEqual(self.c.put("/api/settings", json={"vram_gb_override": "abc"}).status_code, 400)
         self.assertEqual(self.c.put("/api/settings", json={"comfy_extra_args": "--lowvram; echo hallo"}).status_code, 400)
