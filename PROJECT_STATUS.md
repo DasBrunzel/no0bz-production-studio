@@ -16,6 +16,10 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 
 **Paket G, Kategorien und Bilderkennung, Frontend (2026-11-30):** umgesetzt und im Browser mit einer isolierten Backend-Kopie (738828e) und Datenkopien geprueft: Kartei, Ablegen, Erkennung von 34 Bildern mit dem echten CLIP-Modell (Ergebnis in `docs/knowledge/modelltests.md`), Uebernehmen von Gruppe und Kategorie. Einrichtung mit simuliertem Download geprueft, auch Fehler und zweiter Versuch; Erkennungsdialog und Kartei zusaetzlich bei 375 px. **Nicht geprueft:** echter Download, fehlende Pakete, abgelehntes Verschieben (Konflikt) im Dialog. Die 5 Kade-Bilder sind jetzt in der Kartei unter "Bilder ohne Karte" sichtbar, verschoben wurde nichts (Entscheidung Benutzer offen). **Offenes Risiko (Backend):** InsightFace kann auf einem neuen Rechner beim Erkennen ungefragt Modelle herunterladen.
 
+## Wuensche des Benutzers vom 2026-11-30 (Stand der Umsetzung)
+Backend fertig und getestet (79 Tests): Aufloesung (9 Formate, SD-UHD, frei), Experten-Modus + VRAM-Erkennung, Workflows nach VRAM (neu, ungetestet: flux2.multiref.4, h3image.multiref.5-8), ComfyUI Start/Stop/Konsole, Live-Fortschritt mit Vorschau, Warteschlange + Abbrechen, Bilderkennung (CLIP, Vorschlaege), Ablage mit Name/Kategorie/Gruppe, Gesichter benennen/pruefen, Uebersetzer (Opus-MT) + Prompt-Assistent (+ optional Ollama), Konfiguration/Neustart/Modellpruefung, Export. Kade-Modus entfernt. CUDA-13-Test: kleiner Gewinn, Produktiv-venv unveraendert (`docs/knowledge/modelltests.md`).
+**Frontend** dieser Punkte baut die Opus-Session (Svelte). **Noch offen:** Gesichts-Korrektur (Workflow mit Maske, noch nicht gebaut), Modell-Downloads ueber die Oberflaeche (Katalog), reale Tests der neuen Workflows (h3 5-8 brauchen groessere GPU), Pruefung des Prompt-Assistenten mit Ollama, Website-Anpassung.
+
 ## Vorhandene Dateien
 - Übergabedokumente (Kopie vom NAS): `no0bz_Reference_Studio_Übergabedokument.md`, `no0bz_Reference_Studio_Autonomous_Development.md`
 - `README.md`, `CLAUDE.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `WEBSITE-LOG.md`

@@ -259,3 +259,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beide Clubbühnen wurden als Probenraum erkannt, einige Porträts als Illustration. Die Stichprobe ist klein, deshalb bleiben es Vorschläge. Noch offen ist, dass die Gesichtserkennung auf einem neuen Rechner eigene Modelle laden kann.
 - Entscheidungen: Kein Vorschlag ist vorausgewählt, und vor dem Verschieben wird gefragt. Der CLIP-Download startet nur per Klick. Vorhandene Gruppen werden durch einen Vorschlag ohne Gruppe nicht gelöscht.
 - Bildvorschläge: Prüfdialog mit Vorschlägen für Instrumente, Kartei mit Reitern und Gruppen (nur freigegebene Bilder zeigen).
+
+## 2026-11-30 – Studio-Backend: Warteschlange, Live-Vorschau, Bilderkennung, Uebersetzer
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, ONNX Runtime (CLIP, Opus-MT), InsightFace
+- Ergebnis: Das Studio bekam eine Warteschlange fuer mehrere Auftraege mit Abbrechen, eine Live-Vorschau mit Fortschritt und Restzeit, Start/Stop und Konsole fuer ComfyUI, freie Aufloesungen, einen Experten-Modus mit VRAM-Erkennung, einen Uebersetzer (Deutsch nach Englisch), einen Prompt-Assistenten, eine Bilderkennung als Vorschlag fuer Kategorien sowie das Benennen und Pruefen einzelner Gesichter. Ein Vergleich von PyTorch mit CUDA 13 gegen CUDA 12.8 ergab nur etwa 5 bis 8 Prozent Zeitgewinn.
+- Schwierigkeiten: Ein erster Geschwindigkeitsvergleich war ungueltig, weil noch eine zweite ComfyUI Speicher belegte; er wurde wiederholt. Ein Testlauf startete versehentlich die echte ComfyUI und wurde danach abgesichert.
+- Entscheidungen: Bilderkennung und Uebersetzer laufen lokal auf der CPU; Downloads nur nach Bestaetigung; Vorschlaege werden nie automatisch angewendet.
+- Bildvorschlaege: Screenshot der Live-Vorschau beim Erzeugen; Warteschlange mit mehreren Auftraegen.
+

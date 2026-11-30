@@ -26,7 +26,7 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Setup: Kopie der ComfyUI-venv (`venv-cu130`, torch 2.11.0+cu130, torchvision/audio cu130) gegen die Original-venv (2.11.0+cu128); ComfyUI 0.46.0 `--preview-method auto`, je Umgebung allein gestartet; gleiche Aufgaben und Seeds ueber `python -m no0bz_production_studio.cli generate`: Klein 9B Text-zu-Bild 16:9 (Seed 1, 2) und Qwen 1 Referenz 16:9 (Seed 1, 2); Zeiten aus `duration_s` im Sidecar
 - Ergebnis: brauchbar – minimal schneller, kein Qualitaetsunterschied geprueft: 9B 28/26 s (cu130) gegen 30/28 s (cu128); Qwen 46/44 s gegen 58/46 s (erster Lauf mit Modellladen). Die orangefarbene ComfyUI-Warnung "PyTorch CUDA version below 13.0" erscheint nur mit cu128
 - Stärken / Schwächen: Gewinn etwa 5-8 % bzw. nur beim ersten Lauf; ein erster Messlauf war ungueltig (zweite ComfyUI hielt noch VRAM) und wurde wiederholt. GGUF-Nodes liefen unveraendert. Nur 2 Seeds je Fall, also grobe Messung
-- Laufzeit / VRAM: siehe oben; Kopie belegt ca. 12 GB Platte
+- Laufzeit / VRAM: siehe oben; Kopie belegt ca. 8,6 GB Platte
 - Empfehlung: Umstieg optional (kleiner Gewinn, Warnung verschwindet); Produktiv-venv bleibt vorerst unveraendert, Umschalten nur nach Freigabe des Benutzers
 - Belege: lokal `~/no0bz-reference-studio-comfyui/venv-cu130`, Rohdaten im Scratchpad (nicht im Repo)
 
