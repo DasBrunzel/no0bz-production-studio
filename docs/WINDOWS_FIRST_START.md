@@ -22,8 +22,8 @@ gh auth login
 cd $HOME
 mkdir code -ErrorAction SilentlyContinue
 cd code
-gh repo clone DasBrunzel/no0bz-reference-studio no0bz-reference-studio
-cd no0bz-reference-studio
+gh repo clone DasBrunzel/no0bz-production-studio no0bz-production-studio
+cd no0bz-production-studio
 git config core.autocrlf false
 git config core.eol lf
 git config pull.ff only
