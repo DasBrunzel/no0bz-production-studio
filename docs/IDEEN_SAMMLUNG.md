@@ -8,7 +8,9 @@ Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in 
 - **NSFW-Schalter jetzt mit einbauen:** Option in `config/local.toml` (nicht versioniert, Vorlage in `config/local.example.toml`),
   Standard **aus**, gilt für Foto-Referenzen realer Personen. Erfundene Charaktere sind davon nicht betroffen.
 - **Nicht bauen:** Live-Verifikation des Eigentümer-Profils (erst vor einem echten Release) und keinen Geheimmodus, der NSFW für beliebige reale Gesichter freischaltet.
-- Alters-Regler im Charakter-Editor: festes Mindestalter 18, nicht einstellbar.
+- Charakter-Editor mit **zwei getrennten Modi** (Entscheidung 2026-11-30, Details bei Idee 1c):
+  Erwachsenen-Modus (Mindestalter 18, NSFW möglich) und Kinder-/Jugend-Modus (eigener Altersbereich, NSFW dauerhaft aus).
+  Alters-Regler im Erwachsenen-Modus: festes Mindestalter 18, nicht einstellbar.
 - Slider-LoRAs, MiniMax-H3-Paket und alles Weitere in dieser Datei ist **ungetestet**: erst recherchieren/testen, Downloads nur mit Freigabe,
   Tests in `docs/knowledge/modelltests.md` eintragen.
 
@@ -74,6 +76,14 @@ Gedanken dazu (noch nicht geprüft/getestet):
   wird über Auswahl/Slider festgelegt. Erwartung: Ähnlichkeit in Profilansicht und Körperbau geringer als mit vollständiger Foto-Anleitung (Modus „Genau“).
 - Foto-Anleitung mit Beispielbildern für jede Pose/jedes Lichtbeispiel, erzeugt mit ComfyUI aus erfundenen Beispielpersonen (keine realen Personen).
 
+### Idee 1c: Kinder-/Jugend-Charaktere (SFW) im Editor (2026-11-30)
+Für Familiengeschichten, Märchen, Animation. Noch nicht umgesetzt.
+- Zwei getrennte Modi; der **Altersbereich bestimmt den Modus**, nicht umgekehrt. Kein fließender Übergang von Kind zu Erwachsen mit NSFW.
+- Im Kinder-/Jugend-Modus ist NSFW **dauerhaft aus** (kein Schalter): NSFW-Modelle und -LoRAs werden in diesen Workflows nicht geladen,
+  Prompts werden zusätzlich gefiltert. Ein reiner Textauftrag an das Modell reicht als Schutz nicht.
+- Nur erfundene Charaktere; keine Fotos realer Kinder als Referenz.
+- Slider-LoRAs für Alter dürfen den Altersbereich des jeweiligen Modus nicht verlassen.
+
 ## Idee 2: Videoeditor (weite Zukunft)
 Eingebauter KI-Videoeditor; Backend (Generierung, Clips) wäre teilweise vorhanden. Vormerken für Phase 6, nicht planen.
 
@@ -87,7 +97,7 @@ Slider-LoRAs:
 - Qwen-Image(-Edit): kein Alters-/Körper-Slider für 2511 gefunden; ein Gewichts-Slider für Qwen-Image 2512 existiert (Kompatibilität mit 2511 ungeprüft),
   dazu SliderEdit (Forschung, Flux Kontext + Qwen-Image-Edit) und Ostris Detail-Slider (Basis Qwen-Image).
 - Eigene Slider sind trainierbar (Concept Sliders / ai-toolkit); im Widerspruch zur Entscheidung „kein LoRA-Training“ nur nach neuer Entscheidung.
-- Lizenzen jeweils prüfen (vieles nicht-kommerziell). Alters-Slider im Editor auf Erwachsene begrenzen (Mindestalter fest, nicht einstellbar).
+- Lizenzen jeweils prüfen (vieles nicht-kommerziell). Alters-Slider im Erwachsenen-Modus auf Erwachsene begrenzen (Mindestalter fest, nicht einstellbar); Kinder-Modus siehe Idee 1c.
 
 MiniMax H3 Ref2Video (Drittanbieter-Doku, widersprüchlich, offizielle MiniMax-Doku noch prüfen):
 - Bis zu 9 Referenzbilder (Runway/ComfyUI), laut fal insgesamt max. 12 Dateien mit Video/Audio.
