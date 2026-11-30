@@ -196,23 +196,35 @@ class CardTests(unittest.TestCase):
         r = self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"role": "Sängerin", "category": "Charakter", "main_image": "ganz.png"}})
         self.assertEqual(r.json()["fields"]["role"], "Sängerin")
         self.assertEqual(before, ((self.d / "ganz.json").read_text(), (self.d / "ganz.png").read_bytes()))
-        self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"category": "Quatsch"}}).status_code, 400)
         self.assertEqual(self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"main_image": "../x.png"}}).status_code, 400)
 
-    def test_category_per_image(self):
-        key = "0/Jessy-Fraser"
-        r = self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"category": "Requisit"}}).json()
-        cats = {i["name"]: i["info"]["category"] for i in r["images"]}
-        self.assertEqual(cats, {"ganz.png": "Requisit", "portrait.png": "Charakter"})
-        card = next(c for c in self.c.get("/api/cards").json() if c["folder"] == "Jessy-Fraser")
-        self.assertEqual({k: v["n"] for k, v in card["by_category"].items()}, {"Charakter": 1, "Requisit": 1})
-        self.assertEqual(card["by_category"]["Requisit"]["main_image"], "ganz.png")
-        # Ordner-Kategorie aendern betrifft nur Bilder ohne eigene Kategorie
-        r = self.c.put("/api/card", json={"key": key, "fields": {"category": "Ort"}}).json()
-        self.assertEqual({i["name"]: i["info"]["category"] for i in r["images"]}, {"ganz.png": "Requisit", "portrait.png": "Ort"})
-        self.assertEqual(self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"category": "X"}}).status_code, 400)
-        r = self.c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"category": ""}}).json()
-        self.assertEqual(next(i for i in r["images"] if i["name"] == "ganz.png")["info"]["category"], "Ort")
+    def test_category_moves_to_category_folder(self):
+        (self.tmp / "orte").mkdir()
+        (self.tmp / "requsiten").mkdir()
+        c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
+                       reference_dirs=[self.tmp / "orte", self.tmp / "requsiten", self.tmp / "ref"]), client=FakeClient()))
+        key = "2/Jessy-Fraser"
+        self.assertEqual(c.get("/api/card", params={"key": key}).json()["fields"]["category"], "Charakter")
+        # einzelnes Bild -> Requisit: Datei + Begleitinfos wandern, Rest bleibt
+        c.put("/api/card-image-info", json={"key": key, "filename": "ganz.png", "fields": {"notes": "n"}})
+        r = c.post("/api/card-image-category", json={"key": key, "filename": "ganz.png", "category": "Requisit"}).json()
+        self.assertEqual(r["moved_to"], "1/Jessy-Fraser")
+        for suffix in (".png", ".json", ".info.json"):
+            self.assertTrue((self.tmp / "requsiten" / "Jessy-Fraser" / f"ganz{suffix}").is_file(), suffix)
+        self.assertTrue((self.d / "portrait.png").is_file())
+        self.assertEqual(c.post("/api/card-image-category", json={"key": key, "filename": "portrait.png", "category": "Charakter"}).status_code, 400)
+        # ganzer Ordner -> Ort
+        r = c.post("/api/card-category", json={"key": key, "category": "Ort"}).json()
+        self.assertEqual(r["key"], "0/Jessy-Fraser")
+        self.assertTrue((self.tmp / "orte" / "Jessy-Fraser" / "portrait.png").is_file())
+        self.assertFalse(self.d.exists())
+        # Konflikt: Ordner existiert schon im Ziel -> Fehler, nichts verschoben
+        make_png(self.tmp / "ref" / "Jessy-Fraser" / "neu.png")
+        self.assertEqual(c.post("/api/card-category", json={"key": "2/Jessy-Fraser", "category": "Ort"}).status_code, 400)
+        self.assertTrue((self.tmp / "ref" / "Jessy-Fraser" / "neu.png").is_file())
+        self.assertEqual(c.post("/api/card-category", json={"key": "2/Jessy-Fraser", "category": "Sonstiges"}).status_code, 400)
+        cats = sorted((x["key"], x["category"]) for x in c.get("/api/cards").json())
+        self.assertEqual(cats, [("0/Jessy-Fraser", "Ort"), ("1/Jessy-Fraser", "Requisit"), ("2/Jessy-Fraser", "Charakter"), ("2/orte_modell", "Charakter")])
 
     def test_manage_rename_move_trash(self):
         self.c.put("/api/card-image-info", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "fields": {"notes": "n"}})

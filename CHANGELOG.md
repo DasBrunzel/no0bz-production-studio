@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Changed (2026-11-30, CachyOS, Kartei)
+- Kategorie = Referenzordner: Kategorie aendern verschiebt Ordner bzw. einzelnes Bild in den Ordner der Kategorie (`/api/card-category`, `/api/card-image-category`); die zuvor gespeicherte Bild-/Ordner-Kategorie in den JSON-Dateien entfaellt (wird ignoriert).
+
+### Changed (2026-11-30, CachyOS, Kartei)
 - Kategorie jetzt pro Bild einstellbar; Ordner-Kategorie ist nur die Vorgabe; Kartei-Filter und Kacheln beruecksichtigen Bild-Kategorien; 49 Tests.
 
 ### Added (2026-11-30, CachyOS, Karten verwalten)

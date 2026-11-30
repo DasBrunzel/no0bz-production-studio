@@ -148,9 +148,9 @@ async function uploadRefs() {
 const folderLabel = f => f.replaceAll("-", " ");
 
 // ---- Kartei / Charakterkarten ----
-const CARD_LABELS = [["display_name", "Name"], ["category", "Standard-Kategorie des Ordners"], ["role", "Rolle / Funktion"], ["age", "Alter"],
+const CARD_LABELS = [["display_name", "Name"], ["category", "Kategorie (verschiebt den Ordner)"], ["role", "Rolle / Funktion"], ["age", "Alter"],
   ["description", "Beschreibung"], ["appearance", "Aussehen"], ["outfit", "Outfit"], ["traits", "Besonderheiten"], ["tags", "Tags (Komma)"], ["notes", "Notizen"]];
-const INFO_LABELS = [["category", "Kategorie"], ["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
+const INFO_LABELS = [["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
 S.cards = [];
 async function loadKartei() {
   try { S.cards = await api("/api/cards"); } catch (e) { return toast(e.message, true); }
@@ -183,9 +183,11 @@ async function openCard(key, focus) {
     const strip = el("div", {class: "strip"}, d.images.map(i => el("img", {class: i.name === cur ? "on" : "", title: i.name + " · " + i.info.category, src: "/api/card-image?" + q({key, filename: i.name}), onclick: () => { cur = i.name; draw(); }})));
     const left = el("div", {}, el("img", {class: "main", src: "/api/card-image?" + q({key, filename: cur, thumb_: 0}), onclick: () => window.open("/api/card-image?" + q({key, filename: cur, thumb_: 0}))}), strip);
     left.append(el("p", {class: "muted small"}, cur + (cur === d.fields.main_image ? " · Hauptbild" : "")));
-    const quick = el("select", {onchange: async e => { try { d = await api("/api/card-image-info", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, filename: cur, fields: {category: e.target.value}})}); toast("Kategorie dieses Bildes gespeichert."); loadKartei(); draw(); } catch (er) { toast(er.message, true); } }},
-      el("option", {value: ""}, "wie Ordner (" + d.fields.category + ")"), d.categories.map(c => el("option", {value: c, selected: c === img.manual.category}, c)));
-    left.append(el("label", {style: "margin-top:8px"}, "Kategorie nur für dieses Bild", quick));
+    const quick = el("select", {onchange: async e => { const c = e.target.value; if (!c || c === d.fields.category) return;
+      if (!confirm(`Bild „${cur}“ nach Kategorie „${c}“ verschieben? (Datei samt Begleitinfos wird in den Ordner dieser Kategorie gelegt)`)) { draw(); return; }
+      try { const r = await api("/api/card-image-category", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, filename: cur, category: c})}); toast(`Verschoben nach ${c}.`); await loadKartei(); S.refs = await api("/api/refs"); renderRefs(); openCard(r.moved_to, r.file); } catch (er) { toast(er.message, true); draw(); } }},
+      d.categories.map(c => el("option", {value: c, selected: c === d.fields.category}, c)));
+    left.append(el("label", {style: "margin-top:8px"}, "Kategorie dieses Bildes (verschiebt das Bild)", quick));
     // Karte
     const right = el("div", {});
     right.append(el("div", {class: "row"}, el("h2", {style: "margin:0;font-size:22px"}, d.fields.display_name), el("button", {onclick: () => { edit = !edit; draw(); }}, edit ? "Abbrechen" : "Karte bearbeiten")));
@@ -202,8 +204,13 @@ async function openCard(key, focus) {
         inputs[k] = inp; form.append(el("label", {class: wide ? "wide" : ""}, l, inp));
       });
       right.append(form, el("div", {class: "row"}, el("button", {class: "primary", onclick: async () => {
-        const fields = Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, v.value]));
-        try { d = await api("/api/card", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, fields})}); edit = false; toast("Karte gespeichert."); loadKartei(); draw(); } catch (e) { toast(e.message, true); }
+        const fields = Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, v.value])), newCat = fields.category; delete fields.category;
+        try {
+          let k2 = key;
+          if (newCat !== d.fields.category) { const r = await api("/api/card-category", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key, category: newCat})}); k2 = r.key; }
+          const res = await api("/api/card", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: k2, fields})});
+          toast(k2 !== key ? `Ordner nach ${newCat} verschoben, Karte gespeichert.` : "Karte gespeichert."); await loadKartei(); S.refs = await api("/api/refs"); renderRefs(); openCard(k2, cur);
+        } catch (e) { toast(e.message, true); }
       }}, "Speichern")));
     }
     // Bild-Infos
@@ -213,7 +220,7 @@ async function openCard(key, focus) {
     if (img.info.all_models) dl2.append(el("dt", {}, "Alle Modelle"), el("dd", {}, img.info.all_models.join("\n")));
     right.append(dl2);
     const f = {}, form2 = el("div", {class: "form"});
-    INFO_LABELS.forEach(([k, l]) => { const wide = k === "prompt" || k === "notes"; const inp = k === "category" ? el("select", {}, el("option", {value: ""}, "wie Ordner (" + d.fields.category + ")"), d.categories.map(c => el("option", {value: c, selected: c === img.manual.category}, c))) : wide ? el("textarea", {rows: 2}, img.manual[k] ?? "") : el("input", {value: img.manual[k] ?? "", placeholder: img.auto[k] != null ? "auto: " + String(img.auto[k]).slice(0, 40) : ""}); f[k] = inp; form2.append(el("label", {class: wide ? "wide" : ""}, k === "category" ? "Kategorie dieses Bildes" : l + " (eigener Eintrag)", inp)); });
+    INFO_LABELS.forEach(([k, l]) => { const wide = k === "prompt" || k === "notes"; const inp = wide ? el("textarea", {rows: 2}, img.manual[k] ?? "") : el("input", {value: img.manual[k] ?? "", placeholder: img.auto[k] != null ? "auto: " + String(img.auto[k]).slice(0, 40) : ""}); f[k] = inp; form2.append(el("label", {class: wide ? "wide" : ""}, l + " (eigener Eintrag)", inp)); });
     right.append(el("details", {}, el("summary", {}, "Angaben zum Bild eintragen / korrigieren"), form2,
       el("div", {class: "row"}, el("button", {class: "primary", onclick: async () => {
         const fields = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.value]));

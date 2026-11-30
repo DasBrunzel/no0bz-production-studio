@@ -84,6 +84,7 @@ class InfoIn(BaseModel):
 
 class ManageIn(BaseModel):
     key: str
+    category: str = ""
     filename: str = ""
     new_name: str = ""
     target_folder: str = ""
@@ -281,6 +282,14 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     @app.post("/api/card-image-trash")
     def card_img_trash(m: ManageIn):
         return cards.trash_image(m.key, m.filename)
+
+    @app.post("/api/card-image-category")
+    def card_img_cat(m: ManageIn):
+        return cards.set_image_category(m.key, m.filename, m.category)
+
+    @app.post("/api/card-category")
+    def card_cat(m: ManageIn):
+        return cards.set_folder_category(m.key, m.category)
 
     @app.post("/api/card-rename")
     def card_rename(m: ManageIn):

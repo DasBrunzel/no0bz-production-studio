@@ -14,9 +14,9 @@ from .errors import StudioError
 from .review import IMAGE_SUFFIXES
 
 CATEGORIES = ["Charakter", "Ort", "Requisit", "Sonstiges"]
-CARD_FIELDS = ["display_name", "category", "role", "age", "description", "appearance", "outfit",
+CARD_FIELDS = ["display_name", "role", "age", "description", "appearance", "outfit",
                "traits", "tags", "notes", "main_image"]
-INFO_FIELDS = ["category", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
+INFO_FIELDS = ["model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
 MAX_TEXT = 5000
 TRASH = "_papierkorb"
 
@@ -105,9 +105,22 @@ class CardStore:
         return p
 
     @staticmethod
-    def _default_category(root: Path) -> str:
+    def _cat_of(root: Path) -> str:
         n = root.name.lower()
         return "Ort" if n.startswith("ort") else "Requisit" if n.startswith("requ") else "Charakter"
+
+    def root_category(self, i: int) -> str:
+        """Die Kategorie ergibt sich aus dem Referenzordner (orte -> Ort, requ... -> Requisit, sonst Charakter)."""
+        return self._cat_of(self.roots[i])
+
+    def category_root(self, category: str) -> int:
+        for i, r in enumerate(self.roots):
+            if self._cat_of(r) == category:
+                return i
+        raise StudioError(f"Kein Referenzordner fuer die Kategorie {category} konfiguriert.")
+
+    def available_categories(self) -> list[str]:
+        return [c for c in CATEGORIES if any(self._cat_of(r) == c for r in self.roots)]
 
     @staticmethod
     def _main(card: dict, imgs: list[Path]) -> str:
@@ -130,18 +143,12 @@ class CardStore:
                 if not imgs:
                     continue
                 card = _read(d / "card.json")
-                folder_cat = card.get("category") or self._default_category(root)
-                by_cat: dict = {}
-                for im in imgs:
-                    c = _read(im.with_suffix(".info.json")).get("category") or folder_cat
-                    by_cat.setdefault(c, {"main_image": im.name, "n": 0})["n"] += 1
+                cat = self.root_category(i)
                 main = self._main(card, imgs)
-                main_cat = _read(Path(d / main).with_suffix(".info.json")).get("category") or folder_cat
-                if main_cat in by_cat:
-                    by_cat[main_cat]["main_image"] = main
+                by_cat = {cat: {"main_image": main, "n": len(imgs)}}
                 out.append({"by_category": by_cat, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
                             "title": card.get("display_name") or d.name.replace("-", " "),
-                            "category": card.get("category") or self._default_category(root),
+                            "category": cat,
                             "role": card.get("role", ""), "tags": card.get("tags", ""),
                             "n_images": len(imgs), "main_image": self._main(card, imgs),
                             "has_card": bool(card)})
@@ -151,7 +158,7 @@ class CardStore:
         d = self.folder(key)
         card = _read(d / "card.json")
         imgs = _images(d)
-        fields_cat = card.get("category") or self._default_category(d.parent)
+        fields_cat = self.root_category(int(key.split("/", 1)[0]))
         images = []
         for p in imgs:
             manual = _read(p.with_suffix(".info.json"))
@@ -161,21 +168,18 @@ class CardStore:
                 merged["created"] = datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds")
             if "source" not in merged:
                 merged["source"] = "Upload / unbekannt"
-            merged["category"] = manual.get("category") or fields_cat
             images.append({"name": p.name, "info": merged, "manual": {k: manual[k] for k in INFO_FIELDS if k in manual},
                            "auto": auto})
         fields = {k: card.get(k, "") for k in CARD_FIELDS}
         fields["display_name"] = fields["display_name"] or d.name.replace("-", " ")
-        fields["category"] = fields["category"] or self._default_category(d.parent)
+        fields["category"] = fields_cat
         fields["main_image"] = self._main(card, imgs)
-        return {"key": key, "folder": d.name, "fields": fields, "images": images, "categories": CATEGORIES}
+        return {"key": key, "folder": d.name, "fields": fields, "images": images, "categories": self.available_categories()}
 
     # --- Schreiben (nur card.json / .info.json) ---
     def set_card(self, key: str, fields: dict) -> dict:
         d = self.folder(key)
         clean = _clean(fields, CARD_FIELDS)
-        if clean.get("category") and clean["category"] not in CATEGORIES:
-            raise StudioError(f"Kategorie muss eine von {', '.join(CATEGORIES)} sein.")
         if clean.get("main_image") and clean["main_image"] not in [p.name for p in _images(d)]:
             raise StudioError("Hauptbild nicht im Ordner.")
         card = {**_read(d / "card.json"), **clean}
@@ -184,10 +188,7 @@ class CardStore:
 
     def set_info(self, key: str, filename: str, fields: dict) -> dict:
         p = self.image(key, filename)
-        clean = _clean(fields, INFO_FIELDS)
-        if clean.get("category") and clean["category"] not in CATEGORIES:
-            raise StudioError(f"Kategorie muss eine von {', '.join(CATEGORIES)} sein.")
-        info = {**_read(p.with_suffix(".info.json")), **clean}
+        info = {**_read(p.with_suffix(".info.json")), **_clean(fields, INFO_FIELDS)}
         _write(p.with_suffix(".info.json"), info)
         return self.get(key)
 
@@ -216,9 +217,10 @@ class CardStore:
         self._move(p, p.parent, safe_stem(new_name))
         return self.get(key)
 
-    def move_image(self, key: str, filename: str, target_folder: str) -> dict:
+    def move_image(self, key: str, filename: str, target_folder: str, root_idx: int | None = None) -> dict:
         p = self.image(key, filename)
-        target = self.roots[int(key.split("/", 1)[0])] / safe_folder(target_folder)
+        ri = int(key.split("/", 1)[0]) if root_idx is None else root_idx
+        target = self.roots[ri] / safe_folder(target_folder)
         if target.resolve() == p.parent:
             raise StudioError("Das Bild liegt schon in diesem Ordner.")
         was_main = _read(p.parent / "card.json").get("main_image") == p.name
@@ -227,7 +229,26 @@ class CardStore:
             card = _read(p.parent / "card.json")
             card.pop("main_image", None)
             _write(p.parent / "card.json", card)
-        return {"moved_to": f"{key.split('/', 1)[0]}/{target.name}", "file": dest.name}
+        return {"moved_to": f"{ri}/{target.name}", "file": dest.name}
+
+    def set_image_category(self, key: str, filename: str, category: str) -> dict:
+        """Legt das Bild (mit Begleitdateien) in den Referenzordner der Kategorie, gleicher Ordnername."""
+        ri = self.category_root(category)
+        if ri == int(key.split("/", 1)[0]):
+            raise StudioError(f"Das Bild gehoert schon zur Kategorie {category}.")
+        return self.move_image(key, filename, self.folder(key).name, root_idx=ri)
+
+    def set_folder_category(self, key: str, category: str) -> dict:
+        """Verschiebt den ganzen Ordner (Bilder, Begleitdateien, Karte) in den Referenzordner der Kategorie."""
+        d = self.folder(key)
+        ri = self.category_root(category)
+        if ri == int(key.split("/", 1)[0]):
+            raise StudioError(f"Der Ordner gehoert schon zur Kategorie {category}.")
+        dest = self.roots[ri] / d.name
+        if dest.exists():
+            raise StudioError(f"{d.name} existiert schon in {self.roots[ri].name}. Bilder einzeln verschieben oder Ordner umbenennen.")
+        shutil.move(str(d), str(dest))
+        return {"key": f"{ri}/{d.name}"}
 
     def trash_image(self, key: str, filename: str) -> dict:
         p = self.image(key, filename)
