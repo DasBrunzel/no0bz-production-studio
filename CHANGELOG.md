@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Altersmodi, Inhaltsregeln)
+- Zwei getrennte Modi (Idee 1c): `content_policy.py` bestimmt den Modus aus dem Alter der Karte; unter 18 = Kinder-/Jugend-Modus (NSFW dauerhaft aus, kein Schalter, nur erfundene Figuren, Herkunft automatisch `fictional`), ab 18 Erwachsenen-Modus. Die zuvor eingebaute Ablehnung von Alter unter 18 entfaellt (ersetzt durch den Kinder-/Jugend-Modus). Module tragen eine Richtlinie (`policy.content`: mixed/adult/sfw_only), neues Modul `character_youth` (geplant, `sfw_only`), Auftraege tragen `module`; `sfw_only` erlaubt nur Workflows mit `youth_safe: true` (aktuell keiner). Doku: `docs/CONTENT_POLICY.md`; 126 Tests.
+
 ### Added (2026-11-30, CachyOS, Module, Mindestalter und Schutzanzeigen, Frontend)
 - Navigation und Seiten kommen aus `/api/modules`, neue Module haengen eigene Seiten ueber `src/modules/<id>/` ein. Bisherige Adressen gelten weiter.
 - Mindestalter 18 als Hinweis und Fehler direkt am Altersfeld, Altersfeld auch bei neuen Karten.

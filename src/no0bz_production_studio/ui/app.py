@@ -19,7 +19,7 @@ from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
-from .. import face_fix, model_catalog, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
+from .. import content_policy, face_fix, model_catalog, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import StudioError
@@ -37,8 +37,6 @@ ENGINES = {
     "h3image": "MiniMax H3 Image (Ort + mehrere Figuren, langsam)",
     "flux2": "FLUX.2 Klein 4B (schnelle Entwuerfe)",
 }
-NSFW_WORDS = re.compile(r"\b(nsfw|nude|naked|nackt\w*|explicit|porn\w*|sex\w*|erotic\w*|erotik\w*|topless|lingerie|"
-                        r"unterw[aä]sche|fetish\w*|genital\w*)\b", re.I)
 MODEL_FOLDERS = {"qwen": "qwen_image_edit_2511", "flux2": "flux2_klein_4b", "flux2_9b": "flux2_klein_9b",
                  "h3image": "minimax_h3_image"}
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -68,6 +66,7 @@ class GenIn(BaseModel):
     width: int | None = None   # freie Aufloesung (zusammen mit height)
     height: int | None = None
     nsfw: bool = False         # Erwachsenen-Inhalt (NSFW); gesperrt zusammen mit Foto-Referenzen realer Personen, wenn der Schalter aus ist
+    module: str = "reference"  # Modul des Auftrags (bestimmt die Inhaltsrichtlinie)
 
 
 class ReviewIn(BaseModel):
@@ -446,17 +445,20 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return thumb(p, max(120, min(size, 1024))) if thumb_ else FileResponse(p)
 
     # --- Erzeugen ---
-    def ensure_nsfw_allowed(refs, scene: str, nsfw: bool):
-        """NSFW darf nie mit Foto-Referenzen realer Personen kombiniert werden, ausser der Benutzer hat es in config/local.toml erlaubt.
-        Zusaetzlich zum Haken gilt eine einfache Wortliste im Szenentext (keine vollstaendige Erkennung)."""
-        if s.nsfw_real_photos or not (nsfw or NSFW_WORDS.search(scene or "")):
-            return
-        real = [Path(r.path).name for r in refs if r.role == "character" and cards.origin_of(Path(r.path)) == "real_photo"]
-        if real:
-            raise StudioError("Erwachsenen-Inhalt zusammen mit Foto-Referenzen realer Personen ist gesperrt ("
-                              + ", ".join(real[:3]) + ("…" if len(real) > 3 else "") + "). Erfundene Figuren sind davon nicht betroffen: "
-                              "in der Karte die Herkunft auf 'erfundene Figur' setzen, falls es eine ist. "
-                              "Der Schalter [content] nsfw_real_photos in config/local.toml ist aus.")
+    def module_policy(module_id: str) -> str:
+        m = next((x for x in mods if x["id"] == module_id), None)
+        if not m or not m["enabled"] or m["status"] != "active":
+            raise StudioError(f"Modul '{module_id}' ist nicht verfuegbar.")
+        return (m.get("policy") or {}).get("content", "mixed")
+
+    def ensure_content_rules(refs, scene: str, nsfw: bool, module_id: str):
+        """Alle Inhaltsregeln (NSFW, Altersmodus, Herkunft, Modul-Richtlinie) zentral in content_policy.check_request."""
+        info = []
+        for r in refs:
+            d = content_policy.describe_ref(Path(r.path), cards)
+            info.append({**d, "role": r.role})
+        content_policy.check_request(scene=scene, nsfw_flag=nsfw, refs=info, module_policy=module_policy(module_id),
+                                     real_photos_allowed=s.nsfw_real_photos)
 
     def build_request(g: GenIn):
         if g.fmt not in formats.RATIOS:
@@ -470,7 +472,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         for r in g.refs:
             p = ref_path(r.id)
             refs.append(Reference(path=str(p), role=r.role, name=r.name))
-        ensure_nsfw_allowed(refs, g.scene, g.nsfw)
+        ensure_content_rules(refs, g.scene, g.nsfw, g.module)
         mode = "generate"
         if g.workflow_id:
             mode = registry.get(g.workflow_id).mode
@@ -478,10 +480,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             scene=g.scene, refs=refs, fmt=g.fmt, quality=g.quality, engine=g.engine, mode=mode,
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
-            raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw)
+            raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module)
 
-    def ensure_allowed(spec):
-        """Workflows, deren Mindest-VRAM nicht reicht, nur im Experten-Modus zulassen."""
+    def ensure_allowed(spec, req=None):
+        """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
+        if req is not None and module_policy(req.module) == "sfw_only" and not spec.data.get("youth_safe", False):
+            raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
         if expert():
             return
         need = spec.data.get("min_vram_gb", 8)
@@ -494,7 +498,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def preview(g: GenIn):
         req = build_request(g)
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
-        ensure_allowed(spec)
+        ensure_allowed(spec, req)
         prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(
             req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}'" for w in filter_words(prompt)]
@@ -519,7 +523,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def generate(g: GenIn):
         req = build_request(g)
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
-        ensure_allowed(spec)
+        ensure_allowed(spec, req)
         if len(req.refs) != spec.n_refs:
             raise StudioError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), gewaehlt: {len(req.refs)}.")
         job = jobs.start(req, {"workflow": spec.id, "count": req.count, "engine": req.engine, "scene": req.scene[:120],

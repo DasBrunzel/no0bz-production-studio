@@ -38,6 +38,7 @@ class GenerationRequest:
     width: int | None = None      # freie Aufloesung (zusammen mit height), sonst fmt/quality
     height: int | None = None
     expert: bool = False          # Experten-Modus: hoehere Grenzen (Anzahl, Megapixel)
+    module: str = "reference"      # Modul, aus dem der Auftrag kommt (Inhaltsrichtlinie des Moduls)
     nsfw: bool = False            # Erwachsenen-Inhalt (nur Vermerk im Sidecar; Pruefung geschieht in der Oberflaeche/API)
 
 
@@ -92,7 +93,7 @@ class Engine:
                 "prompt": prompt, "scene": req.scene, "vars": merged_vars,
                 "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
                                for r in req.refs],
-                "warnings": warnings, "realism": req.realism, "nsfw": req.nsfw,
+                "warnings": warnings, "realism": req.realism, "nsfw": req.nsfw, "module": req.module,
                 "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
