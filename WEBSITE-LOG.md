@@ -283,3 +283,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein Neustart verwirft wartende Aufträge, und beim Speichern gehen Kommentare in der Konfigurationsdatei verloren. Auf beides weist die Oberfläche vorher hin. Der Neustart mit Portwechsel wurde an einer vollständig getrennten Kopie getestet.
 - Entscheidungen: Freigeben und Ablehnen bleibt vorerst nur per Klick. Tastenkürzel dafür widersprechen dem freigegebenen Plan und brauchen eine Entscheidung des Benutzers. Exportiert werden nur freigegebene Bilder, mit einem Hinweis auf private Angaben in den Begleitdaten.
 - Bildvorschläge: A/B-Vergleich mit Trennlinie, Auswahlleiste in der Galerie (nur freigegebene Bilder zeigen).
+
+## 2026-11-30 – Papierkorb, Aufräumen und eigene Karten (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Charaktere, Orte und Requisiten lassen sich selbst anlegen, auch ohne Bild. Markierte Bilder oder ganze Bereiche kommen in einen Papierkorb. Er lässt sich getrennt davon endgültig leeren. Zum Aufräumen und Leeren gehören zwei Bestätigungen: Ordner und Zahlen prüfen, dann einen Text genau eintippen.
+- Schwierigkeiten: Im ersten Entwurf war der erste Ordner im Löschdialog nicht zu sehen, weil der Dialog ans Ende gesprungen ist. Das ist behoben. Beim Prüfen fiel ein Fehler im Backend auf: Begleitdateien gleichnamiger Bilder können sich im Papierkorb überschreiben. Die Korrektur steht noch aus.
+- Entscheidungen: Nichts ist vorausgewählt, und der Fokus liegt auf „Abbrechen“. Direkt vor dem Ausführen prüft die Oberfläche die Angaben noch einmal. Getestet wurde nur an einer getrennten Kopie, die Originale wurden per Prüfsumme verglichen.
+- Bildvorschläge: Karte ohne Bild mit Platzhalter, Bereich „Aufräumen“ (ohne private Ordnerpfade zeigen).

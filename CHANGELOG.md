@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Papierkorb, Aufraeumen und neue Karten, Frontend)
+- Galerie und Referenzen: markierte Bilder nach Rueckfrage in den Papierkorb.
+- Einstellungen: "Aufraeumen" und endgueltiges Leeren des Papierkorbs, jeweils mit zwei Stufen, vollen Ordnerpfaden und erneuter Pruefung vor dem Ausfuehren; Einrichtung von InsightFace nur nach Klick.
+- Kartei: neue Karten anlegen, Karten ohne Bild, Upload und Erzeugen direkt aus der Karte, passende Vorschlaege beim Ablegen.
+
+### Changed (2026-11-30, CachyOS, Anpassung an das Backend, Frontend)
+- Abbrechen sendet die Auftrags-ID, Neustart ist bei laufenden und wartenden Auftraegen gesperrt, Modellordner und Kategorien kommen aus dem Backend.
+
 ### Added/Fixed (2026-11-30, CachyOS, Papierkorb, Karten anlegen)
 - Papierkorb statt sofortigem Loeschen: markierte Ergebnisse/Referenzen (`POST /api/results/trash`, `/api/refs/trash`), "Alles loeschen" fuer Ergebnisse, Referenzen und Karteien (`/api/purge`, `GET /api/purge/preview`, nur mit getipptem "ALLES LOESCHEN", verschiebt in `_papierkorb`), endgueltig leeren nur mit getipptem "PAPIERKORB LEEREN" (`/api/trash`, `/api/trash/empty`); Sicherung gegen ueberlappende Ordner.
 - Neue Karten ohne Bild anlegen (`POST /api/card-create`, Charakter/Ort/Requisit); Karten ohne Bilder erscheinen in der Kartei.
