@@ -1309,6 +1309,62 @@
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
    "min_vram_gb": 24
+  },
+  {
+   "id": "h3image.multiref.9",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3_image_multiref_9.json",
+   "description": "MiniMax H3 Image, 9 Referenzen (experimentell, fuer groessere GPUs; auf 8 GB Speicherfehler ab 5). Mindest-VRAM ist eine Schaetzung, ungetestet.",
+   "refs": {
+    "min": 9,
+    "max": 9
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5",
+    "REF6",
+    "REF7",
+    "REF8",
+    "REF9"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 24
   }
  ]
 }

@@ -17,6 +17,8 @@ class Settings:
     comfy_host: str = "127.0.0.1"
     comfy_port: int = 8188
     ui_port: int = 8765
+    nsfw_real_photos: bool = False   # NSFW mit Foto-Referenzen realer Personen (Standard aus, nur in local.toml aenderbar)
+    disabled_modules: list = field(default_factory=list)
 
 
 def load_settings(config_file: Path | None = None) -> Settings:
@@ -38,6 +40,8 @@ def load_settings(config_file: Path | None = None) -> Settings:
     if os.environ.get("COMFYUI_DIR"):
         s.comfy_dir = Path(os.environ["COMFYUI_DIR"]).expanduser()
     s.ui_port = int(data.get("ui", {}).get("port", s.ui_port))
+    s.nsfw_real_photos = bool(data.get("content", {}).get("nsfw_real_photos", False))
+    s.disabled_modules = [str(x) for x in data.get("modules", {}).get("disabled", [])]
     s.comfy_url = os.environ.get("COMFYUI_URL", s.comfy_url).rstrip("/")
     if os.environ.get("STUDIO_DATA_DIR"):
         s.data_dir = Path(os.environ["STUDIO_DATA_DIR"]).expanduser()

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Module, NSFW-Schalter, Mindestalter)
+- Modul-Register (`modules/`, `GET /api/modules`): Reference, System (aktiv), Character (geplant); Module per `[modules] disabled` in `config/local.toml` abschaltbar; Vertrag in `modules/__init__.py`.
+- NSFW-Schalter `[content] nsfw_real_photos = false` (Standard aus, nur in `config/local.toml` aenderbar, Vorlage ergaenzt): Auftraege mit NSFW (Haken `nsfw` oder Wortliste im Szenentext) und Foto-Referenz einer realen Person werden abgelehnt; Karten- und Bildfeld `origin` (`fictional`/`real_photo`, ohne Angabe vorsichtshalber real_photo), "Als Referenz ablegen" vererbt die Herkunft; `nsfw` im Sidecar. Kein Geheimmodus, keine Live-Verifikation.
+- Mindestalter 18 fest: Altersangaben unter 18 (Zahl oder Woerter wie Kind/Teenager) werden bei Karten abgelehnt.
+- Workflow `h3image.multiref.9` (experimentell, Obergrenze laut Ideen-Sammlung); 121 Tests.
+
 ### Added (2026-11-30, CachyOS, Gesichts-Korrektur, Frontend)
 - Gesichter im Ergebnis-Detail korrigieren (Referenz, Zusatzanweisung, Seed), Meldung mit Link zum neuen Bild, Werte vorher und nachher, Vergleich mit dem Original, Etikett in der Galerie.
 - Schutz vor falschem Erfolg: Gehoert der Wert danach zu einem anderen Gesicht oder wird keines erkannt, erscheint eine deutliche Warnung.

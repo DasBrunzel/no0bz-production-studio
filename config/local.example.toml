@@ -19,6 +19,15 @@ nas_assets_dir = ""
 # Referenzordner fuer die Studio-Oberflaeche (nur lesen, werden nie veraendert)
 reference_dirs = []
 
+[content]
+# NSFW mit Foto-Referenzen REALER Personen. Standard: aus (false). Nur auf dem eigenen Rechner einschalten.
+# Erfundene Figuren sind davon nicht betroffen (Herkunft in der Karte: "erfundene Figur"). Es gibt keinen Geheimmodus.
+nsfw_real_photos = false
+
+[modules]
+# Module abschalten, z. B. disabled = ["character"]. Bekannt: reference, character (geplant), system
+disabled = []
+
 [ui]
 # Port der lokalen Oberflaeche (nur 127.0.0.1)
 port = 8765

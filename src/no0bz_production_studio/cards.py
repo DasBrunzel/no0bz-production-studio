@@ -14,10 +14,28 @@ from .errors import StudioError
 from .review import IMAGE_SUFFIXES
 
 CATEGORIES = ["Charakter", "Ort", "Requisit", "Sonstiges"]
-CARD_FIELDS = ["display_name", "group", "role", "age", "description", "appearance", "outfit",
+CARD_FIELDS = ["display_name", "group", "origin", "role", "age", "description", "appearance", "outfit",
                "traits", "tags", "notes", "main_image"]
-INFO_FIELDS = ["title", "group", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
+INFO_FIELDS = ["title", "group", "origin", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
 MAX_TEXT = 5000
+ORIGINS = ("fictional", "real_photo")   # erfundene Figur | Foto einer realen Person
+DEFAULT_ORIGIN = "real_photo"            # ohne Angabe vorsichtshalber wie ein Foto einer realen Person behandelt
+_MINOR_WORDS = re.compile(r"\b(kind|kinder|jugendlich\w*|teen\w*|child\w*|minor|minderj\w*)\b", re.I)
+
+
+def check_age(text) -> None:
+    """Mindestalter 18, fest und nicht einstellbar: Zahl unter 18 oder Hinweise auf Minderjaehrige werden abgelehnt."""
+    t = str(text or "").strip()
+    if not t:
+        return
+    m = re.search(r"\d+", t)
+    if (m and int(m.group()) < 18) or _MINOR_WORDS.search(t):
+        raise StudioError("Mindestalter 18: Charaktere sind immer erwachsen (fest, nicht einstellbar).")
+
+
+def check_origin(value) -> None:
+    if value not in ("", None) and value not in ORIGINS:
+        raise StudioError("Herkunft: 'fictional' (erfundene Figur) oder 'real_photo' (Foto einer realen Person).")
 TRASH = "_papierkorb"
 
 
@@ -160,6 +178,7 @@ class CardStore:
                             "title": card.get("display_name") or d.name.replace("-", " "),
                             "category": cat,
                             "role": card.get("role", ""), "tags": card.get("tags", ""),
+                            "origin": card.get("origin") if card.get("origin") in ORIGINS else DEFAULT_ORIGIN,
                             "n_images": len(imgs), "main_image": self._main(card, imgs),
                             "has_card": bool(card)})
         return out
@@ -185,12 +204,15 @@ class CardStore:
         fields["display_name"] = fields["display_name"] or d.name.replace("-", " ")
         fields["category"] = fields_cat
         fields["main_image"] = self._main(card, imgs)
+        fields["origin_effective"] = fields["origin"] if fields["origin"] in ORIGINS else DEFAULT_ORIGIN
         return {"key": key, "folder": d.name, "fields": fields, "images": images, "categories": self.available_categories()}
 
     # --- Schreiben (nur card.json / .info.json) ---
     def set_card(self, key: str, fields: dict) -> dict:
         d = self.folder(key)
         clean = _clean(fields, CARD_FIELDS)
+        check_age(clean.get("age"))
+        check_origin(clean.get("origin"))
         if clean.get("main_image") and clean["main_image"] not in [p.name for p in _images(d)]:
             raise StudioError("Hauptbild nicht im Ordner.")
         card = {**_read(d / "card.json"), **clean}
@@ -199,7 +221,9 @@ class CardStore:
 
     def set_info(self, key: str, filename: str, fields: dict) -> dict:
         p = self.image(key, filename)
-        info = {**_read(p.with_suffix(".info.json")), **_clean(fields, INFO_FIELDS)}
+        clean = _clean(fields, INFO_FIELDS)
+        check_origin(clean.get("origin"))
+        info = {**_read(p.with_suffix(".info.json")), **clean}
         _write(p.with_suffix(".info.json"), info)
         return self.get(key)
 
@@ -294,6 +318,23 @@ class CardStore:
             _write(new / "card.json", card)
         return {"key": f"{idx}/{new.name}"}
 
+    def origin_of(self, path: Path) -> str:
+        """Herkunft eines Referenzbildes: Bildangabe > Karte des Ordners > vorsichtshalber 'real_photo'."""
+        path = Path(path).resolve()
+        o = _read(path.with_suffix(".info.json")).get("origin")
+        if o in ORIGINS:
+            return o
+        if path.parent not in self.roots:
+            o = _read(path.parent / "card.json").get("origin")
+            if o in ORIGINS:
+                return o
+        return DEFAULT_ORIGIN
+
+    def set_origin(self, path: Path, origin: str) -> None:
+        check_origin(origin)
+        info = {**_read(path.with_suffix(".info.json")), "origin": origin}
+        _write(path.with_suffix(".info.json"), info)
+
     def set_group(self, path: Path, group: str) -> None:
         """Unterkategorie (z. B. Instrumente) eines Bildes in `<bild>.info.json` setzen; leer = wie Ordner."""
         group = " ".join(str(group).split())[:60]
@@ -312,8 +353,10 @@ class CardStore:
         folder = self.roots[ri] / safe_folder(name)
         if folder.exists():
             raise StudioError(f"{folder.name} existiert bereits in {self.roots[ri].name}.")
-        folder.mkdir(parents=True)
         card = _clean(fields or {}, CARD_FIELDS)
+        check_age(card.get("age"))        # zuerst pruefen, dann erst den Ordner anlegen
+        check_origin(card.get("origin"))
+        folder.mkdir(parents=True)
         card["display_name"] = " ".join(str(name).split())[:100] or folder.name.replace("-", " ")
         _write(folder / "card.json", card)
         return self.get(f"{ri}/{folder.name}")

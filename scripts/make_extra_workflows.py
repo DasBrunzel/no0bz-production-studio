@@ -1,7 +1,7 @@
 """Erzeugt zusaetzliche Workflow-Varianten aus den vorhandenen (idempotent) und ergaenzt das Manifest.
 
 - flux2.multiref.4 (Klein 4B, 4 Referenzen; offizielles Maximum von Klein)
-- h3image.multiref.5..8 (MiniMax H3 Image; auf 8 GB getestet bis 4 Referenzen, mehr = experimentell fuer groessere GPUs)
+- h3image.multiref.5..9 (MiniMax H3 Image; 9 = Obergrenze laut Ideen-Sammlung; auf 8 GB getestet bis 4 Referenzen, mehr = experimentell fuer groessere GPUs)
 Neue Varianten tragen "experimental": true und "tested": null, bis sie real getestet wurden.
 Aufruf: python scripts/make_extra_workflows.py
 """
@@ -38,7 +38,7 @@ def flux2_ref4() -> dict:
 
 def h3_refs(n: int) -> dict:
     w = load_template(WF / "h3" / "h3_image_multiref_4.json")
-    mp = {5: 0.25, 6: 0.2, 7: 0.17, 8: 0.15}[n]  # weniger Pixel je Referenz bei mehr Referenzen
+    mp = {5: 0.25, 6: 0.2, 7: 0.17, 8: 0.15, 9: 0.13}[n]  # weniger Pixel je Referenz bei mehr Referenzen
     for node in w.values():
         if node["class_type"] == "ImageScaleToTotalPixels":
             node["inputs"]["megapixels"] = mp
@@ -68,7 +68,7 @@ def main():
                  description="FLUX.2 Klein 4B, 4 Referenzen (Maximum von Klein). Neu, noch nicht getestet.",
                  inputs=e["inputs"] + ["REF4"])
         new.append(e)
-    for n in range(5, 9):
+    for n in range(5, 10):
         if f"h3image.multiref.{n}" in ids:
             continue
         dump_template(h3_refs(n), WF / "h3" / f"h3_image_multiref_{n}.json")

@@ -95,7 +95,7 @@ class TestWorkflows(unittest.TestCase):
         for s in self.reg.specs:
             vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass",
                     "DENOISE": 0.3, "MEGAPIXELS": 2.0}
-            vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 9)})
+            vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 11)})
             wf = s.render(vals)
             self.assertTrue(all("class_type" in n for n in wf.values()), s.id)
             self.assertEqual(set(s.nodes), {n["class_type"] for n in wf.values()}, s.id)
