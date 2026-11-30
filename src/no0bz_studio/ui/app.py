@@ -90,6 +90,11 @@ class ManageIn(BaseModel):
     target_folder: str = ""
 
 
+class GroupIn(BaseModel):
+    ids: list[str]
+    group: str = ""
+
+
 class QcIn(BaseModel):
     path: str
     any_face: bool = False
@@ -219,8 +224,19 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                         label = root.name + "/" + (title or parent.name.replace("-", " "))
                     out.append({"id": f"{i}/{rel}", "file": p.stem,
                                 "name": _json_field(p.with_suffix(".info.json"), "title") or p.stem,
-                                "folder": folder, "label": label, "kade": kade_root})
+                                "folder": folder, "label": label, "kade": kade_root,
+                                "category": cards.root_category(i), "group": cards.group_of(p)})
         return out
+
+    @app.post("/api/refs-group")
+    def refs_group(g: GroupIn):
+        """Setzt die Unterkategorie (Gruppe) fuer mehrere Referenzbilder; veraendert nur .info.json."""
+        if not g.ids or len(g.ids) > 500:
+            raise StudioError("Keine oder zu viele Bilder ausgewaehlt.")
+        paths = [ref_path(i) for i in g.ids]
+        for p in paths:
+            cards.set_group(p, g.group)
+        return {"n": len(paths), "group": " ".join(g.group.split())[:60]}
 
     @app.post("/api/upload")
     async def upload(request: Request, dir_index: int, folder: str, filename: str):

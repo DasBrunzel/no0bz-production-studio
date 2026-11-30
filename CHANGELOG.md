@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Gruppen)
+- Gruppen/Unterkategorien fuer Referenzen (z. B. Instrumente): Mehrfachauswahl und Filter in der Referenzen-Galerie, Gruppe in Karte und Bildinfos, Filter in der Kartei; 51 Tests.
+
 ### Changed (2026-11-30, CachyOS, Referenzen)
 - Referenzen-Galerie zeigt den Karten-Namen des Ordners und einen optionalen Anzeigenamen je Bild (`title` in `.info.json`); Suche beruecksichtigt beides; 50 Tests.
 

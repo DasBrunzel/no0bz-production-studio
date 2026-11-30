@@ -14,9 +14,9 @@ from .errors import StudioError
 from .review import IMAGE_SUFFIXES
 
 CATEGORIES = ["Charakter", "Ort", "Requisit", "Sonstiges"]
-CARD_FIELDS = ["display_name", "role", "age", "description", "appearance", "outfit",
+CARD_FIELDS = ["display_name", "group", "role", "age", "description", "appearance", "outfit",
                "traits", "tags", "notes", "main_image"]
-INFO_FIELDS = ["title", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
+INFO_FIELDS = ["title", "group", "model", "lora", "duration_s", "seed", "prompt", "source", "created", "notes"]
 MAX_TEXT = 5000
 TRASH = "_papierkorb"
 
@@ -146,7 +146,9 @@ class CardStore:
                 cat = self.root_category(i)
                 main = self._main(card, imgs)
                 by_cat = {cat: {"main_image": main, "n": len(imgs)}}
-                out.append({"by_category": by_cat, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
+                fg = card.get("group", "")
+                groups = sorted({_read(im.with_suffix(".info.json")).get("group") or fg for im in imgs} - {""})
+                out.append({"by_category": by_cat, "groups": groups, "group": fg, "key": f"{i}/{d.name}", "folder": d.name, "root": root.name,
                             "title": card.get("display_name") or d.name.replace("-", " "),
                             "category": cat,
                             "role": card.get("role", ""), "tags": card.get("tags", ""),
@@ -168,6 +170,7 @@ class CardStore:
                 merged["created"] = datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds")
             if "source" not in merged:
                 merged["source"] = "Upload / unbekannt"
+            merged["group"] = manual.get("group") or card.get("group", "")
             images.append({"name": p.name, "info": merged, "manual": {k: manual[k] for k in INFO_FIELDS if k in manual},
                            "auto": auto})
         fields = {k: card.get(k, "") for k in CARD_FIELDS}
@@ -273,3 +276,15 @@ class CardStore:
             card["display_name"] = new.name.replace("-", " ")
             _write(new / "card.json", card)
         return {"key": f"{idx}/{new.name}"}
+
+    def set_group(self, path: Path, group: str) -> None:
+        """Unterkategorie (z. B. Instrumente) eines Bildes in `<bild>.info.json` setzen; leer = wie Ordner."""
+        group = " ".join(str(group).split())[:60]
+        info = {**_read(path.with_suffix(".info.json")), "group": group}
+        _write(path.with_suffix(".info.json"), info)
+
+    def group_of(self, path: Path) -> str:
+        g = _read(path.with_suffix(".info.json")).get("group")
+        if g:
+            return g
+        return _read(path.parent / "card.json").get("group", "") if path.parent not in self.roots else ""

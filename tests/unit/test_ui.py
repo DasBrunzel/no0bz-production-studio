@@ -234,6 +234,20 @@ class CardTests(unittest.TestCase):
         self.assertEqual(refs["ganz"]["name"], "Ganzkoerper Studio")
         self.assertEqual(refs["portrait"]["name"], "portrait")
 
+    def test_groups_bulk_and_folder_default(self):
+        refs = {r["file"]: r for r in self.c.get("/api/refs").json() if "Jessy" in r["folder"]}
+        r = self.c.post("/api/refs-group", json={"ids": [refs["ganz"]["id"]], "group": "  Instrumente "}).json()
+        self.assertEqual((r["n"], r["group"]), (1, "Instrumente"))
+        refs = {r["file"]: r for r in self.c.get("/api/refs").json() if "Jessy" in r["folder"]}
+        self.assertEqual((refs["ganz"]["group"], refs["portrait"]["group"]), ("Instrumente", ""))
+        self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"group": "Band"}})
+        refs = {r["file"]: r for r in self.c.get("/api/refs").json() if "Jessy" in r["folder"]}
+        self.assertEqual((refs["ganz"]["group"], refs["portrait"]["group"]), ("Instrumente", "Band"))
+        card = next(c for c in self.c.get("/api/cards").json() if c["folder"] == "Jessy-Fraser")
+        self.assertEqual(card["groups"], ["Band", "Instrumente"])
+        self.assertEqual(self.c.post("/api/refs-group", json={"ids": ["0/../x.png"], "group": "a"}).status_code, 404)
+        self.assertEqual(self.c.post("/api/refs-group", json={"ids": [], "group": "a"}).status_code, 400)
+
     def test_manage_rename_move_trash(self):
         self.c.put("/api/card-image-info", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "fields": {"notes": "n"}})
         r = self.c.post("/api/card-image-rename", json={"key": "0/Jessy-Fraser", "filename": "ganz.png", "new_name": "ganz koerper"})

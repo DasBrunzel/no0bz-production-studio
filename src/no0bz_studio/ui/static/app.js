@@ -42,11 +42,13 @@ async function init() {
   eng.onchange = fillWorkflows; $("#workflow").onchange = renderVars; fillWorkflows();
   $("#btn-preview").onclick = preview; $("#btn-generate").onclick = generate;
   $("#btn-reload").onclick = loadGallery; ["f-status", "f-project", "f-engine"].forEach(i => $("#" + i).onchange = renderGrid);
-  $("#r-search").oninput = renderRefs; $("#m-close").onclick = closeModal;
+  $("#r-search").oninput = renderRefs; $("#r-cat").onchange = renderRefs; $("#r-group").onchange = renderRefs;
+  $("#r-setgroup").onclick = () => { const n = $("#r-groupname").value.trim(); if (!n) return toast("Bitte einen Gruppennamen eingeben.", true); setGroup(n); };
+  $("#r-cleargroup").onclick = () => setGroup(""); $("#r-clearsel").onclick = () => { S.picked.clear(); renderRefs(); }; $("#m-close").onclick = closeModal;
   $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
   $("#u-dir").append(...S.info.upload_dirs.map((n, i) => el("option", {value: i}, n)));
-  $("#u-go").onclick = uploadRefs; $("#k-search").oninput = renderKartei; $("#k-cat").onchange = renderKartei;
+  $("#u-go").onclick = uploadRefs; $("#k-search").oninput = renderKartei; $("#k-cat").onchange = renderKartei; $("#k-group").onchange = renderKartei;
   renderSel(); resumeJob(); setInterval(updateBadge, 15000);
 }
 async function updateBadge() {
@@ -121,15 +123,27 @@ function renderJob(j) {
 }
 
 // ---- Referenzen ----
+S.picked = new Set();
 function renderRefs() {
   const term = $("#r-search").value.toLowerCase(), g = $("#refgrid"); g.replaceChildren();
-  const list = S.refs.filter(r => (r.name + " " + r.file + " " + r.label).toLowerCase().includes(term));
+  const fill = (id, vals) => { const sel = $("#" + id), cur = sel.value; sel.replaceChildren(el("option", {value: ""}, "alle"), ...[...new Set(vals)].filter(Boolean).sort().map(v => el("option", {value: v}, v))); sel.value = cur; };
+  fill("r-cat", S.refs.map(r => r.category)); fill("r-group", S.refs.filter(r => !$("#r-cat").value || r.category === $("#r-cat").value).map(r => r.group));
+  $("#r-grouplist").replaceChildren(...[...new Set(S.refs.map(r => r.group))].filter(Boolean).sort().map(v => el("option", {value: v})));
+  const cat = $("#r-cat").value, grp = $("#r-group").value;
+  const list = S.refs.filter(r => (!cat || r.category === cat) && (!grp || r.group === grp) && (r.name + " " + r.file + " " + r.label + " " + r.group).toLowerCase().includes(term));
   $("#rcount").textContent = `${list.length} von ${S.refs.length}`;
   if (!S.refs.length) g.append(el("p", {class: "muted"}, "Keine Referenzordner konfiguriert: in config/local.toml unter [paths] reference_dirs / kade_dirs eintragen."));
   list.slice(0, 400).forEach(r => g.append(el("div", {class: "card"},
+    el("label", {class: "pick", title: "Für Gruppen-Zuordnung auswählen"}, el("input", {type: "checkbox", checked: S.picked.has(r.id), onchange: e => { e.target.checked ? S.picked.add(r.id) : S.picked.delete(r.id); updateBulk(); }})),
     el("img", {loading: "lazy", src: "/api/ref-image?" + q({id: r.id}), onclick: () => openRef(r)}),
-    el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, r.label), el("br"), r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
+    el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, r.label), el("br"),
+      el("span", {class: "tag"}, r.category), r.group ? el("span", {class: "tag approved"}, r.group) : null, r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
       el("button", {onclick: () => addRef(r)}, "Zur Szene")))));
+  updateBulk();
+}
+function updateBulk() { $("#r-bulk").hidden = !S.picked.size; $("#r-nsel").textContent = S.picked.size; }
+async function setGroup(group) {
+  try { const r = await post("/api/refs-group", {ids: [...S.picked], group}); toast(group ? `${r.n} Bild(er) → Gruppe „${r.group}“.` : `Gruppe bei ${r.n} Bild(ern) entfernt.`); S.picked.clear(); S.refs = await api("/api/refs"); renderRefs(); } catch (e) { toast(e.message, true); }
 }
 
 async function uploadRefs() {
@@ -148,9 +162,9 @@ async function uploadRefs() {
 const folderLabel = f => f.replaceAll("-", " ");
 
 // ---- Kartei / Charakterkarten ----
-const CARD_LABELS = [["display_name", "Name"], ["category", "Kategorie (verschiebt den Ordner)"], ["role", "Rolle / Funktion"], ["age", "Alter"],
+const CARD_LABELS = [["display_name", "Name"], ["group", "Gruppe (z. B. Instrumente)"], ["category", "Kategorie (verschiebt den Ordner)"], ["role", "Rolle / Funktion"], ["age", "Alter"],
   ["description", "Beschreibung"], ["appearance", "Aussehen"], ["outfit", "Outfit"], ["traits", "Besonderheiten"], ["tags", "Tags (Komma)"], ["notes", "Notizen"]];
-const INFO_LABELS = [["title", "Anzeigename"], ["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
+const INFO_LABELS = [["title", "Anzeigename"], ["group", "Gruppe (nur dieses Bild)"], ["model", "Modell"], ["lora", "LoRA(s)"], ["duration_s", "Dauer (s)"], ["seed", "Seed"], ["source", "Quelle"], ["created", "Erstellt"], ["prompt", "Prompt"], ["notes", "Notizen zum Bild"]];
 S.cards = [];
 async function loadKartei() {
   try { S.cards = await api("/api/cards"); } catch (e) { return toast(e.message, true); }
@@ -159,14 +173,16 @@ async function loadKartei() {
 }
 function renderKartei() {
   const t = $("#k-search").value.toLowerCase(), cat = $("#k-cat").value, g = $("#kgrid"); g.replaceChildren();
-  const list = S.cards.filter(c => (!cat || cat in c.by_category) && (c.title + " " + c.role + " " + c.tags).toLowerCase().includes(t));
+  const grp = $("#k-group").value;
+  const sg = $("#k-group"); const gcur = sg.value; sg.replaceChildren(el("option", {value: ""}, "alle"), ...[...new Set(S.cards.flatMap(c => c.groups))].sort().map(v => el("option", {value: v}, v))); sg.value = gcur;
+  const list = S.cards.filter(c => (!cat || cat in c.by_category) && (!grp || c.groups.includes(grp)) && (c.title + " " + c.role + " " + c.tags).toLowerCase().includes(t));
   $("#kcount").textContent = `${list.length} von ${S.cards.length}`;
   if (!S.cards.length) g.append(el("p", {class: "muted"}, "Noch keine Karten. Lade im Tab „Referenzen“ Bilder in einen Ordner hoch – jeder Ordner bekommt automatisch eine Karte."));
   list.forEach(c => { const bc = cat ? c.by_category[cat] : null, shown = bc ? bc.main_image : c.main_image;
     g.append(el("div", {class: "kcard", onclick: () => openCard(c.key, bc ? shown : undefined)},
     el("img", {loading: "lazy", src: "/api/card-image?" + q({key: c.key, filename: shown})}),
     el("div", {class: "meta"}, el("h3", {}, c.title), el("div", {class: "muted small"}, c.role || "–"),
-      Object.entries(c.by_category).map(([k, v]) => el("span", {class: "tag"}, `${k} · ${v.n}`)), c.has_card ? null : el("span", {class: "tag unreviewed"}, "Karte leer"))));});
+      Object.entries(c.by_category).map(([k, v]) => el("span", {class: "tag"}, `${k} · ${v.n}`)), c.groups.map(gn => el("span", {class: "tag approved"}, gn)), c.has_card ? null : el("span", {class: "tag unreviewed"}, "Karte leer"))));});
 }
 function openRef(r) {
   const [idx, rel] = r.id.split("/", 2).length && [r.id.slice(0, r.id.indexOf("/")), r.id.slice(r.id.indexOf("/") + 1)];
