@@ -13,7 +13,11 @@ from pydantic import BaseModel, Field
 from ..cards import CardStore
 from ..comfy_client import ComfyClient
 from ..config import ROOT, Settings, load_settings
-from ..engine import MAX_COUNT, Engine, GenerationRequest
+from .. import formats, gpu
+from ..comfy_process import ComfyProcess
+from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
+from ..progress import ProgressListener
+from ..settings_store import SettingsStore
 from ..errors import StudioError
 from ..formats import resolve_size
 from ..jobs import JobManager
@@ -23,7 +27,6 @@ from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
 from ..workflows import WorkflowRegistry
 
 STATIC = Path(__file__).parent / "static"
-UI_FORMATS = ["16:9", "9:16"]
 ENGINES = {
     "qwen": "Qwen-Image-Edit-2511 (Referenztreue, Objekte, stilisierte Figuren)",
     "flux2_9b": "FLUX.2 Klein 9B (fotografischer Look, nicht-kommerziell)",
@@ -33,7 +36,6 @@ ENGINES = {
 MODEL_FOLDERS = {"qwen": "qwen_image_edit_2511", "flux2": "flux2_klein_4b", "flux2_9b": "flux2_klein_9b",
                  "h3image": "minimax_h3_image"}
 MAX_UPLOAD = 50 * 1024 * 1024
-REF12 = re.compile(r"(^|[^a-z0-9])ref[ _-]?[12]([^0-9]|$)", re.I)
 
 
 class RefIn(BaseModel):
@@ -52,12 +54,13 @@ class GenIn(BaseModel):
     project: str = "default"
     name: str = "scene"
     seed: int | None = None
-    count: int = Field(1, ge=1, le=MAX_COUNT)
+    count: int = Field(1, ge=1, le=MAX_COUNT_EXPERT)
     vars: dict = {}
     single_subject: bool = False
     realism: bool = False
     raw_prompt: bool = False
-    kade_mode: bool = False
+    width: int | None = None   # freie Aufloesung (zusammen mit height)
+    height: int | None = None
 
 
 class ReviewIn(BaseModel):
@@ -68,7 +71,7 @@ class ReviewIn(BaseModel):
 
 class PromoteIn(BaseModel):
     path: str
-    dir_index: int = 0       # Index in reference_dirs (nicht kade_dirs)
+    dir_index: int = 0       # Index in reference_dirs
 
 
 class CardIn(BaseModel):
@@ -109,7 +112,7 @@ def _json_field(f: Path, key: str) -> str:
         return ""
 
 
-def create_app(settings: Settings | None = None, client=None) -> FastAPI:
+def create_app(settings: Settings | None = None, client=None, settings_store: SettingsStore | None = None) -> FastAPI:
     s = settings or load_settings()
     app = FastAPI(title="no0bz Production Studio", docs_url=None, redoc_url=None)
     client = client or ComfyClient(s.comfy_url)
@@ -123,7 +126,17 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
 
     def run_job(req, on_progress, on_result):
         engine.generate(req, on_progress=on_progress, on_result=on_result)
-    jobs = JobManager(run_job)
+    settings_store = settings_store or SettingsStore()
+    comfy_proc = ComfyProcess(s)
+
+    def expert() -> bool:
+        return bool(settings_store.load()["expert"])
+
+    def progress_factory(on_event):
+        if not hasattr(client, "client_id"):
+            return None
+        return ProgressListener(client.base, client.client_id, on_event)
+    jobs = JobManager(run_job, progress_factory)
 
     # --- Schutz: nur lokale Aufrufe (Host-Pruefung gegen DNS-Rebinding, Origin-Pruefung gegen CSRF) ---
     @app.middleware("http")
@@ -142,11 +155,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
 
     # --- Referenzordner (nur lesen) ---
     def ref_roots():
-        return [d.resolve() for d in s.reference_dirs] + [d.resolve() for d in s.kade_dirs]
-
-    def is_kade(p: Path) -> bool:
-        p = p.resolve()
-        return any(d.resolve() == p or d.resolve() in p.parents for d in s.kade_dirs)
+        return [d.resolve() for d in s.reference_dirs]
 
     def ref_path(ref_id: str) -> Path:
         """id = '<Index>/<relativer Pfad>' -> absoluter Pfad, nur innerhalb der Referenzordner."""
@@ -185,8 +194,10 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         except StudioError as e:
             comfy = {"ok": False, "error": str(e)}
         return {"comfy": comfy, "busy": jobs.busy(), "comfy_url": s.comfy_url,
-                "formats": UI_FORMATS, "engines": ENGINES, "roles": list(ROLES), "max_count": MAX_COUNT,
-                "ref_dir_names": [d.name for d in s.reference_dirs], "upload_dirs": [d.name for d in s.reference_dirs + s.kade_dirs], "has_kade_dirs": bool(s.kade_dirs), "ref_dirs": len(s.reference_dirs) + len(s.kade_dirs)}
+                "formats": list(formats.RATIOS), "engines": ENGINES, "roles": list(ROLES),
+                "max_count": MAX_COUNT_EXPERT if expert() else MAX_COUNT, "expert": expert(),
+                "ref_dir_names": [d.name for d in s.reference_dirs], "upload_dirs": [d.name for d in s.reference_dirs],
+                "ref_dirs": len(s.reference_dirs)}
 
     @app.get("/api/workflows")
     def workflows():
@@ -206,15 +217,12 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     def refs():
         out = []
         for i, root in enumerate(ref_roots()):
-            kade_root = i >= len(s.reference_dirs)
             if not root.is_dir():
                 continue
             for p in sorted(root.rglob("*")):
                 if p.suffix.lower() in IMAGE_SUFFIXES and p.is_file():
                     if "_papierkorb" in p.relative_to(root).parts:
                         continue
-                    if not kade_root and is_kade(p):
-                        continue  # Kade-Bilder erscheinen nur einmal (als freigegebene Kade-Referenz)
                     rel = p.relative_to(root).as_posix()
                     parent = Path(rel).parent
                     folder = root.name + ("/" + str(parent) if str(parent) != "." else "")
@@ -224,7 +232,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                         label = root.name + "/" + (title or parent.name.replace("-", " "))
                     out.append({"id": f"{i}/{rel}", "file": p.stem,
                                 "name": _json_field(p.with_suffix(".info.json"), "title") or p.stem,
-                                "folder": folder, "label": label, "kade": kade_root,
+                                "folder": folder, "label": label,
                                 "category": cards.root_category(i), "group": cards.group_of(p)})
         return out
 
@@ -333,15 +341,16 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
 
     # --- Erzeugen ---
     def build_request(g: GenIn):
-        if g.fmt not in UI_FORMATS:
-            raise StudioError(f"Format nur {', '.join(UI_FORMATS)}.")
+        if g.fmt not in formats.RATIOS:
+            raise StudioError(f"Unbekanntes Format '{g.fmt}'.")
+        limit = MAX_COUNT_EXPERT if expert() else MAX_COUNT
+        if g.count > limit:
+            raise StudioError(f"Anzahl hoechstens {limit}" + ("" if expert() else " (Experten-Modus erlaubt mehr)."))
         if g.engine not in ENGINES:
             raise StudioError(f"Unbekannte Engine '{g.engine}'.")
         refs = []
         for r in g.refs:
             p = ref_path(r.id)
-            if g.kade_mode and (not is_kade(p) or REF12.search(p.name)):
-                raise StudioError(f"Kade-Modus: nur freigegebene Kade-Bilder, keine Zusatzreferenzen ({p.name}).")
             refs.append(Reference(path=str(p), role=r.role, name=r.name))
         mode = "generate"
         if g.workflow_id:
@@ -350,7 +359,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             scene=g.scene, refs=refs, fmt=g.fmt, quality=g.quality, engine=g.engine, mode=mode,
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
-            raw_prompt=g.raw_prompt)
+            raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert())
 
     @app.post("/api/preview")
     def preview(g: GenIn):
@@ -368,10 +377,11 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         if any(r.role == "location" for r in req.refs) and n_people:
             tips.append("Ortsreferenzen am besten ohne Personen, sonst werden Personen und Gegenstaende mitgenommen.")
         if req.engine == "h3image" and len(req.refs) > 4:
-            tips.append("MiniMax H3 schafft auf 8 GB hoechstens 4 Referenzen.")
+            tips.append("MiniMax H3 schafft auf 8 GB hoechstens 4 Referenzen (Experten-Modus: ungetestet).")
         if req.realism and req.engine == "qwen":
             tips.append("Fuer stilisierte Figuren (Puppen, Illustration) den Realismus-Modus NICHT verwenden.")
-        w, h = resolve_size(req.fmt, spec.data.get("force_quality", req.quality)) if spec.size_from == "format" else (None, None)
+        w, h = resolve_size(req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert) \
+            if spec.size_from == "format" else (None, None)
         return {"workflow": spec.id, "n_refs_needed": spec.n_refs, "prompt": prompt, "warnings": warnings,
                 "tips": tips, "size": [w, h]}
 
@@ -389,8 +399,66 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         j = jobs.current
         if not j:
             return {"state": "idle"}
-        return {k: j[k] for k in ("id", "state", "elapsed", "summary", "results", "error")} | {
-            "results": [{**r, "path": reviews.rel(Path(r["path"]))} for r in j["results"]]}
+        return {k: j[k] for k in ("id", "state", "elapsed", "summary", "results", "error", "phase", "step",
+                                  "max_steps", "eta_s", "index")} | {
+            "results": [{**r, "path": reviews.rel(Path(r["path"]))} for r in j["results"]],
+            "has_preview": j["preview"] is not None, "preview_url": f"/api/job/preview?v={j['preview_v']}"}
+
+    @app.get("/api/job/preview")
+    def job_preview(v: int = 0):
+        j = jobs.current
+        if not j or j["preview"] is None:
+            raise HTTPException(404, "Keine Vorschau.")
+        return Response(j["preview"], media_type=j["preview_mime"], headers={"Cache-Control": "no-store"})
+
+    # --- Formate, Einstellungen, ComfyUI-Steuerung ---
+    @app.get("/api/formats")
+    def formats_list():
+        return formats.describe()
+
+    def _gpu_info() -> dict:
+        try:
+            stats = client.status()
+        except StudioError:
+            stats = None
+        det = gpu.detect(stats)
+        ov = settings_store.load()["vram_gb_override"]
+        vram = ov if ov else (det or {}).get("vram_gb")
+        return {"name": (det or {}).get("name"), "vram_gb": (det or {}).get("vram_gb"), "detected": bool(det),
+                "source": (det or {}).get("source"), "effective_vram_gb": vram, "tier": gpu.tier(vram)}
+
+    @app.get("/api/settings")
+    def settings_get():
+        cur = settings_store.load()
+        g = _gpu_info()
+        return {**cur, "gpu": {k: g[k] for k in ("name", "vram_gb", "detected", "source")},
+                "vram_tier": g["tier"], "effective_vram_gb": g["effective_vram_gb"]}
+
+    @app.put("/api/settings")
+    def settings_put(body: dict):
+        settings_store.update(body)
+        return settings_get()
+
+    @app.get("/api/comfy")
+    def comfy_state():
+        return comfy_proc.state()
+
+    @app.post("/api/comfy/start")
+    def comfy_start(body: dict | None = None):
+        extra = (body or {}).get("extra_args")
+        if extra is None:
+            extra = settings_store.load()["comfy_extra_args"]
+        return comfy_proc.start(extra)
+
+    @app.post("/api/comfy/stop")
+    def comfy_stop():
+        if jobs.busy():
+            raise StudioError("Es laeuft ein Auftrag. Erst abwarten, dann ComfyUI beenden.")
+        return comfy_proc.stop()
+
+    @app.get("/api/comfy/log")
+    def comfy_log(since: int = 0):
+        return comfy_proc.log(since)
 
     # --- Ergebnisse und Freigabe ---
     @app.get("/api/results")

@@ -13,7 +13,9 @@ class Settings:
     data_dir: Path = ROOT / "studio_data"
     workflows_dir: Path = ROOT / "workflows"
     reference_dirs: list = field(default_factory=list)  # Referenzordner (nur lesen)
-    kade_dirs: list = field(default_factory=list)       # Ordner mit freigegebenen Kade-Bildern
+    comfy_dir: Path | None = None                       # ComfyUI-Installation (main.py)
+    comfy_host: str = "127.0.0.1"
+    comfy_port: int = 8188
     ui_port: int = 8765
 
 
@@ -30,7 +32,11 @@ def load_settings(config_file: Path | None = None) -> Settings:
         s.data_dir = Path(data["paths"]["data_dir"]).expanduser()
     p = data.get("paths", {})
     s.reference_dirs = [Path(x).expanduser() for x in p.get("reference_dirs", []) if x]
-    s.kade_dirs = [Path(x).expanduser() for x in p.get("kade_dirs", []) if x]
+    if c.get("install_dir"):
+        s.comfy_dir = Path(c["install_dir"]).expanduser()
+    s.comfy_host, s.comfy_port = c.get("host") or s.comfy_host, int(c.get("port") or s.comfy_port)
+    if os.environ.get("COMFYUI_DIR"):
+        s.comfy_dir = Path(os.environ["COMFYUI_DIR"]).expanduser()
     s.ui_port = int(data.get("ui", {}).get("port", s.ui_port))
     s.comfy_url = os.environ.get("COMFYUI_URL", s.comfy_url).rstrip("/")
     if os.environ.get("STUDIO_DATA_DIR"):

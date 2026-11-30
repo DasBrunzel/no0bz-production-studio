@@ -2,3 +2,4 @@ fastapi
 uvicorn
 pillow
 httpx  # nur fuer Tests (fastapi.testclient)
+websockets

@@ -15,6 +15,7 @@ from .roles import REALISM_SUFFIX, Reference, build_prompt, filter_words
 from .workflows import WorkflowRegistry
 
 MAX_COUNT = 4
+MAX_COUNT_EXPERT = 16
 
 
 @dataclass
@@ -34,6 +35,9 @@ class GenerationRequest:
     single_subject: bool = False
     realism: bool = False         # True = Anti-Filter-Text anhaengen (natuerlicher Foto-Look)
     raw_prompt: bool = False      # True = scene unveraendert als Prompt verwenden (z. B. Kamera-LoRA)
+    width: int | None = None      # freie Aufloesung (zusammen mit height), sonst fmt/quality
+    height: int | None = None
+    expert: bool = False          # Experten-Modus: hoehere Grenzen (Anzahl, Megapixel)
 
 
 class Engine:
@@ -47,8 +51,9 @@ class Engine:
             raise WorkflowError(f"In ComfyUI fehlen Nodes fuer {spec.id}: {', '.join(missing)}")
 
     def generate(self, req: GenerationRequest, on_progress=None, on_result=None) -> list[dict]:
-        if not 1 <= req.count <= MAX_COUNT:
-            raise WorkflowError(f"count muss zwischen 1 und {MAX_COUNT} liegen (keine unbegrenzten Schleifen).")
+        limit = MAX_COUNT_EXPERT if req.expert else MAX_COUNT
+        if not 1 <= req.count <= limit:
+            raise WorkflowError(f"count muss zwischen 1 und {limit} liegen (keine unbegrenzten Schleifen).")
         spec = (self.registry.get(req.workflow_id) if req.workflow_id
                 else self.registry.select(req.engine, req.mode, len(req.refs)))
         if len(req.refs) != spec.n_refs:
@@ -72,7 +77,8 @@ class Engine:
             for n, up in enumerate(uploaded, 1):
                 values[f"REF{n}"] = up
             if spec.size_from == "format":
-                values["WIDTH"], values["HEIGHT"] = resolve_size(req.fmt, spec.data.get("force_quality", req.quality))
+                values["WIDTH"], values["HEIGHT"] = resolve_size(
+                    req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert)
             wf = spec.render(values)
             t0 = time.time()
             images = self.client.wait(self.client.queue(wf), on_progress=on_progress)

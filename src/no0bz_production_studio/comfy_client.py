@@ -28,6 +28,7 @@ def _default_http(method, url, data=None, headers=None, timeout=60):
 class ComfyClient:
     def __init__(self, base_url="http://127.0.0.1:8188", http=_default_http, sleep=time.sleep):
         self.base = base_url.rstrip("/")
+        self.client_id = uuid.uuid4().hex  # fuer Fortschrittsmeldungen (/ws)
         self._http = http
         self._sleep = sleep
 
@@ -70,7 +71,7 @@ class ComfyClient:
         return json.loads(body_r)["name"]
 
     def queue(self, workflow: dict) -> str:
-        code, d = self._json("POST", "/prompt", {"prompt": workflow})
+        code, d = self._json("POST", "/prompt", {"prompt": workflow, "client_id": self.client_id})
         if code != 200:
             raise ComfyError("ComfyUI hat den Workflow abgelehnt: " + self._explain(d))
         return d["prompt_id"]

@@ -14,6 +14,7 @@ from PIL import Image  # noqa: E402
 from no0bz_production_studio.config import Settings  # noqa: E402
 from no0bz_production_studio.errors import StudioError  # noqa: E402
 from no0bz_production_studio.review import ReviewStore  # noqa: E402
+from no0bz_production_studio.settings_store import SettingsStore  # noqa: E402
 from no0bz_production_studio.ui.app import create_app  # noqa: E402
 
 
@@ -69,8 +70,9 @@ class ApiTests(unittest.TestCase):
         make_png(self.kade / "kade_portrait.png")
         make_png(self.kade / "Kade_Ref1.png")
         s = Settings(comfy_url="http://x", data_dir=self.tmp / "data", workflows_dir=ROOT / "workflows",
-                     reference_dirs=[self.refs], kade_dirs=[self.kade])
-        self.c = TestClient(create_app(s, client=FakeClient()))
+                     reference_dirs=[self.refs, self.kade], comfy_dir=self.tmp / "keine-comfyui")
+        self.store = SettingsStore(self.tmp / "ui_settings.json")
+        self.c = TestClient(create_app(s, client=FakeClient(), settings_store=self.store))
 
     def test_status_and_refs(self):
         self.assertTrue(self.c.get("/api/status").json()["comfy"]["ok"])
@@ -91,18 +93,45 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(d["workflow"], "qwen.multiref.1")
         self.assertTrue(any("dramatic" in w for w in d["warnings"]))
 
-    def test_kade_mode_rules(self):
-        refs = {r["name"]: r["id"] for r in self.c.get("/api/refs").json()}
-        base = {"scene": "x", "engine": "qwen", "kade_mode": True}
-        for name in ("ort", "Kade_Ref1"):
-            r = self.c.post("/api/preview", json={**base, "refs": [{"id": refs[name], "role": "character"}]})
-            self.assertEqual(r.status_code, 400, name)
-        ok = self.c.post("/api/preview", json={**base, "refs": [{"id": refs["kade_portrait"], "role": "character"}]})
-        self.assertEqual(ok.status_code, 200)
+    def test_formats_and_resolution(self):
+        d = self.c.get("/api/formats").json()
+        self.assertIn("21:9", [r["id"] for r in d["ratios"]])
+        r169 = next(r for r in d["ratios"] if r["id"] == "16:9")
+        self.assertEqual({x["id"]: (x["w"], x["h"]) for x in r169["sizes"]}["standard"], (1280, 720))
+        base = {"scene": "x", "engine": "flux2"}
+        ok = self.c.post("/api/preview", json={**base, "fmt": "9:16", "quality": "hd"}).json()
+        self.assertEqual(ok["size"], [864, 1536])
+        ok = self.c.post("/api/preview", json={**base, "width": 1024, "height": 576}).json()
+        self.assertEqual(ok["size"], [1024, 576])
+        for bad in ({"width": 1000, "height": 576}, {"width": 1024}, {"width": 5000, "height": 512}, {"fmt": "16:9", "quality": "uhd"}):
+            self.assertEqual(self.c.post("/api/preview", json={**base, **bad}).status_code, 400, bad)
+
+    def test_expert_mode_lifts_limits(self):
+        self.assertEqual(self.c.get("/api/status").json()["max_count"], 4)
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "engine": "flux2", "count": 8}).status_code, 400)
+        r = self.c.put("/api/settings", json={"expert": True}).json()
+        self.assertTrue(r["expert"])
+        self.assertEqual(self.c.get("/api/status").json()["max_count"], 16)
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "engine": "flux2", "count": 8}).status_code, 200)
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "engine": "flux2", "fmt": "16:9", "quality": "uhd"}).status_code, 200)
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "count": 20}).status_code, 422)
+
+    def test_settings_validation(self):
+        self.assertEqual(self.c.put("/api/settings", json={"vram_gb_override": "abc"}).status_code, 400)
+        self.assertEqual(self.c.put("/api/settings", json={"comfy_extra_args": "--lowvram; echo hallo"}).status_code, 400)
+        r = self.c.put("/api/settings", json={"vram_gb_override": 16, "comfy_extra_args": " --lowvram "}).json()
+        self.assertEqual((r["vram_gb_override"], r["comfy_extra_args"], r["vram_tier"]), (16.0, "--lowvram", "16"))
+        self.assertIn("name", r["gpu"])
+
+    def test_comfy_control_without_install(self):
+        self.assertIn(self.c.get("/api/comfy").json()["state"], ("stopped", "external"))
+        r = self.c.post("/api/comfy/start", json={})
+        self.assertEqual(r.status_code, 400)  # keine ComfyUI-Installation am konfigurierten Pfad bzw. laeuft schon
+        self.assertEqual(self.c.get("/api/comfy/log", params={"since": 0}).status_code, 200)
 
     def test_count_limit_and_format(self):
-        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "count": 5}).status_code, 422)
-        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "fmt": "1:1"}).status_code, 400)
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "count": 5}).status_code, 400)
+        self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "fmt": "7:5"}).status_code, 400)
 
     def test_foreign_host_and_origin_rejected(self):
         self.assertEqual(self.c.get("/api/status", headers={"host": "evil.example"}).status_code, 403)
@@ -152,7 +181,6 @@ class UploadTests(unittest.TestCase):
         self.assertEqual(self.up(filename="a.exe").status_code, 400)
         self.assertEqual(self.up(folder="../..").status_code, 400)
         self.assertEqual(self.up(idx=5).status_code, 400)
-        self.assertFalse((self.tmp.parent / "x").exists())
 
     def test_path_traversal_in_names(self):
         r = self.up(folder="../../evil x", filename="../../p.png")

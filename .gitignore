@@ -83,3 +83,6 @@ studio_data/
 
 # Lokale Bild-Ordner (Referenzen, Ergebnisse) - nie einchecken
 Bilder/
+
+# Oberflaechen-Einstellungen (lokal)
+config/ui_settings.json
