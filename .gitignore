@@ -86,3 +86,4 @@ Bilder/
 
 # Oberflaechen-Einstellungen (lokal)
 config/ui_settings.json
+config/auth.json

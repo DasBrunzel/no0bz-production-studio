@@ -1,4 +1,5 @@
 """Lokale Studio-Oberflaeche (FastAPI). Nur 127.0.0.1; Freigabe/Ablehnung ausschliesslich durch den Benutzer."""
+import dataclasses
 import hashlib
 import json
 import io
@@ -22,9 +23,11 @@ from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
 from .. import content_policy, face_fix, model_catalog, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
-from ..errors import StudioError
+from ..errors import ComfyConnectionError, StudioError
 from ..formats import resolve_size
-from ..jobs import JobManager
+from ..jobs import JobManager, TestBatch
+from ..joblog import JobLog
+from .. import netsec, sysinfo
 from ..results import ResultStore
 from ..review import IMAGE_SUFFIXES, ReviewStore
 from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
@@ -67,6 +70,7 @@ class GenIn(BaseModel):
     height: int | None = None
     nsfw: bool = False         # Erwachsenen-Inhalt (NSFW); gesperrt zusammen mit Foto-Referenzen realer Personen, wenn der Schalter aus ist
     module: str = "reference"  # Modul des Auftrags (bestimmt die Inhaltsrichtlinie)
+    test_workflows: list[str] = []  # Testmodus: derselbe Auftrag mit diesen Workflows (zaehlt als ein Auftrag)
 
 
 class ReviewIn(BaseModel):
@@ -179,7 +183,7 @@ def _json_field(f: Path, key: str) -> str:
 
 
 def create_app(settings: Settings | None = None, client=None, settings_store: SettingsStore | None = None,
-               config_file: Path | None = None, cache_dir: Path | None = None) -> FastAPI:
+               config_file: Path | None = None, cache_dir: Path | None = None, auth_file: Path | None = None) -> FastAPI:
     s = settings or load_settings()
     app = FastAPI(title="no0bz Production Studio", docs_url=None, redoc_url=None)
     client = client or ComfyClient(s.comfy_url)
@@ -194,6 +198,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def run_job(req, on_progress, on_result, cancelled):
         if getattr(req, "kind", None) == "face_fix":
             return run_face_fix(req, on_progress, on_result, cancelled)
+        if isinstance(req, TestBatch):
+            return run_test_batch(req, on_progress, on_result, cancelled)
         engine.generate(req, on_progress=on_progress, on_result=on_result, cancelled=cancelled)
     settings_store = settings_store or SettingsStore()
     config_file = config_file or config_edit.FILE
@@ -207,20 +213,81 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not hasattr(client, "client_id"):
             return None
         return ProgressListener(client.base, client.client_id, on_event)
-    jobs = JobManager(run_job, progress_factory, interrupt=getattr(client, "interrupt", None))
+    joblog = JobLog(cache / "jobs.sqlite")
+    jobs = JobManager(run_job, progress_factory, interrupt=getattr(client, "interrupt", None), on_finish=joblog.add)
+    auth = netsec.AuthStore(auth_file or netsec.AUTH_FILE)
 
-    # --- Schutz: nur lokale Aufrufe (Host-Pruefung gegen DNS-Rebinding, Origin-Pruefung gegen CSRF) ---
+    def run_test_batch(batch, on_progress, on_result, cancelled):
+        """Ein Modell nach dem anderen; ein Fehler bei einem Modell stoppt die anderen nicht (nur Verbindungsabbruch und Abbrechen)."""
+        for item in batch.items:
+            if cancelled():
+                break
+            t0, got = time.time(), []
+
+            def res(r, got=got):
+                got.append(r)
+                on_result(r)
+            err, state = None, "done"
+            try:
+                engine.generate(item, on_progress=on_progress, on_result=res, cancelled=cancelled)
+            except ComfyConnectionError:
+                raise
+            except Exception as e:
+                state, err = ("cancelled" if cancelled() else "error"), str(e)
+            batch.log.append({"workflow": item.workflow_id, "engine": item.engine, "state": state,
+                              "elapsed": round(time.time() - t0), "n_results": len(got), "error": err})
+        if batch.log and all(x["state"] == "error" for x in batch.log):
+            raise StudioError("Kein Modell war erfolgreich: " + "; ".join(f"{x['workflow']}: {x['error']}" for x in batch.log[:3]))
+
+    # --- Schutz: lokal ohne Anmeldung; aus dem Netz nur wenn in config/local.toml erlaubt, mit erlaubtem Host und Anmeldung ---
+    allowed = set(netsec.LOOPBACK) | ({h.lower() for h in s.allowed_hosts} if s.network_enabled else set())
+    open_api = ("/api/auth/login", "/api/auth/state")
+
+    def is_local_request(request: Request) -> bool:
+        client = request.client.host if request.client else ""
+        return client in ("127.0.0.1", "::1", "testclient", "") and netsec.host_only(request.headers.get("host", "")) in netsec.LOOPBACK
+
     @app.middleware("http")
     async def local_only(request: Request, call_next):
-        host = (request.headers.get("host") or "").split(":")[0]
-        if host not in ("127.0.0.1", "localhost", "[::1]", "testserver"):
-            return JSONResponse({"detail": "Nur lokaler Zugriff."}, status_code=403)
+        host = netsec.host_only(request.headers.get("host", ""))
+        if host not in allowed:
+            return JSONResponse({"detail": "Dieser Zugriff ist nicht erlaubt."}, status_code=403)
         origin = request.headers.get("origin")
-        if request.method not in ("GET", "HEAD") and origin and (origin.split("://", 1)[-1].split(":")[0] not in ("127.0.0.1", "localhost", "[::1]", "testserver")):
+        if request.method not in ("GET", "HEAD") and origin and netsec.host_only(origin) not in allowed:
             return JSONResponse({"detail": "Fremde Herkunft abgelehnt."}, status_code=403)
+        path = request.url.path
+        if not is_local_request(request) and path.startswith("/api/") and path not in open_api:
+            if not s.network_enabled:
+                return JSONResponse({"detail": "Nur lokaler Zugriff."}, status_code=403)
+            if not auth.valid(request.cookies.get("studio_session")):
+                return JSONResponse({"detail": "Anmeldung erforderlich."}, status_code=401)
         resp = await call_next(request)
-        if request.url.path in ("/", "/index.html"):
+        if path in ("/", "/index.html"):
             resp.headers["Cache-Control"] = "no-cache"  # index.html immer neu pruefen, damit nach Updates nie ein alter Stand haengt
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        return resp
+
+    @app.get("/api/auth/state")
+    def auth_state(request: Request):
+        local = is_local_request(request)
+        return {"required": not local, "logged_in": local or auth.valid(request.cookies.get("studio_session")),
+                "network": s.network_enabled, "configured": auth.configured()}
+
+    @app.post("/api/auth/login")
+    def auth_login(body: dict, request: Request):
+        if not s.network_enabled:
+            raise StudioError("Der Netzzugriff ist nicht eingeschaltet.")
+        who = request.client.host if request.client else "?"
+        token = auth.login(who, str(body.get("password", "")))
+        resp = JSONResponse({"ok": True})
+        resp.set_cookie("studio_session", token, max_age=netsec.SESSION_SECONDS, httponly=True, samesite="strict", path="/")
+        return resp
+
+    @app.post("/api/auth/logout")
+    def auth_logout():
+        resp = JSONResponse({"ok": True})
+        resp.delete_cookie("studio_session", path="/")
         return resp
 
     @app.exception_handler(StudioError)
@@ -376,6 +443,32 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     mods = modreg.discover(s.disabled_modules)
     modreg.register_all(app, type("Ctx", (), {"settings": s, "settings_store": settings_store, "client": client, "engine": engine})(), mods)
 
+    @app.get("/api/system/load")
+    def system_load():
+        return sysinfo.snapshot(s.data_dir)
+
+    @app.get("/api/home")
+    def home():
+        res = reviews.list()[:8]
+        recent_cards = []
+        for c in cards.list():
+            try:
+                m = (cards.folder(c["key"]) / "card.json")
+                ts = m.stat().st_mtime if m.is_file() else cards.folder(c["key"]).stat().st_mtime
+            except (OSError, StudioError):
+                continue
+            recent_cards.append((ts, c))
+        recent_cards = [c for _, c in sorted(recent_cards, key=lambda x: x[0], reverse=True)[:6]]
+        st = joblog.stats()
+        if st.get("top_card"):
+            try:
+                tc = cards.get(st["top_card"]["key"])
+                st["top_card"]["title"] = tc.get("display_name") or st["top_card"]["key"].split("/", 1)[-1]
+            except StudioError:
+                st["top_card"] = None
+        return {"job": job(), "queue_length": len(jobs.queue), "recent_results": res, "recent_cards": recent_cards,
+                "stats": st, "load_supported": sysinfo.supported()}
+
     @app.get("/api/modules")
     def modules_list():
         return modreg.public(mods)
@@ -449,7 +542,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     # --- Erzeugen ---
     def module_policy(module_id: str) -> str:
         m = next((x for x in mods if x["id"] == module_id), None)
-        if not m or not m["enabled"] or m["status"] != "active":
+        if not m or not m["enabled"] or m["status"] != "active" or m.get("generates") is False:
             raise StudioError(f"Modul '{module_id}' ist nicht verfuegbar.")
         return (m.get("policy") or {}).get("content", "mixed")
 
@@ -474,11 +567,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             p = ref_path(r.id)
             refs.append(Reference(path=str(p), role=r.role, name=r.name))
         ensure_content_rules(refs, g.scene, g.nsfw, g.module)
+        scene = g.scene
+        mod = next((x for x in mods if x["id"] == g.module), {})
+        if mod.get("no_persons"):
+            if g.nsfw or any(r.role == "character" for r in refs):
+                raise StudioError(f"Im Modul '{mod['title']}' gibt es keine Personen-Referenzen und keinen Erwachsenen-Inhalt.")
+        if mod.get("prompt_template") and "{scene}" in mod["prompt_template"]:
+            scene = mod["prompt_template"].replace("{scene}", g.scene.strip())
         mode = "generate"
         if g.workflow_id:
             mode = registry.get(g.workflow_id).mode
         return GenerationRequest(
-            scene=g.scene, refs=refs, fmt=g.fmt, quality=g.quality, engine=g.engine, mode=mode,
+            scene=scene, refs=refs, fmt=g.fmt, quality=g.quality, engine=g.engine, mode=mode,
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module)
@@ -522,15 +622,75 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return {"workflow": spec.id, "n_refs_needed": spec.n_refs, "prompt": prompt, "warnings": warnings,
                 "tips": tips, "size": [w, h]}
 
+    def card_keys(req) -> list[str]:
+        out = []
+        for r in req.refs:
+            try:
+                k = cards.key_of(Path(r.path))
+            except Exception:
+                k = None
+            if k and k not in out:
+                out.append(k)
+        return out
+
+    def test_candidates(n_refs: int) -> list[dict]:
+        """Workflows, die der Testmodus verwenden darf: Modus 'generate', ohne Zusatzvariablen, passend zur Referenzzahl."""
+        out = []
+        for w in registry.specs:
+            d = w.data
+            reason = None
+            if w.mode != "generate" or w.vars:
+                reason = "nur Erzeugen-Workflows ohne Zusatzwerte"
+            elif not d["refs"]["min"] <= n_refs <= d["refs"]["max"] or w.n_refs != n_refs:
+                reason = f"braucht {w.n_refs} Referenz(en)"
+            else:
+                try:
+                    ensure_allowed(w)
+                except StudioError as e:
+                    reason = str(e)
+            out.append({"id": w.id, "engine": w.engine, "label": ENGINES.get(w.engine, w.engine).split(" (")[0],
+                        "refs": w.n_refs, "min_vram_gb": d.get("min_vram_gb", 8), "experimental": bool(d.get("experimental")),
+                        "tested": d.get("tested") or None, "usable": reason is None, "reason": reason})
+        return out
+
+    @app.get("/api/test/candidates")
+    def test_candidates_list(refs: int = 0):
+        return test_candidates(max(0, min(refs, 16)))
+
     @app.post("/api/generate")
     def generate(g: GenIn):
         req = build_request(g)
+        summary_base = {"scene": req.scene[:120], "format": req.fmt, "refs": len(req.refs), "name": req.name,
+                        "project": req.project, "module": req.module, "cards": card_keys(req)}
+        if g.test_workflows:
+            if len(set(g.test_workflows)) != len(g.test_workflows):
+                raise StudioError("Ein Modell wurde mehrfach ausgewaehlt.")
+            ok = {c["id"]: c for c in test_candidates(len(req.refs))}
+            skipped, items = [], []
+            seed = req.seed if req.seed is not None else int.from_bytes(__import__("os").urandom(3), "big")  # gleicher Seed fuer alle Modelle
+            for wid in g.test_workflows:
+                c = ok.get(wid)
+                if not c or not c["usable"]:
+                    skipped.append({"id": wid, "reason": (c or {}).get("reason") or "unbekannt"})
+                    continue
+                spec = registry.get(wid)
+                try:
+                    ensure_allowed(spec, req)
+                except StudioError as e:
+                    skipped.append({"id": wid, "reason": str(e)})
+                    continue
+                items.append(dataclasses.replace(req, workflow_id=wid, engine=spec.engine, mode=spec.mode, count=1, seed=seed,
+                                                 name=f"{req.name}_{wid.replace('.', '-')}"))
+            if not items:
+                raise StudioError("Kein ausgewaehltes Modell ist verwendbar: " + "; ".join(f"{x['id']}: {x['reason']}" for x in skipped))
+            job = jobs.start_test(items, {**summary_base, "workflow": f"Testmodus ({len(items)} Modelle)", "engine": "test"})
+            return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0), "skipped": skipped,
+                    "merged": bool(job.get("merged")), "models": len(items)}
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
         ensure_allowed(spec, req)
         if len(req.refs) != spec.n_refs:
             raise StudioError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), gewaehlt: {len(req.refs)}.")
-        job = jobs.start(req, {"workflow": spec.id, "count": req.count, "engine": req.engine, "scene": req.scene[:120],
-                               "format": req.fmt, "refs": len(req.refs), "name": req.name, "project": req.project})
+        job = jobs.start(req, {**summary_base, "workflow": spec.id, "count": req.count, "engine": req.engine})
         return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
 
     @app.get("/api/queue")
@@ -546,6 +706,21 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     @app.post("/api/queue/clear")
     def queue_clear():
         return {"removed": jobs.clear(), **jobs.listing()}
+
+    @app.post("/api/queue/remove-many")
+    def queue_remove_many(body: dict):
+        ids = body.get("ids")
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids) or len(ids) > 100:
+            raise StudioError("Keine Auftraege ausgewaehlt.")
+        n = jobs.remove_many(ids)
+        if not n:
+            raise StudioError("Keiner der Auftraege ist noch in der Warteschlange.")
+        return {"removed": n, **jobs.listing()}
+
+    @app.post("/api/queue/cancel-all")
+    def queue_cancel_all(body: dict | None = None):
+        """Alle wartenden entfernen und den laufenden abbrechen (die Oberflaeche fragt vorher nach)."""
+        return {**jobs.cancel_all(), **jobs.listing()}
 
     @app.post("/api/queue/move")
     def queue_move(body: dict):
@@ -981,13 +1156,15 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         import importlib.util as iu
         return all(iu.find_spec(m) for m in ("onnxruntime", "sentencepiece", "numpy"))
 
+    def ollama_url(cfg) -> str:
+        """Adresse aus config/local.toml (auch im eigenen Netz) hat Vorrang vor der lokalen Adresse der Oberflaeche."""
+        return netsec.check_ollama_url(s.ollama_url) if s.ollama_url else cfg["ollama_url"]
+
     def _ollama_models(cfg) -> list[str] | None:
         import json as _json
         import urllib.request
-
-        from ..settings_store import check_local_url
         try:
-            url = check_local_url(cfg["ollama_url"])
+            url = netsec.check_ollama_url(ollama_url(cfg))
             with tr.no_redirect_opener().open(urllib.request.Request(url + "/api/tags"), timeout=2) as r:
                 return [m["name"] for m in _json.load(r).get("models", []) if "cloud" not in m["name"].lower()]
         except Exception:
@@ -1020,7 +1197,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         cfg = settings_store.load()
         if cfg["llm_provider"] == "ollama" and cfg["ollama_model"]:
             sysmsg = "Translate the user's German text into natural English for an image prompt. Output only the translation."
-            return lambda t: tr.ollama_chat(cfg["ollama_url"], cfg["ollama_model"], sysmsg, t)
+            return lambda t: tr.ollama_chat(ollama_url(cfg), cfg["ollama_model"], sysmsg, t)
         return opus.translate
 
     @app.post("/api/translate")
@@ -1036,8 +1213,13 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     @app.get("/api/llm/status")
     def llm_status():
         cfg = settings_store.load()
+        try:
+            url = ollama_url(cfg)
+        except StudioError as e:
+            return {"provider": cfg["llm_provider"], "url": s.ollama_url, "model": cfg["ollama_model"], "from_config": True,
+                    "reachable": False, "models": [], "error": str(e)}
         models = _ollama_models(cfg) if cfg["llm_provider"] == "ollama" else None
-        return {"provider": cfg["llm_provider"], "url": cfg["ollama_url"], "model": cfg["ollama_model"],
+        return {"provider": cfg["llm_provider"], "url": url, "model": cfg["ollama_model"], "from_config": bool(s.ollama_url),
                 "reachable": models is not None, "models": models or []}
 
     @app.post("/api/assist")
@@ -1047,7 +1229,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         cfg = settings_store.load()
         llm = None
         if a.use_llm and cfg["llm_provider"] == "ollama" and cfg["ollama_model"]:
-            llm = lambda sysmsg, user: tr.ollama_chat(cfg["ollama_url"], cfg["ollama_model"], sysmsg, user)
+            llm = lambda sysmsg, user: tr.ollama_chat(ollama_url(cfg), cfg["ollama_model"], sysmsg, user)
         translate = opus.translate if tr.models_ready() and _libs_ok() else (
             _translator() if cfg["llm_provider"] == "ollama" and cfg["ollama_model"] else None)
         return prompt_assistant.assist(a.scene, a.engine, a.refs, a.realism, translate=translate, llm=llm)
@@ -1281,7 +1463,16 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 def main():
     import uvicorn
     s = load_settings()
-    uvicorn.run(create_app(s), host="127.0.0.1", port=s.ui_port, log_level="warning")
+    host = "127.0.0.1"
+    if s.network_enabled:
+        if not netsec.AuthStore().configured():
+            raise SystemExit("Netzzugriff ist in config/local.toml eingeschaltet, aber es gibt kein Passwort. "
+                             "Zuerst: python -m no0bz_production_studio.cli set-password")
+        if not s.allowed_hosts:
+            raise SystemExit("Netzzugriff braucht [network] allowed_hosts in config/local.toml (Adressen/Namen, unter denen das Studio erreichbar ist).")
+        host = s.bind_host
+        print(f"Netzzugriff AN: {host}:{s.ui_port} (nur mit Anmeldung; HTTP ist unverschluesselt: nur im Heimnetz oder ueber Tailscale benutzen)")
+    uvicorn.run(create_app(s), host=host, port=s.ui_port, log_level="warning", proxy_headers=False)
 
 
 if __name__ == "__main__":

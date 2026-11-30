@@ -18,6 +18,10 @@ class Settings:
     comfy_port: int = 8188
     ui_port: int = 8765
     disabled_modules: list = field(default_factory=list)
+    network_enabled: bool = False                       # Zugriff aus dem Netz (nur mit Anmeldung)
+    bind_host: str = "127.0.0.1"                         # Adresse, auf der die Oberflaeche lauscht (nur wenn network_enabled)
+    allowed_hosts: list = field(default_factory=list)   # erlaubte Host-Namen/Adressen im Netzbetrieb (Schutz gegen DNS-Rebinding)
+    ollama_url: str = ""                                 # optional: Ollama-Server im eigenen Netz (nur hier, nie in der Oberflaeche)
 
 
 def load_settings(config_file: Path | None = None) -> Settings:
@@ -39,6 +43,11 @@ def load_settings(config_file: Path | None = None) -> Settings:
     if os.environ.get("COMFYUI_DIR"):
         s.comfy_dir = Path(os.environ["COMFYUI_DIR"]).expanduser()
     s.ui_port = int(data.get("ui", {}).get("port", s.ui_port))
+    n = data.get("network", {})
+    s.network_enabled = bool(n.get("enabled", False))
+    s.bind_host = str(n.get("bind") or s.bind_host)
+    s.allowed_hosts = [str(x).strip().lower() for x in n.get("allowed_hosts", []) if str(x).strip()]
+    s.ollama_url = str(data.get("ollama", {}).get("url", "") or "").strip()
     s.disabled_modules = [str(x) for x in data.get("modules", {}).get("disabled", [])]
     s.comfy_url = os.environ.get("COMFYUI_URL", s.comfy_url).rstrip("/")
     if os.environ.get("STUDIO_DATA_DIR"):

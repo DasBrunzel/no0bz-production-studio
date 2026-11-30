@@ -29,15 +29,17 @@ class FakeClient:
 class ModuleTests(unittest.TestCase):
     def test_discovery_and_flags(self):
         mods = {m["id"]: m for m in modules.discover()}
-        self.assertEqual(set(mods), {"reference", "character", "character_youth", "system"})
-        self.assertEqual((mods["reference"]["status"], mods["character"]["status"], mods["character_youth"]["status"]), ("active", "coming", "coming"))
+        self.assertEqual(set(mods), {"home", "reference", "character", "character_youth", "props", "locations", "system"})
+        self.assertEqual((mods["reference"]["status"], mods["character"]["status"], mods["character_youth"]["status"]), ("active", "active", "coming"))
+        self.assertFalse(mods["character"]["generates"] and mods["character_youth"]["generates"])  # nur Oberflaeche, erzeugen nicht
         self.assertEqual(mods["reference"]["policy"]["content"], "mixed")
         self.assertEqual(mods["character"]["policy"], {"content": "adult", "min_age": 18})
+        self.assertEqual(mods["character"]["youth_module"], "character_youth")
         self.assertEqual(mods["character_youth"]["policy"]["content"], "sfw_only")
         self.assertTrue(all(m["enabled"] for m in mods.values()))
         off = {m["id"]: m for m in modules.discover(disabled=("reference",))}
         self.assertFalse(off["reference"]["enabled"])
-        self.assertEqual([m["id"] for m in modules.discover()], ["reference", "character", "character_youth", "system"])  # nach order sortiert
+        self.assertEqual([m["id"] for m in modules.discover()], ["home", "reference", "character", "character_youth", "props", "locations", "system"])  # nach order sortiert
         self.assertTrue(all("pages" in m for m in mods.values()))
         self.assertFalse(any(k.startswith("_") for m in modules.public(modules.discover()) for k in m))
 
@@ -89,7 +91,7 @@ class ContentRulesTests(unittest.TestCase):
 
     def test_status_and_modules_endpoint(self):
         self.assertEqual(self.c.get("/api/status").json()["content"], {"adult_content": "fictional_adults_only", "real_photos": "never"})
-        self.assertEqual([m["id"] for m in self.c.get("/api/modules").json()], ["reference", "character", "character_youth", "system"])
+        self.assertEqual([m["id"] for m in self.c.get("/api/modules").json()], ["home", "reference", "character", "character_youth", "props", "locations", "system"])
 
     def test_nsfw_blocked_with_real_photo_refs_by_default(self):
         self.age("0/Real", "30")

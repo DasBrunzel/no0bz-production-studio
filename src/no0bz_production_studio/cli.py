@@ -24,6 +24,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
     sub.add_parser("workflows")
+    sub.add_parser("set-password", help="Passwort fuer den Netzzugriff setzen (wird nur als Hash in config/auth.json gespeichert)")
     q = sub.add_parser("qc-face", help="Gesichtsaehnlichkeit Ergebnis vs. Referenzen (braucht requirements-qc.txt)")
     q.add_argument("generated")
     q.add_argument("--ref", action="append", required=True)
@@ -46,6 +47,16 @@ def main(argv=None) -> int:
     g.add_argument("--realism", action="store_true", help="Anti-Filter-Text anhaengen (natuerlicherer Foto-Look)")
     a = ap.parse_args(argv)
     try:
+        if a.cmd == "set-password":
+            import getpass
+
+            from .netsec import AuthStore
+            pw = getpass.getpass("Neues Passwort (mind. 10 Zeichen): ")
+            if pw != getpass.getpass("Wiederholen: "):
+                raise StudioError("Die Eingaben stimmen nicht ueberein.")
+            AuthStore().set_password(pw)
+            print("Passwort gespeichert (config/auth.json). Bestehende Anmeldungen sind ungueltig.")
+            return 0
         s = load_settings()
         client = ComfyClient(s.comfy_url)
         reg = WorkflowRegistry(s.workflows_dir)

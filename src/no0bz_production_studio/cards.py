@@ -116,6 +116,18 @@ class CardStore:
             raise StudioError("Unbekannte Karte.")
         return p
 
+    def key_of(self, path: Path) -> str | None:
+        """Kartenschluessel (`Wurzel/Ordner`) zu einer Bilddatei in einem Kartenordner, sonst None."""
+        p = Path(path).resolve()
+        for i, root in enumerate(self.roots):
+            try:
+                parts = p.relative_to(root).parts
+            except ValueError:
+                continue
+            if len(parts) >= 2:
+                return f"{i}/{parts[0]}"
+        return None
+
     def image(self, key: str, filename: str) -> Path:
         f = self.folder(key)
         p = (f / filename).resolve()

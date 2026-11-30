@@ -111,9 +111,9 @@ def no_redirect_opener():
 
 
 def ollama_chat(url: str, model: str, system: str, user: str, timeout: float = 120) -> str:
-    """Einfacher Aufruf eines lokalen Ollama-Servers (nur localhost)."""
-    from .settings_store import check_local_url
-    url = check_local_url(url)
+    """Einfacher Aufruf eines Ollama-Servers im eigenen Netz (localhost, private Adresse, Tailscale)."""
+    from .netsec import check_ollama_url
+    url = check_ollama_url(url)
     if "cloud" in model.lower():
         raise StudioError("Cloud-Modelle von Ollama sind nicht erlaubt.")
     body = json.dumps({"model": model, "stream": False, "options": {"temperature": 0.3},
