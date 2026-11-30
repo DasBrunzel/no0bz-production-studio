@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (2026-11-30, CachyOS, Schutz Minderjaehriger, Haertung)
+- Auf Hinweis der Frontend-Sitzung (Luecken in 7657bad): Sexuelle Begriffe zusammen mit Hinweisen auf Kinder/Jugendliche sind in jedem Modul immer gesperrt; Erwachsenen-Inhalt braucht ausdruecklich erwachsene Personen-Karten (Alter ab 18), reiner Text oder fehlendes Alter sind gesperrt; Kinder-/Jugend-Karten brauchen ausdruecklich gesetzte Herkunft `fictional` (kein Automatismus mehr), nur `youth_safe`-Workflows (keiner freigegeben), auch unabhaengig vom Modul; die Gesichts-Korrektur prueft dieselben Regeln. Frueherer Eintrag "technisch getrennt, auch mit Schalter" korrigiert: siehe `docs/CONTENT_POLICY.md` (Offene Grenzen). 128 Tests.
+
 ### Changed (2026-11-30, CachyOS, Altersmodi, Inhaltsregeln)
-- Zwei getrennte Modi (Idee 1c): `content_policy.py` bestimmt den Modus aus dem Alter der Karte; unter 18 = Kinder-/Jugend-Modus (NSFW dauerhaft aus, kein Schalter, nur erfundene Figuren, Herkunft automatisch `fictional`), ab 18 Erwachsenen-Modus. Die zuvor eingebaute Ablehnung von Alter unter 18 entfaellt (ersetzt durch den Kinder-/Jugend-Modus). Module tragen eine Richtlinie (`policy.content`: mixed/adult/sfw_only), neues Modul `character_youth` (geplant, `sfw_only`), Auftraege tragen `module`; `sfw_only` erlaubt nur Workflows mit `youth_safe: true` (aktuell keiner). Doku: `docs/CONTENT_POLICY.md`; 126 Tests.
+- Zwei getrennte Modi (Idee 1c): `content_policy.py` bestimmt den Modus aus dem Alter der Karte; unter 18 = Kinder-/Jugend-Modus (NSFW dauerhaft aus, kein Schalter, nur erfundene Figuren, Herkunft automatisch `fictional`), ab 18 Erwachsenen-Modus. Die zuvor eingebaute Ablehnung von Alter unter 18 entfaellt (ersetzt durch den Kinder-/Jugend-Modus). Module tragen eine Richtlinie (`policy.content`: mixed/adult/sfw_only), neues Modul `character_youth` (geplant, `sfw_only`), Auftraege tragen `module`; `sfw_only` erlaubt nur Workflows mit `youth_safe: true` (aktuell keiner). Doku: `docs/CONTENT_POLICY.md`; 126 Tests. (Haertung siehe naechster Eintrag.)
 
 ### Added (2026-11-30, CachyOS, Module, Mindestalter und Schutzanzeigen, Frontend)
 - Navigation und Seiten kommen aus `/api/modules`, neue Module haengen eigene Seiten ueber `src/modules/<id>/` ein. Bisherige Adressen gelten weiter.

@@ -484,8 +484,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
-        if req is not None and module_policy(req.module) == "sfw_only" and not spec.data.get("youth_safe", False):
-            raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
+        if req is not None and not spec.data.get("youth_safe", False):
+            minors = any(r.role == "character" and cards.age_mode_of(Path(r.path)) == "minor" for r in req.refs)
+            if module_policy(req.module) == "sfw_only" or minors:
+                raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
         if expert():
             return
         need = spec.data.get("min_vram_gb", 8)
@@ -1060,6 +1062,17 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         from ..qc.face import cosine
         src = reviews.resolve(req.path)
         card = cards.get(req.key)
+        # Inhaltsregeln auch hier: Referenz-Karte (Alter, Herkunft), Zusatzanweisung und Vermerk NSFW des Quellbildes
+        src_meta = reviews.item(src, full=True).get("meta", {})
+        ref_files = [cards.image(req.key, im["name"]) for im in card["images"]][:1]
+        if not ref_files:
+            raise StudioError("Die Karte hat kein Bild.")
+        content_policy.check_request(
+            scene=req.note or "", nsfw_flag=bool(src_meta.get("nsfw")), module_policy=module_policy(src_meta.get("module", "reference")),
+            refs=[{**content_policy.describe_ref(ref_files[0], cards), "role": "character"}], real_photos_allowed=s.nsfw_real_photos,
+            workflow_youth_safe=None)
+        if card["fields"]["age_mode"] == "minor" or module_policy(src_meta.get("module", "reference")) == "sfw_only":
+            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
         with face_lock:
             fe = _face_engine()
             faces = sorted(fe.faces(str(src)), key=lambda f: f.bbox[0])

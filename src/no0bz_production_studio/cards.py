@@ -24,13 +24,13 @@ DEFAULT_ORIGIN = "real_photo"            # ohne Angabe vorsichtshalber wie ein F
 
 
 def apply_age_rules(clean: dict, current: dict | None = None) -> dict:
-    """Alter bestimmt den Modus: unter 18 -> Kinder-/Jugend-Modus: Herkunft wird 'fictional' (Fotos realer Kinder gibt es nicht)."""
+    """Alter bestimmt den Modus. Unter 18 (Kinder-/Jugend-Modus): Foto einer realen Person ist verboten; die Herkunft 'erfundene Figur'
+    muss ausdruecklich gesetzt sein (kein Automatismus), sonst bleibt der Auftrag mit dieser Karte gesperrt."""
     age = clean["age"] if "age" in clean else (current or {}).get("age")
     if age_mode(age) == MINOR:
         origin = clean.get("origin", (current or {}).get("origin"))
         if origin == "real_photo":
             raise StudioError("Kinder-/Jugend-Charaktere nur als erfundene Figur: keine Fotos realer Kinder.")
-        clean["origin"] = "fictional"
     return clean
 
 
