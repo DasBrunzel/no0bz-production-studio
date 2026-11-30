@@ -242,6 +242,20 @@ Neue Basismodelle auf der Seite, die wir nicht kannten: **Krea 2** (und Krea 2 T
     Basis für Klein 9B und H3 Image vorhanden; Slider gibt es vor allem für Krea 2 und MOSS Image, nicht für Klein. Das spricht für Krea 2 oder MOSS als Engine des Charakter-Editors, wenn die Regler im Editor wichtig sind.
 - **Nächste Schritte (Phase-3-Chat):** Krea-2-Identity-Edit und BFS-Face-Swap testen; Slider-Test auf Krea 2 oder MOSS Image (zuerst SFW-Slider wie Gewicht/Alter-Erwachsene); Ergebnisse in `docs/knowledge/modelltests.md` eintragen.
 
+## Testreihenfolge für die Kandidaten (Vorschlag, 2026-11-30; Ausführung im Phase-3-Chat)
+Regeln: Kleine Downloads und bereits vorhandene Basismodelle zuerst; SFW zuerst; jeder Test mit Gesichtsmetrik (`docs/QC_FACE.md`) und Eintrag in `docs/knowledge/modelltests.md`;
+vor jedem Download Größe und freien Platz nennen; Installation der Custom Nodes „AusBoss“ (und jede Änderung an ComfyUI) vorher beim Benutzer freigeben lassen; Ergebnisse als „Status“ in dieser Datei markieren.
+1. **H3 Image Character-Swap-LoRA** (akatz-ai): nur eine kleine LoRA, H3 Image ist lokal, native Nodes. Test: Charakterbogen als Referenz in eine Szene setzen.
+2. **BFS – Best Face Swap für H3 Image** (civitai 2027766): kleine LoRA, nur mit eigenen/zugestimmten Gesichtern. Vergleich mit Nr. 1 und mit dem vorhandenen Outfit-Tausch.
+3. **H3 Image „8 Pictures“-Workflow** (AusBoss) mit Low-VRAM-Modell (12,5 GB) und Fast-LoRA (2 GB): prüft, ob 5+ Referenzen auf 8 GB gehen und ob die Zeit unter die bisherigen 280 s sinkt. Braucht AusBoss-Nodes.
+4. **Krea 2 Identity Edit / Head Swap** (civitai 2761113, 2803688): Krea 2 Turbo ist lokal; LoRA/Workflow klein.
+5. **Slider-Test (SFW)**: Körpergewicht- und Alters-Slider (Erwachsenen-Modus) auf Krea 2 oder MOSS Image; prüfen, ob Stärke-Regler stabil bleiben (feste Seed) und die Gesichtsmetrik halten. Grundlage für die Wahl der Editor-Engine.
+6. **H3 Character Sheet – Turnaround From One Photo** (AusBoss): größter Download (ca. 27 GB neu: Ref2VA 21 GB + Video-VAE 5 GB) und AusBoss-Nodes; danach Vergleich mit unserem bisherigen Charakterbogen-Verfahren (Qwen).
+7. **Qwen Image 2.1** (ca. 17 GB inkl. Encoder) mit Person Swap, Consistency LoRA und Outfit Swap Consistency LoRA.
+8. **Stil-, Kamera-LoRAs und SDXL/Illustrious** (Abschnitt „Stil-, Kamera-LoRAs“): nach den Identitätstests, pro Stil ein Kurztest.
+9. **NSFW-Teil** (Körper-Slider, allgemeine NSFW-LoRAs): erst, wenn der NSFW-Schalter in `config/local.toml` (Standard aus) existiert; nur im Erwachsenen-Modus.
+10. **Pika Person Swap (Video)**: gehört zu Phase 5/6, vorerst nur vormerken.
+
 ## Offene Recherche
 - Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen. **Teilweise erledigt (2026-11-30, nur Drittseiten, offizielle MiniMax-Doku nicht gefunden):** ComfyUI-Doku und mehrere Anbieter nennen bis zu 9 Referenzbilder (dazu 3 Videos und 3 Audio), 4–15 s, mindestens 1 Referenz; Auflösung widersprüchlich (768P/2K gegen nur 2K); Tag-Syntax `<Picture N>` (Multiframe/Template), die Bild-API-Node nutzt `@Image1`–`@Image16` (bis 16 Bilder). Lokal ist `h3image.multiref.9` als experimenteller Workflow angelegt (ungetestet, braucht eine große GPU).
 - Slider-LoRAs für Flux.1 Kontext und Qwen-Edit gezielt weitersuchen; Kandidaten erst nach Freigabe herunterladen und testen.
