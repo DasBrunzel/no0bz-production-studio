@@ -92,6 +92,32 @@ Für Familiengeschichten, Märchen, Animation. Noch nicht umgesetzt.
 ## Idee 2: Videoeditor (weite Zukunft)
 Eingebauter KI-Videoeditor; Backend (Generierung, Clips) wäre teilweise vorhanden. Vormerken für Phase 6, nicht planen.
 
+## Beobachtungen aus dem Ausprobieren (2026-11-30)
+Alles noch nicht umgesetzt. Anmerkungen in Klammern sind Einschätzungen, keine Entscheidungen.
+
+Oberfläche und Betrieb
+- **Prompt-Verbesserung:** Haken bei der Übersetzung. (Original, Übersetzung und verbesserte Fassung anzeigen; nichts stillschweigend ersetzen. Braucht ein LLM, z. B. Ollama.)
+- **Testmodus „alle Modelle“:** Ist er aktiv, läuft jeder Auftrag mit allen verfügbaren Modellen und zählt in der Warteschlange als **ein** Auftrag.
+  Mehrere Testaufträge werden nach Modell sortiert abgearbeitet, damit das Modell nicht pro Auftrag gewechselt wird.
+  (Laufzeit pro Modell bis ca. 5 Minuten; Modellauswahl/Teilmenge sinnvoll. Ergebnisse können direkt in `docs/knowledge/modelltests.md` einfließen.)
+- **Warteschlange:** mehrere Aufträge markieren und abbrechen; Button „alle abbrechen“.
+- **Startseite:** laufende Aufträge, zuletzt erstellte Bilder, zuletzt erstellte Karteien, Statistiken (meistgenutztes Modell, schnellstes Modell,
+  durchschnittliche Renderzeit, meistgenutzte Kartei), Systemauslastung (CPU, RAM, GPU, CPU-/GPU-Temperatur, Festplatte Lesen/Schreiben).
+  (Statistiken brauchen ein Auftragsprotokoll, z. B. SQLite. Temperaturen sind plattformabhängig; Linux und Windows getrennt prüfen.)
+- **Netzwerkzugriff:** Zugriff aus dem ganzen Netzwerk und über Tailscale. (Vorher Anmeldung/Passwort nötig, da sonst jeder im Netz Zugriff auf alle Funktionen hat;
+  keine festen Ports, keine privaten IPs im Repo, nur in `config/local.toml`.)
+- **Ollama-Server:** Adresse eines Ollama-Servers im Netzwerk eintragbar, nicht nur lokal. (Adresse nur in `config/local.toml`.)
+
+Module
+- **Menüpunkt „Charakter“** mit Wahl Erwachsene/Kinder innerhalb des Moduls. (Die Trennung aus Idee 1c muss technisch bleiben, nicht nur ein Umschalter in der Oberfläche.)
+- **Prop-Generator und Location-Generator** als weitere Module.
+- **Charakter-Editor** soll gemeinsam mit dem Benutzer in einem eigenen Arbeitsschritt angegangen werden.
+
+Figurentreue
+- Zu jedem Charakter ein **großes Datenset** (so viele Winkel und Perspektiven wie möglich) für die Gesichtsverbesserung; Figuren sollen immer wie die erstellte Figur aussehen.
+  (Widerspruch zur Entscheidung 2026-11-29 „kein LoRA-Training“ prüfen: als Referenzset für Multi-Ref und Gesichtskorrektur ohne Training möglich; Training wäre eine neue Entscheidung.)
+- **Recherche** auf civitaiarchive.com, Hugging Face, civitai.com und civitai.red: Workflows, LoRAs usw. für Gesichtstreue, auch für den NSFW-Teil. Downloads nur mit Freigabe.
+
 ## Recherche-Ergebnisse (2026-11-29, Websuche, noch nichts heruntergeladen/getestet)
 Slider-LoRAs:
 - Flux.2 Klein 9B: Slider-Sets von NO8D (Gewicht, Alter, Größe; Teile nur für Unterstützer), Klein 4B nur Gewichts-Slider ohne Weiterentwicklung.
