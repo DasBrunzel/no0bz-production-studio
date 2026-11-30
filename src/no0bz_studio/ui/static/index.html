@@ -72,6 +72,16 @@
     <input id="r-search" placeholder="Suchen …">
     <span id="rcount" class="muted"></span>
   </div>
+  <div class="panel" style="margin-bottom:12px">
+    <h2>Referenzbilder hochladen</h2>
+    <div class="row">
+      <label>Ziel <select id="u-dir"></select></label>
+      <label>Ordner / Name (z. B. „Jessy Fraser“ → Jessy-Fraser) <input id="u-folder" placeholder="Jessy Fraser"></label>
+      <label>Bilder <input type="file" id="u-files" accept="image/png,image/jpeg,image/webp" multiple></label>
+      <button id="u-go" class="primary">Hochladen</button>
+    </div>
+    <p class="muted small">Bilder werden kopiert, bestehende Dateien nie überschrieben (bei gleichem Namen wird _02 angehängt).</p>
+  </div>
   <div id="refgrid" class="grid"></div>
 </section>
 

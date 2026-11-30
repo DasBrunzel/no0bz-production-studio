@@ -31,6 +31,7 @@ ENGINES = {
 }
 MODEL_FOLDERS = {"qwen": "qwen_image_edit_2511", "flux2": "flux2_klein_4b", "flux2_9b": "flux2_klein_9b",
                  "h3image": "minimax_h3_image"}
+MAX_UPLOAD = 50 * 1024 * 1024
 REF12 = re.compile(r"(^|[^a-z0-9])ref[ _-]?[12]([^0-9]|$)", re.I)
 
 
@@ -152,7 +153,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             comfy = {"ok": False, "error": str(e)}
         return {"comfy": comfy, "busy": jobs.busy(), "comfy_url": s.comfy_url,
                 "formats": UI_FORMATS, "engines": ENGINES, "roles": list(ROLES), "max_count": MAX_COUNT,
-                "ref_dir_names": [d.name for d in s.reference_dirs], "has_kade_dirs": bool(s.kade_dirs), "ref_dirs": len(s.reference_dirs) + len(s.kade_dirs)}
+                "ref_dir_names": [d.name for d in s.reference_dirs], "upload_dirs": [d.name for d in s.reference_dirs + s.kade_dirs], "has_kade_dirs": bool(s.kade_dirs), "ref_dirs": len(s.reference_dirs) + len(s.kade_dirs)}
 
     @app.get("/api/workflows")
     def workflows():
@@ -177,10 +178,52 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                 continue
             for p in sorted(root.rglob("*")):
                 if p.suffix.lower() in IMAGE_SUFFIXES and p.is_file():
+                    if not kade_root and is_kade(p):
+                        continue  # Kade-Bilder erscheinen nur einmal (als freigegebene Kade-Referenz)
                     rel = p.relative_to(root).as_posix()
                     out.append({"id": f"{i}/{rel}", "name": p.stem, "folder": root.name + ("/" + str(Path(rel).parent) if str(Path(rel).parent) != "." else ""),
                                 "kade": kade_root})
         return out
+
+    @app.post("/api/upload")
+    async def upload(request: Request, dir_index: int, folder: str, filename: str):
+        """Legt ein Referenzbild in <Referenzordner>/<Ordner-mit-Bindestrichen>/ ab. Nie ueberschreiben."""
+        roots = ref_roots()
+        if not 0 <= dir_index < len(roots):
+            raise StudioError("Unbekannter Referenzordner.")
+        name = "-".join(folder.split())
+        name = re.sub(r"[^\w\-]", "", name, flags=re.UNICODE).strip("-.")
+        if not name:
+            raise StudioError("Ordnername fehlt oder enthaelt nur ungueltige Zeichen.")
+        base = Path(filename).name
+        stem = re.sub(r"[^\w\-]", "_", Path(base).stem, flags=re.UNICODE).strip("_") or "bild"
+        suffix = Path(base).suffix.lower()
+        if suffix not in IMAGE_SUFFIXES:
+            raise StudioError(f"Dateityp {suffix or '?'} nicht erlaubt (png, jpg, jpeg, webp).")
+        if int(request.headers.get("content-length") or 0) > MAX_UPLOAD:
+            raise StudioError("Datei zu gross (max. 50 MB).")
+        data = await request.body()
+        if not data or len(data) > MAX_UPLOAD:
+            raise StudioError("Leere oder zu grosse Datei.")
+        from PIL import Image
+        try:
+            with Image.open(io.BytesIO(data)) as im:
+                im.verify()
+        except Exception:
+            raise StudioError(f"{base} ist kein lesbares Bild.")
+        target = roots[dir_index] / name
+        target.mkdir(parents=True, exist_ok=True)
+        for v in range(1, 1000):
+            dest = target / (f"{stem}{suffix}" if v == 1 else f"{stem}_{v:02d}{suffix}")
+            try:
+                with open(dest, "xb") as f:
+                    f.write(data)
+                break
+            except FileExistsError:
+                continue
+        else:
+            raise StudioError("Kein freier Dateiname.")
+        return {"saved": str(dest), "folder": name, "file": dest.name}
 
     @app.get("/api/ref-image")
     def ref_image(id: str, thumb_: int = 1):

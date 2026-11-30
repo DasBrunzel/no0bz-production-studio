@@ -204,3 +204,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Ablegen ist keine Freigabe; Freigabe bleibt allein beim Benutzer. Lokale Bildordner sind in `.gitignore`.
 - Bildvorschlaege: Uebersichtsbild 4B gegen 9B (Orte und Requisiten).
 
+## 2026-11-30 – Referenzbilder direkt im Studio hochladen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-Oberflaeche
+- Ergebnis: Auf der Referenzen-Seite lassen sich ein oder mehrere Bilder hochladen. Sie landen in einem Ordner mit dem Namen der Figur oder des Ortes (Leerzeichen werden zu Bindestrichen), bestehende Dateien werden nie ueberschrieben. Die Referenzbibliothek ist damit nach Namen geordnet; die freigegebenen Kade-Bilder bleiben als eigener Ordner im Kade-Modus.
+- Schwierigkeiten: keine.
+- Entscheidungen: Hochgeladen wird nur in die konfigurierten Referenzordner; Dateinamen und Ordner werden bereinigt, damit nichts ausserhalb landet.
+- Bildvorschlaege: Screenshot der Referenzen-Seite mit Upload-Feld.
+

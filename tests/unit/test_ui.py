@@ -122,6 +122,44 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.c.get("/api/result-image", params={"path": "../x.png"}).status_code, 400)
 
 
+class UploadTests(unittest.TestCase):
+    def setUp(self):
+        import io
+        self.io = io
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "ref").mkdir()
+        self.c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
+                                                reference_dirs=[self.tmp / "ref"]), client=FakeClient()))
+
+    def png(self):
+        b = self.io.BytesIO()
+        Image.new("RGB", (8, 8)).save(b, "PNG")
+        return b.getvalue()
+
+    def up(self, folder="Jessy Fraser", filename="a.png", data=None, idx=0):
+        return self.c.post("/api/upload", params={"dir_index": idx, "folder": folder, "filename": filename},
+                           content=self.png() if data is None else data)
+
+    def test_folder_hyphen_and_no_overwrite(self):
+        r1, r2 = self.up(), self.up()
+        self.assertEqual(r1.json()["folder"], "Jessy-Fraser")
+        self.assertNotEqual(r1.json()["file"], r2.json()["file"])
+        self.assertEqual(len(list((self.tmp / "ref" / "Jessy-Fraser").glob("*.png"))), 2)
+        self.assertEqual([r["folder"] for r in self.c.get("/api/refs").json()], ["ref/Jessy-Fraser"] * 2)
+
+    def test_rejects_bad_input(self):
+        self.assertEqual(self.up(data=b"nope").status_code, 400)
+        self.assertEqual(self.up(filename="a.exe").status_code, 400)
+        self.assertEqual(self.up(folder="../..").status_code, 400)
+        self.assertEqual(self.up(idx=5).status_code, 400)
+        self.assertFalse((self.tmp.parent / "x").exists())
+
+    def test_path_traversal_in_names(self):
+        r = self.up(folder="../../evil x", filename="../../p.png")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(Path(r.json()["saved"]).resolve().is_relative_to((self.tmp / "ref").resolve()))
+
+
 class PromoteTests(unittest.TestCase):
     def test_promote_copies_without_overwrite_or_approval(self):
         tmp = Path(tempfile.mkdtemp())

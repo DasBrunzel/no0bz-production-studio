@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Referenz-Upload)
+- UI: Upload von Referenzbildern (`POST /api/upload`, Ordnername mit Bindestrichen, nie ueberschreiben, Bildpruefung, 50 MB); Kade-Bilder erscheinen nur einmal; 42 Tests.
+
 ### Added (2026-11-30, CachyOS, Referenzbibliothek)
 - UI: "Als Referenz ablegen" (`POST /api/promote`) kopiert ein Ergebnis nach `<Referenzordner>/<modellname>/` (nie ueberschreiben, Freigabestatus bleibt unveraendert); Test `PromoteTests` (39 Tests). `Bilder/` in `.gitignore`.
 - 16 Testbilder (Orte und Requisiten, je Klein 4B und 9B) ueber die Oberflaeche erzeugt und in die Referenzordner abgelegt; zwei Modelltest-Eintraege.

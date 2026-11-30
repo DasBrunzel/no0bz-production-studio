@@ -8,7 +8,7 @@
 ## Seiten
 1. **Erzeugen:** Referenzen (Rolle, Name, Reihenfolge), Szene, Engine, Workflow (automatisch nach Referenzzahl oder manuell, inkl. Variablen wie `SEGMENT`), Format 16:9/9:16, Qualitaet, Anzahl (max. 4), Seed, Realismus, Prompt-Vorschau mit Filter-Wort-Warnungen und Leitfaden-Hinweisen.
 2. **Galerie / Freigabe:** Raster mit Filtern (Status, Projekt, Engine); Detail mit Prompt, Referenzen, Warnungen, Gesichtsmetrik (Ampel nach `docs/QC_FACE.md`), Freigeben / Ablehnen / Zurueck auf ungeprueft mit Notiz.
-3. **Referenzen:** Bibliothek der in `config/local.toml` (`[paths] reference_dirs`, `kade_dirs`) eingetragenen Ordner, nur lesend.
+3. **Referenzen:** Upload mehrerer Bilder in einen Ordner (Leerzeichen im Namen werden zu Bindestrichen: „Jessy Fraser“ -> `Jessy-Fraser`, Anzeige wieder mit Leerzeichen; nie ueberschreibend, nur png/jpg/webp bis 50 MB, Bildpruefung). Bibliothek der in `config/local.toml` (`[paths] reference_dirs`, `kade_dirs`) eingetragenen Ordner, nur lesend.
 4. **System:** ComfyUI-Status, Workflow-Liste mit Pruefung fehlender Nodes.
 
 ## Regeln, die im Code durchgesetzt werden

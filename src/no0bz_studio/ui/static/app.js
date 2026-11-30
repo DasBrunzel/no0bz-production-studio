@@ -45,6 +45,8 @@ async function init() {
   $("#r-search").oninput = renderRefs; $("#m-close").onclick = closeModal;
   $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  $("#u-dir").append(...S.info.upload_dirs.map((n, i) => el("option", {value: i}, n)));
+  $("#u-go").onclick = uploadRefs;
   renderSel(); resumeJob(); setInterval(updateBadge, 15000);
 }
 async function updateBadge() {
@@ -126,9 +128,24 @@ function renderRefs() {
   if (!S.refs.length) g.append(el("p", {class: "muted"}, "Keine Referenzordner konfiguriert: in config/local.toml unter [paths] reference_dirs / kade_dirs eintragen."));
   list.slice(0, 400).forEach(r => g.append(el("div", {class: "card"},
     el("img", {loading: "lazy", src: "/api/ref-image?" + q({id: r.id}), onclick: () => window.open("/api/ref-image?" + q({id: r.id, thumb_: 0}))}),
-    el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, r.folder), el("br"), r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
+    el("div", {class: "meta"}, el("b", {title: r.name}, r.name), el("span", {class: "muted"}, folderLabel(r.folder)), el("br"), r.kade ? el("span", {class: "tag approved"}, "Kade (freigegeben)") : null,
       el("button", {onclick: () => addRef(r)}, "Zur Szene")))));
 }
+
+async function uploadRefs() {
+  const files = [...$("#u-files").files], folder = $("#u-folder").value.trim();
+  if (!folder) return toast("Bitte einen Ordner-/Namen angeben.", true);
+  if (!files.length) return toast("Keine Bilder gewählt.", true);
+  let ok = 0, last = "";
+  for (const f of files) {
+    try {
+      const r = await api("/api/upload?" + q({dir_index: $("#u-dir").value, folder, filename: f.name}), {method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: f});
+      ok++; last = r.folder;
+    } catch (e) { toast(f.name + ": " + e.message, true); }
+  }
+  if (ok) { toast(`${ok} von ${files.length} Bild(ern) in „${last}“ abgelegt.`); $("#u-files").value = ""; S.refs = await api("/api/refs"); renderRefs(); }
+}
+const folderLabel = f => f.replaceAll("-", " ");
 
 // ---- Galerie ----
 async function loadGallery() {
