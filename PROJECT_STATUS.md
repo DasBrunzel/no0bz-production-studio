@@ -1,12 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 implementiert, Generierungs-Integrationstest steht aus)
+Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 implementiert und per Integrationstest geprueft, Benutzer-Abnahme steht aus)
 
 ## Aktueller Stand
 Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen. Vorhanden: Paket `src/no0bz_studio` (Client, Manifest, Rollen, Formate, Ergebnisablage, CLI, 27 Unit-Tests), Engines Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, MiniMax H3 Image, SAM3.1, Gesichtsmetrik (InsightFace) und eine Wissensbasis mit 39 Modelltests. **Phase 3 (Oberflaeche) ist vom Benutzer freigegeben (2026-11-30) und startet in einem neuen Chat; zuerst UI-Plan zeigen.** Statusberichte der Chats: `docs/status/`.
 
 ## Phase 3 (CachyOS, 2026-11-30)
-**Implementiert:** lokale Oberflaeche (`src/no0bz_studio/ui/`, Doku `docs/UI.md`): Erzeugen, Galerie/Freigabe, Referenzen, System. 38 Unit-Tests ok; Galerie, Detail, Freigabe (nur `.review.json`), Gesichtsmetrik und Prompt-Vorschau im Browser mit echten Testbildern geprueft. **Noch nicht geprueft:** echter Erzeugungslauf ueber die UI (ComfyUI war aus; Start braucht Freigabe) – deshalb Phase 3 noch nicht als abgeschlossen markiert. Start: `scripts/linux/start.sh` (Pakete: `requirements-ui.txt`). Config: `reference_dirs`, `kade_dirs`, `[ui] port` in `config/local.toml`.
+**Implementiert:** lokale Oberflaeche (`src/no0bz_studio/ui/`, Doku `docs/UI.md`): Erzeugen, Galerie/Freigabe, Referenzen, System. 38 Unit-Tests ok; Galerie, Detail, Freigabe (nur `.review.json`), Gesichtsmetrik und Prompt-Vorschau im Browser mit echten Testbildern geprueft. **Integrationstest (2026-11-30):** Erzeugungslauf ueber die UI mit Qwen, 1 Referenz, 9:16, Kade-Modus: ok, 70 s (`docs/knowledge/modelltests.md`). Phase 3 gilt nach Benutzer-Abnahme als abgeschlossen; weitere Engines (9B, H3, Mehrfachreferenzen) ueber die UI nicht einzeln getestet. Start: `scripts/linux/start.sh` (Pakete: `requirements-ui.txt`). Config: `reference_dirs`, `kade_dirs`, `[ui] port` in `config/local.toml`.
 
 ## Vorhandene Dateien
 - Übergabedokumente (Kopie vom NAS): `no0bz_Reference_Studio_Übergabedokument.md`, `no0bz_Reference_Studio_Autonomous_Development.md`
@@ -60,7 +60,7 @@ Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen.
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-reference-studio` (https://github.com/DasBrunzel/no0bz-reference-studio), Remote `origin`, `main` gepusht (2026-11-29).
 
 ## Nächste Schritte
-0. Phase 3 abschliessen: ComfyUI-Start freigeben, Erzeugungslauf ueber die UI testen (Ergebnis in `docs/knowledge/modelltests.md`), `reference_dirs`/`kade_dirs` in `config/local.toml` eintragen, Benutzer-Abnahme der UI.
+0. Phase 3 abschliessen: `reference_dirs`/`kade_dirs` in `config/local.toml` eintragen, Benutzer-Abnahme der UI.
 1. (Erledigt 2026-11-29) Projektseite, Blogbeitrag, Tagebuch und Testarchiv auf brunzel.info veroeffentlicht (Commit f67b453 im Website-Repo). Online-Pruefung steht noch aus.
 2. Phase 3 (Oberflaeche) freigegeben (2026-11-30), Start in neuem Chat: zuerst UI-Plan (Technik, Seiten, Ablauf) zeigen. Rahmen: lokal, Freigabe jedes Bildes durch den Benutzer (keine Auto-Freigabe), Formate 16:9/9:16, Anzeige der Gesichtsmetrik, Referenzrollen waehlbar. Umbenennung noch offen
 3. Standardisierte Testmatrix (mehrere Seeds, gleicher Bildausschnitt), danach offene Schwaechen gezielt beheben

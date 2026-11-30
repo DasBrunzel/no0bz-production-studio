@@ -192,7 +192,7 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - System: CachyOS Linux
 - Werkzeuge: Claude Code, Python (FastAPI), Browser-Test der Oberflaeche
 - Ergebnis: Das Studio hat eine lokale Oberflaeche mit vier Seiten: Erzeugen (Referenzen mit Rollen, Engine, Format 16:9/9:16, Prompt-Vorschau mit Warnungen), Galerie mit Freigabe/Ablehnung jedes Bildes, Referenzbibliothek und Systemstatus. Die Gesichtsmetrik wird pro Bild als Hinweis angezeigt. 38 automatische Tests laufen durch; die Galerie wurde mit echten Testbildern geprueft.
-- Schwierigkeiten: Der Erzeugungslauf gegen die laufende Bildmaschine ist noch nicht in der Oberflaeche getestet (ComfyUI war aus und startet nur nach Freigabe).
+- Schwierigkeiten: Erst nach Freigabe wurde ComfyUI gestartet; der Erzeugungslauf ueber die Oberflaeche (Qwen, eine Referenz, 9:16) klappte danach in 70 Sekunden. Andere Engines wurden ueber die Oberflaeche noch nicht einzeln getestet.
 - Entscheidungen: Keine automatische Freigabe, ein Auftrag gleichzeitig, hoechstens vier Bilder pro Klick; Freigaben stehen in einer eigenen Datei neben dem Bild, Originale bleiben unveraendert; nur lokaler Zugriff.
 - Bildvorschlaege: Screenshot der Galerie mit Freigabe-Buttons; Screenshot der Prompt-Vorschau.
 

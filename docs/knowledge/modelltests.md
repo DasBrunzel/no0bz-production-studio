@@ -21,6 +21,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – Qwen-Image-Edit-2511 (Studio-Oberflaeche) – Integrationstest Erzeugen ueber die UI
+- System: CachyOS
+- Setup: Oberflaeche -> `POST /api/generate`, Workflow `qwen.multiref.1` (Q5_K_M GGUF + Lightning 4 Steps), 1 Referenz (Kade-Puppe, Rolle character, Kade-Modus), 9:16 (720x1280), Seed 11, ComfyUI mit `--lowvram`
+- Ergebnis: gut – Referenz-Figur (Logo BURNCIRCUIT, Tattoos, Stirnband) erhalten, Buehne wie im Prompt, Ganzkoerper; Sidecar-JSON mit Status `unreviewed`; kein Modellvergleich, Funktionstest der UI
+- Stärken / Schwächen: Auftrag, Fortschritt, Ergebnisablage und Galerie-Eintrag funktionieren; zweiter Auftrag ohne Referenz wurde mit Klartext-Fehler abgelehnt
+- Laufzeit / VRAM: 70 s inkl. Modellladen, 8 GB reichen
+- Empfehlung: UI-Pfad fuer Qwen mit 1 Referenz freigegeben
+- Belege: lokal `ui-test/2026-11-30/ui_qwen_kade_v01.png` (Scratchpad-Datenordner, nicht im Repo)
+
 ### 2026-11-29 – MiniMax H3 Image (INT8 ConvRot) – Gruppenbild Puppen, 4 Referenzen + Text
 - System: CachyOS
 - Setup: `workflows/h3/h3_image_multiref_4.json` (Studio-Engine `h3image`), 4 kostümierte Puppenbilder als `<Picture 1..4>` mit je 0,3 MP, fünfte Figur (Moxxaro) nur im Text, 1344x768, Seed 4, 6 Schritte, CFG 1; `--lowvram`-Neustart von ComfyUI vorausgegangen
