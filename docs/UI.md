@@ -61,7 +61,7 @@ Ergebnisse: `<data_dir>/<projekt>/<datum>/<name>_vNN.png` + `.json` (Engine) + `
 - Vorschau mit einer Pruefsumme, die `purge` und `trash/empty` mitbekommen: So kann auch der Server abbrechen, wenn sich seit der Anzeige etwas geaendert hat (die Pruefung im Browser laesst eine kleine Luecke).
 
 ### Neu (Frontend-Sitzung, nach Pruefung von 43ac4c0, offen)
-- **Cache:** `index.html` wird ohne `Cache-Control` ausgeliefert (nur `ETag` und `Last-Modified`), Browser duerfen eine alte Fassung zeigen. Bitte `Cache-Control: no-cache` fuer `/` und `index.html` setzen. Die Dateien unter `assets/` haben einen Hash im Namen und vertragen `public, max-age=31536000, immutable`.
+- **Cache, erledigt (81c1bb3):** `/` wird mit `Cache-Control: no-cache` ausgeliefert (am echten Server geprueft).
 - `card-trash`: Der Schluessel `<Index>/_papierkorb` fuehrt zu 500 und legt einen leeren Ordner an (bestaetigt, kein Datenverlust). Ordner mit `_` am Anfang in `cards.folder` mit 400 ablehnen.
 - `card-trash`: ablehnen, wenn im Ordner ein anderer eingerichteter Referenzordner oder der Ergebnisordner liegt, sonst wandert der mit in den Papierkorb (aus dem Code, nicht getestet).
 - `card-trash` als Vorschau: Dateizahl samt Unterordnern und Nicht-Bildern vorab melden (die Oberflaeche kennt nur die Bilder).
