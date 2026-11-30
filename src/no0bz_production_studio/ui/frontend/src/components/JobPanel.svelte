@@ -3,11 +3,12 @@
   import { resultImage } from "../lib/api.js";
   import { baseName, duration, phaseLabel } from "../lib/labels.js";
   import { openOverlay } from "../lib/router.svelte.js";
-  import { store } from "../lib/store.svelte.js";
+  import { store, cancelJob } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
   import Mark from "./Mark.svelte";
   import Note from "./Note.svelte";
 
+  let { flush = false } = $props();
   const job = $derived(store.job);
   const running = $derived(job.state === "running");
   const count = $derived(job.summary?.count ?? 1);
@@ -21,11 +22,13 @@
   }
 </script>
 
-<section class="job stack">
+<section class="job stack" class:flush>
   <div class="row head">
     <h2>{running ? "Laufender Auftrag" : "Letzter Auftrag"}</h2>
     {#if job.state === "done"}<Mark icon="check" tone="ok" label="fertig nach {duration(job.elapsed)}" />{/if}
+    {#if job.state === "cancelled"}<Mark icon="minus" label="abgebrochen nach {duration(job.elapsed)}" />{/if}
     {#if job.state === "error"}<Mark icon="alert" tone="bad" label="fehlgeschlagen nach {duration(job.elapsed)}" />{/if}
+    {#if job.summary?.name}<b>{job.summary.name}</b>{/if}
     {#if job.summary?.workflow}<span class="muted mono">{job.summary.workflow}</span>{/if}
   </div>
   {#if job.error}<Note tone="bad">{job.error}</Note>{/if}
@@ -35,14 +38,14 @@
       <div class="canvas">
         {#if job.has_preview && job.preview_url}
           <!-- Gleiches Element behalten: Das alte Bild bleibt stehen, bis das neue geladen ist. -->
-          <img src={job.preview_url} alt="Zwischenstand von Bild {current}" />
+          <img src="{job.preview_url}&job={job.id}" alt="Zwischenstand von Bild {current}" />
         {:else}
           <span class="muted">{phaseLabel(job.phase)} …</span>
         {/if}
       </div>
       <div class="stack info">
         <div>
-          <p class="phase" role="status">{phaseLabel(job.phase)}</p>
+          <p class="phase" role="status">{store.cancelling === job.id ? "Wird abgebrochen" : phaseLabel(job.phase)}</p>
           <p class="muted">Bild {current} von {count}</p>
         </div>
         <div class="bar" class:open={!steps} role="progressbar" aria-label="Fortschritt von Bild {current}"
@@ -66,6 +69,11 @@
             {/each}
           </ol>
         {/if}
+        <div>
+          <button type="button" class="btn" disabled={store.cancelling === job.id} onclick={cancelJob}>
+            <Icon name="stop" size={16} />{store.cancelling === job.id ? "Wird abgebrochen …" : "Auftrag abbrechen"}
+          </button>
+        </div>
       </div>
     </div>
   {:else if job.results.length}
@@ -80,9 +88,11 @@
 
 <style>
   .job { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .job.flush { margin-top: 0; padding-top: 0; border-top: 0; }
   .head { gap: 6px 14px; }
   .live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 28px; align-items: start; }
   .canvas { display: grid; place-items: center; height: min(60vh, 600px); background: var(--mat); border-radius: var(--r-img); overflow: hidden; }
+  .flush .canvas { height: min(42vh, 400px); }
   .canvas img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
   .info { gap: 16px; font-variant-numeric: tabular-nums; }
   .phase { font-size: 18px; font-weight: 620; letter-spacing: -0.01em; }

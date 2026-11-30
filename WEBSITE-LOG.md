@@ -243,3 +243,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Frontend und Backend entstanden gleichzeitig, deshalb muss die Oberfläche auch mit einem noch nicht neu gestarteten Server funktionieren. Der Abgleich mit dem echten Backend zeigte Details, die in der Absprache fehlten (z. B. Größen nur für den Experten-Modus).
 - Entscheidungen: Ein Auftrag bleibt begrenzt (4 Bilder, im Experten-Modus 16), freigegeben wird weiter nur per Klick. Die Konsole zeigt die Ausgabe nur als Text an. Der Kade-Modus entfällt in der Oberfläche und soll später durch eine Einstellung pro Karte ersetzt werden.
 - Bildvorschläge: Live-Vorschau während der Erzeugung, Konsole mit farbigen Meldungen, Einstellungsseite.
+
+## 2026-11-30 – Warteschlange (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Aufträge mit unterschiedlichen Einstellungen lassen sich nacheinander anlegen, sortieren, pausieren und entfernen. Laufende Aufträge kann man abbrechen, ein Verlauf zeigt Ergebnisse und Fehler. Geprüft mit dem echten Warteschlangen-Code und simuliertem ComfyUI.
+- Schwierigkeiten: Während der Rückfrage zum Abbrechen kann bereits der nächste Auftrag laufen. Die Oberfläche prüft deshalb direkt vor dem Abbruch, ob es noch derselbe ist. Dieser Fall trat im Test auf, und es wurde nichts Falsches abgebrochen. Noch offen: Fällt ComfyUI aus, schlagen die wartenden Aufträge nacheinander fehl.
+- Entscheidungen: Höchstens 20 wartende Aufträge, einer läuft. Jeder Auftrag wird bewusst per Klick angelegt, nichts wird automatisch wiederholt oder freigegeben.
+- Bildvorschläge: Warteschlange mit laufendem Auftrag, Verlauf mit fertigen, abgebrochenen und fehlgeschlagenen Aufträgen.

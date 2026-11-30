@@ -9,6 +9,7 @@
   import AskDialog from "./components/AskDialog.svelte";
   import Note from "./components/Note.svelte";
   import Generate from "./pages/Generate.svelte";
+  import Queue from "./pages/Queue.svelte";
   import Gallery from "./pages/Gallery.svelte";
   import Kartei from "./pages/Kartei.svelte";
   import References from "./pages/References.svelte";
@@ -18,10 +19,11 @@
   import CardView from "./overlays/CardView.svelte";
   import RefView from "./overlays/RefView.svelte";
 
-  const VIEWS = { erzeugen: Generate, galerie: Gallery, kartei: Kartei, referenzen: References, einstellungen: Settings, system: System };
+  const VIEWS = { erzeugen: Generate, warteschlange: Queue, galerie: Gallery, kartei: Kartei, referenzen: References, einstellungen: Settings, system: System };
   const View = $derived(VIEWS[route.page]);
   const running = $derived(store.job.state === "running");
   const part = $derived(running && store.job.max_steps > 0 ? Math.min(1, (store.job.step || 0) / store.job.max_steps) : null);
+  const waiting = $derived(store.queue.queued.length);
   const comfy = $derived(store.info?.comfy);
   const state = $derived(
     !store.online
@@ -52,7 +54,17 @@
     <span class="brand"><b>no0bz</b><span> Production Studio</span></span>
     <div class="links">
       {#each PAGES as p (p.id)}
-        <a href="#/{p.id}" aria-current={route.page === p.id ? "page" : undefined}><Icon name={p.icon} size={21} />{p.label}</a>
+        <a class={p.id} href="#/{p.id}" aria-current={route.page === p.id ? "page" : undefined}>
+          <span class="ico">
+            <Icon name={p.icon} size={21} />
+            {#if p.id === "warteschlange" && (waiting || store.queue.paused)}
+              <span class="badge" class:paused={store.queue.paused}>
+                {#if store.queue.paused}<Icon name="pause" size={11} /><span class="sr">pausiert, </span>{/if}{#if waiting}{waiting}<span class="sr">&nbsp;Aufträge warten</span>{/if}
+              </span>
+            {/if}
+          </span>
+          {p.label}
+        </a>
       {/each}
     </div>
     <div class="status">
@@ -66,6 +78,8 @@
       <a class="comfy" href="#/system" title={comfy?.ok ? `ComfyUI ${comfy.version}, ${comfy.gpu}` : "Details unter System"}>
         <span class="t-{state.tone}"><Icon name={state.icon} size={15} /></span>{state.text}
       </a>
+      <!-- Auf schmalen Bildschirmen oben statt in der unteren Leiste -->
+      <a class="gear" href="#/einstellungen" aria-label="Einstellungen" aria-current={route.page === "einstellungen" ? "page" : undefined}><Icon name="gear" size={20} /></a>
     </div>
   </nav>
 
@@ -112,6 +126,11 @@
   .links a[aria-current] { color: var(--text); font-weight: 600; }
   .links a[aria-current] :global(svg) { color: var(--select); }
   .links a:focus-visible { outline-offset: -3px; }
+  .ico { position: relative; display: flex; }
+  .badge { position: absolute; left: 15px; top: -7px; display: flex; align-items: center; justify-content: center; gap: 1px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .badge.paused { padding: 0 4px; }
+  .links a[aria-current] .badge :global(svg) { color: inherit; }
+  .status .gear { display: none; }
   .status { margin-top: auto; padding: 14px 6px 16px; display: flex; flex-direction: column; gap: 14px; text-align: center; font-size: 12px; line-height: 1.35; }
   .status a { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .status a:hover { color: var(--text); }
@@ -132,6 +151,10 @@
     .status { margin: 0 0 0 auto; padding: 0; flex-direction: row; align-items: center; }
     .status a { flex-direction: row; min-height: 44px; white-space: nowrap; }
     .status:has(.job) .comfy { display: none; }
+    .rail:has(.job) .brand span { display: none; }
+    .links .einstellungen { display: none; }
+    .status .gear { display: grid; place-items: center; width: 44px; margin-right: -12px; }
+    .status .gear[aria-current] { color: var(--select); }
     .job { gap: 8px; }
     .meter { width: 24px; margin: 0; }
   }

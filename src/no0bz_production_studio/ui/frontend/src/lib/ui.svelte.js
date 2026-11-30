@@ -15,7 +15,7 @@ export const fail = (e) => toast(e.message, true);
 
 /**
  * Rueckfrage. Ergebnis: null bei Abbruch, sonst true bzw. der eingegebene Text.
- * opts: { title, text, confirm, danger, input: { label, value, hint } }
+ * opts: { title, text, confirm, cancel, danger, input: { label, value, hint } }
  */
 export function ask(opts) {
   ui.ask?.resolve(null);

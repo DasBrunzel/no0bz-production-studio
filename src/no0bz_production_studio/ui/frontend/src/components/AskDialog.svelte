@@ -24,7 +24,7 @@
     {/if}
     <div class="row buttons">
       <!-- svelte-ignore a11y_autofocus -->
-      <button type="button" class="btn" autofocus={!ask.input} onclick={() => ask.resolve(null)}>Abbrechen</button>
+      <button type="button" class="btn" autofocus={!ask.input} onclick={() => ask.resolve(null)}>{ask.cancel ?? "Abbrechen"}</button>
       <button class="btn {ask.danger ? 'danger' : 'primary'}" disabled={!!ask.input && !value.trim()}>{ask.confirm}</button>
     </div>
   </form>

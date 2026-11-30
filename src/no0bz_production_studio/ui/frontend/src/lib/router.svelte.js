@@ -3,6 +3,7 @@ import { mayLeave, unsaved } from "./ui.svelte.js";
 
 export const PAGES = [
   { id: "erzeugen", label: "Erzeugen", icon: "create" },
+  { id: "warteschlange", label: "Warteschlange", icon: "queue" },
   { id: "galerie", label: "Galerie", icon: "gallery" },
   { id: "kartei", label: "Kartei", icon: "card" },
   { id: "referenzen", label: "Referenzen", icon: "layers" },

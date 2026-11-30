@@ -2,7 +2,7 @@
 import { SvelteSet } from "svelte/reactivity";
 import { api, post } from "./api.js";
 import { pickSize } from "./sizes.js";
-import { fail, toast } from "./ui.svelte.js";
+import { ask, fail, toast } from "./ui.svelte.js";
 
 class Store {
   ready = $state(false);
@@ -20,6 +20,10 @@ class Store {
   /** Reihenfolge zum Blaettern, so wie das Raster beim Oeffnen aussah. */
   sequence = $state.raw([]);
   job = $state.raw({ state: "idle" });
+  queue = $state.raw({ paused: false, max: 20, queued: [], history: [] });
+  queueBusy = $state(false);
+  /** ID des Auftrags, dessen Abbruch angefordert ist */
+  cancelling = $state("");
   starting = $state(false);
   qcBusy = $state("");
 }
@@ -66,7 +70,7 @@ export async function boot() {
     form.engine ||= Object.keys(info.engines)[0];
     setRatio(form.fmt || store.formats.ratios[0]?.id);
     store.ready = true;
-    watchJob();
+    watch();
   } catch (e) {
     store.bootError = e.message;
   }
@@ -97,7 +101,7 @@ export async function refreshStatus() {
     form.count = Math.min(form.count, store.info.max_count);
     setRatio(form.fmt); // Groesse neu waehlen, falls sie nur im Experten-Modus erlaubt ist
     // Auftrag aus einem anderen Fenster uebernehmen
-    if (store.info.busy && store.job.state !== "running") watchJob();
+    if (store.info.busy && store.job.state !== "running") watch();
   } catch {
     store.online = false;
   }
@@ -155,39 +159,127 @@ export function requestBody() {
   };
 }
 
-/** Genau ein Auftrag pro Klick; keine Wiederholung. */
+/** Wuerde ein neuer Auftrag sofort starten? (Stand der letzten Abfrage, es entscheidet der Server.) */
+export const startsNow = () => store.job.state !== "running" && !store.queue.paused && !store.queue.queued.length;
+
+/** Genau ein Auftrag pro Klick; keine Wiederholung. Ergebnis: "running", "queued" oder null bei Fehler. */
 export async function generate() {
-  if (store.starting || store.job.state === "running") return;
+  if (store.starting) return null;
   store.starting = true;
   try {
-    await post("/api/generate", requestBody());
+    const r = await post("/api/generate", requestBody());
+    if (r.state === "queued") {
+      await watch();
+      toast(`In der Warteschlange auf Platz ${r.position}.${store.queue.paused ? " Sie ist pausiert." : ""}`);
+      return "queued";
+    }
     toast("Auftrag gestartet.");
-    store.job = { state: "running", elapsed: 0, results: [], summary: { count: form.count } };
-    await watchJob();
+    await watch();
+    return "running";
   } catch (e) {
     fail(e);
+    watch();
+    return null;
   } finally {
     store.starting = false;
   }
 }
 
-let jobTimer;
-/** Fragt nur den Stand ab. Endet, sobald der Auftrag nicht mehr laeuft. */
-export async function watchJob() {
-  clearTimeout(jobTimer);
-  const wasRunning = store.job.state === "running";
+// --- Auftraege und Warteschlange ---
+let timer;
+let run = 0; // nur die zuletzt begonnene Abfrage zaehlt
+let seen = null; // bereits gemeldete Auftraege aus dem Verlauf
+let viewOpen = false;
+
+/** Solange die Ansicht „Warteschlange“ offen ist, wird auch ohne laufenden Auftrag abgefragt. */
+export function setQueueOpen(open) {
+  viewOpen = open;
+  watch();
+}
+
+/** Liest Auftrag und Warteschlange; fragt nur weiter ab, solange etwas laeuft oder die Ansicht offen ist. */
+export async function watch() {
+  clearTimeout(timer);
+  const me = ++run;
+  const before = store.job;
   try {
-    const job = await api("/api/job");
+    const { running: job, ...queue } = await api("/api/queue");
+    if (me !== run) return; // inzwischen gab es eine Aktion oder neuere Abfrage
+    setQueue(queue, job);
     store.job = job;
-    if (job.state === "running") jobTimer = setTimeout(watchJob, 700);
-    else if (wasRunning) {
-      refreshStatus();
-      if (job.state === "error") toast("Auftrag fehlgeschlagen. Details unter Erzeugen.", true);
-      else if (job.state === "done") toast("Auftrag fertig.");
-      else toast("Der Auftrag ist nicht mehr bekannt (Studio-Server neu gestartet?).", true);
-      if (store.resultsLoaded) loadResults().catch(fail);
-    }
+    if (store.cancelling && (job.id !== store.cancelling || job.state !== "running")) store.cancelling = "";
+    if (before.state === "running" && job.state === "idle")
+      toast("Der Auftrag ist nicht mehr bekannt. Wurde der Studio-Server neu gestartet, ist auch die Warteschlange leer.", true);
+    announce(queue.history);
+    // Der Server meldet „fertig“ kurz vor dem Eintrag im Verlauf und dem Start des naechsten Auftrags.
+    const settling = job.state !== "idle" && !queue.history.some((h) => h.id === job.id);
+    const active = job.state === "running" || settling || (store.queue.queued.length > 0 && !queue.paused);
+    if (active) timer = setTimeout(watch, 700);
+    else if (viewOpen) timer = setTimeout(watch, 3000);
   } catch {
-    if (wasRunning) jobTimer = setTimeout(watchJob, 4000);
+    if (me === run && (viewOpen || before.state === "running" || store.queue.queued.length)) timer = setTimeout(watch, 4000);
   }
+}
+
+function setQueue(queue, job = store.job) {
+  // Liste und laufender Auftrag werden nacheinander gelesen: Ein eben gestarteter kann in beiden stehen.
+  store.queue = { ...queue, queued: queue.queued.filter((q) => job.state === "idle" || q.id !== job.id) };
+}
+
+/** Beendete Auftraege genau einmal melden, auch wenn der naechste schon laeuft. */
+function announce(history) {
+  const fresh = seen ? history.filter((h) => !seen.has(h.id)) : [];
+  seen = new Set([...(seen || []), ...history.map((h) => h.id)]);
+  if (!fresh.length) return;
+  for (const h of fresh) {
+    if (h.state === "error") toast(`„${h.summary.name || "Auftrag"}“ ist fehlgeschlagen: ${h.error || "unbekannter Fehler"}`, true);
+    else toast(`„${h.summary.name || "Auftrag"}“ ${h.state === "cancelled" ? "abgebrochen" : "fertig"}.`);
+  }
+  refreshStatus();
+  if (store.resultsLoaded) loadResults().catch(fail);
+}
+
+/** Aktion auf der Warteschlange (remove, move, clear, pause). */
+export async function queueAction(action, body = {}) {
+  store.queueBusy = true;
+  run++; // laufende Abfrage verwerfen, sie kennt die Aenderung noch nicht
+  let ok = false;
+  try {
+    const { paused, max, queued, history } = await post("/api/queue/" + action, body);
+    setQueue({ paused, max, queued, history });
+    ok = true;
+  } catch (e) {
+    fail(e);
+  }
+  await watch();
+  store.queueBusy = false;
+  return ok;
+}
+
+export async function cancelJob() {
+  const { id, summary } = store.job;
+  const more = store.queue.queued.length > 0 && !store.queue.paused;
+  const ok = await ask({
+    title: `„${summary?.name || "Auftrag"}“ abbrechen?`,
+    text: "Fertige Bilder bleiben erhalten, die restlichen dieses Auftrags entfallen." +
+      (more ? " Danach startet der nächste Auftrag aus der Warteschlange." : ""),
+    confirm: "Auftrag abbrechen",
+    cancel: "Weiterlaufen lassen",
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    // Waehrend der Rueckfrage kann schon der naechste Auftrag gestartet sein: den nicht treffen.
+    const now = await api("/api/job");
+    if (now.id !== id || now.state !== "running") {
+      toast("Dieser Auftrag war schon beendet. Es wurde nichts abgebrochen.");
+    } else {
+      store.cancelling = id;
+      await post("/api/job/cancel", {});
+    }
+  } catch (e) {
+    store.cancelling = "";
+    fail(e);
+  }
+  watch();
 }

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Warteschlange, Frontend)
+- Neue Seite "Warteschlange" (Reihenfolge, Entfernen, Pausieren, Leeren, Verlauf mit Fehlertext), Zaehler im Menue, "In Warteschlange legen" auf "Erzeugen", laufenden Auftrag mit Rueckfrage abbrechen.
+
 ### Added (2026-11-30, CachyOS, Kategorien und Bilderkennung)
 - Bilderkennung als Vorschlag (`classify.py`, CLIP ViT-B/32 ONNX auf der CPU, optionaler Download ca. 150 MB, `requirements-classify.txt`): `/api/classify/status|setup`, `/api/classify`, `/api/refs-apply` (Gruppe setzen/in Kategorie-Ordner verschieben nach Bestaetigung); "Als Referenz ablegen" mit Name, Kategorie und Gruppe (`/api/promote`); 66 Tests.
 

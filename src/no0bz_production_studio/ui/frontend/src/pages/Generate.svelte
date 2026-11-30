@@ -3,7 +3,7 @@
   import { roleLabel } from "../lib/labels.js";
   import { tick } from "svelte";
   import { checkSize } from "../lib/sizes.js";
-  import { store, form, generate, requestBody } from "../lib/store.svelte.js";
+  import { store, form, generate, requestBody, startsNow } from "../lib/store.svelte.js";
   import JobPanel from "../components/JobPanel.svelte";
   import SizePicker from "../components/SizePicker.svelte";
   import Icon from "../components/Icon.svelte";
@@ -82,10 +82,13 @@
     preview = null;
     previewError = "";
   }
+  const direct = $derived(startsNow());
+  const full = $derived(store.queue.queued.length >= store.queue.max);
+  /** Beide Knoepfe legen genau einen Auftrag an; nur „Erzeugen“ springt danach zum Fortschritt. */
   async function start() {
-    await generate();
+    const result = await generate();
     await tick();
-    if (store.job.state !== "idle") {
+    if (result === "running") {
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       jobBox?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
     }
@@ -227,12 +230,20 @@
     </div>
     <div class="actions">
       <button type="button" class="btn" disabled={previewing || blocked} onclick={showPreview}>Prompt-Vorschau</button>
-      <button type="button" class="btn primary" disabled={running || store.starting || blocked} onclick={start}>
-        {running ? "Auftrag läuft …" : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}
+      <button type="button" class="btn" class:primary={!direct} disabled={store.starting || blocked || (!direct && full)} onclick={generate}>In Warteschlange legen</button>
+      <button type="button" class="btn main-action" class:primary={direct} disabled={!direct || store.starting || blocked} onclick={start}>
+        {running ? "Auftrag läuft …" : !direct ? (store.queue.paused ? "Warteschlange pausiert" : "Aufträge warten") : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}
       </button>
     </div>
+    {#if store.queue.queued.length || store.queue.paused}
+      <Note tone={store.queue.paused || full ? "warn" : ""}>
+        {full ? "Die Warteschlange ist voll" : "In der Warteschlange"}: {store.queue.queued.length} von {store.queue.max}.
+        {#if store.queue.paused}Sie ist pausiert, neue Aufträge starten erst nach dem Fortsetzen.{/if}
+        <a href="#/warteschlange">Ansehen</a>
+      </Note>
+    {/if}
     {#if !store.info.comfy.ok}<Note tone="warn">ComfyUI ist nicht erreichbar. Du kannst es unter <a href="#/system">System</a> starten. Die Vorschau funktioniert trotzdem.</Note>{/if}
-    <p class="muted small">Ein Klick startet genau einen Auftrag. Nichts wird automatisch wiederholt oder freigegeben.{expert ? " Der Experten-Modus ist an." : ""}</p>
+    <p class="muted small">Ein Klick legt genau einen Auftrag an. Läuft und wartet nichts, startet er auch über „In Warteschlange legen“ sofort, außer sie ist pausiert. Deine Eingaben bleiben für den nächsten Auftrag stehen. Nichts wird automatisch wiederholt oder freigegeben.{expert ? " Der Experten-Modus ist an." : ""}</p>
   </aside>
 </div>
 
@@ -260,6 +271,8 @@
   .settings { position: sticky; top: 88px; max-height: calc(100dvh - 104px); overflow-y: auto; gap: 14px; padding: 18px 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .settings > :last-child { padding-bottom: 18px; }
   .actions { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 12px 0; background: var(--surface); }
+  .actions .btn { padding-inline: 8px; }
+  .main-action { grid-column: 1 / -1; order: -1; }
   .jobbox { scroll-margin-top: 48px; }
   @media (max-width: 1000px) {
     .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
