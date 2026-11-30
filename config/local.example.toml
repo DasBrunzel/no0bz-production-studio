@@ -16,6 +16,15 @@ data_dir = ""
 # Optional: NAS-Quelle fuer grosse Assets (nur Lesezugriff, kein Git-Arbeitsverzeichnis)
 nas_assets_dir = ""
 
+# Referenzordner fuer die Studio-Oberflaeche (nur lesen, werden nie veraendert)
+reference_dirs = []
+# Ordner mit FREIGEGEBENEN Kade-Bildern (Kade-Modus: nur diese, keine Ref1/Ref2)
+kade_dirs = []
+
+[ui]
+# Port der lokalen Oberflaeche (nur 127.0.0.1)
+port = 8765
+
 [python]
 # Optional: expliziter Interpreter; leer = .venv des Projekts
 interpreter = ""

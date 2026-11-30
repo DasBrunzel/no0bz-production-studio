@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Phase 3)
+- Studio-Oberflaeche (FastAPI, lokal): Seiten Erzeugen, Galerie/Freigabe, Referenzen, System (`src/no0bz_studio/ui/`), `review.py` (Freigabe in `.review.json`), `jobs.py` (ein Auftrag gleichzeitig), `docs/UI.md`, `requirements-ui.txt`, `scripts/linux|windows/start`, Config `reference_dirs`, `kade_dirs`, `[ui] port`, `Engine.generate(on_result=...)`, 11 UI-Tests (insgesamt 38).
+
 ### Added (2026-11-29, CachyOS, Website)
 - Projektseite "no0bz Production Studio" (Reiter Tagebuch und Testarchiv), Blogbeitrag und Vergleichsregler auf brunzel.info veroeffentlicht; Statusberichte der Chats unter `docs/status/`.
 

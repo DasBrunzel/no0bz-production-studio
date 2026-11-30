@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>no0bz Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>no0bz Studio</h1>
+  <nav id="tabs">
+    <button data-tab="gen" class="active">Erzeugen</button>
+    <button data-tab="gallery">Galerie / Freigabe</button>
+    <button data-tab="refs">Referenzen</button>
+    <button data-tab="system">System</button>
+  </nav>
+  <span id="badge" class="badge">…</span>
+</header>
+<div id="toast" hidden></div>
+
+<main>
+<section id="tab-gen">
+  <div class="cols">
+    <div class="panel">
+      <h2>Referenzen <small>(Reihenfolge = Bild 1, 2, …)</small></h2>
+      <div id="selrefs" class="muted">Noch keine Referenz. Im Tab „Referenzen“ auswählen.</div>
+      <label class="check"><input type="checkbox" id="kade"> Kade-Modus (nur freigegebene Kade-Bilder, keine Ref1/Ref2)</label>
+      <h2>Szene</h2>
+      <textarea id="scene" rows="6" placeholder="Szenenbeschreibung (englisch funktioniert am besten) …"></textarea>
+      <label class="check"><input type="checkbox" id="rawprompt"> Prompt unverändert verwenden (z. B. Kamera-LoRA)</label>
+      <label class="check"><input type="checkbox" id="single"> Nur die referenzierten Personen im Bild</label>
+      <label class="check"><input type="checkbox" id="realism"> Realismus-Modus (Anti-Filter-Text anhängen)</label>
+    </div>
+    <div class="panel">
+      <h2>Einstellungen</h2>
+      <div class="grid2">
+        <label>Engine <select id="engine"></select></label>
+        <label>Workflow <select id="workflow"></select></label>
+        <label>Format <select id="fmt"></select></label>
+        <label>Qualität <select id="quality"><option value="standard">Standard</option><option value="hd">HD</option></select></label>
+        <label><span>Anzahl (max. <span id="maxcount">4</span>)</span> <input type="number" id="count" min="1" max="4" value="1"></label>
+        <label><span>Seed (leer = zufällig)</span> <input type="number" id="seed"></label>
+        <label>Projekt <input id="project" value="default"></label>
+        <label>Name <input id="name" value="scene"></label>
+      </div>
+      <div id="wfvars"></div>
+      <div class="row">
+        <button id="btn-preview">Prompt-Vorschau</button>
+        <button id="btn-generate" class="primary">Erzeugen</button>
+      </div>
+      <p class="muted small">Jeder Klick erzeugt höchstens die gewählte Anzahl Bilder. Es gibt keine Wiederholung und keine automatische Freigabe.</p>
+      <div id="preview"></div>
+      <div id="job"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-gallery" hidden>
+  <div class="row filters">
+    <label>Status <select id="f-status"><option value="">alle</option><option value="unreviewed">ungeprüft</option><option value="approved">freigegeben</option><option value="rejected">abgelehnt</option></select></label>
+    <label>Projekt <select id="f-project"><option value="">alle</option></select></label>
+    <label>Engine <select id="f-engine"><option value="">alle</option></select></label>
+    <button id="btn-reload">Neu laden</button>
+    <span id="gcount" class="muted"></span>
+  </div>
+  <div id="grid" class="grid"></div>
+</section>
+
+<section id="tab-refs" hidden>
+  <div class="row filters">
+    <input id="r-search" placeholder="Suchen …">
+    <span id="rcount" class="muted"></span>
+  </div>
+  <div id="refgrid" class="grid"></div>
+</section>
+
+<section id="tab-system" hidden><div id="sys"></div></section>
+</main>
+
+<div id="modal" hidden>
+  <div class="modalbox">
+    <button id="m-close" class="close">✕</button>
+    <div id="m-body"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

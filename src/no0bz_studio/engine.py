@@ -45,7 +45,7 @@ class Engine:
         if missing:
             raise WorkflowError(f"In ComfyUI fehlen Nodes fuer {spec.id}: {', '.join(missing)}")
 
-    def generate(self, req: GenerationRequest, on_progress=None) -> list[dict]:
+    def generate(self, req: GenerationRequest, on_progress=None, on_result=None) -> list[dict]:
         if not 1 <= req.count <= MAX_COUNT:
             raise WorkflowError(f"count muss zwischen 1 und {MAX_COUNT} liegen (keine unbegrenzten Schleifen).")
         spec = (self.registry.get(req.workflow_id) if req.workflow_id
@@ -86,6 +86,8 @@ class Engine:
             }
             path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)
             out.append({"path": str(path), "seed": seed, "workflow": spec.id, "warnings": warnings})
+            if on_result:
+                on_result(out[-1])
         return out
 
 
