@@ -323,3 +323,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Bei vielen Seiten wurden Texte in der Seitenleiste abgeschnitten, und am Handy war eine Seite nicht erreichbar. Beides ist behoben. Die Prüfung zeigte außerdem, dass der Schutz von Minderjährigen und realen Personen im Backend noch nicht ausreicht.
 - Entscheidungen: Die Frontend-Sitzung baut nichts, was sexuelle Bilder realer Personen ermöglicht. Weitere Funktionen für Erwachseneninhalte sind zurückgestellt, bis das Backend Minderjährige und reale Personen zuverlässig schützt.
 - Bildvorschläge: Navigation mit Modulen, Altersfeld mit Hinweis (keine Bilder realer Personen zeigen).
+
+## 2026-11-30 – Tagebuch als Zeitleiste und ChatGPT-Vorgeschichte auf der Website
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (Seitengenerator von brunzel.info)
+- Ergebnis: Das Tagebuch der Projektseite ist eine Zeitleiste im Stil des Warum-Tagebuchs (22 Etappen, deutsch und englisch). Der Blogbeitrag hat einen neuen Abschnitt zur Vorgeschichte: Die Planung entstand im Gespraech mit ChatGPT, dazu ein von ChatGPT verfasstes Selbstinterview, im Text ausdruecklich als KI-generiert und nicht als echtes Interview gekennzeichnet.
+- Schwierigkeiten: Der Generator kannte nur Zeitleisten fuer die Projekte Warum und Banjo Man; fuer Texte aus Markdown musste ein eigener Baustein her. Uhrzeiten gibt es im Entwicklungslog nicht, deshalb steht dort „Etappe n“.
+- Entscheidungen: Aus dem Interview nur kurze, woertlich gepruefte Zitate uebernehmen; den vollen Text nicht veroeffentlichen.
+- Bildvorschlaege: Screenshot der Zeitleiste mit den ersten Etappen.

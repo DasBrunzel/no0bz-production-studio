@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-11-30, CachyOS, Website)
+- Tagebuch der Projektseite auf brunzel.info als Zeitleiste (22 Etappen); Beitrag um den Abschnitt zum ChatGPT-Selbstinterview erweitert; ChatGPT in der Werkzeugliste.
+
 ### Changed (2026-11-30, CachyOS, Oberflaeche zur mittleren Variante)
 - Oberflaeche an die Inhaltsregeln angepasst: Karte und "Neue Karte" mit Alter (Modus-Anzeige: Erwachsen / Kinder-/Jugend-Modus) und Herkunft (Auswahl, bei unter 18 ist "Foto einer realen Person" gesperrt), Haken "Erwachsenen-Inhalt (NSFW)" in "Erzeugen", Alter/Herkunft beim "Als Referenz ablegen", Einstellungen "Inhalte (Erwachsene)" ohne Schalter; alter Hinweis "Mindestalter 18" entfernt.
 
