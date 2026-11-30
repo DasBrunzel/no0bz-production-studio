@@ -148,6 +148,11 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "count": 5}).status_code, 400)
         self.assertEqual(self.c.post("/api/preview", json={"scene": "x", "fmt": "7:5"}).status_code, 400)
 
+    def test_index_html_is_never_cached(self):
+        r = self.c.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers.get("cache-control"), "no-cache")
+
     def test_foreign_host_and_origin_rejected(self):
         self.assertEqual(self.c.get("/api/status", headers={"host": "evil.example"}).status_code, 403)
         r = self.c.post("/api/review", json={"path": "a", "status": "approved"}, headers={"origin": "http://evil.example"})

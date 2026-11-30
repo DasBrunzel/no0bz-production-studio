@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-11-30, CachyOS, Cache)
+- `index.html` wird mit `Cache-Control: no-cache` ausgeliefert, damit der Browser nach Updates nie eine alte Oberflaeche zeigt; 98 Tests.
+
 ### Added (2026-11-30, CachyOS, Karte loeschen)
 - Ganze Karte (Ordner mit allen Bildern und Angaben) in den Papierkorb legen: `POST /api/card-trash {key}`; 97 Tests.
 

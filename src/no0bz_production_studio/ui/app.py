@@ -201,7 +201,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         origin = request.headers.get("origin")
         if request.method not in ("GET", "HEAD") and origin and (origin.split("://", 1)[-1].split(":")[0] not in ("127.0.0.1", "localhost", "[::1]", "testserver")):
             return JSONResponse({"detail": "Fremde Herkunft abgelehnt."}, status_code=403)
-        return await call_next(request)
+        resp = await call_next(request)
+        if request.url.path in ("/", "/index.html"):
+            resp.headers["Cache-Control"] = "no-cache"  # index.html immer neu pruefen, damit nach Updates nie ein alter Stand haengt
+        return resp
 
     @app.exception_handler(StudioError)
     async def studio_error(_r, e):
