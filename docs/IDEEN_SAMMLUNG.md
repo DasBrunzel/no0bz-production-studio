@@ -211,6 +211,20 @@ Quellen sind Community-Seiten mit selbst berichteten Ergebnissen; vor Einsatz Mo
   Realism Slider für MiniMax H3, Age Slider (MOSS, Qwen 2.1; nur Erwachsenen-Modus), „Super-Detail“-Refiner. Weitere Seiten (Hugging Face, civitai.com, civitai.red) stehen noch aus.
 - Als Nächstes: Modellseiten direkt lesen (Lizenz, Basismodell, Beispielbilder), vor allem für den NSFW-Teil; Kandidaten mit Freigabe einzeln laden und in `docs/knowledge/modelltests.md` testen.
 
+## Recherche Stil-, Kamera-LoRAs und andere Bildmodelle (2026-11-30, Websuche; nichts geladen oder getestet)
+Kein verlässliches Ranking gefunden, nur einzelne Modellseiten; alles Kandidaten zum Testen. Basismodell und Trigger jeweils auf der Modellseite prüfen.
+- **Pixel-Art / Sprites:** `limbicnation/pixel-art-lora` (Flux.2 Klein 4B, Sprites mit transparentem Hintergrund, https://huggingface.co/limbicnation/pixel-art-lora);
+  `Mystic07/flux-lora-spritesheet` (Klein base 9B, Spritesheets im LPC-Stil); „PIXEL ART REDMOND“ für Qwen-Image **2512** (nicht 2511, Kompatibilität unklar).
+- **Comic / Fantasy / Stil:** „Retro comic (PULPKHOR)“ für Klein 9B (Civitai, https://comfy.icu/models/2413450/-FLUX-2-klein-9B-Retro-comic-PULPKHOR-STYLE);
+  `deverstyle/flux.2-klein-loras` (Fantasy-/Game-Illustration, Trigger `sts2_style`); `Zaytron40k/Qwen-2511-edit-lora` (Stil-LoRA für Qwen-Edit 2511, Trigger `t01nspc_style`);
+  `laoK888/fal-Krea-2-Style-LoRAs` (Krea 2); „StyleSculpt“ (Referenzbild-Stil, Basismodell unklar).
+- **Kamera-LoRAs:** Qwen-Edit 2511 hat `fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA` (96 Kamerapositionen aus Yaw, Pitch, Distanz; **bereits von uns getestet**, siehe `docs/knowledge/modelltests.md`).
+  Weitere Ansätze: `TiLaFu/QI_2.1_AnyAngle` (Qwen Image 2.1, beliebige Winkel), „Marble Labs“-Perspektivsteuerung. Für Flux.2 Klein keine Kamera-LoRA gefunden; Brennweite/Objektiv-Steuerung nirgends gefunden.
+- **SD/SDXL-Familie (Anime/Comic):** Illustrious XL (größte LoRA-Bibliothek), NoobAI-XL (am meisten genannt für Anime), Animagine XL 4.0, Fine-Tunes wie WAI-Illustrious und Hassaku XL.
+  Wichtig: Pony-V6-LoRAs laufen nicht auf Illustrious und umgekehrt; Illustrious-v0.1-LoRAs laufen meist auf v1.0 und Ableitungen. Auf civarchive sind außerdem Anima, Krea 2, MOSS Image und SDXL-LoRAs gelistet.
+  Für Stil-Wechsel kann das Studio ein SDXL-Modell als eigene Engine bekommen (Modellwahl pro Funktion, wie vom Benutzer gewünscht: fehlendes Modell wird geladen und getestet).
+- **Hinweis:** Stil-LoRAs verschieben den Look und können die Gesichtstreue senken; Gesichtsmetrik (`docs/QC_FACE.md`) nach Anwendung mitprüfen.
+
 ## Offene Recherche
 - Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen. **Teilweise erledigt (2026-11-30, nur Drittseiten, offizielle MiniMax-Doku nicht gefunden):** ComfyUI-Doku und mehrere Anbieter nennen bis zu 9 Referenzbilder (dazu 3 Videos und 3 Audio), 4–15 s, mindestens 1 Referenz; Auflösung widersprüchlich (768P/2K gegen nur 2K); Tag-Syntax `<Picture N>` (Multiframe/Template), die Bild-API-Node nutzt `@Image1`–`@Image16` (bis 16 Bilder). Lokal ist `h3image.multiref.9` als experimenteller Workflow angelegt (ungetestet, braucht eine große GPU).
 - Slider-LoRAs für Flux.1 Kontext und Qwen-Edit gezielt weitersuchen; Kandidaten erst nach Freigabe herunterladen und testen.
