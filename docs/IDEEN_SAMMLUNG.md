@@ -4,6 +4,7 @@ Entstanden im Chat „Ideen Sammlung“ (CachyOS, 2026-11-29). Noch nichts davon
 Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in `PROJECT_STATUS.md`.
 
 ## Hinweise für die Umsetzung in Phase 3 (für den Entwicklungs-Chat)
+**Status: teilweise umgesetzt (2026-11-30):** Modulare Oberfläche (Modul-Register `modules/`, Navigation aus `GET /api/modules`, Commits 2026787, 4929a2f), Altersmodi technisch getrennt (`content_policy.py`, Commits 7657bad, 8f28556, 3ca11e4, Doku `docs/CONTENT_POLICY.md`), Alter/Herkunft in Karten, Hinweise im UI (4c87bd7). **Abweichung von der Vorgabe (Entscheidung des Benutzers, "mittlere Variante"):** Der NSFW-Schalter `nsfw_real_photos` wurde wieder entfernt; mit Foto-Referenzen realer Personen gibt es nie Erwachsenen-Inhalt, Erwachsenen-Inhalt nur für erfundene Erwachsene mit Karte. Nicht gebaut (wie vorgegeben): Live-Verifikation, Geheimmodus. Charakter-Editor selbst: noch nicht gebaut.
 - Oberfläche modular bauen, damit das Charakter-Modul (Idee 1, 1b) später einhängbar ist.
 - **NSFW-Schalter jetzt mit einbauen:** Option in `config/local.toml` (nicht versioniert, Vorlage in `config/local.example.toml`),
   Standard **aus**, gilt für Foto-Referenzen realer Personen. Erfundene Charaktere sind davon nicht betroffen.
@@ -22,6 +23,7 @@ Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in 
 - Umgesetzte Punkte zusätzlich in `PROJECT_STATUS.md` und `CHANGELOG.md` eintragen.
 
 ## Entscheidungen des Benutzers
+**Status Umbenennung: umgesetzt (2026-11-30, Commits cdf2939, ac53805)** in Texten, Oberfläche, Repository `no0bz-production-studio` und Paket `no0bz_production_studio`; offen: lokaler Ordner und Website. **Downloads: Katalog umgesetzt** (Commit 9246ae3, `workflows/models_catalog.json`, Oberfläche Einstellungen → Modelle). **NSFW:** erwünscht nur für erfundene Erwachsene ("mittlere Variante", 2026-11-30); der Schalter für Fotos realer Personen wurde entfernt.
 - Umbenennung des Projekts in **no0bz Production Studio** (Dach mit Modulen Reference, Character, später Video).
   Umsetzung (Repo, Doku, Website-Texte) erst nach ausdrücklicher Freigabe. Das Python-Paket `no0bz_studio` ist bereits neutral.
 - Download zusätzlicher Modelle/LoRAs ist grundsätzlich erwünscht, wenn eine Funktion es braucht
@@ -29,6 +31,7 @@ Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in 
 - NSFW ist ausdrücklich gewünscht (lokal, nur erwachsene Charaktere).
 
 ## Idee 1: Charakter-Modul (Killer-Feature)
+**Status: teilweise umgesetzt (2026-11-30):** Modul-Gerüst (`modules/character.py`, `character_youth.py`, Status "kommt"), Karten mit Alter und Herkunft, Gesichtsmetrik und Gesichts-Korrektur (Commit 03d4971). Fehlt: Editor mit Presets und Varianten-Runden, Slider-LoRAs, Referenzpaket für Ref2Video.
 Zwei Einstiege:
 1. Reale Personen als Referenz hochladen -> Vorschläge -> Auswahl.
 2. Charakter-Editor im Stil von Videospielen (Nioh 2, Black Desert, Dragon's Dogma 2, Baldur's Gate 3, Cyberpunk 2077).
@@ -47,6 +50,7 @@ Technische Einschätzung:
   erst festlegen, nachdem die Anforderungen von Ref2Video (Anzahl, Format, Auflösung) nachgelesen wurden.
 
 ### Idee 1b: „Ich als virtueller Charakter“ (Selbst-Avatar-Modus, 2026-11-30)
+**Status: teilweise umgesetzt (2026-11-30):** Grundregeln über Karten (Herkunft, Alter) und `docs/CONTENT_POLICY.md`; NSFW mit Fotos realer Personen entfällt ganz (Entscheidung "mittlere Variante", der Schalter wurde entfernt, damit auch der Eigentümer-Profil-Weg). Fehlt: Eingabe-Modi Schnell/Genau, Ähnlichkeitswähler, Stilwahl, Foto-Anleitung.
 Der Benutzer lädt eigene Fotos hoch und macht daraus einen virtuellen Charakter (Einstieg 1 des Charakter-Moduls, mit eigener Person als Referenz).
 Gedanken dazu (noch nicht geprüft/getestet):
 - Wähler „Ähnlichkeit“: von „inspiriert von mir“ (stilisiert, freier) bis „digitaler Zwilling“ (nah am Gesicht). Die vorhandene
@@ -77,6 +81,7 @@ Gedanken dazu (noch nicht geprüft/getestet):
 - Foto-Anleitung mit Beispielbildern für jede Pose/jedes Lichtbeispiel, erzeugt mit ComfyUI aus erfundenen Beispielpersonen (keine realen Personen).
 
 ### Idee 1c: Kinder-/Jugend-Charaktere (SFW) im Editor (2026-11-30)
+**Status: teilweise umgesetzt (2026-11-30):** technische Trennung im Backend (Altersmodus aus der Karte, Richtlinie `sfw_only`, nur `youth_safe`-Workflows, Herkunft ausdrücklich "erfunden", Sperren gegen sexuelle Begriffe/Badebekleidung mit Hinweisen auf Minderjährige; Commits 7657bad, 8f28556, 3ca11e4). Derzeit ist **kein** Workflow als `youth_safe` freigegeben, also wird mit Kinder-/Jugend-Karten nichts erzeugt. Fehlt: Editor und die geprüften Workflows.
 Für Familiengeschichten, Märchen, Animation. Noch nicht umgesetzt.
 - Zwei getrennte Modi; der **Altersbereich bestimmt den Modus**, nicht umgekehrt. Kein fließender Übergang von Kind zu Erwachsen mit NSFW.
 - Im Kinder-/Jugend-Modus ist NSFW **dauerhaft aus** (kein Schalter): NSFW-Modelle und -LoRAs werden in diesen Workflows nicht geladen,
@@ -106,11 +111,12 @@ MiniMax H3 Ref2Video (Drittanbieter-Doku, widersprüchlich, offizielle MiniMax-D
 - Folge für das Paket: höchstens 9 Bilder pro Charakter planen.
 
 ## Offene Recherche
-- Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen.
+- Offizielle MiniMax-H3-Doku (Bildlimit, Formate) gegenprüfen. **Teilweise erledigt (2026-11-30, nur Drittseiten, offizielle MiniMax-Doku nicht gefunden):** ComfyUI-Doku und mehrere Anbieter nennen bis zu 9 Referenzbilder (dazu 3 Videos und 3 Audio), 4–15 s, mindestens 1 Referenz; Auflösung widersprüchlich (768P/2K gegen nur 2K); Tag-Syntax `<Picture N>` (Multiframe/Template), die Bild-API-Node nutzt `@Image1`–`@Image16` (bis 16 Bilder). Lokal ist `h3image.multiref.9` als experimenteller Workflow angelegt (ungetestet, braucht eine große GPU).
 - Slider-LoRAs für Flux.1 Kontext und Qwen-Edit gezielt weitersuchen; Kandidaten erst nach Freigabe herunterladen und testen.
-- Modul-Schnittstelle in Phase 3, damit das Charakter-Modul später einhängbar ist.
+- ~~Modul-Schnittstelle in Phase 3~~ **umgesetzt (2026-11-30, Commit 2026787/4929a2f):** `modules/`, Vertrag in `modules/__init__.py` und `docs/UI.md`.
 
 ## Nachzutragen in PROJECT_STATUS.md / CHANGELOG.md
+**Status: erledigt (2026-11-30)** – Modelltests stehen in `docs/knowledge/modelltests.md`, Stand und Änderungen in `PROJECT_STATUS.md`/`CHANGELOG.md`.
 - Modelltests seit Phase 2 (Kamera-LoRA, Lichtreferenz, Outfit-Tausch, Szenenaufbau, Krea 2 Turbo, OmniGen2, Flux.1 Kontext)
   und der Abschnitt „Aktueller Stand“/„Nächste Schritte“ (veraltet). Erst eintragen, wenn der parallele Chat fertig ist (Merge-Konflikte vermeiden).
 
