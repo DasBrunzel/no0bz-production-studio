@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-11-30, CachyOS)
+- Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
+
 ### Added (2026-11-30, CachyOS, Testreihe)
 - Workflows `h3image.charswap.2` (H3 Character-Swap-LoRA) und `krea2.identity_edit.2` (Krea 2 Turbo + Identity-Edit-LoRA v2, Engine `krea2`), beide experimentell; Katalogeintraege. Modelltests in `docs/knowledge/modelltests.md` (H3-Swap 0,72; Krea 2 Identity Edit 0,83); BFS zurueckgestellt. `docs/DOWNLOADS_TESTREIHE.md`.
 

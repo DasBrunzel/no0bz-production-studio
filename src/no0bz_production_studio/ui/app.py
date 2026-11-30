@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from ..cards import CardStore, safe_folder
 from ..classify import Classifier, download_models, models_ready
 from ..comfy_client import ComfyClient
+from .. import config
 from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
@@ -1464,7 +1465,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
 def main():
     import uvicorn
-    s = load_settings()
+    try:
+        s = load_settings()
+    except config.ConfigError as e:
+        raise SystemExit(f"Fehler in der Konfiguration: {e}")
     host = "127.0.0.1"
     if s.network_enabled:
         if not netsec.AuthStore().configured():

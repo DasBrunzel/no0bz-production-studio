@@ -21,6 +21,18 @@ from no0bz_production_studio.settings_store import SettingsStore  # noqa: E402
 from no0bz_production_studio.ui.app import create_app  # noqa: E402
 
 
+class ConfigErrorTest(unittest.TestCase):
+    def test_unquoted_hosts_give_readable_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "local.toml"
+            f.write_text("[network]\nenabled = true\nallowed_hosts = [192.168.178.112, 127.0.0.1]\n", "utf-8")
+            with self.assertRaises(config.ConfigError) as cm:
+                config.load_settings(f)
+            self.assertIn("Anfuehrungszeichen", str(cm.exception))
+            f.write_text('[network]\nallowed_hosts = ["192.168.178.112"]\n', "utf-8")
+            self.assertEqual(config.load_settings(f).allowed_hosts, ["192.168.178.112"])
+
+
 class FakeClient:
     def status(self):
         return {"system": {"comfyui_version": "x"}, "devices": [{"name": "G", "vram_free": 2**30, "vram_total": 8 * 2**30}]}

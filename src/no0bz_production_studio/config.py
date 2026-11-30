@@ -7,6 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+class ConfigError(Exception):
+    """config/local.toml ist nicht lesbar; Meldung ist fuer Benutzer bestimmt (Deutsch)."""
+
+
 @dataclass
 class Settings:
     comfy_url: str = "http://127.0.0.1:8188"
@@ -29,7 +33,11 @@ def load_settings(config_file: Path | None = None) -> Settings:
     cfg = config_file or ROOT / "config" / "local.toml"
     data = {}
     if cfg.is_file():
-        data = tomllib.loads(cfg.read_text(encoding="utf-8"))
+        try:
+            data = tomllib.loads(cfg.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError as e:
+            raise ConfigError(f"{cfg.name} ist kein gueltiges TOML: {e}. Texte und Adressen muessen in Anfuehrungszeichen stehen, "
+                              'z. B. allowed_hosts = ["192.168.178.112", "127.0.0.1"] (Adressen sind Texte).') from None
     c = data.get("comfyui", {})
     if c.get("host") or c.get("port"):
         s.comfy_url = f"http://{c.get('host', '127.0.0.1')}:{c.get('port', 8188)}"
