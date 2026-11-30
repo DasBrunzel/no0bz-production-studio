@@ -140,8 +140,8 @@ class CardStore:
                 continue
             for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith("_")):
                 imgs = _images(d)
-                if not imgs:
-                    continue
+                if not imgs and not (d / "card.json").is_file():
+                    continue  # leere Ordner ohne Karte nicht anzeigen
                 card = _read(d / "card.json")
                 cat = self.root_category(i)
                 main = self._main(card, imgs)
@@ -305,3 +305,15 @@ class CardStore:
         if g:
             return g
         return _read(path.parent / "card.json").get("group", "") if path.parent not in self.roots else ""
+
+    def create(self, name: str, category: str, fields: dict | None = None) -> dict:
+        """Neue (zunaechst bildlose) Karte: legt `<Kategorie-Ordner>/<Name>/card.json` an. Nie ueberschreiben."""
+        ri = self.category_root(category)
+        folder = self.roots[ri] / safe_folder(name)
+        if folder.exists():
+            raise StudioError(f"{folder.name} existiert bereits in {self.roots[ri].name}.")
+        folder.mkdir(parents=True)
+        card = _clean(fields or {}, CARD_FIELDS)
+        card["display_name"] = " ".join(str(name).split())[:100] or folder.name.replace("-", " ")
+        _write(folder / "card.json", card)
+        return self.get(f"{ri}/{folder.name}")

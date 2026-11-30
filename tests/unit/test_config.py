@@ -54,9 +54,10 @@ class ConfigApiTests(unittest.TestCase):
                 return {"system": {"comfyui_version": "x"}, "devices": [{"name": "G", "vram_free": 2**30, "vram_total": 2**33}]}
 
             def object_info(self):
-                return {"UNETLoader": {"input": {"required": {"unet_name": [["a.safetensors", "b.gguf"], {}]}}}}
+                return {"UNETLoader": {"input": {"required": {"unet_name": [["a.safetensors", "b.gguf"], {}]}}},
+                        "UpscaleModelLoader": {"input": {"required": {"model_name": ["COMBO", {"options": ["RealESRGAN_x2plus.pth"]}]}}}}
         self.c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows"),
-                                       client=C(), settings_store=SettingsStore(self.tmp / "s.json"), config_file=self.f))
+                                       client=C(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "s.json"), config_file=self.f))
 
     def test_config_get_put_and_restart_guard(self):
         self.assertEqual(self.c.get("/api/config").json()["ui_port"], 8765)
@@ -67,7 +68,8 @@ class ConfigApiTests(unittest.TestCase):
 
     def test_models_check(self):
         r = self.c.get("/api/models/check").json()
-        self.assertEqual(r["known_files"], 2)
+        self.assertEqual(r["known_files"], 3)
+        self.assertNotIn("RealESRGAN_x2plus.pth", r["missing"])  # neues COMBO-Format wird erkannt
         self.assertIn("qwen.multiref.1", [w["id"] for w in r["workflows"]])
         self.assertTrue(r["missing"])  # nur a.safetensors/b.gguf bekannt
 

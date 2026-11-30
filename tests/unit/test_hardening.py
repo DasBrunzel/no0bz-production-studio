@@ -60,7 +60,7 @@ class WorkflowLockTests(unittest.TestCase):
         png(self.tmp / "refs" / "a.png")
         s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
                      reference_dirs=[self.tmp / "refs"], comfy_dir=self.tmp / "nix")
-        self.c = TestClient(create_app(s, client=FakeClient(), settings_store=SettingsStore(self.tmp / "st.json")))
+        self.c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
 
     def test_vram_lock_in_preview_and_generate_unless_expert(self):
         self.c.put("/api/settings", json={"vram_gb_override": 8})
@@ -139,7 +139,7 @@ class MiscApiTests(unittest.TestCase):
         (self.tmp / "refs").mkdir()
         s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
                      reference_dirs=[self.tmp / "refs"], comfy_dir=self.tmp / "nix")
-        self.c = TestClient(create_app(s, client=FakeClient(), settings_store=SettingsStore(self.tmp / "st.json")))
+        self.c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
 
     def test_upload_returns_id_and_review_note_only_and_export_without_meta(self):
         import io

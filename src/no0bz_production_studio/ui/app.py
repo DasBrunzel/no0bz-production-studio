@@ -18,7 +18,7 @@ from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
-from .. import config_edit, prompt_assistant, translate as tr
+from .. import trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import StudioError
@@ -105,6 +105,16 @@ class ExportIn(BaseModel):
     include_meta: bool = True   # False = nur Bilder, ohne Sidecar (Prompt, lokale Pfade) und Notizen
 
 
+class TrashIn(BaseModel):
+    ids: list[str] = []      # Referenz-IDs (/api/refs) bzw. Ergebnispfade (/api/results)
+    paths: list[str] = []
+
+
+class PurgeIn(BaseModel):
+    scopes: list[str]        # results | references | cards
+    confirm_text: str = ""   # muss exakt "ALLES LOESCHEN" sein
+
+
 class ClassifyIn(BaseModel):
     ids: list[str]
 
@@ -154,7 +164,7 @@ def _json_field(f: Path, key: str) -> str:
 
 
 def create_app(settings: Settings | None = None, client=None, settings_store: SettingsStore | None = None,
-               config_file: Path | None = None) -> FastAPI:
+               config_file: Path | None = None, cache_dir: Path | None = None) -> FastAPI:
     s = settings or load_settings()
     app = FastAPI(title="no0bz Production Studio", docs_url=None, redoc_url=None)
     client = client or ComfyClient(s.comfy_url)
@@ -170,7 +180,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         engine.generate(req, on_progress=on_progress, on_result=on_result, cancelled=cancelled)
     settings_store = settings_store or SettingsStore()
     config_file = config_file or config_edit.FILE
-    comfy_proc = ComfyProcess(s)
+    cache = Path(cache_dir) if cache_dir else ROOT / ".cache"
+    comfy_proc = ComfyProcess(s, log_file=cache / "comfy_console.log", pid_file=cache / "comfy.pid")
 
     def expert() -> bool:
         return bool(settings_store.load()["expert"])
@@ -349,6 +360,11 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     @app.get("/api/card")
     def card_get(key: str):
         return cards.get(key)
+
+    @app.post("/api/card-create")
+    def card_create(body: dict):
+        """Neue Karte fuer Charakter, Ort oder Requisit anlegen (Bilder spaeter hochladen oder erzeugen)."""
+        return cards.create(str(body.get("name", "")), str(body.get("category", "")), body.get("fields") or {})
 
     @app.get("/api/card-image")
     def card_image(key: str, filename: str, thumb_: int = 1):
@@ -537,6 +553,63 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                         shutil.copy2(src, dest)
             copied.append(rel)
         return {"folder": str(folder) if copied else None, "copied": copied, "skipped": skipped}
+
+    # --- Papierkorb: markierte Bilder, alles loeschen, endgueltig leeren ---
+    @app.post("/api/results/trash")
+    def results_trash(t: TrashIn):
+        """Markierte Ergebnisse (Bild + Begleitdateien) in den Papierkorb legen."""
+        if not t.paths or len(t.paths) > 500:
+            raise StudioError("Keine oder zu viele Bilder ausgewaehlt (max. 500).")
+        n = 0
+        for rel in t.paths:
+            trash.move_to_trash(s.data_dir, reviews.resolve(rel))
+            n += 1
+        return {"trashed": n}
+
+    @app.post("/api/refs/trash")
+    def refs_trash(t: TrashIn):
+        """Markierte Referenzbilder in den Papierkorb ihres Referenzordners legen."""
+        if not t.ids or len(t.ids) > 500:
+            raise StudioError("Keine oder zu viele Bilder ausgewaehlt (max. 500).")
+        n = 0
+        for i in t.ids:
+            p = ref_path(i)
+            root = ref_roots()[int(i.split("/", 1)[0])]
+            trash.move_to_trash(root, p)
+            n += 1
+        return {"trashed": n}
+
+    @app.get("/api/purge/preview")
+    def purge_preview():
+        return trash.purge_preview(s.data_dir, ref_roots())
+
+    @app.post("/api/purge")
+    def purge(p: PurgeIn):
+        """Alles in den Papierkorb legen (Ergebnisse, Referenzen, Karteien). Nur mit getippter Bestaetigung."""
+        if p.confirm_text != trash.CONFIRM_PURGE:
+            raise StudioError(f"Bestaetigung falsch: bitte exakt '{trash.CONFIRM_PURGE}' eingeben.")
+        if jobs.busy() or jobs.queue:
+            raise StudioError("Es laufen oder warten Auftraege. Erst abwarten oder abbrechen.")
+        dd = s.data_dir.resolve()
+        for r in ref_roots():
+            if r == dd or dd in r.parents or r in dd.parents:
+                raise StudioError(f"Ergebnisordner und Referenzordner ueberlappen ({r}). Sicherheitshalber wird nichts geloescht.")
+        bad = [x for x in p.scopes if x not in ("results", "references", "cards")]
+        if bad or not p.scopes:
+            raise StudioError("scopes: results, references und/oder cards.")
+        return {x: trash.purge(x, s.data_dir, ref_roots()) for x in dict.fromkeys(p.scopes)}
+
+    @app.get("/api/trash")
+    def trash_list():
+        roots = [s.data_dir.resolve()] + ref_roots()
+        return trash.trash_info(roots)
+
+    @app.post("/api/trash/empty")
+    def trash_empty(body: dict):
+        """ENDGUELTIG loeschen (Papierkoerbe von Ergebnissen und Referenzordnern). Getippte Bestaetigung noetig."""
+        if body.get("confirm_text") != trash.CONFIRM_EMPTY:
+            raise StudioError(f"Bestaetigung falsch: bitte exakt '{trash.CONFIRM_EMPTY}' eingeben.")
+        return {"deleted_files": trash.empty_trash([s.data_dir.resolve()] + ref_roots())}
 
     # --- Formate, Einstellungen, ComfyUI-Steuerung ---
     @app.get("/api/formats")
@@ -757,8 +830,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         for node in info.values():
             for grp in ("required", "optional"):
                 for v in (node.get("input", {}).get(grp) or {}).values():
-                    if isinstance(v, list) and v and isinstance(v[0], list):
+                    if not (isinstance(v, list) and v):
+                        continue
+                    if isinstance(v[0], list):  # altes Format: [[opt, ...], {...}]
                         names.update(x for x in v[0] if isinstance(x, str))
+                    elif v[0] == "COMBO" and len(v) > 1 and isinstance(v[1], dict):  # neues Format (V3-Nodes): ["COMBO", {"options": [...]}]
+                        names.update(x for x in v[1].get("options", []) if isinstance(x, str))
         out, missing_all = [], set()
         for w in registry.specs:
             miss = [m for m in w.models if m not in names]

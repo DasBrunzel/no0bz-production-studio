@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added/Fixed (2026-11-30, CachyOS, Papierkorb, Karten anlegen)
+- Papierkorb statt sofortigem Loeschen: markierte Ergebnisse/Referenzen (`POST /api/results/trash`, `/api/refs/trash`), "Alles loeschen" fuer Ergebnisse, Referenzen und Karteien (`/api/purge`, `GET /api/purge/preview`, nur mit getipptem "ALLES LOESCHEN", verschiebt in `_papierkorb`), endgueltig leeren nur mit getipptem "PAPIERKORB LEEREN" (`/api/trash`, `/api/trash/empty`); Sicherung gegen ueberlappende Ordner.
+- Neue Karten ohne Bild anlegen (`POST /api/card-create`, Charakter/Ort/Requisit); Karten ohne Bilder erscheinen in der Kartei.
+- Modellpruefung erkennt das neue COMBO-Format von ComfyUI (V3-Nodes): `RealESRGAN_x2plus.pth` wurde faelschlich als fehlend gemeldet. Tests isolieren die PID-Datei (kein Zugriff auf eine laufende ComfyUI); 95 Tests.
+
 ### Tested (2026-11-30, CachyOS, Live-Test Oberflaeche mit ComfyUI)
 - Start/Stop und Konsole, Warteschlange, Live-Vorschau mit Fortschritt, Abbrechen und Galerie mit echter ComfyUI geprueft (Klein 9B, Test-Instanz mit Kopien); Eintrag in `docs/knowledge/modelltests.md`.
 

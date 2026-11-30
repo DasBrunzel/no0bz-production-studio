@@ -72,7 +72,7 @@ class ApiTests(unittest.TestCase):
         s = Settings(comfy_url="http://x", data_dir=self.tmp / "data", workflows_dir=ROOT / "workflows",
                      reference_dirs=[self.refs, self.kade], comfy_dir=self.tmp / "keine-comfyui")
         self.store = SettingsStore(self.tmp / "ui_settings.json")
-        self.c = TestClient(create_app(s, client=FakeClient(), settings_store=self.store))
+        self.c = TestClient(create_app(s, client=FakeClient(), settings_store=self.store, cache_dir=self.tmp / "cache"))
 
     def test_status_and_refs(self):
         self.assertTrue(self.c.get("/api/status").json()["comfy"]["ok"])
@@ -340,6 +340,20 @@ class CardTests(unittest.TestCase):
         self.assertEqual(r.json()["key"], "0/Jessy-Fraser-Neu")
         self.assertEqual(self.c.post("/api/card-rename", json={"key": "0/Jessy-Fraser-Neu", "new_name": "orte modell"}).status_code, 200)
 
+    def test_create_card_without_images(self):
+        (self.tmp / "orte").mkdir(exist_ok=True)
+        c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
+                                           reference_dirs=[self.tmp / "orte", self.tmp / "ref"], comfy_dir=self.tmp / "nix"),
+                                  client=FakeClient(), settings_store=SettingsStore(self.tmp / "st.json"), cache_dir=self.tmp / "cache"))
+        r = c.post("/api/card-create", json={"name": "Alter Proberaum", "category": "Ort", "fields": {"description": "Keller"}}).json()
+        self.assertEqual(r["key"], "0/Alter-Proberaum")
+        self.assertEqual((r["fields"]["display_name"], r["fields"]["description"], r["images"]), ("Alter Proberaum", "Keller", []))
+        cards = {x["key"]: x for x in c.get("/api/cards").json()}
+        self.assertEqual((cards["0/Alter-Proberaum"]["category"], cards["0/Alter-Proberaum"]["n_images"], cards["0/Alter-Proberaum"]["main_image"]), ("Ort", 0, ""))
+        self.assertEqual(c.post("/api/card-create", json={"name": "Alter Proberaum", "category": "Ort"}).status_code, 400)  # nie ueberschreiben
+        self.assertEqual(c.post("/api/card-create", json={"name": "", "category": "Ort"}).status_code, 400)
+        self.assertEqual(c.post("/api/card-create", json={"name": "X", "category": "Sonstiges"}).status_code, 400)
+
     def test_key_escape(self):
         for k in ("0/..", "0/../x", "5/a", "0/Jessy-Fraser/../.."):
             self.assertEqual(self.c.get("/api/card", params={"key": k}).status_code, 400, k)
@@ -377,7 +391,7 @@ class ClassifyPromoteTests(unittest.TestCase):
         self.c = TestClient(create_app(Settings(
             comfy_url="http://x", data_dir=self.tmp / "data", workflows_dir=ROOT / "workflows", comfy_dir=self.tmp / "nix",
             reference_dirs=[self.tmp / "orte", self.tmp / "requsiten", self.tmp / "ref"]),
-            client=FakeClient(), settings_store=SettingsStore(self.tmp / "st.json")))
+            client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
 
     def test_promote_with_name_category_group(self):
         r = self.c.post("/api/promote", json={"path": "p/2026-11-30/s_v01.png", "name": "Jessy Fraser",
