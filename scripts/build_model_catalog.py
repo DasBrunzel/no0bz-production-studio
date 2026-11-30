@@ -32,6 +32,8 @@ SOURCES = {
     "minimax_h3_image_pruned_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3-Image", "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors", "diffusion_models", "MiniMax H3 Community License (Nutzungsbedingungen pruefen)"),
     "minimax_h3_image_vae_fp16.safetensors": hf("Comfy-Org/MiniMax-H3-Image", "vae/minimax_h3_image_vae_fp16.safetensors", "vae", "MiniMax H3 Community License"),
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "text_encoders", "MiniMax H3 Community License"),
+    "h3_image_character_swap_v1.safetensors": hf("akatz-ai/MiniMax-H3-Image-Character-Swap-LoRA", "h3_image_character_swap_v1.safetensors", "loras",
+                                                 "MiniMax-H3-Image Community License (Nutzungsbedingungen pruefen)"),
     "RealESRGAN_x2plus.pth": {"kind": "url", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
                               "folder": "upscale_models", "license": "BSD-3-Clause (Real-ESRGAN)", "size": 67061725,
                               "sha256": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb", "note": ""},

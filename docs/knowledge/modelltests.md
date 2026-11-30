@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – H3 Image Character-Swap-LoRA V1 (akatz-ai) – Charakter in eine Quellfigur einsetzen
+- System: CachyOS
+- Setup: Workflow `h3image.charswap.2` (Kopie von `h3image.multiref.2` mit `LoraLoaderModelOnly`), LoRA `h3_image_character_swap_v1.safetensors` (155,1 MB, SHA-256 geprueft, Staerke 1,0), Basis H3 Image INT8 ConvRot, 6 Schritte, CFG 1, euler/simple, 3:4 (hd), Seed 4242. Bild 1 = Jessy-Ganzkoerper (Quelle), Bild 2 = Kade-Ganzkoerper (Charakter). Prompt: "Replace the woman in <Picture 1> with the character from <Picture 2>. Keep her position, pose and framing. Preserve the background. Carry over the reference character's face, costume and materials, and match the light in the source shot."
+- Ergebnis: gut – Kade klar erkennbar (Glatze mit Tribal-Tattoos, geflochtener Bartzopf, Sonnenbrille, Arm-Tattoos, Stulpen, Kette am Arm auf der laut Karte richtigen Seite, Boots). Gesichtsmetrik: 0,719 zu Kade ("passt"), 0,034 zu Jessy (Quelle, "weicht ab"); Gesicht im Ergebnis 178 px.
+- Stärken / Schwächen: uebernimmt Gesicht, Kleidung und Material zuverlaessig; Pose/Rahmung der Quelle uebernommen. Schwaeche des Tests: die Quelle ist eine schlichte Studio-Ganzkoerperaufnahme, ob Hintergrund und Nebenfiguren in einer echten Szene erhalten bleiben, ist damit NICHT belegt. Mehrpersonen-Szenen, Pruefung auf Reste des Original-Outfits und Einzelfall nicht getestet. Der Autor hat nur mit INT8 ConvRot getestet (hier identisch).
+- Laufzeit / VRAM: 151 s fuer 1 Bild (3:4, ca. 1 MP) auf 8 GB, ohne Speicherfehler.
+- Empfehlung: einsetzen, wenn eine vorhandene Figur durch einen Charakter ersetzt werden soll (Charakterbogen als Bild 2); als Naechstes mit echter Szene und Mehrpersonenbild pruefen. Lizenz: MiniMax-H3-Image Community License.
+- Belege: lokal `Bilder/Data/modelltest/2026-11-30/charswap_v1_v01.png` (+ Sidecar), nicht im Repo.
+
 ### 2026-11-30 – FLUX.2 Klein 9B (flux2_9b.multiref.2) – Gesichts-Korrektur per Ausschnitt und Rueckblenden
 - System: CachyOS
 - Setup: Studio-Funktion `POST /api/faces/fix`: Gesicht ausschneiden (quadratisch, 2,6x Gesichtsgroesse, auf 640-1024 px skaliert), Klein 9B mit Prompt "Replace the face of the person in image 1 with the face of the person in image 2. Keep everything else unchanged: head angle, expression, lighting, skin tone and hair.", Referenz = bestes passendes Bild der Charakterkarte; Ergebnis farbangeglichen und mit weicher Ellipsenmaske zurueckgesetzt. Testbild: Klein-4B-Szene mit Kade und Jessy (je ein Portrait als Referenz), 16:9, Gesichter 223/198 px

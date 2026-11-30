@@ -6,8 +6,7 @@ Verbindliche Projektentscheidungen stehen weiterhin im Übergabedokument und in 
 ## Hinweise für die Umsetzung in Phase 3 (für den Entwicklungs-Chat)
 **Status: teilweise umgesetzt (2026-11-30):** Modulare Oberfläche (Modul-Register `modules/`, Navigation aus `GET /api/modules`, Commits 2026787, 4929a2f), Altersmodi technisch getrennt (`content_policy.py`, Commits 7657bad, 8f28556, 3ca11e4, Doku `docs/CONTENT_POLICY.md`), Alter/Herkunft in Karten, Hinweise im UI (4c87bd7). **Abweichung von der Vorgabe (Entscheidung des Benutzers, "mittlere Variante"):** Der NSFW-Schalter `nsfw_real_photos` wurde wieder entfernt; mit Foto-Referenzen realer Personen gibt es nie Erwachsenen-Inhalt, Erwachsenen-Inhalt nur für erfundene Erwachsene mit Karte. Nicht gebaut (wie vorgegeben): Live-Verifikation, Geheimmodus. Charakter-Editor selbst: noch nicht gebaut.
 - Oberfläche modular bauen, damit das Charakter-Modul (Idee 1, 1b) später einhängbar ist.
-- **NSFW-Schalter jetzt mit einbauen:** Option in `config/local.toml` (nicht versioniert, Vorlage in `config/local.example.toml`),
-  Standard **aus**, gilt für Foto-Referenzen realer Personen. Erfundene Charaktere sind davon nicht betroffen.
+- **~~NSFW-Schalter für Foto-Referenzen~~ verworfen (2026-11-30, Entscheidung des Benutzers):** Mit Fotos realer Personen gibt es nie Erwachsenen-Inhalt, nur mit KI-erstellten (erfundenen) Erwachsenen, niemals mit Kindern. Kein Schalter, keine Konfigurationsoption; Regeln in `docs/CONTENT_POLICY.md`.
 - **Nicht bauen:** Live-Verifikation des Eigentümer-Profils (erst vor einem echten Release) und keinen Geheimmodus, der NSFW für beliebige reale Gesichter freischaltet.
 - Charakter-Editor mit **zwei getrennten Modi** (Entscheidung 2026-11-30, Details bei Idee 1c):
   Erwachsenen-Modus (Mindestalter 18, NSFW möglich) und Kinder-/Jugend-Modus (eigener Altersbereich, NSFW dauerhaft aus).
@@ -71,6 +70,7 @@ Gedanken dazu (noch nicht geprüft/getestet):
     Schwellenwerte an eigenen Fotos messen. Profiländerung nur mit erneuter Live-Aufnahme.
   - Grenzen: kein Schutz gegen gezielte Angriffe (Zugriff auf den Rechner, eingespieltes Fake-Video); Fehlalarme bei starker Stilisierung möglich;
     braucht Webcam und Oberfläche, also frühestens Phase 3 (davor nur einfache Kommandozeilen-Variante). Reine Klick-Bestätigung ohne Webcam wurde verworfen (zu schwach).
+- **Überholt (2026-11-30, „mittlere Variante“):** Der Eigentümer-Profil-Weg und der Foto-Schalter in diesem Abschnitt entfallen; mit Fotos realer Personen (auch eigenen) gibt es nie Erwachsenen-Inhalt. Die folgenden Zeilen bleiben als Verlauf stehen.
 - Entscheidung des Benutzers (2026-11-30): Die Live-Verifikation wird erst vor einem echten Release gebaut, nicht in der Testphase.
   Bis dahin gilt ein einfacher Schalter in `config/local.toml` (nicht versioniert): NSFW für Foto-Referenzen realer Personen
   ist **standardmäßig aus**; der Benutzer schaltet ihn auf seinem eigenen Rechner ein. In Testversionen für andere bleibt er aus.
@@ -129,7 +129,7 @@ Zur Umsetzung freigegeben (Phase 3, Entwicklungs-Chat):
 - Startseite mit Statistiken und Systemauslastung **zunächst nur für Linux** (Windows später).
 - Menüpunkt „Charakter“ mit Wahl Erwachsene/Kinder innerhalb des Moduls (Trennung bleibt technisch, siehe Idee 1c).
 - Netzwerkzugriff (lokales Netz und Tailscale) **nur mit Anmeldung**, dann mit **allen** Funktionen, auch NSFW; Zugriff auf diese Netze hat nur der Benutzer.
-  Der Schalter für NSFW bei Foto-Referenzen bleibt eine Servereinstellung in `config/local.toml` (Standard aus). Keine Freigabe von Tailscale-Geräten an Dritte.
+  (Ein NSFW-Schalter für Foto-Referenzen existiert nicht mehr, siehe oben; Erwachsenen-Inhalt nur für erfundene Erwachsene.) Keine Freigabe von Tailscale-Geräten an Dritte.
   Ports/IPs nur in `config/local.toml`.
 - Charakter-Editor wird gemeinsam mit dem Benutzer in einem eigenen Arbeitsschritt gebaut.
 Klarstellung Datenset: Das große Datenset pro Charakter (viele Winkel/Perspektiven) entsteht ohnehin als Paket für MiniMax H3; es steht zusätzlich der
@@ -246,15 +246,15 @@ Neue Basismodelle auf der Seite, die wir nicht kannten: **Krea 2** (und Krea 2 T
 ## Testreihenfolge für die Kandidaten (Vorschlag, 2026-11-30; Ausführung im Phase-3-Chat)
 Regeln: Kleine Downloads und bereits vorhandene Basismodelle zuerst; SFW zuerst; jeder Test mit Gesichtsmetrik (`docs/QC_FACE.md`) und Eintrag in `docs/knowledge/modelltests.md`;
 vor jedem Download Größe und freien Platz nennen; Installation der Custom Nodes „AusBoss“ (und jede Änderung an ComfyUI) vorher beim Benutzer freigeben lassen; Ergebnisse als „Status“ in dieser Datei markieren.
-1. **H3 Image Character-Swap-LoRA** (akatz-ai): nur eine kleine LoRA, H3 Image ist lokal, native Nodes. Test: Charakterbogen als Referenz in eine Szene setzen.
-2. **BFS – Best Face Swap für H3 Image** (civitai 2027766): kleine LoRA, nur mit eigenen/zugestimmten Gesichtern. Vergleich mit Nr. 1 und mit dem vorhandenen Outfit-Tausch.
+1. **Status: getestet 2026-11-30, gut (Gesichtsmetrik 0,72, 151 s), Eintrag in `docs/knowledge/modelltests.md`; Workflow `h3image.charswap.2`; Test mit echter Szene offen.** **H3 Image Character-Swap-LoRA** (akatz-ai): nur eine kleine LoRA, H3 Image ist lokal, native Nodes. Test: Charakterbogen als Referenz in eine Szene setzen.
+2. **BFS – Best Face Swap für H3 Image** (civitai 2027766): kleine LoRA, nur mit erfundenen Gesichtern oder deinen eigenen Fotos, SFW. Vergleich mit Nr. 1 und mit dem vorhandenen Outfit-Tausch.
 3. **H3 Image „8 Pictures“-Workflow** (AusBoss) mit Low-VRAM-Modell (12,5 GB) und Fast-LoRA (2 GB): prüft, ob 5+ Referenzen auf 8 GB gehen und ob die Zeit unter die bisherigen 280 s sinkt. Braucht AusBoss-Nodes.
 4. **Krea 2 Identity Edit / Head Swap** (civitai 2761113, 2803688): Krea 2 Turbo ist lokal; LoRA/Workflow klein.
 5. **Slider-Test (SFW)**: Körpergewicht- und Alters-Slider (Erwachsenen-Modus) auf Krea 2 oder MOSS Image; prüfen, ob Stärke-Regler stabil bleiben (feste Seed) und die Gesichtsmetrik halten. Grundlage für die Wahl der Editor-Engine.
 6. **H3 Character Sheet – Turnaround From One Photo** (AusBoss): größter Download (ca. 27 GB neu: Ref2VA 21 GB + Video-VAE 5 GB) und AusBoss-Nodes; danach Vergleich mit unserem bisherigen Charakterbogen-Verfahren (Qwen).
 7. **Qwen Image 2.1** (ca. 17 GB inkl. Encoder) mit Person Swap, Consistency LoRA und Outfit Swap Consistency LoRA.
 8. **Stil-, Kamera-LoRAs und SDXL/Illustrious** (Abschnitt „Stil-, Kamera-LoRAs“): nach den Identitätstests, pro Stil ein Kurztest.
-9. **NSFW-Teil** (Körper-Slider, allgemeine NSFW-LoRAs): erst, wenn der NSFW-Schalter in `config/local.toml` (Standard aus) existiert; nur im Erwachsenen-Modus.
+9. **NSFW-Teil** (Körper-Slider, allgemeine NSFW-LoRAs): nur mit erfundenen Erwachsenen (Karte: Alter ab 18, Herkunft erfunden), nie mit Fotos realer Personen, nie mit Kindern; vorher mit dem Benutzer abstimmen.
 10. **Pika Person Swap (Video)**: gehört zu Phase 5/6, vorerst nur vormerken.
 
 ## Offene Recherche
