@@ -1,7 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { cardImage, refImage } from "../lib/api.js";
-  import { CATEGORIES, images as imageCount, isModelFolder, plural, uniq } from "../lib/labels.js";
+  import { CATEGORIES, images as imageCount, isModelFolder, originLabel, plural, uniq } from "../lib/labels.js";
   import { openRef } from "../lib/open.js";
   import { openOverlay } from "../lib/router.svelte.js";
   import { store, cardFilter as f, chosenCards, categories as configured, reloadLibrary } from "../lib/store.svelte.js";
@@ -101,7 +101,7 @@
                 <b title={c.title}>{c.title}</b>
                 {#if c.role}<span class="line muted" title={c.role}>{c.role}</span>{/if}
                 {#if c.n_images}<span class="line muted">{imageCount(c.n_images)}</span>{/if}
-                {#if c.groups.length}<span class="tags">{#each c.groups as g}<span class="tag group">{g}</span>{/each}</span>{/if}
+                <span class="tags">{#if c.category === "Charakter" && c.n_images && originLabel(c.origin)}<span class="tag">{originLabel(c.origin)}</span>{/if}{#each c.groups as g}<span class="tag group">{g}</span>{/each}</span>
                 {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
               </span>
             </button>

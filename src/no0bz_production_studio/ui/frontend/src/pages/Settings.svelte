@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { route, swapOverlay } from "../lib/router.svelte.js";
   import { api, explain, put } from "../lib/api.js";
-  import { num } from "../lib/labels.js";
+  import { MIN_AGE, num } from "../lib/labels.js";
   import { store, reloadLimits } from "../lib/store.svelte.js";
   import { fail, toast } from "../lib/ui.svelte.js";
   import Icon from "../components/Icon.svelte";
@@ -18,6 +18,7 @@
 
   const PARTS = [
     ["allgemein", "Allgemein"],
+    ["schutz", "Schutz"],
     ["pfade", "Pfade und Ports"],
     ["modelle", "Modelle"],
     ["helfer", "Sprache und Erkennung"],
@@ -182,6 +183,23 @@
         </label>
         <div><button class="btn" disabled={saving || args.trim() === (s.comfy_extra_args || "")}>Speichern</button></div>
       </form>
+    </section>
+  {/if}
+
+  {#if store.info.content}
+    <section id="abschnitt-schutz">
+      <div class="stack about">
+        <h2>Schutz realer Personen</h2>
+        <p class="muted">Sexuelle Bilder realer Personen können schwer schaden. Ohne Angabe zur Herkunft gilt jede Referenz als Foto einer realen Person.</p>
+      </div>
+      <div class="stack">
+        {#if store.info.content.nsfw_real_photos}
+          <Note tone="bad">Der Schutz ist ausgeschaltet. Schalte ihn in der lokalen Konfiguration wieder ein und starte das Studio neu.</Note>
+        {:else}
+          <Mark icon="shield" tone="ok" label="Schutz eingeschaltet" />
+        {/if}
+        <p class="muted small">Der Schutz hat noch Lücken und erkennt nicht jeden Fall. {MIN_AGE}</p>
+      </div>
     </section>
   {/if}
 

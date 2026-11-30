@@ -1,7 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { post, refImage } from "../lib/api.js";
-  import { uniq } from "../lib/labels.js";
+  import { originLabel, uniq } from "../lib/labels.js";
   import { openRef } from "../lib/open.js";
   import { store, picked, refFilter as f, addRef, form, loadRefs } from "../lib/store.svelte.js";
   import { trashRefs } from "../lib/trash.js";
@@ -96,7 +96,7 @@
           <span class="caption">
             <b title={r.name}>{r.name}</b>
             <span class="line muted" title={r.label}>{r.label}</span>
-            <span class="tags"><span class="tag">{r.category}</span>{#if r.group}<span class="tag group">{r.group}</span>{/if}</span>
+            <span class="tags"><span class="tag">{r.category}</span>{#if r.category === "Charakter" && originLabel(r.origin)}<span class="tag">{originLabel(r.origin)}</span>{/if}{#if r.group}<span class="tag group">{r.group}</span>{/if}</span>
           </span>
         </button>
         <label class="pick" title="Für Gruppe oder Erkennung auswählen">

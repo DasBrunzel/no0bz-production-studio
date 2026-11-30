@@ -2,22 +2,12 @@
 // Einstellungen: ?abschnitt=<name>
 import { mayLeave, unsaved } from "./ui.svelte.js";
 
-export const PAGES = [
-  { id: "erzeugen", label: "Erzeugen", icon: "create" },
-  { id: "warteschlange", label: "Warteschlange", icon: "queue" },
-  { id: "galerie", label: "Galerie", icon: "gallery" },
-  { id: "kartei", label: "Kartei", icon: "card" },
-  { id: "referenzen", label: "Referenzen", icon: "layers" },
-  { id: "einstellungen", label: "Einstellungen", icon: "gear" },
-  { id: "system", label: "System", icon: "terminal" },
-];
-
 function parse() {
   const raw = location.hash.replace(/^#\/?/, "");
   const cut = raw.indexOf("?");
   const page = cut < 0 ? raw : raw.slice(0, cut);
   return {
-    page: PAGES.some((p) => p.id === page) ? page : PAGES[0].id,
+    page, // welche Seiten es gibt, entscheidet lib/modules.svelte.js
     params: cut < 0 ? {} : Object.fromEntries(new URLSearchParams(raw.slice(cut + 1))),
   };
 }

@@ -315,3 +315,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Wird das korrigierte Gesicht nicht mehr erkannt, kann die Messung auf eine andere Person im Bild fallen. Im nachgestellten Test ergab das fälschlich 0,65, also „passt“. Die Oberfläche prüft deshalb die Stelle und warnt, im Backend steht die Korrektur noch aus.
 - Entscheidungen: Die Freigabe macht weiterhin nur der Benutzer. Der Dialog rät von der Korrektur ab, wenn ein Gesicht schon gut passt. Das ComfyUI des Benutzers wurde für Tests nicht verwendet.
 - Bildvorschläge: Korrektur-Dialog mit Referenzbildern, Vergleich mit dem Original (nur echte, freigegebene Ergebnisse, keine Testbilder).
+
+## 2026-11-30 – Modulare Oberfläche, Mindestalter und Schutzanzeigen (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Die Oberfläche baut ihre Navigation aus Modulen auf. Ein Testmodul ließ sich ohne Änderung am Grundgerüst einhängen. Charaktere haben ein festes Mindestalter von 18 Jahren. Die Herkunft von Referenzen und der Status des Schutzes realer Personen sind sichtbar.
+- Schwierigkeiten: Bei vielen Seiten wurden Texte in der Seitenleiste abgeschnitten, und am Handy war eine Seite nicht erreichbar. Beides ist behoben. Die Prüfung zeigte außerdem, dass der Schutz von Minderjährigen und realen Personen im Backend noch nicht ausreicht.
+- Entscheidungen: Die Frontend-Sitzung baut nichts, was sexuelle Bilder realer Personen ermöglicht. Weitere Funktionen für Erwachseneninhalte sind zurückgestellt, bis das Backend Minderjährige und reale Personen zuverlässig schützt.
+- Bildvorschläge: Navigation mit Modulen, Altersfeld mit Hinweis (keine Bilder realer Personen zeigen).

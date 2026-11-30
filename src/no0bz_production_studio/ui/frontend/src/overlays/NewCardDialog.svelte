@@ -1,4 +1,5 @@
 <script>
+  import { MIN_AGE, isAgeError } from "../lib/labels.js";
   import { post } from "../lib/api.js";
   import { openOverlay } from "../lib/router.svelte.js";
   import { categories, reloadLibrary } from "../lib/store.svelte.js";
@@ -8,7 +9,7 @@
 
   let { category = "", onclose } = $props();
   // svelte-ignore state_referenced_locally
-  let card = $state({ name: "", category: categories().includes(category) ? category : "", role: "", description: "" });
+  let card = $state({ name: "", category: categories().includes(category) ? category : "", role: "", age: "", description: "" });
   let busy = $state(false);
   let error = $state("");
 
@@ -16,7 +17,7 @@
     e.preventDefault();
     busy = true;
     error = "";
-    const fields = Object.fromEntries(["role", "description"].map((k) => [k, card[k].trim()]).filter(([, v]) => v));
+    const fields = Object.fromEntries(["role", "age", "description"].map((k) => [k, card[k].trim()]).filter(([, v]) => v));
     try {
       const r = await post("/api/card-create", { name: card.name.trim(), category: card.category, fields });
       toast(`Karte „${r.fields.display_name}“ angelegt.`);
@@ -45,9 +46,13 @@
       </select>
     </label>
     <label class="field"><span>Rolle oder Funktion (optional)</span><input class="input" bind:value={card.role} /></label>
+    <label class="field"><span>Alter (optional)</span>
+      <input class="input" aria-invalid={isAgeError(error)} bind:value={card.age} oninput={() => isAgeError(error) && (error = "")} />
+      <small class={isAgeError(error) ? "t-bad" : "muted"}>{isAgeError(error) ? error : MIN_AGE}</small>
+    </label>
     <label class="field"><span>Beschreibung (optional)</span><textarea rows="3" maxlength="5000" bind:value={card.description}></textarea></label>
     <p class="muted small">Bilder fügst du danach auf der Karte hinzu.</p>
-    {#if error}<Note tone="bad">{error}</Note>{/if}
+    {#if error && !isAgeError(error)}<Note tone="bad">{error}</Note>{/if}
     <div class="row buttons">
       <button type="button" class="btn" disabled={busy} onclick={close}>Abbrechen</button>
       <button class="btn primary" disabled={busy || !card.name.trim() || !card.category}>Karte anlegen</button>

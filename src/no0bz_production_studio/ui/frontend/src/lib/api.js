@@ -15,6 +15,9 @@ export async function api(url, opts) {
     const text = Array.isArray(d)
       ? d.map((x) => `${(x.loc || []).slice(1).join(".")}: ${x.msg}`).join("; ")
       : typeof d === "string" ? d : d ? JSON.stringify(d) : `Fehler ${r.status}`;
+    // Schutzsperre: verstaendlich melden, ohne Wege zur Freischaltung zu nennen.
+    if (text.startsWith("Erwachsenen-Inhalt zusammen mit Foto-Referenzen"))
+      throw Object.assign(new Error("Erwachsenen-Inhalt mit Fotos realer Personen ist gesperrt. Ändere die Szene oder entferne diese Referenzen."), { status: r.status });
     throw Object.assign(new Error(text), { status: r.status });
   }
   return data;

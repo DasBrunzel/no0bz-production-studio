@@ -46,6 +46,10 @@ export function similarity(v) {
 }
 
 export const usable = (w) => w.available !== false; // aeltere Server liefern das Feld nicht
+/** Wirksame Herkunft (nur Anzeige). Ohne Angabe gilt vorsichtshalber das Foto einer realen Person. */
+export const originLabel = (o) => (o === "fictional" ? "Erfunden" : o === "real_photo" ? "Foto" : "");
+export const MIN_AGE = "Charaktere sind immer erwachsen (Mindestalter 18, fest).";
+export const isAgeError = (text) => (text || "").startsWith("Mindestalter 18");
 export const uniq = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, "de"));
 export const baseName = (p) => (p || "").split(/[\\/]/).pop();
 export const num = (v, digits = 1) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: digits });

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Module, Mindestalter und Schutzanzeigen, Frontend)
+- Navigation und Seiten kommen aus `/api/modules`, neue Module haengen eigene Seiten ueber `src/modules/<id>/` ein. Bisherige Adressen gelten weiter.
+- Mindestalter 18 als Hinweis und Fehler direkt am Altersfeld, Altersfeld auch bei neuen Karten.
+- Herkunft und "NSFW" als reine Anzeige, Abschnitt "Schutz" in den Einstellungen, Sperrmeldung ohne Hinweise zur Freischaltung.
+- Nicht umgesetzt: NSFW-Haken, Auswahl der Herkunft und alles zur Freischaltung fuer reale Personen (Gruende in `docs/UI.md`).
+
 ### Added (2026-11-30, CachyOS, Module, NSFW-Schalter, Mindestalter)
 - Modul-Register (`modules/`, `GET /api/modules`): Reference, System (aktiv), Character (geplant); Module per `[modules] disabled` in `config/local.toml` abschaltbar; Vertrag in `modules/__init__.py`.
 - NSFW-Schalter `[content] nsfw_real_photos = false` (Standard aus, nur in `config/local.toml` aenderbar, Vorlage ergaenzt): Auftraege mit NSFW (Haken `nsfw` oder Wortliste im Szenentext) und Foto-Referenz einer realen Person werden abgelehnt; Karten- und Bildfeld `origin` (`fictional`/`real_photo`, ohne Angabe vorsichtshalber real_photo), "Als Referenz ablegen" vererbt die Herkunft; `nsfw` im Sidecar. Kein Geheimmodus, keine Live-Verifikation.

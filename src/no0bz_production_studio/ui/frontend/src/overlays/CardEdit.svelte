@@ -1,6 +1,6 @@
 <script>
   import { post, put } from "../lib/api.js";
-  import { CARD_FIELDS, CARD_LONG } from "../lib/labels.js";
+  import { CARD_FIELDS, CARD_LONG, MIN_AGE, isAgeError } from "../lib/labels.js";
   import { ask, fail, mayLeave, toast, unsaved } from "../lib/ui.svelte.js";
 
   let { card, onsaved, oncancel } = $props();
@@ -8,6 +8,7 @@
   const start = Object.fromEntries(CARD_FIELDS.map(([k]) => [k, card.fields[k] || ""]));
   let fields = $state({ ...start });
   let saving = $state(false);
+  let ageError = $state("");
 
   $effect(() => {
     unsaved.card = CARD_FIELDS.some(([k]) => fields[k] !== start[k]);
@@ -24,6 +25,7 @@
       confirm: "Speichern und verschieben",
     }))) return;
     saving = true;
+    ageError = "";
     try {
       // Erst speichern, dann verschieben: card.json wandert mit, und bei einem Konflikt ist nichts verloren.
       const d = await put("/api/card", { key: card.key, fields: rest });
@@ -43,7 +45,8 @@
       unsaved.card = false;
       onsaved(d, key);
     } catch (err) {
-      fail(err);
+      if (isAgeError(err.message)) ageError = err.message;
+      else fail(err);
     }
     saving = false;
   }
@@ -59,7 +62,8 @@
         {:else if CARD_LONG.includes(k)}
           <textarea rows="3" maxlength="5000" bind:value={fields[k]}></textarea>
         {:else}
-          <input class="input" bind:value={fields[k]} />
+          <input class="input" aria-invalid={k === "age" && !!ageError} aria-describedby={k === "age" ? "age-help" : undefined} bind:value={fields[k]} oninput={() => k === "age" && (ageError = "")} />
+          {#if k === "age"}<small id="age-help" class={ageError ? "t-bad" : "muted"}>{ageError || MIN_AGE}</small>{/if}
         {/if}
       </label>
     {/each}

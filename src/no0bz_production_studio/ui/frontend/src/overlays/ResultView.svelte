@@ -189,6 +189,7 @@
     <p class="muted">Wird geladen …</p>
   {:else}
     <section>
+      {#if meta.nsfw}<div><span class="tag">NSFW</span></div>{/if}
       <dl class="facts">
         <dt>Projekt</dt><dd>{current.project}</dd>
         <dt>Engine</dt><dd>{current.engine || "–"}</dd>

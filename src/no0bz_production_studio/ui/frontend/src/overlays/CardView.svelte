@@ -1,7 +1,7 @@
 <script>
   import { tick } from "svelte";
   import { api, cardImage, post, put, qs } from "../lib/api.js";
-  import { CARD_FIELDS } from "../lib/labels.js";
+  import { CARD_FIELDS, originLabel } from "../lib/labels.js";
   import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
   import { remember } from "../lib/targets.js";
@@ -205,6 +205,7 @@
         <CardEdit card={d} onsaved={saved} oncancel={() => (editing = false)} />
       {:else}
         <dl class="facts">
+          {#if originLabel(d.fields.origin_effective)}<dt>Herkunft</dt><dd>{d.fields.origin_effective === "fictional" ? "Erfundene Figur" : d.fields.origin ? "Foto einer realen Person" : "Keine Angabe, gilt als Foto einer realen Person"}</dd>{/if}
           {#each filled as [k, label]}<dt>{label.replace(/ \(.*/, "")}</dt><dd>{d.fields[k]}</dd>{/each}
         </dl>
         {#if filled.length < 2}<p class="muted">Noch keine Angaben zu Aussehen, Outfit oder Rolle.</p>{/if}

@@ -1,7 +1,7 @@
 <script>
   // Bilder, die nicht direkt in einem Kartenordner liegen (z. B. lose oder tief verschachtelt).
   import { refImage } from "../lib/api.js";
-  import { baseName } from "../lib/labels.js";
+  import { baseName, originLabel } from "../lib/labels.js";
   import { viewerKeys } from "../lib/keys.js";
   import { closeOverlay } from "../lib/router.svelte.js";
   import { trashRefs } from "../lib/trash.js";
@@ -32,6 +32,7 @@
         <dt>Ordner</dt><dd>{r.label}</dd>
         <dt>Datei</dt><dd class="mono">{baseName(r.id)}</dd>
         <dt>Kategorie</dt><dd>{r.category}</dd>
+        {#if originLabel(r.origin)}<dt>Herkunft</dt><dd>{originLabel(r.origin)}</dd>{/if}
         {#if r.group}<dt>Gruppe</dt><dd>{r.group}</dd>{/if}
       </dl>
       <div><button type="button" class="btn primary" onclick={() => addRef(r)}><Icon name="plus" />Zur Szene</button></div>
