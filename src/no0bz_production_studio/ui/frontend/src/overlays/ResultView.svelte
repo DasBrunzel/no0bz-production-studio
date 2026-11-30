@@ -7,6 +7,7 @@
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
   import { store, categories, loadCards, loadResults, reloadLibrary } from "../lib/store.svelte.js";
   import { fail, mayLeave, toast, unsaved } from "../lib/ui.svelte.js";
+  import FaceFixInfo from "../components/FaceFixInfo.svelte";
   import FaceMarks from "../components/FaceMarks.svelte";
   import FacePanel from "../components/FacePanel.svelte";
   import Icon from "../components/Icon.svelte";
@@ -195,12 +196,14 @@
         <dt>Format</dt><dd>{current.format || "–"}</dd>
         <dt>Seed</dt><dd class="mono">{current.seed ?? "–"}</dd>
       </dl>
-      {#each current.warnings || [] as w}<Note tone="warn">{w}</Note>{/each}
+      {#if !meta.face_fix}{#each current.warnings || [] as w}<Note tone="warn">{w}</Note>{/each}{/if}
       <label class="field">
         <span>Notiz (wird mit deiner Entscheidung unten gespeichert)</span>
         <textarea rows="2" maxlength="2000" bind:value={note}></textarea>
       </label>
     </section>
+
+    {#if meta.face_fix}<FaceFixInfo {path} fix={meta.face_fix} warnings={current.warnings} />{/if}
 
     <section>
       <h2>Gesichtsmetrik</h2>

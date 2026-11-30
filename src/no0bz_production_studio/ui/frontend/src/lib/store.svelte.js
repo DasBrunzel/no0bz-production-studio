@@ -267,12 +267,19 @@ function setQueue(queue, job = store.job) {
   store.queue = { ...queue, queued: queue.queued.filter((q) => job.state === "idle" || q.id !== job.id) };
 }
 
+let finishHook = () => false;
+/** fn(eintrag) → true, wenn die Meldung schon uebernommen wurde (z. B. Gesichts-Korrektur). */
+export function setFinishHook(fn) {
+  finishHook = fn;
+}
+
 /** Beendete Auftraege genau einmal melden, auch wenn der naechste schon laeuft. */
 function announce(history) {
   const fresh = seen ? history.filter((h) => !seen.has(h.id)) : [];
   seen = new Set([...(seen || []), ...history.map((h) => h.id)]);
   if (!fresh.length) return;
   for (const h of fresh) {
+    if (finishHook(h)) continue;
     if (h.state === "error") toast(`„${h.summary.name || "Auftrag"}“ ist fehlgeschlagen: ${h.error || "unbekannter Fehler"}`, true);
     else toast(`„${h.summary.name || "Auftrag"}“ ${h.state === "cancelled" ? "abgebrochen" : "fertig"}.`);
   }

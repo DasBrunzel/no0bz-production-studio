@@ -4,6 +4,7 @@
   import { STATUS, similarity, uniq } from "../lib/labels.js";
   import { openOverlay } from "../lib/router.svelte.js";
   import { store, chosen, galleryFilter as f, loadResults } from "../lib/store.svelte.js";
+  import { isFix } from "../lib/facefix.svelte.js";
   import ExportDialog from "../overlays/ExportDialog.svelte";
   import { trashResults } from "../lib/trash.js";
   import { fail, ui } from "../lib/ui.svelte.js";
@@ -83,6 +84,7 @@
           <span class="caption">
             <b title={r.name}>{r.name}</b>
             <span class="line muted">{r.engine || "Engine unbekannt"}{r.format ? ", " + r.format : ""}</span>
+            {#if isFix(r.workflow)}<span class="tags"><span class="tag group">Gesicht korrigiert</span></span>{/if}
             {#if r.qc_similarity != null}
               {@const q = similarity(r.qc_similarity)}
               <Mark {...q} label={"Gesicht " + q.label} />

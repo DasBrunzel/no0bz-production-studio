@@ -3,10 +3,11 @@ export const ui = $state({ toasts: [], ask: null, help: false, theme: readTheme(
 export const unsaved = $state({ card: false, info: false, note: false, faces: false, config: false });
 
 let nextId = 1;
-export function toast(text, bad = false) {
+/** action: { label, run } zeigt einen Knopf in der Meldung. */
+export function toast(text, bad = false, action = null) {
   const id = nextId++;
-  ui.toasts = [...ui.toasts.slice(-2), { id, text, bad }];
-  setTimeout(() => closeToast(id), bad ? 9000 : 4500);
+  ui.toasts = [...ui.toasts.slice(-2), { id, text, bad, action }];
+  setTimeout(() => closeToast(id), action ? 20000 : bad ? 9000 : 4500);
 }
 export function closeToast(id) {
   ui.toasts = ui.toasts.filter((t) => t.id !== id);

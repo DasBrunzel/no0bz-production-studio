@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Gesichts-Korrektur, Frontend)
+- Gesichter im Ergebnis-Detail korrigieren (Referenz, Zusatzanweisung, Seed), Meldung mit Link zum neuen Bild, Werte vorher und nachher, Vergleich mit dem Original, Etikett in der Galerie.
+- Schutz vor falschem Erfolg: Gehoert der Wert danach zu einem anderen Gesicht oder wird keines erkannt, erscheint eine deutliche Warnung.
+
 ### Added (2026-11-30, CachyOS, Gesichts-Korrektur)
 - Gesichts-Korrektur (`face_fix.py`, `POST /api/faces/fix`): markiertes Gesicht ausschneiden, mit Klein 9B nach der Charakter-Referenz neu zeichnen, farblich angleichen und weich zurueckblenden; laeuft als Auftrag (Warteschlange), Ergebnis ist ein neues, ungeprueftes Bild mit Aehnlichkeit vorher/nachher in Sidecar; Original unveraendert. Qwen ist dafuer ungeeignet (Test). Zwei Modelltest-Eintraege; 111 Tests.
 

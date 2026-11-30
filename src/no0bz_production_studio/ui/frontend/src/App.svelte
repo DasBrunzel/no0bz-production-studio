@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { route, PAGES } from "./lib/router.svelte.js";
+  import "./lib/facefix.svelte.js"; // meldet fertige Korrekturen auf jeder Seite
   import { duration } from "./lib/labels.js";
   import { checkVersion, version } from "./lib/version.svelte.js";
   import { ask, mayLeave, ui } from "./lib/ui.svelte.js";

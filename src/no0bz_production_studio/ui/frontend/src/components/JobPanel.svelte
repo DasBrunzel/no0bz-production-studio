@@ -4,6 +4,8 @@
   import { baseName, duration, phaseLabel } from "../lib/labels.js";
   import { openOverlay } from "../lib/router.svelte.js";
   import { store, cancelJob } from "../lib/store.svelte.js";
+  import { isFix } from "../lib/facefix.svelte.js";
+  import FixValues from "./FixValues.svelte";
   import Icon from "./Icon.svelte";
   import Mark from "./Mark.svelte";
   import Note from "./Note.svelte";
@@ -47,6 +49,7 @@
         <div>
           <p class="phase" role="status">{store.cancelling === job.id ? "Wird abgebrochen" : phaseLabel(job.phase)}</p>
           <p class="muted">Bild {current} von {count}</p>
+          {#if isFix(job.summary?.workflow)}<p class="muted small">{job.summary.scene}. Die Vorschau zeigt nur den Gesichtsausschnitt.</p>{/if}
         </div>
         <div class="bar" class:open={!steps} role="progressbar" aria-label="Fortschritt von Bild {current}"
           aria-valuemin="0" aria-valuemax={steps?.max ?? 100} aria-valuenow={steps?.now}>
@@ -82,11 +85,15 @@
         <button type="button" aria-label="{baseName(r.path)} prüfen" onclick={() => open(r.path)}><img src={resultImage(r.path, true)} alt="" /></button>
       {/each}
     </div>
+    {#each job.results.filter((r) => r.face_fix) as r (r.path)}
+      <div class="stack fix"><h3>Gesicht {r.face_fix.face_index + 1} nach {r.face_fix.title}</h3><FixValues path={r.path} fix={r.face_fix} warnings={r.warnings} /></div>
+    {/each}
     <p class="muted small">Klick auf ein Bild, um es zu prüfen. Neue Bilder sind „ungeprüft“, bis du sie freigibst oder ablehnst.</p>
   {/if}
 </section>
 
 <style>
+  .fix { max-width: 560px; }
   .job { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
   .job.flush { margin-top: 0; padding-top: 0; border-top: 0; }
   .head { gap: 6px 14px; }

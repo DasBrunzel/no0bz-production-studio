@@ -307,3 +307,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: ComfyUI kennt manche Modellordner unter zwei Namen. Dadurch könnten vorhandene Modelle auf anderen Rechnern als fehlend gelten. Auf dem Testrechner werden alle gefunden, eine Prüfung beider Namen im Backend steht noch aus.
 - Entscheidungen: Downloads starten nur nach Bestätigung, und es läuft immer nur einer. Direkt vor dem Start wird noch einmal geprüft, ob die Datei schon da ist. Dateien ohne Prüfsumme sind gekennzeichnet. Modelle von Civitai lädt man von Hand.
 - Bildvorschläge: Download-Katalog mit Filter, laufender Download mit Fortschritt (ohne private Ordnerpfade zeigen).
+
+## 2026-11-30 – Gesichts-Korrektur (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, InsightFace, simuliertes ComfyUI, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Einzelne Gesichter in einem Ergebnis lassen sich nach einer Charakterkarte korrigieren. Dabei entsteht immer ein neues Bild, das Original bleibt. Die Oberfläche zeigt die Ähnlichkeit vorher und nachher und öffnet beide Bilder im Vergleich. Geprüft wurde mit echter Gesichtserkennung, das Neuzeichnen war nur simuliert.
+- Schwierigkeiten: Wird das korrigierte Gesicht nicht mehr erkannt, kann die Messung auf eine andere Person im Bild fallen. Im nachgestellten Test ergab das fälschlich 0,65, also „passt“. Die Oberfläche prüft deshalb die Stelle und warnt, im Backend steht die Korrektur noch aus.
+- Entscheidungen: Die Freigabe macht weiterhin nur der Benutzer. Der Dialog rät von der Korrektur ab, wenn ein Gesicht schon gut passt. Das ComfyUI des Benutzers wurde für Tests nicht verwendet.
+- Bildvorschläge: Korrektur-Dialog mit Referenzbildern, Vergleich mit dem Original (nur echte, freigegebene Ergebnisse, keine Testbilder).

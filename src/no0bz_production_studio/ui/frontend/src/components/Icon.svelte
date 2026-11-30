@@ -18,6 +18,7 @@
     undo: '<path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
     compare: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 3v18M7 10l-2 2 2 2M17 10l2 2-2 2"/>',
     download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+    face: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 9.5v.1M15 9.5v.1"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
     minus: '<path d="M6 12h12"/>',
