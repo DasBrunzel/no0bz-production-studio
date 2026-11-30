@@ -62,6 +62,21 @@ class TrashTests(unittest.TestCase):
         self.assertFalse(any("_papierkorb" in r["id"] for r in self.c.get("/api/refs").json()))
         self.assertEqual(self.c.post("/api/refs/trash", json={"ids": ["9/x.png"]}).status_code, 404)
 
+    def test_same_stem_different_extension_does_not_overwrite_sidecar(self):
+        folder = self.ref / "Gemischt"
+        png(folder / "a.png")
+        (folder / "a.json").write_text('{"von": "png"}')
+        Image.new("RGB", (8, 8)).save(folder / "a.jpg")
+        # a.jpg teilt sich a.json mit a.png: erst das PNG in den Papierkorb, dann das JPG mit neuer Begleitdatei
+        ids = {r["file"] + Path(r["id"]).suffix: r["id"] for r in self.c.get("/api/refs").json() if "Gemischt" in r["id"]}
+        self.c.post("/api/refs/trash", json={"ids": [ids["a.png"]]})
+        (folder / "a.json").write_text('{"von": "jpg"}')
+        self.c.post("/api/refs/trash", json={"ids": [ids["a.jpg"]]})
+        t = self.ref / "_papierkorb" / "Gemischt"
+        contents = sorted(f.read_text() for f in t.glob("*.json"))
+        self.assertEqual(contents, ['{"von": "jpg"}', '{"von": "png"}'])  # beide Sidecars erhalten
+        self.assertEqual(len(list(t.glob("*.png"))) + len(list(t.glob("*.jpg"))), 2)
+
     def test_purge_needs_exact_text_and_goes_to_trash(self):
         body = {"scopes": ["results"], "confirm_text": "alles loeschen"}
         self.assertEqual(self.c.post("/api/purge", json=body).status_code, 400)

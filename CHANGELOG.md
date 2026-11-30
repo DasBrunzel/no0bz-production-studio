@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-11-30, CachyOS, Papierkorb)
+- Papierkorb: `a.json` von `a.jpg` ueberschrieb `a.json` von `a.png` (gleicher Stamm, andere Endung). Jetzt muss jede Datei `<Stamm>.*` im Ziel fehlen, sonst wird ein neuer Name vergeben; zusaetzlich bricht das Verschieben ab statt zu ueberschreiben. Test ergaenzt (96 Tests). Gleiche Namensregel gilt fuer Sidecars allgemein: gleicher Dateiname mit anderer Endung im selben Ordner teilt sich Begleitdateien (bekannte Grenze).
+
 ### Added (2026-11-30, CachyOS, Papierkorb, Aufraeumen und neue Karten, Frontend)
 - Galerie und Referenzen: markierte Bilder nach Rueckfrage in den Papierkorb.
 - Einstellungen: "Aufraeumen" und endgueltiges Leeren des Papierkorbs, jeweils mit zwei Stufen, vollen Ordnerpfaden und erneuter Pruefung vor dem Ausfuehren; Einrichtung von InsightFace nur nach Klick.

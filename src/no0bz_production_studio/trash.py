@@ -17,10 +17,19 @@ CONFIRM_EMPTY = "PAPIERKORB LEEREN"
 
 
 def _unique(dest_dir: Path, stem: str, suffix: str) -> str:
+    """Freien Namen suchen. Begleitdateien teilen sich den Stamm (a.png und a.jpg haben beide a.json):
+    deshalb muss JEDE Datei `<stem>.*` im Zielordner fehlen, nicht nur die gleichnamige Bilddatei."""
+    def taken(st: str) -> bool:
+        return any(dest_dir.glob(glob_escape(st) + ".*"))
     n = 1
-    while (dest_dir / f"{stem}{'' if n == 1 else f'_{n:02d}'}{suffix}").exists():
+    while taken(stem if n == 1 else f"{stem}_{n:02d}"):
         n += 1
     return stem if n == 1 else f"{stem}_{n:02d}"
+
+
+def glob_escape(name: str) -> str:
+    import glob
+    return glob.escape(name)
 
 
 def move_to_trash(root: Path, p: Path, bucket: str = "") -> Path:
@@ -32,9 +41,12 @@ def move_to_trash(root: Path, p: Path, bucket: str = "") -> Path:
     stem = _unique(dest_dir, p.stem, p.suffix)
     comps = [p.with_name(p.stem + c) for c in COMPANIONS if p.with_name(p.stem + c).is_file()]
     dest = dest_dir / (stem + p.suffix)
+    targets = [dest] + [dest_dir / (stem + c.name[len(p.stem):]) for c in comps]
+    if any(t.exists() for t in targets):  # darf nach _unique nie passieren; im Zweifel lieber abbrechen als ueberschreiben
+        raise FileExistsError(f"Papierkorb: {dest_dir} enthaelt schon eine Zieldatei, nichts verschoben.")
     shutil.move(str(p), str(dest))
-    for c in comps:
-        shutil.move(str(c), str(dest_dir / (stem + c.name[len(p.stem):])))
+    for c, t in zip(comps, targets[1:]):
+        shutil.move(str(c), str(t))
     return dest
 
 
