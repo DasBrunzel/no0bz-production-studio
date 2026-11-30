@@ -1,12 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 implementiert und per Integrationstest geprueft, Benutzer-Abnahme steht aus)
+Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 implementiert, Benutzer testet; Abnahme steht aus)
 
 ## Aktueller Stand
 Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen. Vorhanden: Paket `src/no0bz_studio` (Client, Manifest, Rollen, Formate, Ergebnisablage, CLI, 27 Unit-Tests), Engines Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, MiniMax H3 Image, SAM3.1, Gesichtsmetrik (InsightFace) und eine Wissensbasis mit 39 Modelltests. **Phase 3 (Oberflaeche) ist vom Benutzer freigegeben (2026-11-30) und startet in einem neuen Chat; zuerst UI-Plan zeigen.** Statusberichte der Chats: `docs/status/`.
 
 ## Phase 3 (CachyOS, 2026-11-30)
-**Implementiert:** lokale Oberflaeche (`src/no0bz_studio/ui/`, Doku `docs/UI.md`): Erzeugen, Galerie/Freigabe, Referenzen, System. 38 Unit-Tests ok; Galerie, Detail, Freigabe (nur `.review.json`), Gesichtsmetrik und Prompt-Vorschau im Browser mit echten Testbildern geprueft. **Integrationstest (2026-11-30):** Erzeugungslauf ueber die UI mit Qwen, 1 Referenz, 9:16, Kade-Modus: ok, 70 s (`docs/knowledge/modelltests.md`). Phase 3 gilt nach Benutzer-Abnahme als abgeschlossen; weitere Engines (9B, H3, Mehrfachreferenzen) ueber die UI nicht einzeln getestet. Start: `scripts/linux/start.sh` (Pakete: `requirements-ui.txt`). Config: `reference_dirs`, `kade_dirs`, `[ui] port` in `config/local.toml`.
+**Implementiert:** lokale Oberflaeche (`src/no0bz_studio/ui/`, Doku `docs/UI.md`): Erzeugen, Galerie/Freigabe, Referenzen, System. 38 Unit-Tests ok; Galerie, Detail, Freigabe (nur `.review.json`), Gesichtsmetrik und Prompt-Vorschau im Browser mit echten Testbildern geprueft. **Integrationstest (2026-11-30):** Erzeugungslauf ueber die UI mit Qwen, 1 Referenz, 9:16, Kade-Modus: ok, 70 s (`docs/knowledge/modelltests.md`). Phase 3 gilt nach Benutzer-Abnahme als abgeschlossen; weitere Engines (9B, H3, Mehrfachreferenzen) ueber die UI nicht einzeln getestet. **Danach ergaenzt (2026-11-30):** Referenz-Upload, Kartei mit Charakterkarten (Erstellungsinfos, Hauptbild), Verwalten (umbenennen/verschieben/Papierkorb), Kategorie = Ablageordner (Aenderung verschiebt), Gruppen/Unterkategorien (z. B. Instrumente), "Als Referenz ablegen"; 51 Tests. **Offen in Phase 3:** Abnahme durch den Benutzer, Engines 9B/H3/Mehrfachreferenzen und Outfit-/Objekt-Workflows ueber die UI nicht einzeln getestet, kein Abbrechen laufender Auftraege, kein Fortschrittsbalken, Windows-Start nicht getestet. Start: `scripts/linux/start.sh` (Pakete: `requirements-ui.txt`). Config: `reference_dirs`, `kade_dirs`, `[ui] port` in `config/local.toml`.
 
 ## Vorhandene Dateien
 - Übergabedokumente (Kopie vom NAS): `no0bz_Reference_Studio_Übergabedokument.md`, `no0bz_Reference_Studio_Autonomous_Development.md`
