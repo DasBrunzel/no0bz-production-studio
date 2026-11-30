@@ -24,8 +24,8 @@ export async function api(url, opts) {
 export const OUTDATED = "Der laufende Studio-Server kennt diese Funktion noch nicht. Bitte das Studio neu starten.";
 export const explain = (e) => (e.status === 404 ? OUTDATED : e.message);
 
-const send = (method) => (url, body) =>
-  api(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const send = (method) => (url, body, signal) =>
+  api(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
 export const post = send("POST");
 export const put = send("PUT");
 

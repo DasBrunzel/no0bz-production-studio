@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (2026-11-30, CachyOS, Pakete D und E, Frontend)
+- Erzeugen: "Uebersetzen" und "Prompt verbessern" mit bearbeitbarem Vorschlag, Uebernehmen, Verwerfen und Rueckgaengig.
+- Einstellungen: Uebersetzer, Bilderkennung und optionales Ollama mit strenger Adresspruefung und Warnung bei Cloud-Modellen.
+- Ergebnis-Detail: Gesichter markieren, Charakteren zuordnen und einzeln vergleichen.
+
 ### Added (2026-11-30, CachyOS, Export)
 - Export freigegebener Ergebnisse (`POST /api/export`: Bild, Sidecar und Freigabe-Notiz nach `<Ergebnisordner>/_export/<Datum>_<Name>/`, nie ueberschreiben); `_`-Ordner zaehlen nicht in der Galerie; 79 Tests.
 

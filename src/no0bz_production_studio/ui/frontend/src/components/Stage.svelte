@@ -1,7 +1,7 @@
 <script>
   // Grosse Bildansicht: eingepasst oder Originalgroesse (1:1).
   import Icon from "./Icon.svelte";
-  let { src, alt, zoomed = $bindable(false), onprev, onnext, position = "", strip } = $props();
+  let { src, alt, zoomed = $bindable(false), onprev, onnext, position = "", strip, overlay } = $props();
   $effect(() => {
     src;
     zoomed = false;
@@ -13,7 +13,11 @@
   <div class="view" class:zoomed tabindex={zoomed ? 0 : undefined} role={zoomed ? "region" : undefined} aria-label={zoomed ? "Bild in Originalgröße" : undefined}>
     {#key src}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-      <img {src} {alt} onclick={() => (zoomed = !zoomed)} />
+      <div class="canvas">
+        <img {src} {alt} onclick={() => (zoomed = !zoomed)} />
+        <!-- Liegt deckungsgleich auf dem Bild, eingepasst wie in Originalgroesse. -->
+        {#if overlay}<div class="over">{@render overlay()}</div>{/if}
+      </div>
     {/key}
   </div>
   {#if strip}{@render strip()}{/if}
@@ -32,9 +36,13 @@
 <style>
   .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; background: var(--mat); }
   .view { flex: 1; min-height: 0; display: flex; overflow: hidden; padding: 20px 20px 8px; }
+  .canvas { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; }
+  .canvas > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+  .over { pointer-events: none; }
+  .view.zoomed .canvas { flex: none; grid-template: auto / auto; margin: auto; }
   .view img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
   .view.zoomed { overflow: auto; padding: 0; }
-  .view.zoomed img { width: auto; height: auto; max-width: none; margin: auto; flex: none; cursor: zoom-out; }
+  .view.zoomed img { width: auto; height: auto; max-width: none; cursor: zoom-out; }
   .bar { display: flex; align-items: center; gap: 4px; padding: 6px 12px; }
   .pos { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
   .gap { flex: 1; }

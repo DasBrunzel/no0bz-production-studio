@@ -1,0 +1,106 @@
+<script>
+  // Optionales Sprachmodell ueber einen lokalen Ollama-Server.
+  import { onMount } from "svelte";
+  import { api, explain, put } from "../lib/api.js";
+  import { fail, toast } from "../lib/ui.svelte.js";
+  import Icon from "./Icon.svelte";
+  import Mark from "./Mark.svelte";
+  import Note from "./Note.svelte";
+  import Segmented from "./Segmented.svelte";
+
+  let s = $state.raw(null);
+  let error = $state("");
+  let busy = $state(false);
+  let provider = $state("none");
+  let url = $state("");
+
+  /** Nur der eigene Rechner: den ganzen Host pruefen, nicht nur den Anfang der Adresse. */
+  function isLocal(text) {
+    try {
+      const u = new URL(text.trim());
+      return u.protocol === "http:" && ["127.0.0.1", "localhost"].includes(u.hostname) && !u.username && !u.password && u.pathname === "/" && !u.search && !u.hash;
+    } catch {
+      return false;
+    }
+  }
+  const local = $derived(isLocal(url));
+  const changed = $derived(!!s && (provider !== s.provider || (provider === "ollama" && url.trim() !== s.url)));
+  const models = $derived(s ? [...new Set([...(s.model ? [s.model] : []), ...s.models])] : []);
+  // Ollama-Modelle mit „cloud“ im Tag rechnen auf fremden Servern.
+  const isCloud = (m) => /[:-]cloud$/i.test(m);
+
+  async function load() {
+    busy = true;
+    try {
+      s = await api("/api/llm/status");
+      provider = s.provider;
+      url = s.url;
+      error = "";
+    } catch (e) {
+      error = explain(e);
+    }
+    busy = false;
+  }
+  onMount(load);
+
+  async function save(fields, message) {
+    busy = true;
+    try {
+      await put("/api/settings", fields);
+      toast(message);
+      await load();
+    } catch (e) {
+      fail(e);
+    }
+    busy = false;
+  }
+  function submit(e) {
+    e.preventDefault();
+    if (provider === "none") save({ llm_provider: "none" }, "Sprachmodell ausgeschaltet.");
+    else if (local) save({ llm_provider: "ollama", ollama_url: url.trim() }, "Ollama-Verbindung gespeichert.");
+  }
+  function chooseModel(e) {
+    const model = e.currentTarget.value;
+    e.currentTarget.value = s.model; // zeigt immer den gespeicherten Stand
+    save({ ollama_model: model }, model ? `Modell „${model}“ gespeichert.` : "Kein Modell mehr gewählt.");
+  }
+</script>
+
+{#if error}
+  <Note tone="warn">{error}</Note>
+  <div><button type="button" class="btn" disabled={busy} onclick={load}><Icon name="reload" size={16} />Erneut laden</button></div>
+{:else if !s}
+  <p class="muted">Wird geladen …</p>
+{:else}
+  <form class="stack" onsubmit={submit}>
+    <Segmented label="Sprachmodell" hideLabel value={provider} onchange={(v) => (provider = v)} options={[["none", "Aus"], ["ollama", "Ollama"]]} />
+    {#if provider === "ollama"}
+      <label class="field"><span>Adresse</span>
+        <input class="input mono" spellcheck="false" autocapitalize="off" placeholder="http://127.0.0.1:11434" bind:value={url} />
+      </label>
+      {#if !local}<Note tone="bad">Nur dein eigener Rechner ist erlaubt, zum Beispiel http://127.0.0.1:11434 oder http://localhost:11434.</Note>{/if}
+    {/if}
+    {#if changed}<div><button class="btn primary" disabled={busy || (provider === "ollama" && !local)}>Speichern</button></div>{/if}
+  </form>
+
+  {#if s.provider === "ollama" && provider === "ollama"}
+    <div class="row">
+      {#if s.reachable}<Mark icon="check" tone="ok" label="Ollama ist erreichbar" />{:else}<Mark icon="alert" tone="warn" label="Ollama antwortet nicht" />{/if}
+      <button type="button" class="btn quiet" disabled={busy} onclick={load}><Icon name="reload" size={16} />{busy ? "Prüft …" : "Erneut prüfen"}</button>
+    </div>
+    {#if !s.reachable}
+      <p class="muted small">Ollama läuft getrennt vom Studio. Starte es mit <span class="mono">ollama serve</span> und prüfe dann erneut.</p>
+    {/if}
+    <label class="field"><span>Modell</span>
+      <select value={s.model} disabled={busy || !models.length} onchange={chooseModel}>
+        <option value="">Kein Modell gewählt</option>
+        {#each models as m (m)}<option value={m}>{m}{isCloud(m) ? " (Cloud)" : s.reachable && !s.models.includes(m) ? " (nicht installiert)" : ""}</option>{/each}
+      </select>
+    </label>
+    {#if isCloud(s.model)}
+      <Note tone="warn">Das ist ein Cloud-Modell. Deine Szenentexte verlassen damit deinen Rechner.</Note>
+    {:else if !s.model}
+      <p class="muted small">{s.reachable && !s.models.length ? "Ollama hat noch keine Modelle installiert." : "Ohne Modell benutzt das Studio Ollama nicht."}</p>
+    {/if}
+  {/if}
+{/if}

@@ -7,7 +7,7 @@
   import Dialog from "../components/Dialog.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
-  import ClassifySetup from "./ClassifySetup.svelte";
+  import ModelSetup from "../components/ModelSetup.svelte";
 
   const DETECT = 8; // kleine Pakete (erlaubt sind 80): Fortschritt sichtbar, jederzeit anzuhalten
   const APPLY = 100; // das Backend nimmt hoechstens 200
@@ -146,7 +146,7 @@
   </div>
 
   {#if phase === "setup"}
-    <ClassifySetup onready={detect} />
+    <ModelSetup kind="classify" onready={detect} />
   {:else}
     {#if phase === "detecting" || checked < rows.length}
       <div class="progress">

@@ -268,3 +268,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Bilderkennung und Uebersetzer laufen lokal auf der CPU; Downloads nur nach Bestaetigung; Vorschlaege werden nie automatisch angewendet.
 - Bildvorschlaege: Screenshot der Live-Vorschau beim Erzeugen; Warteschlange mit mehreren Auftraegen.
 
+## 2026-11-30 – Übersetzer, Prompt-Assistent und Gesichtervergleich (Frontend)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code (parallele Sitzungen für Frontend und Backend), Svelte 5, Vite, FastAPI, Opus-MT (ONNX Runtime), InsightFace, simuliertes Ollama, integrierter Browser der Claude-Desktop-App
+- Ergebnis: Szenen lassen sich lokal übersetzen und verbessern. Der Vorschlag ist bearbeitbar und wird erst per Klick übernommen. In Bildern mit mehreren Personen kann man jedes Gesicht einem Charakter zuordnen und einzeln vergleichen. Im Testbild mit zwei Personen passten beide (0,58 und 0,65).
+- Schwierigkeiten: Beschriftungen mehrerer Gesichter überdeckten sich und wurden aufgeteilt. Beim Prüfen fiel auf, dass das Backend auch Ollama-Adressen fremder Server annahm. Die Oberfläche blockiert sie, die Korrektur im Backend steht noch aus.
+- Entscheidungen: Gesichter werden erst nach Klick gesucht, die Werte sind nur ein Hinweis. Der Übersetzer wird nur per Klick heruntergeladen. Ein Sprachmodell ist optional, bei Cloud-Modellen erscheint eine Warnung.
+- Bildvorschläge: Vorschlag des Prompt-Assistenten, Gesichtervergleich mit zwei Personen (nur freigegebene Bilder zeigen).

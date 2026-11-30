@@ -5,6 +5,8 @@
   import { store, reloadLimits } from "../lib/store.svelte.js";
   import { fail, toast } from "../lib/ui.svelte.js";
   import Icon from "../components/Icon.svelte";
+  import LlmSettings from "../components/LlmSettings.svelte";
+  import ModelSetup from "../components/ModelSetup.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import ThemeSwitch from "../components/ThemeSwitch.svelte";
@@ -115,6 +117,30 @@
       </form>
     </section>
   {/if}
+
+  <section>
+    <div class="stack about">
+      <h2>Übersetzer</h2>
+      <p class="muted">Übersetzt Szenenbeschreibungen vom Deutschen ins Englische, direkt auf deinem Rechner.</p>
+    </div>
+    <ModelSetup kind="translate" intro={false} />
+  </section>
+
+  <section>
+    <div class="stack about">
+      <h2>Sprachmodell (optional, lokal)</h2>
+      <p class="muted">Formuliert Prompts mit Ollama um und übernimmt dann auch das Übersetzen. Ohne Sprachmodell arbeitet der Assistent nach festen Regeln.</p>
+    </div>
+    <div class="stack"><LlmSettings /></div>
+  </section>
+
+  <section>
+    <div class="stack about">
+      <h2>Bilderkennung</h2>
+      <p class="muted">Schlägt unter <a href="#/referenzen">Referenzen</a> Kategorie und Gruppe vor, direkt auf deinem Rechner.</p>
+    </div>
+    <ModelSetup kind="classify" intro={false} />
+  </section>
 
   <section>
     <div class="stack about">

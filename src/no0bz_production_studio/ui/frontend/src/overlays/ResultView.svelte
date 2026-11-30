@@ -4,6 +4,8 @@
   import { closeOverlay, swapOverlay } from "../lib/router.svelte.js";
   import { store, loadCategories, loadResults, reloadLibrary } from "../lib/store.svelte.js";
   import { fail, toast, unsaved } from "../lib/ui.svelte.js";
+  import FaceMarks from "../components/FaceMarks.svelte";
+  import FacePanel from "../components/FacePanel.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import Stage from "../components/Stage.svelte";
@@ -22,6 +24,11 @@
   let categories = $state.raw(CATEGORIES);
   let zoomed = $state(false);
 
+  // Gesichter: erst nach Klick erkannt; assign = { Index: Kartenschluessel }
+  let faces = $state.raw(null);
+  let assign = $state({});
+  let activeFace = $state(-1);
+
   const current = $derived(d && d.path === path ? d : null);
   const meta = $derived(current?.meta || {});
   const qc = $derived(current?.review?.qc_face);
@@ -36,6 +43,9 @@
     error = "";
     qcRef = "";
     anyFace = false;
+    faces = null;
+    assign = {};
+    activeFace = -1;
     api("/api/result?" + qs({ path: p }))
       .then((r) => {
         if (p !== path) return;
@@ -51,7 +61,7 @@
 
   loadCategories().then((c) => (categories = c)).catch(fail);
 
-  const go = (p) => p && swapOverlay({ ergebnis: p }, ["note"]);
+  const go = (p) => p && swapOverlay({ ergebnis: p }, ["note", "faces"]);
   const refreshList = () => loadResults().catch(fail);
 
   // Einziger Weg zu Freigabe oder Ablehnung: Klick auf einen der Knoepfe (bewusst ohne Tastenkuerzel).
@@ -90,6 +100,12 @@
     store.qcBusy = "";
   }
 
+  /** Nach dem Gesichtervergleich neu lesen; eine begonnene Notiz bleibt stehen. */
+  async function reloadResult(p) {
+    const r = await api("/api/result?" + qs({ path: p }));
+    if (p === path) d = r;
+  }
+
   async function promote(e) {
     e.preventDefault();
     copying = true;
@@ -111,7 +127,12 @@
 </script>
 
 {#snippet stage()}
-  <Stage src={resultImage(path, true)} alt={baseName(path)} bind:zoomed
+  {#snippet overlay()}
+    {#if faces?.path === path}
+      <FaceMarks {faces} {assign} results={current?.review?.qc_faces} active={activeFace} onpick={(i) => (activeFace = i)} />
+    {/if}
+  {/snippet}
+  <Stage {overlay} src={resultImage(path, true)} alt={baseName(path)} bind:zoomed
     onprev={prev && (() => go(prev))} onnext={next && (() => go(next))}
     position={index >= 0 ? `${index + 1} von ${store.sequence.length}` : ""} />
 {/snippet}
@@ -156,6 +177,7 @@
 
     <section>
       <h2>Gesichtsmetrik</h2>
+      <p class="muted small">Fehlt das Modell von InsightFace, lädt es sich beim ersten Messen selbst herunter.</p>
       {#if qc}
         <div class="row">
           <span>Mittel</span><Mark {...similarity(qc.mean_similarity)} />
@@ -177,6 +199,8 @@
       <label class="check"><input type="checkbox" bind:checked={anyFace} />Bestes Gesicht werten (Szene mit mehreren Personen)</label>
       <div><button type="button" class="btn" disabled={!!store.qcBusy} onclick={measure}>{store.qcBusy ? "Misst …" : qc ? "Neu messen" : "Messen"}</button></div>
     </section>
+
+    <FacePanel {path} saved={current.review} bind:faces bind:assign bind:active={activeFace} onsaved={reloadResult} />
 
     <section>
       <h2>Prompt</h2>

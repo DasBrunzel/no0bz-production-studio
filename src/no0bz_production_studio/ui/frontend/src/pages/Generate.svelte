@@ -10,6 +10,7 @@
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import Segmented from "../components/Segmented.svelte";
+  import SceneTools from "../components/SceneTools.svelte";
   import RefPicker from "../overlays/RefPicker.svelte";
 
   let picking = $state(false);
@@ -142,6 +143,7 @@
     <section class="stack">
       <h2><label for="scene">Szene</label></h2>
       <textarea id="scene" rows="7" bind:value={form.scene} placeholder="Beschreibe die Szene. Englisch funktioniert am besten."></textarea>
+      <SceneTools />
       <div class="checks">
         <label class="check"><input type="checkbox" bind:checked={form.single} /><span>Nur referenzierte Personen<small>Keine weiteren Personen im Bild</small></span></label>
         <label class="check"><input type="checkbox" bind:checked={form.realism} /><span>Realismus-Modus<small>Hängt den Anti-Filter-Text an</small></span></label>

@@ -21,6 +21,24 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-11-30 – Opus-MT de-en (ONNX, quantisiert) – Szenenbeschreibung uebersetzen
+- System: CachyOS
+- Setup: lokal `models/opus_mt_de_en/`, ONNX Runtime auf der CPU, ueber die Studio-Oberflaeche; 1 Satz: "Eine Frau steht auf einer Dachterrasse und hält eine Gitarre, cinematic, Nahaufnahme."
+- Ergebnis: gut in diesem einen Fall – "A woman stands on a rooftop terrace holding a guitar, cinematic, close-up."
+- Stärken / Schwächen: Satz und Stichwoerter korrekt uebersetzt. Nur ein Satz getestet, keine Aussage ueber laengere Texte, Fachbegriffe oder mehrere Personen
+- Laufzeit / VRAM: nicht gemessen; laeuft auf der CPU
+- Empfehlung: einsetzen fuer Vorschlaege, die der Benutzer prueft; vor einer weiteren Bewertung mehr Saetze testen
+- Belege: Ein- und Ausgabe oben
+
+### 2026-11-30 – InsightFace buffalo_l – zwei Gesichter einzeln mit Charakterkarten vergleichen
+- System: CachyOS
+- Setup: H3-Ergebnis `scene_v04` (1536x864, 2 Personen) als Kopie, `/api/faces/detect` und `/api/faces/compare`; Karten mit 4 (Jessy) und 5 Bildern (Kade, Karte nur in der Testkopie). Es zaehlt der beste Wert je Gesicht
+- Ergebnis: gut in diesem einen Bild – beide Gesichter gefunden (257 und 300 px): Jessy 0,58, Kade 0,65, beide "passt"
+- Stärken / Schwächen: Zuordnung je Person statt nur fuer das groesste Gesicht. Der beste Wert faellt hoeher aus als ein Mittelwert und ist nicht direkt mit der bisherigen Gesichtsmetrik vergleichbar. Vertauschte Zuordnungen und kleine Gesichter nicht getestet
+- Laufzeit / VRAM: nicht gemessen; laeuft auf der CPU
+- Empfehlung: einsetzen als Hinweis fuer Szenen mit mehreren Personen, nicht fuer eine automatische Freigabe
+- Belege: Originalbild lokal im Projekt `test` (nicht im Repo), Testkopie nicht aufbewahrt
+
 ### 2026-11-30 – PyTorch 2.11 cu130 statt cu128 (ComfyUI-Umgebung) – Geschwindigkeitsvergleich
 - System: CachyOS (RTX 3060 Ti 8 GB, Treiber 620.73)
 - Setup: Kopie der ComfyUI-venv (`venv-cu130`, torch 2.11.0+cu130, torchvision/audio cu130) gegen die Original-venv (2.11.0+cu128); ComfyUI 0.46.0 `--preview-method auto`, je Umgebung allein gestartet; gleiche Aufgaben und Seeds ueber `python -m no0bz_production_studio.cli generate`: Klein 9B Text-zu-Bild 16:9 (Seed 1, 2) und Qwen 1 Referenz 16:9 (Seed 1, 2); Zeiten aus `duration_s` im Sidecar
