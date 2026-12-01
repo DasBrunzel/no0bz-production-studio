@@ -1110,6 +1110,125 @@
    ],
    "min_vram_gb": 8,
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "qwen21.edit_lora.1",
+   "engine": "qwen21",
+   "file": "qwen/qwen21_edit_lora_1.json",
+   "description": "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 1 Referenz, Ausgabe in der Groesse der Szene (SCENE_MP). Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "reference1",
+   "vars": [
+    "LORA",
+    "STRENGTH",
+    "SCENE_MP"
+   ],
+   "ref_label": "<image{n}>",
+   "models": [
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image_2.1_vae_bf16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "QwenImage21Cache",
+    "LoadImage",
+    "ImageScaleToTotalPixels",
+    "TextEncodeQwenImage21",
+    "KSampler",
+    "VAEDecode",
+    "SplitImageWithAlpha",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "LORA",
+    "STRENGTH",
+    "SCENE_MP"
+   ],
+   "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung",
+   "defaults": {
+    "LORA": "qwen-image-2.1-consistency.safetensors",
+    "STRENGTH": 1.0,
+    "SCENE_MP": 1.0
+   }
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "qwen21.edit_lora.2",
+   "engine": "qwen21",
+   "file": "qwen/qwen21_edit_lora_2.json",
+   "description": "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 2 Referenzen (Bild 1 = Szene/Person, Bild 2 = Outfit oder Charakter). Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "reference1",
+   "vars": [
+    "LORA",
+    "STRENGTH",
+    "SCENE_MP"
+   ],
+   "ref_label": "<image{n}>",
+   "models": [
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image_2.1_vae_bf16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "QwenImage21Cache",
+    "LoadImage",
+    "ImageScaleToTotalPixels",
+    "TextEncodeQwenImage21",
+    "KSampler",
+    "VAEDecode",
+    "SplitImageWithAlpha",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2",
+    "LORA",
+    "STRENGTH",
+    "SCENE_MP"
+   ],
+   "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung",
+   "defaults": {
+    "LORA": "qwen-image-2.1-consistency.safetensors",
+    "STRENGTH": 1.0,
+    "SCENE_MP": 1.0
+   }
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "id": "krea2.weight_slider.0",
    "engine": "krea2",
    "file": "krea/krea2_weight_t2i.json",
@@ -1275,6 +1394,63 @@
    }
   },
   {
+   "id": "flux2_9b.lora_t2i.0",
+   "engine": "flux2_9b",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "flux2/9b_lora_t2i.json",
+   "description": "Klein 9B Text-zu-Bild mit frei waehlbarer Stil-LoRA (LORA, STRENGTH), z. B. Sprite-Sheets (gmsspritesheet). Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [
+    "LORA",
+    "STRENGTH"
+   ],
+   "models": [
+    "flux-2-klein-9b-Q8_0.gguf",
+    "flux2-vae.safetensors",
+    "qwen_3_8b_fp8mixed.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "KSamplerSelect",
+    "LoraLoaderModelOnly",
+    "RandomNoise",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UnetLoaderGGUF",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "LORA",
+    "STRENGTH"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "LORA": "PULPKHOR.safetensors",
+    "STRENGTH": 1.0
+   }
+  },
+  {
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,
@@ -1330,6 +1506,70 @@
     "PROMPT",
     "SEED",
     "REF1",
+    "SHEET_W",
+    "SHEET_H",
+    "STEPS",
+    "REFSIZE"
+   ],
+   "license_note": "MiniMax H3 Community License"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 16,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.charsheet_closeups.2",
+   "engine": "h3image",
+   "file": "h3/h3_charsheet_closeups_2.json",
+   "description": "H3 Close-ups (vorn, Dreiviertel, Profil, hinten) in einer Reihe 3072x768 zum Charakterbogen: Bild 1 = Foto, Bild 2 = fertiger Bogen. Nachgebaut aus dem AusBoss-Workflow. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "reference1",
+   "vars": [
+    "SHEET_W",
+    "SHEET_H",
+    "STEPS",
+    "REFSIZE"
+   ],
+   "defaults": {
+    "SHEET_W": 3072,
+    "SHEET_H": 768,
+    "STEPS": 10,
+    "REFSIZE": "max"
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoadImage",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "KSamplerSelect",
+    "BasicScheduler",
+    "BasicGuider",
+    "SamplerCustomAdvanced",
+    "VAEDecode",
+    "ImageFromBatch",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2",
     "SHEET_W",
     "SHEET_H",
     "STEPS",

@@ -40,6 +40,33 @@ def qwen21():
     }
 
 
+def qwen21_edit(n_refs):
+    wf = qwen21()
+    wf["4"]["inputs"]["lora_name"] = "{{LORA}}"
+    wf["4"]["inputs"]["strength_model"] = "{{STRENGTH}}"
+    wf["14"]["inputs"]["filename_prefix"] = f"studio/qwen21_edit_lora_{n_refs}"
+    if n_refs == 1:
+        for k in ("7", "9"):
+            del wf[k]
+        del wf["10"]["inputs"]["images.image_2"]
+    return wf
+
+
+def h3_closeups():
+    wf = h3_sheet()
+    wf["5"]["inputs"].update({"ref_images.ref_image_1": ["14", 0]})
+    wf["14"] = {"class_type": "LoadImage", "inputs": {"image": "{{REF2}}"}}
+    wf["13"]["inputs"]["filename_prefix"] = "studio/h3_charsheet_closeups"
+    return wf
+
+
+def klein9b_lora_t2i():
+    s = (WF / "flux2/9b_text_to_image.json").read_text("utf-8")
+    s = s.replace("CIV_RealSkin__RealSkin.safetensors", "{{LORA}}").replace('"strength_model": 0.7', '"strength_model": {{STRENGTH}}', 1)
+    s = s.replace('"strength_model": 0.7', '"strength_model": 0.0').replace("ref_studio/flux2_9b_t2i", "studio/flux2_9b_lora_t2i")
+    return s
+
+
 def krea_t2i():
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "krea2_turbo_fp8_scaled.safetensors", "weight_dtype": "default"}},
@@ -84,6 +111,10 @@ def h3_sheet():
 
 def main():
     dump("h3/h3_charsheet_1.json", h3_sheet())
+    dump("h3/h3_charsheet_closeups_2.json", h3_closeups())
+    dump("qwen/qwen21_edit_lora_1.json", qwen21_edit(1))
+    dump("qwen/qwen21_edit_lora_2.json", qwen21_edit(2))
+    (WF / "flux2/9b_lora_t2i.json").write_text(klein9b_lora_t2i(), "utf-8")
     dump("qwen/qwen21_person_swap_2.json", qwen21())
     dump("krea/krea2_weight_t2i.json", krea_t2i())
     # Identity-Edit + Gewichts-Slider: zweite LoRA hinter der Identity-LoRA
@@ -146,6 +177,28 @@ def main():
         "models": ["minimax_h3_ref2va_pruned_int8_convrot.safetensors", "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "minimax_h3_video_vae_fp16.safetensors"],
         "nodes": ["UNETLoader", "CLIPLoader", "VAELoader", "LoadImage", "MiniMaxH3ReferenceToVideo", "RandomNoise", "KSamplerSelect", "BasicScheduler", "BasicGuider", "SamplerCustomAdvanced", "VAEDecode", "ImageFromBatch", "SaveImage"],
         "inputs": ["PROMPT", "SEED", "REF1", "SHEET_W", "SHEET_H", "STEPS", "REFSIZE"], "min_vram_gb": 16, "license_note": "MiniMax H3 Community License"})
+    q = json.loads(json.dumps(ids["qwen21.person_swap.2"]))
+    for n, (rid, desc) in {1: ("qwen21.edit_lora.1", "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 1 Referenz, Ausgabe in der Groesse der Szene (SCENE_MP)."),
+                           2: ("qwen21.edit_lora.2", "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 2 Referenzen (Bild 1 = Szene/Person, Bild 2 = Outfit oder Charakter).")}.items():
+        e = json.loads(json.dumps(q))
+        e.update(id=rid, file=f"qwen/qwen21_edit_lora_{n}.json", description=desc + " Experimentell.", refs={"min": n, "max": n},
+                 vars=["LORA", "STRENGTH", "SCENE_MP"], defaults={"LORA": "qwen-image-2.1-consistency.safetensors", "STRENGTH": 1.0, "SCENE_MP": 1.0})
+        e["models"] = [x for x in e["models"] if not x.startswith("bfs_")]
+        e["inputs"] = ["PROMPT", "SEED", "REF1"] + (["REF2"] if n == 2 else []) + ["LORA", "STRENGTH", "SCENE_MP"]
+        if n == 1:
+            e["nodes"] = [x for x in e["nodes"]]
+        add("qwen21.person_swap.2" if n == 1 else "qwen21.edit_lora.1", e)
+    cu = json.loads(json.dumps(ids["h3.charsheet.1"]))
+    cu.update(id="h3.charsheet_closeups.2", file="h3/h3_charsheet_closeups_2.json", refs={"min": 2, "max": 2},
+              description="H3 Close-ups (vorn, Dreiviertel, Profil, hinten) in einer Reihe 3072x768 zum Charakterbogen: Bild 1 = Foto, Bild 2 = fertiger Bogen. Nachgebaut aus dem AusBoss-Workflow. Experimentell.",
+              defaults={"SHEET_W": 3072, "SHEET_H": 768, "STEPS": 10, "REFSIZE": "max"}, inputs=["PROMPT", "SEED", "REF1", "REF2", "SHEET_W", "SHEET_H", "STEPS", "REFSIZE"])
+    add("h3.charsheet.1", cu)
+    kl = json.loads(json.dumps(ids["flux2_9b.text_to_image"]))
+    kl.update(id="flux2_9b.lora_t2i.0", file="flux2/9b_lora_t2i.json", vars=["LORA", "STRENGTH"], defaults={"LORA": "PULPKHOR.safetensors", "STRENGTH": 1.0}, experimental=True, tested=False,
+              description="Klein 9B Text-zu-Bild mit frei waehlbarer Stil-LoRA (LORA, STRENGTH), z. B. Sprite-Sheets (gmsspritesheet). Experimentell.")
+    kl["models"] = [x for x in kl["models"] if not x.startswith("CIV_")]
+    kl["inputs"] = ["PROMPT", "SEED", "WIDTH", "HEIGHT", "LORA", "STRENGTH"]
+    add("flux2_9b.style_pulpkhor.1", kl)
     (WF / "manifest.json").write_text(json.dumps(m, indent=1, ensure_ascii=False), "utf-8")
     print("ok")
 

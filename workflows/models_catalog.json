@@ -33,6 +33,7 @@
     "flux2.multiref.4",
     "flux2.refine",
     "flux2.text_to_image",
+    "flux2_9b.lora_t2i.0",
     "flux2_9b.multiref.1",
     "flux2_9b.multiref.2",
     "flux2_9b.multiref.3",
@@ -71,6 +72,7 @@
    "license": "Apache-2.0 (Qwen3)",
    "note": "",
    "workflows": [
+    "flux2_9b.lora_t2i.0",
     "flux2_9b.multiref.1",
     "flux2_9b.multiref.2",
     "flux2_9b.multiref.3",
@@ -90,6 +92,7 @@
    "license": "FLUX Non-Commercial License (nur privat)",
    "note": "",
    "workflows": [
+    "flux2_9b.lora_t2i.0",
     "flux2_9b.multiref.1",
     "flux2_9b.multiref.2",
     "flux2_9b.multiref.3",
@@ -266,6 +269,7 @@
    "note": "",
    "workflows": [
     "h3.charsheet.1",
+    "h3.charsheet_closeups.2",
     "h3image.charswap.2",
     "h3image.multiref.1",
     "h3image.multiref.2",
@@ -375,6 +379,8 @@
    "license": "Qwen Research License (nicht kommerziell)",
    "note": "",
    "workflows": [
+    "qwen21.edit_lora.1",
+    "qwen21.edit_lora.2",
     "qwen21.person_swap.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
@@ -389,6 +395,8 @@
    "license": "Qwen Research License",
    "note": "",
    "workflows": [
+    "qwen21.edit_lora.1",
+    "qwen21.edit_lora.2",
     "qwen21.person_swap.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
@@ -403,6 +411,8 @@
    "license": "Qwen Research License",
    "note": "",
    "workflows": [
+    "qwen21.edit_lora.1",
+    "qwen21.edit_lora.2",
     "qwen21.person_swap.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
@@ -452,7 +462,8 @@
    "license": "MiniMax H3 Community License",
    "note": "",
    "workflows": [
-    "h3.charsheet.1"
+    "h3.charsheet.1",
+    "h3.charsheet_closeups.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
@@ -466,12 +477,41 @@
    "license": "MiniMax H3 Community License",
    "note": "",
    "workflows": [
-    "h3.charsheet.1"
+    "h3.charsheet.1",
+    "h3.charsheet_closeups.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
    "size": 5207808496,
    "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"
+  },
+  {
+   "file": "qwen-image-2.1-consistency.safetensors",
+   "folder": "loras",
+   "kind": "manual",
+   "license": "laut Civitai-Seite des Autors",
+   "note": "Qwen Image 2.1 Consistency LoRA (civitai 2969143): Download nur im angemeldeten Browser.",
+   "workflows": []
+  },
+  {
+   "file": "qwen-image-2.1-outfit-swap.safetensors",
+   "folder": "loras",
+   "kind": "manual",
+   "license": "laut Civitai-Seite des Autors",
+   "note": "Qwen Image 2.1 Outfit Swap Consistency LoRA (civitai 2983159): Download nur im angemeldeten Browser.",
+   "workflows": []
+  },
+  {
+   "file": "gmsspritesheet1.safetensors",
+   "folder": "loras",
+   "kind": "hf",
+   "license": "FLUX.1-dev Non-Commercial (laut Modellkarte); Trigger gmsspritesheet",
+   "note": "",
+   "workflows": [],
+   "url": "https://huggingface.co/Mystic07/flux-lora-spritesheet/resolve/main/gmsspritesheet1.safetensors",
+   "page": "https://huggingface.co/Mystic07/flux-lora-spritesheet",
+   "size": 165704456,
+   "sha256": "84a1208827550224f9001323ec530312831c9679fa2b9d4eedc286b3fccb2826"
   },
   {
    "file": "RealESRGAN_x2plus.pth",
