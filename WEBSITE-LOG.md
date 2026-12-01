@@ -426,3 +426,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die automatische Wahl der Referenz bei der Gesichts-Korrektur nahm ein Ganzkörperfoto und lieferte ein verzerrtes Gesicht; jetzt zählen nur Porträts. Bei Zeichnungen erkennt die Gesichtserkennung keine Gesichter, dort gibt es die Korrektur nicht.
 - Entscheidungen: Jedes Ergebnis prüft und gibt der Benutzer selbst frei; keine Zusatzanweisungen bei der Korrektur von Kinderbildern; Körper-Regler, Make-up und Tattoos bleiben aus.
 - Bildvorschläge: Ausdrücke-Reihe der Illustration und des Fotos.
+
+## 2026-12-01 – Video: Musik und Tanzvideo als Referenz
+- System: CachyOS Linux, RTX 3060 Ti 8 GB
+- Werkzeuge: Claude Code, ComfyUI (MiniMax H3, LTX-2.3), ffmpeg
+- Ergebnis: Das Studio kann jetzt zu den Referenzbildern auch Musik und bis zu drei Referenzvideos aufnehmen. Test: Eine Holzpuppe tanzt 12 Sekunden zur Musik und bewegt sich sinngemäß wie die Tänzerin im Referenzvideo (Aussehen und Kleidung werden nicht übernommen). Ergebnis in 2560x1408 mit 48 Bildern pro Sekunde und Ton, Rechenzeit 14 Minuten.
+- Schwierigkeiten: 15 Sekunden gehen nur ohne den Hochskalierungsschritt (Speichergrenze der 8-GB-Karte); eine neue Torch-Version war nötig, damit zehn Sekunden überhaupt liefen.
+- Entscheidungen: Referenzvideos werden automatisch auf 24 Bilder pro Sekunde und 12 Sekunden aufbereitet, das Original bleibt unverändert.
+- Bildvorschläge: Tänzerin und Puppe in vier Einzelbildern nebeneinander.
