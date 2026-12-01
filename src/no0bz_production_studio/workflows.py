@@ -8,7 +8,7 @@ from .errors import WorkflowError
 
 _PLACEHOLDER = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 _INT = {"SEED", "WIDTH", "HEIGHT"}
-_FLOAT = {"DENOISE", "MEGAPIXELS"}
+_FLOAT = {"DENOISE", "MEGAPIXELS", "STRENGTH"}
 
 
 @dataclass

@@ -1046,6 +1046,229 @@
    "min_vram_gb": 8
   },
   {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "qwen21.person_swap.2",
+   "engine": "qwen21",
+   "file": "qwen/qwen21_person_swap_2.json",
+   "description": "Qwen Image 2.1 Person-Swap (BFS-Body-LoRA, nachgebaut aus dem AusBoss-Workflow): Bild 1 = Szene, Bild 2 = Charakter von Kopf bis Knie; Prompt im Wortlaut des LoRA-Autors (<image1>, <image2>). Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "reference1",
+   "vars": [],
+   "ref_label": "<image{n}>",
+   "models": [
+    "qwen_image_2.1_int8_convrot.safetensors",
+    "qwen3vl_8b_int8_convrot.safetensors",
+    "qwen_image_2.1_vae_bf16.safetensors",
+    "bfs_body_swap_v1.0_qwen_2.1.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "QwenImage21Cache",
+    "LoadImage",
+    "ImageScaleToTotalPixels",
+    "TextEncodeQwenImage21",
+    "KSampler",
+    "VAEDecode",
+    "SplitImageWithAlpha",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2"
+   ],
+   "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "krea2.weight_slider.0",
+   "engine": "krea2",
+   "file": "krea/krea2_weight_t2i.json",
+   "description": "Krea 2 Turbo Text-zu-Bild mit Gewichts-Slider-LoRA (Krea2Weight_v3, Wert STRENGTH von etwa -7 bis 7, negativ = schlank, positiv = kraeftiger). Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [
+    "STRENGTH"
+   ],
+   "defaults": {
+    "STRENGTH": 0.0
+   },
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "Krea2Weight_v3.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "CLIPTextEncode",
+    "ConditioningZeroOut",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "STRENGTH"
+   ],
+   "license_note": "Krea-2-Lizenz pruefen"
+  },
+  {
+   "id": "krea2.identity_slider.2",
+   "engine": "krea2",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_identity_slider_2.json",
+   "description": "Krea 2 Identity Edit mit zusaetzlichem Gewichts-Slider (Krea2Weight_v3, STRENGTH): Bild 1 = Szene, Bild 2 = Person. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [
+    "STRENGTH"
+   ],
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_identity_edit_v2.safetensors",
+    "Krea2Weight_v3.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "EmptySD3LatentImage",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "STRENGTH"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "STRENGTH": 0.0
+   }
+  },
+  {
+   "id": "flux2_9b.style_pulpkhor.1",
+   "engine": "flux2_9b",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "flux2/9b_style_pulpkhor_1.json",
+   "description": "Klein 9B Edit mit Stil-LoRA PULPKHOR (Retro-Comic, civitai 2413450), STRENGTH = LoRA-Staerke. Prompt-Vorschlag des Autors: 'Turn this image into PULPKHOR style. vintage comic illustration. Keep composition. distressed paper textures, scratches, and faint halftone printing dots.' Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "format",
+   "vars": [
+    "STRENGTH"
+   ],
+   "models": [
+    "flux-2-klein-9b-Q8_0.gguf",
+    "flux2-vae.safetensors",
+    "qwen_3_8b_fp8mixed.safetensors",
+    "PULPKHOR.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "ImageScaleToTotalPixels",
+    "KSamplerSelect",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "RandomNoise",
+    "ReferenceLatent",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UnetLoaderGGUF",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "STRENGTH"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "STRENGTH": 1.0
+   }
+  },
+  {
    "id": "h3image.multiref.3",
    "engine": "h3image",
    "mode": "generate",

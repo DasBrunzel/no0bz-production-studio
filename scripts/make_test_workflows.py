@@ -1,0 +1,127 @@
+"""Erzeugt die Workflows der Testreihe vom 2026-12-01 (Qwen Image 2.1 Person-Swap, Krea-2-Gewichtsslider, Klein-9B-Stil-LoRA).
+
+Nachgebaut aus den AusBoss-Workflows (nur die Rechenkette, ohne die AusBoss-Hilfsknoten) bzw. aus vorhandenen Studio-Workflows.
+Aufruf: python scripts/make_test_workflows.py   (schreibt workflows/<ordner>/*.json und ergaenzt workflows/manifest.json)
+"""
+import json
+import re
+from pathlib import Path
+
+WF = Path(__file__).resolve().parents[1] / "workflows"
+LORA_W = "Krea2Weight_v3.safetensors"
+
+
+def dump(path, wf):
+    s = json.dumps(wf, indent=1)
+    for k in ("WIDTH", "HEIGHT", "SEED", "STRENGTH"):
+        s = s.replace(f'"{{{{{k}}}}}"', f"{{{{{k}}}}}")
+    (WF / path).parent.mkdir(exist_ok=True)
+    (WF / path).write_text(s, "utf-8")
+
+
+def qwen21():
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_image_2.1_int8_convrot.safetensors", "weight_dtype": "default"}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_8b_int8_convrot.safetensors", "type": "qwen_image", "device": "default"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_2.1_vae_bf16.safetensors"}},
+        "4": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": "bfs_body_swap_v1.0_qwen_2.1.safetensors", "strength_model": 1.0}},
+        "5": {"class_type": "QwenImage21Cache", "inputs": {"model": ["4", 0], "device": "auto", "dtype": "default"}},
+        "6": {"class_type": "LoadImage", "inputs": {"image": "{{REF1}}"}},
+        "7": {"class_type": "LoadImage", "inputs": {"image": "{{REF2}}"}},
+        "8": {"class_type": "ImageScaleToTotalPixels", "inputs": {"image": ["6", 0], "upscale_method": "lanczos", "megapixels": 2.0, "resolution_steps": 32}},
+        "9": {"class_type": "ImageScaleToTotalPixels", "inputs": {"image": ["7", 0], "upscale_method": "lanczos", "megapixels": 0.59, "resolution_steps": 32}},
+        "10": {"class_type": "TextEncodeQwenImage21", "inputs": {"clip": ["2", 0], "prompt": "{{PROMPT}}", "negative_prompt": "", "resolution": 0, "vae": ["3", 0],
+                                                                    "images.image_1": ["8", 0], "images.image_2": ["9", 0]}},
+        "11": {"class_type": "KSampler", "inputs": {"model": ["5", 0], "seed": "{{SEED}}", "steps": 25, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple",
+                                                    "positive": ["10", 0], "negative": ["10", 1], "latent_image": ["10", 2], "denoise": 1.0}},
+        "12": {"class_type": "VAEDecode", "inputs": {"samples": ["11", 0], "vae": ["3", 0]}},
+        "13": {"class_type": "SplitImageWithAlpha", "inputs": {"image": ["12", 0]}},
+        "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": "studio/qwen21_person_swap"}},
+    }
+
+
+def krea_t2i():
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "krea2_turbo_fp8_scaled.safetensors", "weight_dtype": "default"}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_4b_fp8_scaled.safetensors", "type": "krea2", "device": "default"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
+        "4": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": LORA_W, "strength_model": "{{STRENGTH}}"}},
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"text": "{{PROMPT}}", "clip": ["2", 0]}},
+        "6": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+        "7": {"class_type": "EmptySD3LatentImage", "inputs": {"width": "{{WIDTH}}", "height": "{{HEIGHT}}", "batch_size": 1}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "seed": "{{SEED}}", "steps": 10, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple",
+                                                   "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0], "denoise": 1.0}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+        "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "studio/krea2_weight_t2i"}},
+    }
+
+
+def krea_identity_slider():
+    t = (WF / "krea/krea2_identity_edit_2.json").read_text("utf-8")
+    t = t.replace('"filename_prefix": "studio/krea2_identity_edit_2"', '"filename_prefix": "studio/krea2_identity_slider_2"')
+    wf = json.loads(re.sub(r"\{\{(WIDTH|HEIGHT|SEED)\}\}", "1", t).replace('"{{PROMPT}}"', '"x"').replace('"{{REF1}}"', '"x"').replace('"{{REF2}}"', '"x"'))
+    return t, wf
+
+
+def main():
+    dump("qwen/qwen21_person_swap_2.json", qwen21())
+    dump("krea/krea2_weight_t2i.json", krea_t2i())
+    # Identity-Edit + Gewichts-Slider: zweite LoRA hinter der Identity-LoRA
+    t = (WF / "krea/krea2_identity_edit_2.json").read_text("utf-8")
+    t = t.replace('"filename_prefix": "studio/krea2_identity_edit_2"', '"filename_prefix": "studio/krea2_identity_slider_2"')
+    node = ',\n "18": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["4", 0], "lora_name": "%s", "strength_model": {{STRENGTH}}}}\n}' % LORA_W
+    t = t.rstrip()
+    assert t.endswith("}")
+    t = t[:-1].rstrip() + node
+    t = t.replace('"model": [\n   "4",\n   0\n  ],\n   "source_latent"', '"model": [\n   "18",\n   0\n  ],\n   "source_latent"')
+    if '"18",' not in t:  # Format des Quellworkflows nicht wie erwartet
+        t = re.sub(r'("class_type": "Krea2EditModelPatch",\s*"inputs": \{\s*"model": \[\s*)"4"', r'\1"18"', t)
+    assert '"18"' in t
+    (WF / "krea/krea2_identity_slider_2.json").write_text(t, "utf-8")
+    # Klein 9B Stil-LoRA: multiref.1 mit PULPKHOR statt RealSkin/HighDetail
+    base = (WF / "flux2/9b_multiref_1.json")
+    s = base.read_text("utf-8")
+    s = s.replace("CIV_RealSkin__RealSkin.safetensors", "PULPKHOR.safetensors").replace('"strength_model": 0.7', '"strength_model": {{STRENGTH}}', 1)
+    s = s.replace('"strength_model": 0.7', '"strength_model": 0.0').replace("studio/", "studio/")
+    (WF / "flux2/9b_style_pulpkhor_1.json").write_text(s, "utf-8")
+    m = json.loads((WF / "manifest.json").read_text("utf-8"))
+    ids = {w["id"]: w for w in m["workflows"]}
+
+    def add(after, entry):
+        if entry["id"] in ids:
+            return
+        i = [k for k, x in enumerate(m["workflows"]) if x["id"] == after][0]
+        m["workflows"].insert(i + 1, entry)
+        ids[entry["id"]] = entry
+    common = dict(version="1.0.0", mode="generate", experimental=True, tested=False, outputs=["images"], min_vram_gb=8,
+                  errors="ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt")
+    add("h3image.charswap.2", {**common, "id": "qwen21.person_swap.2", "engine": "qwen21", "file": "qwen/qwen21_person_swap_2.json",
+        "description": "Qwen Image 2.1 Person-Swap (BFS-Body-LoRA, nachgebaut aus dem AusBoss-Workflow): Bild 1 = Szene, Bild 2 = Charakter von Kopf bis Knie; Prompt im Wortlaut des LoRA-Autors (<image1>, <image2>). Experimentell.",
+        "refs": {"min": 2, "max": 2}, "size_from": "reference1", "vars": [], "ref_label": "<image{n}>",
+        "models": ["qwen_image_2.1_int8_convrot.safetensors", "qwen3vl_8b_int8_convrot.safetensors", "qwen_image_2.1_vae_bf16.safetensors", "bfs_body_swap_v1.0_qwen_2.1.safetensors"],
+        "nodes": ["UNETLoader", "CLIPLoader", "VAELoader", "LoraLoaderModelOnly", "QwenImage21Cache", "LoadImage", "ImageScaleToTotalPixels", "TextEncodeQwenImage21", "KSampler", "VAEDecode", "SplitImageWithAlpha", "SaveImage"],
+        "inputs": ["PROMPT", "SEED", "REF1", "REF2"], "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung"})
+    add("qwen21.person_swap.2", {**common, "id": "krea2.weight_slider.0", "engine": "krea2", "file": "krea/krea2_weight_t2i.json",
+        "description": "Krea 2 Turbo Text-zu-Bild mit Gewichts-Slider-LoRA (Krea2Weight_v3, Wert STRENGTH von etwa -7 bis 7, negativ = schlank, positiv = kraeftiger). Experimentell.",
+        "refs": {"min": 0, "max": 0}, "size_from": "format", "vars": ["STRENGTH"], "defaults": {"STRENGTH": 0.0}, "force_quality": "hd", "ref_label": "image {n}",
+        "models": ["krea2_turbo_fp8_scaled.safetensors", "qwen3vl_4b_fp8_scaled.safetensors", "qwen_image_vae.safetensors", LORA_W],
+        "nodes": ["UNETLoader", "CLIPLoader", "VAELoader", "LoraLoaderModelOnly", "CLIPTextEncode", "ConditioningZeroOut", "EmptySD3LatentImage", "KSampler", "VAEDecode", "SaveImage"],
+        "inputs": ["PROMPT", "SEED", "WIDTH", "HEIGHT", "STRENGTH"], "license_note": "Krea-2-Lizenz pruefen"})
+    ie = json.loads(json.dumps(ids["krea2.identity_edit.2"]))
+    ie.update(id="krea2.identity_slider.2", file="krea/krea2_identity_slider_2.json", vars=["STRENGTH"], defaults={"STRENGTH": 0.0}, tested=False,
+              description="Krea 2 Identity Edit mit zusaetzlichem Gewichts-Slider (Krea2Weight_v3, STRENGTH): Bild 1 = Szene, Bild 2 = Person. Experimentell.")
+    ie["models"] = ie["models"] + [LORA_W]
+    ie["inputs"] = ie["inputs"] + ["STRENGTH"]
+    add("krea2.weight_slider.0", ie)
+    st = json.loads(json.dumps(ids["flux2_9b.multiref.1"]))
+    st.update(id="flux2_9b.style_pulpkhor.1", file="flux2/9b_style_pulpkhor_1.json", vars=["STRENGTH"], defaults={"STRENGTH": 1.0}, tested=False, experimental=True,
+              description="Klein 9B Edit mit Stil-LoRA PULPKHOR (Retro-Comic, civitai 2413450), STRENGTH = LoRA-Staerke. Prompt-Vorschlag des Autors: 'Turn this image into PULPKHOR style. vintage comic illustration. Keep composition. distressed paper textures, scratches, and faint halftone printing dots.' Experimentell.")
+    st["models"] = [x for x in st["models"] if not x.startswith("CIV_")] + ["PULPKHOR.safetensors"]
+    st["inputs"] = st["inputs"] + ["STRENGTH"]
+    add("krea2.identity_slider.2", st)
+    (WF / "manifest.json").write_text(json.dumps(m, indent=1, ensure_ascii=False), "utf-8")
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()
