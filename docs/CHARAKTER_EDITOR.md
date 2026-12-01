@@ -1,6 +1,6 @@
 # Charakter-Editor (Entwurf, 2026-12-01)
 
-Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Offen: Export für Ref2Video, Upscale als Schritt, Kinder-/Jugend-Modus.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export für Ref2Video gebaut (2026-12-01). Offen: Upscale als Schritt, Kinder-/Jugend-Modus.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
 
 ## Ziel
 Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
@@ -16,7 +16,7 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
    - Close-ups (`h3.charsheet_closeups.2`, ca. 6 Min), optional Ausdrücke (ca. 6 Min), optional Upscale (`seedvr2.upscale.1`, 20–30 s).
    - Optional Outfit-Varianten (Qwen 2.1 Outfit-Swap-LoRA, ca. 130 s) und Stil-Varianten (Klein-/Krea-Stil-LoRAs).
    - Ergebnis: Dateien in der Kartenmappe mit Ansichts-Namen, Gesichtswerte je Ansicht (Anzeige).
-5. **Export** für Ref2Video: Ordner mit Bogen, Close-ups, Ausdrücken und Liste (Anzahl, Format) nach Vorgaben von MiniMax H3 (Bildlimit 9 laut Drittseiten, noch zu prüfen).
+5. **Export** für Ref2Video: Ordner mit Bogen, Close-ups, Ausdrücken und Liste (Anzahl, Format) nach Vorgaben von MiniMax H3 (Bildlimit 9 laut Drittseiten, offizielle MiniMax-Doku nicht gefunden; siehe Stand Export).
 
 ## Bausteine aus den Tests (gemessen)
 | Schritt | Workflow | Zeit | Gesicht (Metrik) |
@@ -47,3 +47,10 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
 - Regeln: alle Eingaben werden auf sexuelle Begriffe, Badebekleidung/Entkleiden und Hinweise auf Minderjährige geprüft; nur Erwachsene, nur jugendfrei.
 - Beobachtung: Die vier Varianten einer Runde sehen sich bei gleichem Prompt sehr ähnlich (gleiche Beschreibung, nur andere Seeds). Mehr Vielfalt entsteht über geänderte Bausteine oder neue Runden. 
 - **„Mehr davon“**: Knopf an jeder Variante, erzeugt 2 neue Bilder derselben Person (Krea Identity Edit `krea2.identity_edit.2`, das gewählte Bild als Szene und als Person, Anweisung „same person, slightly different relaxed pose“), ca. 5 Minuten, zählt als eigene Runde (max. 12). Vorversuch: diese Anweisung liefert dieselbe Person mit leicht anderer Haltung; die Anweisung „Replace the person with this person“ liefert fast eine Kopie. Der Körperbau-Regler wirkt hier nicht. Der Weg über die Oberfläche und die Warteschlange ist per Unit-Test geprüft; der Workflow selbst lief real über die Kommandozeile.
+
+## Stand Export für Ref2Video (2026-12-01)
+- Unten auf der Editor-Seite einer Karte: Auswahl aus den **freigegebenen** Bildern (Ausgangsfoto, Charakterbogen, vier Close-ups, vier Ausdrücke), höchstens 9, Reihenfolge der Klicks = Bildnummer. Vorauswahl: Foto, Bogen, vier Close-ups, ein Ausdruck.
+- Die Close-up- und Ausdrucks-Reihen (3072x768, Verhältnis 4:1) liegen außerhalb des Seitenverhältnisses 0,4 bis 2,5 und werden in einzelne Quadrate (768x768) zerlegt; der Bogen (2:1) geht ganz. Geprüft werden Kante 256 bis 5760 px, Verhältnis, höchstens 30 MB je Bild.
+- Ergebnis: neuer Ordner `Export_Ref2Video` (bei Wiederholung `_2`, `_3`, nie überschrieben) in der Kartenmappe mit nummerierten PNGs und `liste.md`. Originale bleiben unverändert.
+- Vorgaben stammen von Drittseiten (Hugging Face, Runway, fal, ComfyUI-Node-Doku: 9 Bilder, 12 Dateien gesamt mit Video/Audio); Pixel- und MB-Grenzen nur aus einer unbestätigten Seite. Nicht geprüft: tatsächlicher Upload bei MiniMax oder lokaler H3-Ref2VA-Video-Lauf mit dem Paket.
+- Hinweis: Ref2Video wird im Studio selbst noch nicht erzeugt; der Export bereitet die Bilder für ein Video-Werkzeug vor.

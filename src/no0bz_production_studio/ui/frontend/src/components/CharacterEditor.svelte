@@ -69,6 +69,40 @@
     }
     busy = "";
   }
+  let exp = $state.raw(null);
+  let chosen = $state([]);
+  let exported = $state.raw(null);
+  const approvedKey = $derived((s?.steps || []).map((x) => x.id + ":" + x.status + ":" + x.approved).join("|"));
+  $effect(() => {
+    approvedKey;
+    loadExport();
+  });
+  async function loadExport() {
+    try {
+      const d = await api("/api/character/export?key=" + encodeURIComponent(cardKey));
+      exp = d;
+      const ids = new Set(d.candidates.map((c) => c.id));
+      const keep = chosen.filter((i) => ids.has(i));
+      chosen = keep.length || chosen.length ? keep : d.candidates.filter((c) => c.default).map((c) => c.id).slice(0, d.max_images);
+    } catch {
+      exp = null;
+    }
+  }
+  function toggle(id) {
+    if (chosen.includes(id)) chosen = chosen.filter((i) => i !== id);
+    else if (chosen.length < exp.max_images) chosen = [...chosen, id];
+  }
+  async function doExport() {
+    busy = "export";
+    try {
+      exported = await post("/api/character/export", { key: cardKey, ids: chosen });
+      toast(`Exportiert: ${exported.files.length} Bilder im Ordner ${exported.folder}.`);
+    } catch (e) {
+      fail(e);
+    }
+    busy = "";
+  }
+  const bgOf = (c) => `background-image:url("${cardImage(cardKey, c.file)}");` + (c.part === null ? "background-size:contain;" : `background-size:400% 100%;background-position:${(c.part * 100) / 3}% 0;`);
   const STATUS = {
     none: null,
     running: { icon: "pending", tone: "", label: "läuft oder wartet" },
@@ -161,6 +195,29 @@
         {/if}
       </div>
     {/each}
+
+    {#if exp && exp.candidates.length}
+      <div class="step stack">
+        <h3>Export für Ref2Video (MiniMax H3)</h3>
+        <p class="muted small">Wähle bis zu {exp.max_images} Bilder (Reihenfolge = Reihenfolge deiner Klicks = Bildnummer im Prompt). Die Close-up- und Ausdrucks-Reihen werden in einzelne Quadrate zerlegt, weil die Reihe das erlaubte Seitenverhältnis überschreitet. Es entsteht ein neuer Ordner in der Kartenmappe mit den Bildern und einer Liste; Originale bleiben unverändert.</p>
+        <div class="cands">
+          {#each exp.candidates as c (c.id)}
+            {@const idx = chosen.indexOf(c.id)}
+            <label class="cand" class:on={idx >= 0}>
+              <input type="checkbox" checked={idx >= 0} disabled={idx < 0 && chosen.length >= exp.max_images} onchange={() => toggle(c.id)} />
+              <span class="thumb" style={bgOf(c)}></span>
+              <span class="small">{idx >= 0 ? idx + 1 + ". " : ""}{c.label}</span>
+            </label>
+          {/each}
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" disabled={!chosen.length || busy === "export"} onclick={doExport}><Icon name="check" size={16} />{chosen.length} Bilder exportieren</button>
+        </div>
+        {#if exported}
+          <Note tone={exported.warnings.length ? "warn" : "ok"}>Exportiert in <span class="mono">{exported.folder}</span> (Kartenmappe): {exported.files.map((f) => f.file).join(", ")}, dazu liste.md.{#each exported.warnings as w} {w}{/each}</Note>
+        {/if}
+      </div>
+    {/if}
   </section>
 {/if}
 
@@ -171,6 +228,11 @@
   .photo.on { border-color: var(--select); }
   .photo input { position: absolute; opacity: 0; inset: 0; }
   .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .cand { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 2px solid var(--line); border-radius: var(--r); cursor: pointer; }
+  .cand.on { border-color: var(--select); }
+  .cand input { position: absolute; opacity: 0; inset: 0; }
+  .thumb { display: block; height: 110px; background-color: var(--mat); background-repeat: no-repeat; background-position: center; border-radius: var(--r); }
   .step { padding: 14px 0; border-top: 1px solid var(--line); }
   .step.locked { opacity: 0.6; }
   .preview { display: block; width: fit-content; max-width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--mat); cursor: zoom-in; overflow: hidden; }

@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Ref2Video-Export)
+- **Export fuer Ref2Video** im Charakter-Editor: bis 9 freigegebene Bilder (Foto, Bogen, Close-ups, Ausdruecke) in einen neuen Ordner `Export_Ref2Video` der Kartenmappe, Reihen werden in Quadrate zerlegt (Seitenverhaeltnis), Groessenpruefung, `liste.md`. `ref2video_export.py`, `/api/character/export`. 169 Tests; kein Upload/Videolauf geprueft.
+
 ### Added (2026-12-01, CachyOS, Charakter-Editor „Mehr davon“)
 - **„Mehr davon“** an jeder Variante der Figuren-Runden: 2 neue Bilder derselben Person mit leicht anderer Haltung (Krea Identity Edit, ca. 5 Minuten, eigene Runde), `/api/character/draft/more`. 165 Tests; Workflow real ueber die Kommandozeile geprueft (gleiche Person, andere Haltung).
 

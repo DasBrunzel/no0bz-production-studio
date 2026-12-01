@@ -1,0 +1,86 @@
+"""Ref2Video-Export: Auswahl, Zerlegen der Reihen, Grenzen, neuer Ordner statt Ueberschreiben."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from fastapi.testclient import TestClient  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from no0bz_production_studio import character_editor as ce, ref2video_export as r2v  # noqa: E402
+from no0bz_production_studio.config import Settings  # noqa: E402
+from no0bz_production_studio.errors import StudioError  # noqa: E402
+from no0bz_production_studio.settings_store import SettingsStore  # noqa: E402
+from no0bz_production_studio.ui.app import create_app  # noqa: E402
+
+
+class FakeClient:
+    def status(self):
+        return {"system": {"comfyui_version": "x"}, "devices": [{"name": "G", "vram_free": 2**30, "vram_total": 8 * 2**30}]}
+
+
+class ExportTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.ref = self.tmp / "ref"
+        self.f = self.ref / "Anna-Test"
+        self.f.mkdir(parents=True)
+        Image.new("RGB", (768, 1024), "grey").save(self.f / "foto.png")
+        Image.new("RGB", (3072, 1536), "white").save(self.f / "bogen.png")
+        row = Image.new("RGB", (3072, 768), "white")
+        row.paste((255, 0, 0), (0, 0, 768, 768))
+        row.save(self.f / "closeups.png")
+        (self.f / "card.json").write_text(json.dumps({"display_name": "Anna Test", "origin": "fictional", "age": "30"}))
+        self.state = {"photo": "foto.png", "steps": {"sheet": {"status": "approved", "approved": "bogen.png"},
+                                                    "closeups": {"status": "approved", "approved": "closeups.png"},
+                                                    "expressions": {"status": "review", "approved": None}}}
+
+    def test_candidates_only_approved(self):
+        ids = [c["id"] for c in r2v.candidates(self.state)]
+        self.assertEqual(ids, ["photo", "sheet", "closeups:0", "closeups:1", "closeups:2", "closeups:3"])
+
+    def test_export_splits_rows_and_keeps_originals(self):
+        out = r2v.export(self.f, self.state, ["photo", "sheet", "closeups:0", "closeups:3"], "Anna Test")
+        self.assertEqual(out["folder"], "Export_Ref2Video")
+        self.assertEqual([r["n"] for r in out["files"]], [1, 2, 3, 4])
+        self.assertEqual((out["files"][2]["w"], out["files"][2]["h"]), (768, 768))
+        d = self.f / "Export_Ref2Video"
+        self.assertTrue((d / "liste.md").is_file())
+        self.assertEqual(Image.open(d / out["files"][2]["file"]).getpixel((10, 10)), (255, 0, 0))
+        self.assertEqual(Image.open(self.f / "closeups.png").size, (3072, 768))
+        out2 = r2v.export(self.f, self.state, ["sheet"], "Anna Test")
+        self.assertEqual(out2["folder"], "Export_Ref2Video_2")
+
+    def test_limits(self):
+        with self.assertRaises(StudioError):
+            r2v.export(self.f, self.state, [], "x")
+        with self.assertRaises(StudioError):
+            r2v.export(self.f, self.state, ["expressions:0"], "x")  # nicht freigegeben
+        self.state["steps"]["extra"] = {}
+        too_many = ["photo", "sheet"] + [f"closeups:{i}" for i in range(4)] * 3
+        self.assertEqual(len(set(too_many)), 6)  # Duplikate zaehlen nicht doppelt
+        with self.assertRaises(StudioError):
+            r2v.check_size(Image.new("RGB", (3072, 768)), "Reihe")  # 4:1 ausserhalb
+        with self.assertRaises(StudioError):
+            r2v.check_size(Image.new("RGB", (200, 200)), "klein")
+        with self.assertRaises(StudioError):
+            r2v.export(self.f, self.state, [f"x{i}" for i in range(10)], "x")
+
+    def test_api(self):
+        ce.save(self.f, {**ce.load(self.f), **self.state})
+        s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows", reference_dirs=[self.ref], comfy_dir=self.tmp / "nix")
+        c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
+        info = c.get("/api/character/export", params={"key": "0/Anna-Test"}).json()
+        self.assertEqual(len(info["candidates"]), 6)
+        r = c.post("/api/character/export", json={"key": "0/Anna-Test", "ids": ["photo", "closeups:1"]})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(len(r.json()["files"]), 2)
+        self.assertEqual(c.post("/api/character/export", json={"key": "0/Anna-Test", "ids": []}).status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

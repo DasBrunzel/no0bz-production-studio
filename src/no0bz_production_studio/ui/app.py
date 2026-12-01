@@ -28,7 +28,7 @@ from ..errors import ComfyConnectionError, StudioError
 from ..formats import resolve_size
 from ..jobs import JobManager, TestBatch
 from ..joblog import JobLog
-from .. import character_draft as cd, character_editor as ce, netsec, sysinfo
+from .. import character_draft as cd, character_editor as ce, netsec, ref2video_export as r2v, sysinfo
 from ..results import ResultStore
 from ..review import IMAGE_SUFFIXES, ReviewStore
 from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
@@ -1072,6 +1072,21 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     @app.get("/api/character/editor")
     def character_editor(key: str):
         return editor_state(key)
+
+    @app.get("/api/character/export")
+    def character_export_info(key: str):
+        st = ce.load(cards.folder(key))
+        return {"candidates": r2v.candidates(st), "max_images": r2v.MAX_IMAGES}
+
+    class Ref2VideoExportIn(BaseModel):
+        key: str
+        ids: list[str]
+
+    @app.post("/api/character/export")
+    def character_export(b: Ref2VideoExportIn):
+        """Referenzpaket fuer Ref2Video exportieren (neuer Ordner in der Kartenmappe, nur freigegebene Bilder, nur auf Klick)."""
+        folder = cards.folder(b.key)
+        return r2v.export(folder, ce.load(folder), b.ids, cards.get(b.key)["fields"]["display_name"])
 
     class EditorStartIn(BaseModel):
         key: str

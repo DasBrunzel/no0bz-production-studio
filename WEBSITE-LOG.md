@@ -363,3 +363,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Standard-Anweisung des Identity-Edit-Workflows („ersetze die Person“) liefert fast eine Kopie; erst eine Anweisung für eine neue Aufnahme derselben Person brachte Variation.
 - Entscheidungen: Zwei statt vier Bilder je Runde wegen 145 Sekunden pro Bild; zählt als normale Runde (höchstens 12).
 - Bildvorschläge: Ausgangsbild neben den beiden neuen Varianten.
+
+## 2026-12-01 – Charakter-Editor: Export für Ref2Video
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Websuche (Vorgaben von MiniMax H3), Python (Pillow), Svelte
+- Ergebnis: Das Referenzpaket einer Figur lässt sich in einen Ordner exportieren: bis zu neun freigegebene Bilder, nummeriert, mit Liste. Die vierer Reihen (Close-ups, Ausdrücke) werden in Einzelbilder zerlegt, weil ihr Seitenverhältnis über dem erlaubten liegt.
+- Schwierigkeiten: Eine offizielle Anleitung von MiniMax fand sich nicht; die Grenzen (9 Bilder, 256 bis 5760 Pixel) stammen von Drittseiten.
+- Entscheidungen: Export nur aus freigegebenen Bildern, immer in einen neuen Ordner, nie überschreiben.
+- Bildvorschläge: Auswahl der Export-Bilder mit Nummern.
