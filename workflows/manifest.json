@@ -1699,6 +1699,276 @@
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,
+   "tested": "2026-12-01",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.ref2video.2",
+   "engine": "h3image",
+   "file": "h3/h3_ref2video_2.json",
+   "description": "MiniMax H3 Ref2Video: kurzer Clip (ohne Ton) aus 2 Referenzbildern (Foto, Charakterbogen, Close-ups ...), Turbo-LoRA, 4 Schritte; Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde). Dazu ein Standbild als Vorschau. Prompt im H3-Format (<Picture n>). Experimentell; getestet mit 5 Referenzen auf 8 GB (640x352: 70 s, 1152x640: 150 s).",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "workflow",
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 640,
+    "VID_H": 352,
+    "FRAMES": 22
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "LoadImage",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "KSamplerSelect",
+    "BasicScheduler",
+    "BasicGuider",
+    "SamplerCustomAdvanced",
+    "VAEDecode",
+    "ImageFromBatch",
+    "SaveImage",
+    "CreateVideo",
+    "SaveVideo"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "MiniMax H3 Community License"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-01",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.ref2video.3",
+   "engine": "h3image",
+   "file": "h3/h3_ref2video_3.json",
+   "description": "MiniMax H3 Ref2Video: kurzer Clip (ohne Ton) aus 3 Referenzbildern (Foto, Charakterbogen, Close-ups ...), Turbo-LoRA, 4 Schritte; Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde). Dazu ein Standbild als Vorschau. Prompt im H3-Format (<Picture n>). Experimentell; getestet mit 5 Referenzen auf 8 GB (640x352: 70 s, 1152x640: 150 s).",
+   "refs": {
+    "min": 3,
+    "max": 3
+   },
+   "size_from": "workflow",
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 640,
+    "VID_H": 352,
+    "FRAMES": 22
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "LoadImage",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "KSamplerSelect",
+    "BasicScheduler",
+    "BasicGuider",
+    "SamplerCustomAdvanced",
+    "VAEDecode",
+    "ImageFromBatch",
+    "SaveImage",
+    "CreateVideo",
+    "SaveVideo"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2",
+    "REF3",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "MiniMax H3 Community License"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-01",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.ref2video.4",
+   "engine": "h3image",
+   "file": "h3/h3_ref2video_4.json",
+   "description": "MiniMax H3 Ref2Video: kurzer Clip (ohne Ton) aus 4 Referenzbildern (Foto, Charakterbogen, Close-ups ...), Turbo-LoRA, 4 Schritte; Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde). Dazu ein Standbild als Vorschau. Prompt im H3-Format (<Picture n>). Experimentell; getestet mit 5 Referenzen auf 8 GB (640x352: 70 s, 1152x640: 150 s).",
+   "refs": {
+    "min": 4,
+    "max": 4
+   },
+   "size_from": "workflow",
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 640,
+    "VID_H": 352,
+    "FRAMES": 22
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "LoadImage",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "KSamplerSelect",
+    "BasicScheduler",
+    "BasicGuider",
+    "SamplerCustomAdvanced",
+    "VAEDecode",
+    "ImageFromBatch",
+    "SaveImage",
+    "CreateVideo",
+    "SaveVideo"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "MiniMax H3 Community License"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-01",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.ref2video.5",
+   "engine": "h3image",
+   "file": "h3/h3_ref2video_5.json",
+   "description": "MiniMax H3 Ref2Video: kurzer Clip (ohne Ton) aus 5 Referenzbildern (Foto, Charakterbogen, Close-ups ...), Turbo-LoRA, 4 Schritte; Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde). Dazu ein Standbild als Vorschau. Prompt im H3-Format (<Picture n>). Experimentell; getestet mit 5 Referenzen auf 8 GB (640x352: 70 s, 1152x640: 150 s).",
+   "refs": {
+    "min": 5,
+    "max": 5
+   },
+   "size_from": "workflow",
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 640,
+    "VID_H": 352,
+    "FRAMES": 22
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "LoadImage",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "KSamplerSelect",
+    "BasicScheduler",
+    "BasicGuider",
+    "SamplerCustomAdvanced",
+    "VAEDecode",
+    "ImageFromBatch",
+    "SaveImage",
+    "CreateVideo",
+    "SaveVideo"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "MiniMax H3 Community License"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
    "tested": false,
    "outputs": [
     "images"

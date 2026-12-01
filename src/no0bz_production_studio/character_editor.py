@@ -100,6 +100,7 @@ def load(folder: Path) -> dict:
     d.setdefault("version", 1)
     d.setdefault("photo", "")
     d.setdefault("steps", {})
+    d.setdefault("videos", [])
     return d
 
 

@@ -36,4 +36,5 @@ export const put = send("PUT");
 export const qs = (o) => new URLSearchParams(o).toString();
 export const refImage = (id, full) => "/api/ref-image?" + qs({ id, thumb_: full ? 0 : 1 });
 export const cardImage = (key, filename, full) => "/api/card-image?" + qs({ key, filename, thumb_: full ? 0 : 1 });
+export const resultVideo = (path) => "/api/result-video?" + qs({ path });
 export const resultImage = (path, full) => "/api/result-image?" + qs({ path, thumb_: full ? 0 : 1 });

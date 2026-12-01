@@ -62,15 +62,15 @@ def check_size(img: Image.Image, label: str) -> None:
         raise StudioError(f"{label}: Seitenverhaeltnis {w / h:.2f} liegt ausserhalb von {MIN_RATIO} bis {MAX_RATIO}.")
 
 
-def export(folder: Path, state: dict, ids: list[str], title: str) -> dict:
-    """Schreibt die gewaehlten Bilder (Reihenfolge wie gewaehlt) in einen neuen Ordner `Export_Ref2Video[_n]` der Kartenmappe."""
+def prepare(folder: Path, state: dict, ids: list[str], max_images: int = MAX_IMAGES) -> list[tuple[int, dict, Image.Image]]:
+    """Gewaehlte, freigegebene Bilder laden, Reihen in Quadrate zerlegen, Groessen pruefen."""
     folder = Path(folder)
     cand = {c["id"]: c for c in candidates(state)}
     ids = list(dict.fromkeys(ids))
     if not ids:
         raise StudioError("Bitte mindestens ein Bild waehlen.")
-    if len(ids) > MAX_IMAGES:
-        raise StudioError(f"Hoechstens {MAX_IMAGES} Bilder je Ref2Video-Anfrage.")
+    if len(ids) > max_images:
+        raise StudioError(f"Hoechstens {max_images} Bilder.")
     unknown = [i for i in ids if i not in cand]
     if unknown:
         raise StudioError("Unbekanntes oder noch nicht freigegebenes Bild: " + ", ".join(unknown))
@@ -86,6 +86,13 @@ def export(folder: Path, state: dict, ids: list[str], title: str) -> dict:
             im = tile(im, c["part"])
         check_size(im, c["label"])
         prepared.append((n, c, im))
+    return prepared
+
+
+def export(folder: Path, state: dict, ids: list[str], title: str) -> dict:
+    """Schreibt die gewaehlten Bilder (Reihenfolge wie gewaehlt) in einen neuen Ordner `Export_Ref2Video[_n]` der Kartenmappe."""
+    folder = Path(folder)
+    prepared = prepare(folder, state, ids)
     dest = folder / PREFIX
     k = 2
     while dest.exists():
@@ -107,3 +114,16 @@ def export(folder: Path, state: dict, ids: list[str], title: str) -> dict:
               "Tipp: saubere, gut ausgeleuchtete Referenzen, nicht mehr Bilder als noetig; die Bilder bleiben im Original in der Kartenmappe unveraendert."]
     (dest / "liste.md").write_text("\n".join(lines) + "\n", "utf-8")
     return {"folder": dest.name, "files": rows, "warnings": warnings}
+
+
+VIDEO_SIZES = {"klein": (640, 352), "mittel": (1152, 640)}
+VIDEO_FRAMES = {22: "ca. 1 Sekunde", 39: "ca. 1,6 Sekunden", 56: "ca. 2,3 Sekunden"}
+VIDEO_MIN_REFS, VIDEO_MAX_REFS = 2, 5
+DEFAULT_ACTION = "walks slowly toward the camera and smiles a little"
+
+
+def video_prompt(n_refs: int, action: str) -> str:
+    """Prompt im H3-Format; `action` ist geprueft (eine Zeile, ohne Klammern)."""
+    pics = " and ".join(f"<Picture {i}>" for i in range(1, n_refs + 1)) if n_refs <= 2 else f"<Picture 1> to <Picture {n_refs}>"
+    return (f"Live-action video. The person shown in {pics} stands on a plain light grey studio floor and {action}. "
+            "Their face, hair, skin, body, clothing and accessories stay exactly as in the reference pictures. Static camera, soft even light.")

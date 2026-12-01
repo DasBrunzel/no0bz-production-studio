@@ -30,6 +30,7 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Stärken / Schwächen: schnell mit Turbo-LoRA; 5 Referenzen gehen im Video auf 8 GB (anders als beim H3-Bildmodell mit 5 Referenzen, wo es grenzwertig ist); Close-ups muessen als Quadrate vorliegen (Reihe 4:1 liegt ausserhalb des erlaubten Seitenverhaeltnisses). Schwaeche: Gesicht klein und weicher als im Paket, nur 1 s und ohne Ton getestet, nur ein Prompt und ein Seed, keine Pruefung mit laengeren Clips (Speicher waechst mit der Bildzahl).
 - Laufzeit / VRAM: A 54 s, B 70 s (je 640x352), C 150 s (1152x640), jeweils Turbo, 4 Schritte, einschliesslich Modellladen.
 - Empfehlung: Paket-Export fuer Ref2Video einsetzen; fuer bessere Gesichter groessere Aufloesung (ab ca. 1152x640) oder naeher an das Gesicht gehen (Halbtotale/Close-up-Prompt) und bei Bedarf Gesichts-Korrektur nachschalten. Studio-Integration (Videoergebnisse ablegen, Workflow im Manifest) steht noch aus.
+- Studio-Integration (gleicher Tag): Workflows `h3.ref2video.2` bis `.5` (Turbo-LoRA, 4 Schritte, Clip + Standbild aus der Mitte), Lauf ueber das Studio mit 5 Referenzen, 640x352, 39 Bilder (1,6 s), Prompt "waves at the camera and smiles": 86 s, Clip und Vorschaubild abgelegt, Player im Betrachter laeuft, die Figur winkt wie verlangt.
 - Belege: lokal `Bilder/Data/r2v_test/` (Paket, `Export_Ref2Video`, `video/*.mp4`).
 
 ### 2026-12-01 – Stil-LoRAs im Vergleich: Krea 2 (fal-Stile), Klein 9B (DeverStyle), Klein 4B Pixel-Art (Limbicnation) – mit und ohne LoRA

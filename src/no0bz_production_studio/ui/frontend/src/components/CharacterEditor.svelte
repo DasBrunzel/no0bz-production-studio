@@ -33,7 +33,7 @@
   }
   onMount(() => {
     load();
-    const t = setInterval(() => s?.steps.some((x) => x.status === "running") && load(), 3000);
+    const t = setInterval(() => (s?.steps.some((x) => x.status === "running") || s?.videos?.some((x) => x.status === "running")) && load(), 3000);
     return () => clearInterval(t);
   });
   $effect(() => {
@@ -97,6 +97,23 @@
     try {
       exported = await post("/api/character/export", { key: cardKey, ids: chosen });
       toast(`Exportiert: ${exported.files.length} Bilder im Ordner ${exported.folder}.`);
+    } catch (e) {
+      fail(e);
+    }
+    busy = "";
+  }
+  let action = $state("");
+  let vsize = $state("klein");
+  let frames = $state(22);
+  const SIZES = { klein: "klein (640 x 352, ca. 1 Minute)", mittel: "mittel (1152 x 640, ca. 2,5 Minuten)" };
+  const LENGTHS = { 22: "ca. 1 Sekunde", 39: "ca. 1,6 Sekunden", 56: "ca. 2,3 Sekunden" };
+  const vrunning = $derived(!!s?.videos?.some((v) => v.status === "running"));
+  async function makeClip() {
+    busy = "video";
+    try {
+      s = await post("/api/character/video", { key: cardKey, ids: chosen, action, size: vsize, frames: Number(frames) });
+      await watch();
+      toast("Clip gestartet (ein Auftrag in der Warteschlange).");
     } catch (e) {
       fail(e);
     }
@@ -213,6 +230,28 @@
         <div class="row">
           <button type="button" class="btn primary" disabled={!chosen.length || busy === "export"} onclick={doExport}><Icon name="check" size={16} />{chosen.length} Bilder exportieren</button>
         </div>
+        <h3>Kurzer Clip aus diesen Bildern (Ref2Video, ohne Ton)</h3>
+        <p class="muted small">Nimmt die oben gewählten Bilder (2 bis 5) als Referenzen. Der Clip erscheint unter Ergebnisse und hier; Freigabe nur per Klick im Betrachter. Die Gesichtstreue ist mäßig (siehe Modelltests); größere Auflösung hilft.</p>
+        <label class="field"><span>Handlung (Englisch, optional, z. B. "waves at the camera")</span><input class="input" maxlength="200" placeholder="walks slowly toward the camera and smiles a little" bind:value={action} /></label>
+        <div class="form-grid">
+          <label class="field"><span>Größe</span><select bind:value={vsize}>{#each Object.entries(SIZES) as [k, v]}<option value={k}>{v}</option>{/each}</select></label>
+          <label class="field"><span>Länge</span><select bind:value={frames}>{#each Object.entries(LENGTHS) as [k, v]}<option value={Number(k)}>{v}</option>{/each}</select></label>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" disabled={chosen.length < 2 || chosen.length > 5 || vrunning || busy === "video"} onclick={makeClip}><Icon name="play" size={16} />Clip erzeugen ({chosen.length} Bilder)</button>
+          {#if chosen.length < 2 || chosen.length > 5}<span class="muted small">2 bis 5 Bilder wählen</span>{/if}
+          {#if vrunning}<a href="#/warteschlange">Warteschlange ansehen</a>{/if}
+        </div>
+        {#each s.videos || [] as v (v.job)}
+          <div class="row">
+            {#if v.status === "running"}<Mark icon="pending" label="Clip läuft oder wartet" />{:else if v.status === "failed"}<Mark icon="alert" tone="bad" label="fehlgeschlagen" />{:else if v.status === "cancelled"}<Mark icon="minus" label="abgebrochen" />{/if}
+            {#if v.result}
+              <button type="button" class="preview" aria-label="Clip ansehen" onclick={() => openOverlay({ ergebnis: v.result })}><img class="vthumb" src={resultImage(v.result)} alt="Clip" /></button>
+            {/if}
+            <span class="muted small">{v.action} · {v.size} · {LENGTHS[v.frames]}</span>
+          </div>
+          {#if v.error}<Note tone="bad">{v.error}</Note>{/if}
+        {/each}
         {#if exported}
           <Note tone={exported.warnings.length ? "warn" : "ok"}>Exportiert in <span class="mono">{exported.folder}</span> (Kartenmappe): {exported.files.map((f) => f.file).join(", ")}, dazu liste.md.{#each exported.warnings as w} {w}{/each}</Note>
         {/if}
@@ -233,6 +272,7 @@
   .cand.on { border-color: var(--select); }
   .cand input { position: absolute; opacity: 0; inset: 0; }
   .thumb { display: block; height: 110px; background-color: var(--mat); background-repeat: no-repeat; background-position: center; border-radius: var(--r); }
+  .vthumb { max-height: 110px; }
   .step { padding: 14px 0; border-top: 1px solid var(--line); }
   .step.locked { opacity: 0.6; }
   .preview { display: block; width: fit-content; max-width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--mat); cursor: zoom-in; overflow: hidden; }

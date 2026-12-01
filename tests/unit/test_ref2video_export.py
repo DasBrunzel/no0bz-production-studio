@@ -81,6 +81,29 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(len(r.json()["files"]), 2)
         self.assertEqual(c.post("/api/character/export", json={"key": "0/Anna-Test", "ids": []}).status_code, 400)
 
+    def test_video_prompt(self):
+        self.assertIn("<Picture 1> and <Picture 2>", r2v.video_prompt(2, "waves"))
+        self.assertIn("<Picture 1> to <Picture 5>", r2v.video_prompt(5, "waves"))
+
+    def test_video_api_validation_and_start(self):
+        ce.save(self.f, {**ce.load(self.f), **self.state})
+        s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows", reference_dirs=[self.ref], comfy_dir=self.tmp / "nix")
+        c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
+        c.post("/api/queue/pause", json={"paused": True})
+        k = "0/Anna-Test"
+        post = lambda **kw: c.post("/api/character/video", json={"key": k, "ids": ["photo", "sheet"], **kw})  # noqa: E731
+        self.assertEqual(post(ids=["photo"]).status_code, 400)
+        self.assertEqual(post(size="riesig").status_code, 400)
+        self.assertEqual(post(frames=23).status_code, 400)
+        self.assertEqual(post(action="naked dance").status_code, 400)
+        self.assertEqual(post(action="x {y}").status_code, 400)
+        r = post(action="waves at the camera")
+        self.assertEqual(r.status_code, 200, r.text)
+        v = r.json()["videos"][0]
+        self.assertEqual((v["status"], v["action"], v["size"], v["frames"]), ("running", "waves at the camera", "klein", 22))
+        self.assertEqual(post().status_code, 400)  # laeuft schon
+        self.assertTrue(list((s.data_dir / "_charakter" / "video_refs").glob("*.png")))
+
 
 if __name__ == "__main__":
     unittest.main()

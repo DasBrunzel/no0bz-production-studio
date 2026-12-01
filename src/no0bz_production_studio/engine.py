@@ -5,6 +5,7 @@ jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
 """
 import random
 import time
+from pathlib import Path
 from dataclasses import dataclass
 
 from .comfy_client import ComfyClient
@@ -15,6 +16,7 @@ from .roles import REALISM_SUFFIX, Reference, build_prompt, filter_words
 from .workflows import WorkflowRegistry
 
 MAX_COUNT = 4
+VIDEO_SUFFIXES = {".mp4", ".webm", ".mov"}
 MAX_COUNT_EXPERT = 16
 
 
@@ -88,6 +90,8 @@ class Engine:
             wf = spec.render(values)
             t0 = time.time()
             images = self.client.wait(self.client.queue(wf), on_progress=on_progress)
+            videos = [im for im in images if Path(im.get("filename", "")).suffix.lower() in VIDEO_SUFFIXES]
+            images = [im for im in images if im not in videos] or images
             final = images[-1] if spec.id != "qwen.segment_swap" else _pick(images, "composite")
             meta = {
                 "workflow": {"id": spec.id, "version": spec.version, "file": spec.data["file"]},
@@ -99,7 +103,13 @@ class Engine:
                 "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if videos:  # Clip neben dem Vorschaubild ablegen; das Vorschaubild ist das Ergebnis, der Clip gehoert dazu
+                meta["video"] = True
             path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)
+            if videos:
+                vp = path.with_suffix(Path(videos[-1]["filename"]).suffix.lower())
+                with open(vp, "xb") as f:
+                    f.write(self.client.fetch_image(videos[-1]))
             out.append({"path": str(path), "seed": seed, "workflow": spec.id, "warnings": warnings})
             if on_result:
                 on_result(out[-1])

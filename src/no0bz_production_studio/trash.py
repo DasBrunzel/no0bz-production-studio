@@ -11,7 +11,7 @@ from pathlib import Path
 from .review import IMAGE_SUFFIXES
 
 TRASH = "_papierkorb"
-COMPANIONS = (".json", ".info.json", ".review.json")
+COMPANIONS = (".json", ".info.json", ".review.json", ".mp4", ".webm", ".mov")
 CONFIRM_PURGE = "ALLES LOESCHEN"
 CONFIRM_EMPTY = "PAPIERKORB LEEREN"
 

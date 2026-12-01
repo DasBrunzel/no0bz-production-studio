@@ -12,6 +12,7 @@ from .errors import StudioError
 
 STATUSES = ("unreviewed", "approved", "rejected")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+VIDEO_SUFFIXES = (".mp4", ".webm", ".mov")
 
 
 class ReviewStore:
@@ -25,6 +26,14 @@ class ReviewStore:
         if self.root not in p.parents or p.suffix.lower() not in IMAGE_SUFFIXES or not p.is_file():
             raise StudioError("Unbekanntes Bild.")
         return p
+
+    def video_of(self, p: Path) -> Path | None:
+        """Zum Vorschaubild gehoerender Clip (gleicher Name, anderer Suffix), falls vorhanden."""
+        for s in VIDEO_SUFFIXES:
+            v = p.with_suffix(s)
+            if v.is_file():
+                return v
+        return None
 
     def rel(self, p: Path) -> str:
         return p.resolve().relative_to(self.root).as_posix()
@@ -54,6 +63,7 @@ class ReviewStore:
             "saved_at": meta.get("saved_at") or datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds"),
             "qc_similarity": ((rev.get("qc_face") or {}).get("mean_similarity")),
             "warnings": meta.get("warnings", []),
+            "video": self.video_of(p) is not None,
         }
         if full:
             out.update(meta=meta, review=rev)

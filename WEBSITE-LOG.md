@@ -379,3 +379,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das Gesicht ist im kleinen Clip nur etwa 40 Pixel groß, die Gesichtsmetrik daher kaum aussagekräftig; bei größerer Auflösung mäßig (0,37 bis 0,43). Das Studio kann Videoergebnisse noch nicht ablegen, der Test lief über ein eigenes Skript.
 - Entscheidungen: Test nur mit einer KI-Figur, nicht mit Fotos realer Personen; kein Upload zu einem Online-Dienst.
 - Bildvorschläge: Bildfolge aus dem Clip neben dem Charakterbogen.
+
+## 2026-12-01 – Ref2Video im Studio
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (MiniMax H3 Ref2VA), Python (FastAPI), Svelte, Browser-Prüfung an einer Test-Kopie
+- Ergebnis: Im Charakter-Editor entsteht aus zwei bis fünf Paketbildern per Klick ein kurzer Clip. Das Studio legt Clip und Standbild zusammen ab, der Betrachter spielt ihn ab, Freigabe wie bei Bildern.
+- Schwierigkeiten: Das Ergebnissystem kannte nur Bilder. Statt alles umzubauen, ist das Standbild das Ergebnis und der Clip liegt daneben, so bleiben Galerie, Freigabe und Papierkorb unverändert.
+- Entscheidungen: Clips ohne Ton, Länge bis etwa 2,3 Sekunden, Freigabe nur per Klick; getestet mit einer erfundenen Figur.
+- Bildvorschläge: Clip-Bereich im Editor; Betrachter mit Player.

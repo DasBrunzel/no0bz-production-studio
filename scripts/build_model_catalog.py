@@ -46,6 +46,7 @@ SOURCES = {
     "Krea2Weight_v3.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Gewichts-Slider fuer Krea 2 (civitai 2513759, Version Krea2): Download nur im angemeldeten Browser."},
     "PULPKHOR.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Stil-LoRA Retro-Comic fuer Klein 9B (civitai 2413450): Download nur im angemeldeten Browser."},
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors", "diffusion_models", "MiniMax H3 Community License"),
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors": hf("Comfy-Org/MiniMax-H3", "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", "loras", "MiniMax H3 Community License (pruefen)"),
     "minimax_h3_video_vae_fp16.safetensors": hf("Comfy-Org/MiniMax-H3", "vae/minimax_h3_video_vae_fp16.safetensors", "vae", "MiniMax H3 Community License"),
     "qwen-image-2.1-consistency.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Qwen Image 2.1 Consistency LoRA (civitai 2969143): Download nur im angemeldeten Browser."},
     "qwen-image-2.1-outfit-swap.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Qwen Image 2.1 Outfit Swap Consistency LoRA (civitai 2983159): Download nur im angemeldeten Browser."},

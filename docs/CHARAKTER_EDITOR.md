@@ -1,6 +1,6 @@
 # Charakter-Editor (Entwurf, 2026-12-01)
 
-Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export für Ref2Video gebaut (2026-12-01). Offen: Upscale als Schritt, Kinder-/Jugend-Modus.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export und Ref2Video-Clip im Studio gebaut (2026-12-01). Offen: Upscale als Schritt, Kinder-/Jugend-Modus.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
 
 ## Ziel
 Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
@@ -54,3 +54,9 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
 - Ergebnis: neuer Ordner `Export_Ref2Video` (bei Wiederholung `_2`, `_3`, nie überschrieben) in der Kartenmappe mit nummerierten PNGs und `liste.md`. Originale bleiben unverändert.
 - Vorgaben stammen von Drittseiten (Hugging Face, Runway, fal, ComfyUI-Node-Doku: 9 Bilder, 12 Dateien gesamt mit Video/Audio); Pixel- und MB-Grenzen nur aus einer unbestätigten Seite. Nicht geprüft: tatsächlicher Upload bei MiniMax oder lokaler H3-Ref2VA-Video-Lauf mit dem Paket.
 - Hinweis: Ref2Video wird im Studio selbst noch nicht erzeugt; der Export bereitet die Bilder für ein Video-Werkzeug vor.
+
+## Stand Ref2Video-Clip im Studio (2026-12-01)
+- Unter dem Export auf der Editor-Seite: aus den gewählten Bildern (2 bis 5) einen kurzen Clip erzeugen (Handlung als Freitext, Größe klein 640x352 oder mittel 1152x640, Länge 22/39/56 Bilder = ca. 1/1,6/2,3 s, ohne Ton). Ein Auftrag in der Warteschlange (Workflow `h3.ref2video.<Anzahl>`, Turbo-LoRA, 4 Schritte), Zustand in `editor.json` (`videos`).
+- Ablage: Das Ergebnis ist das Standbild (PNG, Sidecar-JSON, Feld `video`); der Clip liegt als MP4 mit gleichem Namen daneben. Der Betrachter spielt den Clip ab (`/api/result-video`, Teilabrufe); Freigabe/Ablehnung/Papierkorb gelten für den ganzen Eintrag. Quadrat-Zuschnitte der Close-ups liegen unter `<data_dir>/_charakter/video_refs/`.
+- Regeln: dieselben Inhaltsregeln wie der Editor (Handlung ohne sexuelle Begriffe, Badebekleidung, Hinweise auf Minderjährige; Kinder-/Jugend-Karten gesperrt; Herkunft und Alter kommen von den Quelldateien der Karte).
+- Real geprüft: 5 Referenzen, 640x352, 39 Bilder, 86 s über das Studio. Nicht geprüft: 1152x640 und 56 Bilder über das Studio, Windows, Clips mit Ton.

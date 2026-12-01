@@ -94,7 +94,7 @@ class TestWorkflows(unittest.TestCase):
     def test_every_workflow_renders_and_is_complete(self):
         for s in self.reg.specs:
             vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass",
-                    "DENOISE": 0.3, "MEGAPIXELS": 2.0, "STRENGTH": 1.0, "SCENE_MP": 2.0, "SHEET_W": 3072, "SHEET_H": 1536, "STEPS": 10, "REFSIZE": "max", "LORA": "x.safetensors"}
+                    "DENOISE": 0.3, "MEGAPIXELS": 2.0, "STRENGTH": 1.0, "SCENE_MP": 2.0, "SHEET_W": 3072, "SHEET_H": 1536, "VID_W": 640, "VID_H": 352, "FRAMES": 22, "STEPS": 10, "REFSIZE": "max", "LORA": "x.safetensors"}
             vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 11)})
             wf = s.render(vals)
             self.assertTrue(all("class_type" in n for n in wf.values()), s.id)
@@ -207,6 +207,26 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(len(meta["references"][0]["sha256"]), 64)
         wf = self.http.queued[0]
         self.assertEqual((wf["16"]["inputs"]["width"], wf["16"]["inputs"]["height"]), (720, 1280))
+
+    def test_video_output_is_saved_next_to_still(self):
+        orig = self.http.__call__
+
+        def with_video(method, url, data=None, headers=None, timeout=60):
+            if url.split("8188", 1)[-1].startswith("/history/"):
+                return 200, json.dumps({"p1": {"status": {"status_str": "success"}, "outputs": {
+                    "15": {"images": [{"filename": "h3_video_00001.mp4", "subfolder": "", "type": "output"}]},
+                    "13": {"images": [{"filename": "h3_video_still_00001.png", "subfolder": "", "type": "output"}]}}}}).encode()
+            return orig(method, url, data, headers, timeout)
+        self.client = ComfyClient("http://x:8188", http=with_video, sleep=lambda s: None)
+        self.engine = Engine(self.client, self.reg, ResultStore(Path(self.tmp.name) / "data"))
+        refs = [Reference(make_ref(self.tmp.name, f"r{i}.png"), "character", "") for i in range(2)]
+        out = self.engine.generate(GenerationRequest(scene="x", refs=refs, fmt="16:9", seed=1, project="p", name="clip", workflow_id="h3.ref2video.2",
+                                                     vars={"VID_W": 640, "VID_H": 352, "FRAMES": 22}, raw_prompt=True))
+        png = Path(out[0]["path"])
+        self.assertEqual(png.suffix, ".png")
+        self.assertTrue(png.with_suffix(".mp4").is_file())
+        self.assertTrue(json.loads(png.with_suffix(".json").read_text())["video"])
+        self.assertEqual(self.http.queued[-1]["5"]["inputs"]["length"], 22)
 
     def test_count_increments_seed_and_limit(self):
         out = self.engine.generate(self.req(count=3))

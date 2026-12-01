@@ -1,5 +1,5 @@
 <script>
-  import { api, post, qs, resultImage } from "../lib/api.js";
+  import { api, post, qs, resultImage, resultVideo } from "../lib/api.js";
   import { AGE_HELP, STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
   import { cardFor } from "../lib/targets.js";
   import { trashResults } from "../lib/trash.js";
@@ -190,6 +190,11 @@
   {:else}
     <section>
       {#if meta.nsfw}<div><span class="tag">NSFW</span></div>{/if}
+      {#if current.video}
+        <!-- svelte-ignore a11y_media_has_caption -->
+        <video class="clip" controls loop preload="metadata" poster={resultImage(path, true)} src={resultVideo(path)}></video>
+        <p class="muted small">Clip ohne Ton. Das Bild oben ist ein Standbild daraus; Freigabe und Ablehnung gelten für den ganzen Eintrag.</p>
+      {/if}
       <dl class="facts">
         <dt>Projekt</dt><dd>{current.project}</dd>
         <dt>Engine</dt><dd>{current.engine || "–"}</dd>
@@ -311,4 +316,5 @@
   .pair .btn { min-height: 44px; font-weight: 600; }
   .qcref { display: flex; justify-content: space-between; gap: 12px; }
   .qcref > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clip { width: 100%; border-radius: var(--r); background: #000; }
 </style>

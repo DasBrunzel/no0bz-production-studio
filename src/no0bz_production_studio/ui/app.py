@@ -917,6 +917,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         p = reviews.resolve(path)
         return thumb(p, max(120, min(size, 1024))) if thumb_ else FileResponse(p)
 
+    @app.get("/api/result-video")
+    def result_video(path: str):
+        """Clip zu einem Ergebnis (Vorschaubild = Ergebnis, Clip liegt daneben); unterstuetzt Teilabrufe fuer den Player."""
+        v = reviews.video_of(reviews.resolve(path))
+        if not v:
+            raise HTTPException(404, "Zu diesem Ergebnis gibt es keinen Clip.")
+        return FileResponse(v, media_type={".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime"}[v.suffix.lower()])
+
     @app.post("/api/review")
     def review(r: ReviewIn):
         return reviews.set_status(r.path, r.status, r.note)
@@ -1032,6 +1040,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         try:
             folder = cards.folder(ed["key"])
             st = ce.load(folder)
+            if ed.get("video"):
+                v = next((x for x in st["videos"] if x.get("job") == entry["id"]), None)
+                if v:
+                    paths = entry.get("result_paths") or []
+                    if entry["state"] == "done" and paths and paths[0]:
+                        v.update(status="done", result=reviews.rel(Path(paths[0])), error="")
+                    elif entry["state"] == "cancelled":
+                        v.update(status="cancelled", error="")
+                    else:
+                        v.update(status="failed", error=entry.get("error") or "Fehlgeschlagen.")
+                    ce.save(folder, st)
+                return
             step = st["steps"].get(ed["step"])
             if not step or step.get("job") != entry["id"]:
                 return
@@ -1053,7 +1073,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if jobs.current:
             known.add(jobs.current["id"])
         changed = False
-        for s_ in st["steps"].values():
+        for s_ in [*st["steps"].values(), *st["videos"]]:
             if s_.get("status") == "running" and s_.get("job") not in known:
                 s_.update(status="failed", error="Der Auftrag ist nicht mehr bekannt (Studio neu gestartet?).")
                 changed = True
@@ -1064,7 +1084,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         mode = card["fields"]["age_mode"]
         return {"key": key, "card": {"title": card["fields"]["display_name"], "age_mode": mode, "origin": card["fields"]["origin_effective"]},
                 "photo": st["photo"] if st["photo"] in imgs else "", "images": imgs,
-                "steps": [ce.step_view(st, n) for n in ce.STEPS],
+                "steps": [ce.step_view(st, n) for n in ce.STEPS], "videos": st["videos"][-6:][::-1],
                 "defaults": {"background": ce.DEFAULT_BACKGROUND, "expressions": ce.DEFAULT_EXPRESSIONS},
                 "allowed": mode != content_policy.MINOR,
                 "reason": "" if mode != content_policy.MINOR else "Der Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben."}
@@ -1077,6 +1097,58 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def character_export_info(key: str):
         st = ce.load(cards.folder(key))
         return {"candidates": r2v.candidates(st), "max_images": r2v.MAX_IMAGES}
+
+    class VideoIn(BaseModel):
+        key: str
+        ids: list[str]
+        action: str = ""
+        size: str = "klein"
+        frames: int = 22
+
+    @app.post("/api/character/video")
+    def character_video(b: VideoIn):
+        """Kurzer Ref2Video-Clip aus den gewaehlten, freigegebenen Paketbildern (Auftrag in der Warteschlange, Ergebnis ungeprueft)."""
+        if b.size not in r2v.VIDEO_SIZES or b.frames not in r2v.VIDEO_FRAMES:
+            raise StudioError("Ungueltige Groesse oder Laenge.")
+        if not r2v.VIDEO_MIN_REFS <= len(set(b.ids)) <= r2v.VIDEO_MAX_REFS:
+            raise StudioError(f"Fuer den Clip {r2v.VIDEO_MIN_REFS} bis {r2v.VIDEO_MAX_REFS} Bilder waehlen.")
+        folder = cards.folder(b.key)
+        st = ce.load(folder)
+        photo = st.get("photo")
+        if photo and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR:
+            raise StudioError("Der Charakter-Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben.")
+        if any(v.get("status") == "running" for v in st["videos"]):
+            raise StudioError("Ein Clip laeuft schon oder wartet in der Warteschlange.")
+        action = ce.clean_text(b.action, "Handlung") or r2v.DEFAULT_ACTION
+        cd.check_sfw(action, "Handlung")
+        prompt = r2v.video_prompt(len(set(b.ids)), action)
+        ids = list(dict.fromkeys(b.ids))
+        refdir = cd.folder(s.data_dir) / "video_refs"
+        refdir.mkdir(exist_ok=True)
+        refs, used = [], []
+        for _n, c, im in r2v.prepare(folder, st, ids, r2v.VIDEO_MAX_REFS):
+            used.append(c)
+            h = hashlib.sha1((str(folder) + c["id"] + c["file"] + str((folder / c["file"]).stat().st_mtime_ns)).encode()).hexdigest()[:16]
+            f = refdir / f"{h}.png"
+            if not f.is_file():
+                im.save(f, "PNG")
+            refs.append(Reference(path=str(f), role="character", name=""))
+        info = [{**content_policy.describe_ref(folder / c["file"], cards), "role": "character"} for c in used]  # Herkunft/Alter der Quelldatei in der Kartenmappe
+        content_policy.check_request(scene=prompt, nsfw_flag=False, refs=info, module_policy="adult")
+        spec = registry.get(f"h3.ref2video.{len(refs)}")
+        w, h_ = r2v.VIDEO_SIZES[b.size]
+        seed = int.from_bytes(__import__("os").urandom(3), "big")
+        title = cards.get(b.key)["fields"]["display_name"]
+        req = GenerationRequest(scene=prompt, refs=refs, fmt="16:9", quality="hd", engine="h3image", mode="generate", workflow_id=spec.id,
+                                project="charakter_" + safe_folder(folder.name), name="clip", seed=seed, count=1,
+                                vars={"VID_W": w, "VID_H": h_, "FRAMES": b.frames}, raw_prompt=True, expert=expert(), module="character")
+        ensure_allowed(spec, req)
+        job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "h3image", "scene": f"Clip: {title}"[:120], "format": "16:9", "refs": len(refs),
+                               "name": f"{title}: Clip", "project": req.project, "module": "character", "cards": [b.key], "editor": {"key": b.key, "video": True}})
+        st["videos"].append({"job": job["id"], "status": "running", "action": action, "size": b.size, "frames": b.frames, "ids": ids, "seed": seed,
+                             "result": None, "error": ""})
+        ce.save(folder, st)
+        return editor_state(b.key)
 
     class Ref2VideoExportIn(BaseModel):
         key: str

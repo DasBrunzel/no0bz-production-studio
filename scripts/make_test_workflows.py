@@ -13,7 +13,7 @@ LORA_W = "Krea2Weight_v3.safetensors"
 
 def dump(path, wf):
     s = json.dumps(wf, indent=1)
-    for k in ("WIDTH", "HEIGHT", "SEED", "STRENGTH", "SHEET_W", "SHEET_H", "STEPS", "SCENE_MP"):
+    for k in ("WIDTH", "HEIGHT", "SEED", "STRENGTH", "SHEET_W", "SHEET_H", "STEPS", "SCENE_MP", "VID_W", "VID_H", "FRAMES"):
         s = s.replace(f'"{{{{{k}}}}}"', f"{{{{{k}}}}}")
     (WF / path).parent.mkdir(exist_ok=True)
     (WF / path).write_text(s, "utf-8")
@@ -153,7 +153,34 @@ def h3_sheet():
     }
 
 
+def h3_video(n):
+    """Ref2Video: n Referenzbilder -> kurzer Clip (Turbo-LoRA, 4 Schritte, ohne Ton) + ein Standbild aus der Mitte als Vorschau."""
+    g = {"1": {"class_type": "UNETLoader", "inputs": {"unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors", "weight_dtype": "default"}},
+         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "type": "minimax", "device": "default"}},
+         "3": {"class_type": "VAELoader", "inputs": {"vae_name": "minimax_h3_video_vae_fp16.safetensors"}},
+         "4": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", "strength_model": 1.0}}}
+    node = {"clip": ["2", 0], "vae": ["3", 0], "prompt": "{{PROMPT}}", "width": "{{VID_W}}", "height": "{{VID_H}}", "length": "{{FRAMES}}", "ref_image_size": "match"}
+    for i in range(n):
+        g[str(20 + i)] = {"class_type": "LoadImage", "inputs": {"image": "{{REF%d}}" % (i + 1)}}
+        node[f"ref_images.ref_image_{i}"] = [str(20 + i), 0]
+    g["5"] = {"class_type": "MiniMaxH3ReferenceToVideo", "inputs": node}
+    g.update({
+        "6": {"class_type": "RandomNoise", "inputs": {"noise_seed": "{{SEED}}"}},
+        "7": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "er_sde"}},
+        "8": {"class_type": "BasicScheduler", "inputs": {"model": ["4", 0], "scheduler": "beta", "steps": 4, "denoise": 1.0}},
+        "9": {"class_type": "BasicGuider", "inputs": {"model": ["4", 0], "conditioning": ["5", 0]}},
+        "10": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["6", 0], "guider": ["9", 0], "sampler": ["7", 0], "sigmas": ["8", 0], "latent_image": ["5", 1]}},
+        "11": {"class_type": "VAEDecode", "inputs": {"samples": ["10", 0], "vae": ["3", 0]}},
+        "12": {"class_type": "ImageFromBatch", "inputs": {"image": ["11", 0], "batch_index": 8, "length": 1}},
+        "13": {"class_type": "SaveImage", "inputs": {"images": ["12", 0], "filename_prefix": "studio/h3_video_still"}},
+        "14": {"class_type": "CreateVideo", "inputs": {"images": ["11", 0], "fps": 24}},
+        "15": {"class_type": "SaveVideo", "inputs": {"video": ["14", 0], "filename_prefix": "studio/h3_video", "format": "auto", "codec": "auto"}}})
+    return g
+
+
 def main():
+    for k in range(2, 6):
+        dump(f"h3/h3_ref2video_{k}.json", h3_video(k))
     dump("h3/h3_charsheet_1.json", h3_sheet())
     dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
     dump("krea/krea2_lora_t2i.json", krea_lora_t2i())
@@ -224,6 +251,19 @@ def main():
         "models": ["minimax_h3_ref2va_pruned_int8_convrot.safetensors", "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "minimax_h3_video_vae_fp16.safetensors"],
         "nodes": ["UNETLoader", "CLIPLoader", "VAELoader", "LoadImage", "MiniMaxH3ReferenceToVideo", "RandomNoise", "KSamplerSelect", "BasicScheduler", "BasicGuider", "SamplerCustomAdvanced", "VAEDecode", "ImageFromBatch", "SaveImage"],
         "inputs": ["PROMPT", "SEED", "REF1", "SHEET_W", "SHEET_H", "STEPS", "REFSIZE"], "min_vram_gb": 16, "license_note": "MiniMax H3 Community License"})
+    prev = "h3.charsheet_closeups.2"
+    for k in range(2, 6):
+        v = json.loads(json.dumps(ids["h3.charsheet.1"]))
+        v.update(id=f"h3.ref2video.{k}", file=f"h3/h3_ref2video_{k}.json", refs={"min": k, "max": k}, size_from="workflow", outputs=["images", "video"],
+                 vars=["VID_W", "VID_H", "FRAMES"], defaults={"VID_W": 640, "VID_H": 352, "FRAMES": 22},
+                 description=f"MiniMax H3 Ref2Video: kurzer Clip (ohne Ton) aus {k} Referenzbildern (Foto, Charakterbogen, Close-ups ...), Turbo-LoRA, 4 Schritte; Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde). Dazu ein Standbild als Vorschau. Prompt im H3-Format (<Picture n>). Experimentell; getestet mit 5 Referenzen auf 8 GB (640x352: 70 s, 1152x640: 150 s).",
+                 models=["minimax_h3_ref2va_pruned_int8_convrot.safetensors", "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "minimax_h3_video_vae_fp16.safetensors",
+                         "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"],
+                 nodes=["UNETLoader", "CLIPLoader", "VAELoader", "LoraLoaderModelOnly", "LoadImage", "MiniMaxH3ReferenceToVideo", "RandomNoise", "KSamplerSelect", "BasicScheduler",
+                        "BasicGuider", "SamplerCustomAdvanced", "VAEDecode", "ImageFromBatch", "SaveImage", "CreateVideo", "SaveVideo"],
+                 inputs=["PROMPT", "SEED"] + [f"REF{i}" for i in range(1, k + 1)] + ["VID_W", "VID_H", "FRAMES"], min_vram_gb=8)
+        add(prev, v)
+        prev = v["id"]
     q = json.loads(json.dumps(ids["qwen21.person_swap.2"]))
     for n, (rid, desc) in {1: ("qwen21.edit_lora.1", "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 1 Referenz, Ausgabe in der Groesse der Szene (SCENE_MP)."),
                            2: ("qwen21.edit_lora.2", "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 2 Referenzen (Bild 1 = Szene/Person, Bild 2 = Outfit oder Charakter).")}.items():
