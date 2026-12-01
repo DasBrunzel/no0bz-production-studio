@@ -38,6 +38,7 @@ SOURCES = {
     "krea2_turbo_fp8_scaled.safetensors": {"kind": "manual", "folder": "diffusion_models", "license": "Krea-2-Lizenz pruefen", "note": "Krea 2 Turbo (fp8 scaled): liegt in der bestehenden ComfyUI-Installation, Quelle nicht im Katalog."},
     "qwen3vl_4b_fp8_scaled.safetensors": {"kind": "manual", "folder": "text_encoders", "license": "Apache-2.0 (Qwen3-VL)", "note": "Qwen3-VL-4B-Encoder fuer Krea 2: liegt in der bestehenden ComfyUI-Installation, Quelle nicht im Katalog."},
     "minimax_h3_image_pruned_w4a8.safetensors": hf("Comfy-Org/MiniMax-H3-Image", "diffusion_models/minimax_h3_image_pruned_w4a8.safetensors", "diffusion_models", "MiniMax H3 Community License"),
+    "minimax_h3_pdmd_2nfe_comfyui.safetensors": hf("akhaliq/p-h3-image-pdmd-2step", "minimax_h3_pdmd_2nfe_comfyui.safetensors", "loras", "laut Modellseite pruefen (Fast-LoRA fuer H3 Image)"),
     "RealESRGAN_x2plus.pth": {"kind": "url", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
                               "folder": "upscale_models", "license": "BSD-3-Clause (Real-ESRGAN)", "size": 67061725,
                               "sha256": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb", "note": ""},

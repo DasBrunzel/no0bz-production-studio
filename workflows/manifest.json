@@ -1305,6 +1305,115 @@
    "min_vram_gb": 8
   },
   {
+   "id": "h3image.w4a8fast.5",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3image_w4a8fast_5.json",
+   "description": "H3 Image w4a8 mit Fast-LoRA (pdmd 2nfe, akhaliq), 2 statt 6 Schritte, 5 Referenzen. Schrift wird schlechter, Bild enger (Angabe des Autors). Experimentell.",
+   "refs": {
+    "min": 5,
+    "max": 5
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_w4a8.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_pdmd_2nfe_comfyui.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
+   "id": "h3image.w4a8.8",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3image_w4a8_8.json",
+   "description": "H3 Image mit Low-VRAM-Modell w4a8, 8 Referenzen, 6 Schritte. Experimentell, ungetestet.",
+   "refs": {
+    "min": 8,
+    "max": 8
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_w4a8.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "REF3",
+    "REF4",
+    "REF5",
+    "REF6",
+    "REF7",
+    "REF8"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
    "id": "h3image.multiref.6",
    "engine": "h3image",
    "mode": "generate",
