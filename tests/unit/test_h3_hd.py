@@ -1,0 +1,49 @@
+"""Ref2Video-HD-Workflows (H3 Ref2VA + LTX-2.3-Upscaler): Aufbau, Verknuepfungen, Platzhalter."""
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from no0bz_production_studio.workflows import WorkflowRegistry  # noqa: E402
+
+
+class HdWorkflows(unittest.TestCase):
+    def setUp(self):
+        self.reg = WorkflowRegistry(ROOT / "workflows")
+
+    def render(self, n):
+        spec = self.reg.get(f"h3.ref2video_hd.{n}")
+        vals = {"PROMPT": 'a "test"', "SEED": 5, "VID_W": 640, "VID_H": 352, "FRAMES": 56}
+        vals.update({f"REF{i}": f"r{i}.png" for i in range(1, n + 1)})
+        return spec, spec.render(vals)
+
+    def test_all_sizes_render_and_links_resolve(self):
+        for n in range(2, 6):
+            spec, wf = self.render(n)
+            self.assertEqual(spec.n_refs, n)
+            for nid, node in wf.items():
+                for v in node["inputs"].values():
+                    if isinstance(v, list) and len(v) == 2 and isinstance(v[0], str):
+                        self.assertIn(v[0], wf, f"{nid} verweist auf fehlenden Knoten {v[0]}")
+            self.assertEqual(wf["5"]["inputs"]["length"], 56)
+            self.assertIn('a "test"', wf["50"]["inputs"]["text"])
+
+    def test_chain_and_outputs(self):
+        _, wf = self.render(3)
+        ct = {n["class_type"] for n in wf.values()}
+        self.assertTrue({"MiniMaxH3ReferenceToVideo", "LTXVLatentUpsampler", "LTXVAddGuide", "VAEDecodeAudio", "SaveVideo", "SaveImage"} <= ct)
+        self.assertEqual(wf["64"]["inputs"]["audio"], ["31", 0])  # Ton des H3-Schritts bleibt unveraendert
+        self.assertEqual(wf["15"]["class_type"], "SaveVideo")
+        self.assertEqual(wf["13"]["class_type"], "SaveImage")
+
+    def test_models_listed_in_manifest(self):
+        spec, wf = self.render(2)
+        for n in wf.values():
+            for k in ("unet_name", "vae_name", "lora_name", "clip_name", "clip_name1", "clip_name2", "model_name"):
+                if k in n["inputs"]:
+                    self.assertIn(n["inputs"][k], spec.models)
+
+
+if __name__ == "__main__":
+    unittest.main()

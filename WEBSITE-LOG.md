@@ -411,3 +411,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Mit einem Ganzkörperfoto als Vorlage wurde das Ergebnis deutlich schlechter; es braucht ein Porträt. Lange Clips dauern entsprechend (22 Bilder etwa 11 Minuten).
 - Entscheidungen: Nicht für Kinder-/Jugend-Figuren, Ergebnis immer ungeprüft bis zur Freigabe per Klick, Original bleibt erhalten.
 - Bildvorschläge: Gesicht im Clip vorher und nachher.
+
+## 2026-12-01 – Video: Civitai-Workflow (MiniMax H3 + LTX-Upscaler) im Studio
+- System: CachyOS Linux, RTX 3060 Ti 8 GB
+- Werkzeuge: Claude Code, ComfyUI (MiniMax H3 Ref2VA, LTX-2.3-Distilled), ffmpeg zur Kontrolle
+- Ergebnis: Ein fremder, sehr großer Community-Workflow wurde Schritt für Schritt geprüft und die nutzbare Kette als Studio-Workflow gebaut: kurzer Clip aus bis zu fünf Referenzbildern mit Ton, danach doppelte Auflösung (640 auf 1280 Pixel Breite). Läuft auf der 8-GB-Karte ohne Speicherfehler.
+- Schwierigkeiten: Zwei je 21 GB große Modelle nacheinander, der erste Lauf braucht dadurch mehrere Minuten; die Installation zusätzlicher Erweiterungen (Interpolation, NVIDIA-Hochskalierung) wartet auf Freigabe.
+- Entscheidungen: Nicht den ganzen Graphen nachbauen, sondern nur die Teile, die laufen; Audio- und Video-Referenzen später.
+- Bildvorschläge: Einzelbilder vor und nach der Hochskalierung nebeneinander.

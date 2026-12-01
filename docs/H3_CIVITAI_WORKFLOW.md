@@ -1,0 +1,42 @@
+# Civitai-Workflow "MiniMax H3 Ref2VA | All Inputs + Turbo + LTX 2.3 Upscaler + NVIDIA VSR + Interpolation" (LatentHeart, v0.1 Beta)
+
+Stand 2026-12-01, CachyOS, RTX 3060 Ti 8 GB, 62 GB RAM. Quelle: vom Benutzer geladene Originaldatei (UI-Format, 6 Untergraphen). Lizenz der Modelle:
+**MiniMax H3 Community License** (Civitai-Seite nennt Ausschluss von EU, UK, Korea, USA fuer die Gewaehrung); LTX-2.3 und Gemma: Lizenz der Modellkarten pruefen.
+
+## Aufbau (Gruppen im Graphen)
+1. **Referenzen** (9 Bilder, 3 Videos, 3 Audios, jeweils per Gruppen-Schalter): `MiniMaxH3ReferenceToVideo` (Core-Node), Prompt im H3-Format.
+2. **Hauptsampler** (Untergraph): H3 Ref2VA, bei Turbo mit LoRA `minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui`, sonst 20 Schritte res_multistep; liefert Bild + Ton (Audio-VAE).
+3. **LTX2.3 Upscaler** (Untergraph): Clip mit LTX-Video-VAE kodieren → `LTXVLatentUpsampler` (x2) → `LTXVAddGuide` (Leitbild, Staerke 0,8) → 3 Schritte euler/beta, Denoise 0,3, mit dem **LTX-2.3-22B-Distilled** (int8) und Gemma-3-12B als Textencoder; Ton unveraendert → `LTXVTiledVAEDecode`.
+4. **Interpolator**: RIFE VFI (rife49, x2). 5. **Nvidia VSR**: `RTXVideoSuperResolution` (nur RTX, Faktor aus gewaehlter Zielhoehe). 6. Ausgabe: VHS VideoCombine (AV1 nvenc).
+
+## Benoetigte Modelle (alle in der alten Installation vorhanden, Ausnahme siehe unten)
+| Datei | Groesse | Rolle |
+|---|---|---|
+| minimax_h3_ref2va_pruned_int8_convrot | 21 GB | H3 Ref2VA (im Studio schon im Einsatz) |
+| qwen3vl_32b_minimax_h3_nvfp4_awq | – | Textencoder der Vorlage; **nicht vorhanden**, ersetzt durch `..._int8_convrot` (27 GB, wie der Benutzer in seiner Fassung) |
+| minimax_h3_video_vae_fp16 / minimax_h3_audio_vae_fp32 | 5,2 / 0,6 GB | VAEs H3 |
+| minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui (LoRA, `loras/minimax_h3/`) | 0,62 GB | Turbo (HF drbaph/MiniMax-H3-Turbo-Lora-ComfyUI) |
+| ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot (`diffusion_models/LTX2.3/`) | 21,5 GB | LTX-Upscaler |
+| gemma_3_12B_it_fp8_scaled, ltx-2.3_text_projection_bf16 | 13,2 / 2,3 GB | Textencoder LTX |
+| LTX23_video_vae_bf16, LTX23_audio_vae_bf16 | 1,5 / 0,4 GB | VAEs LTX |
+| ltx-2.3-spatial-upscaler-x2-1.1 (`latent_upscale_models`) | 1,0 GB | Latent-Upscaler |
+| rife49.pth | 21 MB | Interpolation (liegt im Custom Node der alten Installation) |
+
+## Benoetigte Custom Nodes und Studio-Stand
+Fast alles sind **Core-Nodes** (MiniMax, LTXV*, Switch, Math): im Studio-ComfyUI ohne Zusatz nutzbar. Nur fuer die Oberflaeche des Originals noetig, fuer den Studio-Weg ersetzt:
+rgthree, easy-use, KJNodes (Get/Set, ImageResize, VAELoaderKJ), Impact, LayerStyle (PurgeVRAM), pysssss, CRT, RES4LYF → nicht noetig; `LTXVTiledVAEDecode` (ComfyUI-LTXVideo) → durch Core-`VAEDecodeTiled` ersetzt.
+**Noch fehlend (Freigabe offen):** `comfyui-frame-interpolation` (RIFE VFI), `comfyui_nvidia_rtx_nodes` (+ Python-Paket `nvidia-vfx`), `ComfyUI-VideoHelperSuite` (nur fuer Video/Audio-Referenzen). Die Installation wurde vom Auto-Modus-Schutz der Sitzung abgelehnt (git clone + pip), wartet auf ausdrueckliche Freigabe des Benutzers.
+Aenderung am Studio-ComfyUI: `extra_model_paths.yaml` bindet jetzt zusaetzlich `latent_upscale_models` der alten Installation lesend ein (ComfyUI neu gestartet, mit Freigabe).
+
+## Machbarkeit auf 8 GB (gemessen, Details in `docs/knowledge/modelltests.md`)
+| Teil | Ergebnis |
+|---|---|
+| Ref2VA + Turbo (ema_ckpt850) + Ton, 6 Referenzen, 640x352, 56 Bilder | laeuft, 128 s |
+| LTX-Upscaler x2 (640x352 → 1280x704, 49 Bilder, mit Ton) | laeuft, 98 s |
+| Beides in einem Studio-Workflow (`h3.ref2video_hd.N`) | laeuft: kalt 427 s, zweiter Lauf 527 s (Modellwechsel 21 GB + 21 GB, Parallellast) |
+| RIFE-Interpolation | noch nicht getestet (Node fehlt) |
+| NVIDIA VSR | noch nicht getestet; unter Linux ungeklaert, `nvidia-vfx` ist in der alten Installation nicht installiert |
+| Audio-/Video-Referenzen | Workflow-seitig moeglich (`ref_audios`, `ref_videos`), im Studio fehlt der Upload fuer Audio/Video |
+
+## Im Studio eingebaut
+Workflows `h3.ref2video_hd.2` bis `.5` (Manifest, `scripts/make_test_workflows.py::h3_video_hd`), Variablen `VID_W`, `VID_H`, `FRAMES`; Ausgabe: Clip 2x der Basisgroesse mit Ton + Standbild. Testwerkzeuge: `scripts/r2v_test.py` (--lora, --sound), `scripts/ltx_refine_test.py`. Hinweis: der LTX-Schritt schneidet die Bildzahl auf 8k+1 (56 → 49).

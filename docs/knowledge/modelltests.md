@@ -32,6 +32,22 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-01 – Studio-Workflow h3.ref2video_hd.5: H3 Ref2VA + Turbo + Ton, danach LTX-2.3-Upscaler in einem Lauf (Schritt 2b)
+- System: CachyOS
+- Setup: `h3.ref2video_hd.5` ueber die Studio-CLI (`generate --raw-prompt`), 5 Referenzen (Ausgangsbild, Portrait, Ganzkoerper, Banjo, Raum), 640x352, 56 Bilder, Seed 7 (kalt) und Seed 8 (warm), sonst wie die beiden Einzeltests darunter. Der Studio-Weg legt Clip (.mp4, H.264 + AAC) und Standbild (.png) ab.
+- Ergebnis: gut – Clip 1280x704, 49 Bilder, mit Ton; Figur, Banjo und Raum bleiben ueber den ganzen Clip stabil, Details (Filz, Holzmaserung) feiner als im 640er-Clip.
+- Stärken / Schwächen: beide 21-GB-Modelle plus Textencoder (Qwen 27 GB, Gemma 13 GB) nacheinander auf 8 GB VRAM / 62 GB RAM; kein Speicherfehler. Bildzahl wird vom LTX-Schritt auf 8k+1 gekuerzt (56 → 49), Ton bleibt 2,3 s (Differenz ca. 0,3 s).
+- Laufzeit / VRAM: kalt 427 s (Modelle neu geladen), zweiter Lauf (Seed 8) 527 s – nicht schneller, weil in der Queue zeitgleich ein weiterer Auftrag (andere Sitzung) lag und Modelle erneut aus dem RAM-Cache verdraengt wurden; saubere Warmzeit ohne Parallellast steht aus.
+- Empfehlung: einsetzen fuer kurze HD-Clips mit Ton; Laenge/Aufloesung als naechstes pruefen (mehr als 2-3 s, 960x544). Lizenz: MiniMax H3 Community License; LTX-2.3-Lizenz pruefen.
+- Belege: lokal (nicht versioniert).
+
+### 2026-12-01 – LTX-2.3-Distilled als Upscaler/Refiner (latent x2, 3 Schritte, Denoise 0,3) auf einem H3-Clip (Civitai-Workflow, Schritt 2a)
+- System: CachyOS
+- Setup: `scripts/ltx_refine_test.py`; `ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot`, Gemma-3-12B fp8 + text projection, LTX23-Video-/Audio-VAE, `ltx-2.3-spatial-upscaler-x2-1.1`; Eingabe der 640x352-Clip (56 Bilder) aus dem Test darunter; Ton ueber Audio-VAE kodiert und per Maske 0 unveraendert durchgereicht; Leitbild = erstes Bild des Clips (Staerke 0,8); euler/beta 3 Schritte, Denoise 0,3, CFG 1; Dekodierung mit `VAEDecodeTiled` (512/64, zeitlich 64/8) statt `LTXVTiledVAEDecode`.
+- Ergebnis: gut – 1280x704, 49 Bilder, AAC-Ton; Inhalt bleibt, Bild sichtbar feiner. Beobachtung: LTX-Kodierung schneidet 56 → 49 Bilder.
+- Laufzeit / VRAM: 98 s (inkl. Laden von LTX 21,5 GB und Gemma 13 GB). Vorher musste `latent_upscale_models` in `extra_model_paths.yaml` des Studio-ComfyUI eingebunden werden (Neustart).
+- Empfehlung: einsetzen als zweiten Schritt nach Ref2VA.
+
 ### 2026-12-01 – H3 Ref2VA mit neuem Turbo-LoRA (ema_ckpt850) und Ton, 6 Referenzen (Civitai-Workflow LatentHeart, Schritt 1)
 - System: CachyOS
 - Setup: Testskript `scripts/r2v_test.py --turbo --sound --lora minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors`; `minimax_h3_ref2va_pruned_int8_convrot`, Text-Encoder int8 32B (statt nvfp4_awq der Vorlage, die liegt nicht vor), Video-VAE fp16, Audio-VAE `minimax_h3_audio_vae_fp32` (Ton aus dem Audio-VAE, ohne Audio-Referenz), 4 Schritte er_sde/beta, 640x352, 56 Bilder (2,3 s), 6 Referenzen (Ausgangsbild, Portrait, Ganzkoerper, mit Banjo, Banjo, Raum) und Prompt aus dem eigenen Workflow des Benutzers (Puppe, Banjo, Kamin), Seed 7.

@@ -8,6 +8,11 @@
 ### Added (2026-12-01, CachyOS, Gesichts-Korrektur fuer Clips)
 - **Gesichts-Korrektur fuer Clips**: Bilder des Clips einzeln nach einem Portraet korrigieren (Klein 9B, wie die Einzelbild-Korrektur) und neu zusammensetzen, Knopf im Clip-Bereich des Editors, `/api/clips/face-fix`, `clip_face_fix.py`, Testskripte `scripts/clip_face_fix_test.py`. Aehnlichkeit 0,49 -> 0,91, kein Flackern, ca. 31 s je Bild; gesperrt fuer Kinder-/Jugend-Karten; braucht ffmpeg. 182 Tests; echter Lauf ueber das Studio.
 
+### Added (2026-12-01, CachyOS, Civitai-Workflow H3 Ref2VA + LTX-Upscaler)
+- **`h3.ref2video_hd.2` bis `.5`**: Ref2Video mit Ton und HD-Hochskalierung nach dem Civitai-Workflow von LatentHeart (v0.1 Beta): H3 Ref2VA mit neuem Turbo-LoRA `ema_ckpt850` (4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled (latent x2, 3 Schritte, Ton unveraendert). 640x352 → 1280x704, 6 Referenzen/Ton/LTX auf 8 GB geprueft. Befund und Modellliste: `docs/H3_CIVITAI_WORKFLOW.md`. Test `tests/unit/test_h3_hd.py`.
+- `scripts/r2v_test.py`: `--lora`, `--sound`, `--prompt-file`; neu `scripts/ltx_refine_test.py` (LTX-Upscaler auf fertigem Clip). Modellkatalog um 8 Dateien erweitert.
+- Studio-ComfyUI: `latent_upscale_models` der bestehenden Installation lesend in `extra_model_paths.yaml` eingebunden (Neustart mit Freigabe). Noch offen: RIFE-Interpolation, NVIDIA VSR (Custom-Node-Installation wartet auf Freigabe), Audio-/Video-Referenzen.
+
 ### Added (2026-12-01, CachyOS, Kinder-/Jugend-Modus im Charakter-Editor)
 - **Kinder-/Jugend-Modus** (Seite „Charakter“ → „Kinder und Jugend“): erfundene Figuren (Alter 4 bis 17) aus einer Beschreibung, wahlweise Bilderbuch-Illustration oder Foto-Stil, immer vollstaendig bekleidet; Referenzpaket (Charakterbogen, Close-ups, Ausdruecke) und Export. Strenge Textpruefung (`check_youth`), kein Koerper-Regler, kein Make-up/Tattoos, keine Fotos echter Kinder, kein Hochskalieren/Clips/Mehr davon. Vier Workflows als `youth_safe` freigegeben (`krea2.youth_t2i.0`, `krea2.youth_photo_t2i.0`, `h3.charsheet.1`, `h3.charsheet_closeups.2`), Modul `character_youth` aktiv. 181 Tests; echte Laeufe und Bilder geprueft (`docs/CHARAKTER_EDITOR.md`).
 

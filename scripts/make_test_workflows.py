@@ -178,6 +178,47 @@ def h3_video(n):
     return g
 
 
+def h3_video_hd(n):
+    """Ref2Video HD (nach dem Civitai-Workflow "MiniMax H3 Ref2VA ... LTX 2.3 Upscaler", LatentHeart): H3 Ref2VA mit Turbo-LoRA
+    (ema_ckpt850, 4 Schritte) erzeugt Clip + Ton, danach LTX-2.3-Distilled: latent 2x hochskaliert, 3 Schritte Denoise 0,3, Ton bleibt."""
+    g = h3_video(n)
+    g["4"]["inputs"]["lora_name"] = "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors"
+    g["30"] = {"class_type": "VAELoader", "inputs": {"vae_name": "minimax_h3_audio_vae_fp32.safetensors"}}
+    g["5"]["inputs"]["audio_vae"] = ["30", 0]
+    g["31"] = {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["10", 0], "vae": ["30", 0]}}
+    for k in ("12", "13", "14", "15"):
+        del g[k]
+    g.update({
+        "40": {"class_type": "UNETLoader", "inputs": {"unet_name": "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors", "weight_dtype": "default"}},
+        "41": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": "gemma_3_12B_it_fp8_scaled.safetensors", "clip_name2": "ltx-2.3_text_projection_bf16.safetensors", "type": "ltxv", "device": "default"}},
+        "42": {"class_type": "VAELoader", "inputs": {"vae_name": "LTX23_video_vae_bf16.safetensors"}},
+        "43": {"class_type": "VAELoader", "inputs": {"vae_name": "LTX23_audio_vae_bf16.safetensors"}},
+        "44": {"class_type": "LatentUpscaleModelLoader", "inputs": {"model_name": "ltx-2.3-spatial-upscaler-x2-1.1.safetensors"}},
+        "45": {"class_type": "LTXVAudioVAEEncode", "inputs": {"audio": ["31", 0], "audio_vae": ["43", 0]}},
+        "46": {"class_type": "SolidMask", "inputs": {"value": 0.0, "width": 512, "height": 512}},
+        "47": {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["45", 0], "mask": ["46", 0]}},
+        "48": {"class_type": "VAEEncode", "inputs": {"pixels": ["11", 0], "vae": ["42", 0]}},
+        "49": {"class_type": "LTXVLatentUpsampler", "inputs": {"samples": ["48", 0], "upscale_model": ["44", 0], "vae": ["42", 0]}},
+        "50": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["41", 0], "text": "8K Ultra high quality video. {{PROMPT}}"}},
+        "51": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["50", 0]}},
+        "52": {"class_type": "LTXVConditioning", "inputs": {"positive": ["50", 0], "negative": ["51", 0], "frame_rate": 24.0}},
+        "53": {"class_type": "ImageFromBatch", "inputs": {"image": ["11", 0], "batch_index": 0, "length": 1}},
+        "54": {"class_type": "LTXVAddGuide", "inputs": {"positive": ["52", 0], "negative": ["52", 1], "vae": ["42", 0], "latent": ["49", 0], "image": ["53", 0], "frame_idx": 0, "strength": 0.8}},
+        "55": {"class_type": "LTXVConcatAVLatent", "inputs": {"video_latent": ["54", 2], "audio_latent": ["47", 0]}},
+        "56": {"class_type": "CFGGuider", "inputs": {"model": ["40", 0], "positive": ["54", 0], "negative": ["54", 1], "cfg": 1.0}},
+        "57": {"class_type": "BasicScheduler", "inputs": {"model": ["40", 0], "scheduler": "beta", "steps": 3, "denoise": 0.3}},
+        "58": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
+        "59": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["6", 0], "guider": ["56", 0], "sampler": ["58", 0], "sigmas": ["57", 0], "latent_image": ["55", 0]}},
+        "60": {"class_type": "LTXVSeparateAVLatent", "inputs": {"av_latent": ["59", 0]}},
+        "61": {"class_type": "LTXVCropGuides", "inputs": {"positive": ["54", 0], "negative": ["54", 1], "latent": ["60", 0]}},
+        "62": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["61", 2], "vae": ["42", 0], "tile_size": 512, "overlap": 64, "temporal_size": 64, "temporal_overlap": 8}},
+        "63": {"class_type": "ImageFromBatch", "inputs": {"image": ["62", 0], "batch_index": 8, "length": 1}},
+        "13": {"class_type": "SaveImage", "inputs": {"images": ["63", 0], "filename_prefix": "studio/h3_video_hd_still"}},
+        "64": {"class_type": "CreateVideo", "inputs": {"images": ["62", 0], "fps": 24, "audio": ["31", 0]}},
+        "15": {"class_type": "SaveVideo", "inputs": {"video": ["64", 0], "filename_prefix": "studio/h3_video_hd", "format": "auto", "codec": "auto"}}})
+    return g
+
+
 def krea_youth_photo():
     """Kinder-/Jugend-Modus, Foto-Stil: Krea 2 Turbo ohne jede LoRA, keine Variablen ausser Prompt/Seed/Groesse."""
     import copy
@@ -194,6 +235,8 @@ def main():
     dump("krea/krea2_youth_photo_t2i.json", krea_youth_photo())
     for k in range(2, 6):
         dump(f"h3/h3_ref2video_{k}.json", h3_video(k))
+    for k in range(2, 6):
+        dump(f"h3/h3_ref2video_hd_{k}.json", h3_video_hd(k))
     dump("h3/h3_charsheet_1.json", h3_sheet())
     dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
     dump("krea/krea2_lora_t2i.json", krea_lora_t2i())
