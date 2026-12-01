@@ -54,5 +54,35 @@ class HdWorkflows(unittest.TestCase):
                     self.assertIn(n["inputs"][k], spec.models)
 
 
+class AudioWorkflows(unittest.TestCase):
+    def test_audio_variants_render_and_wire_ref_audio(self):
+        reg = WorkflowRegistry(ROOT / "workflows")
+        for fam in ("hd", "full"):
+            for n in range(2, 6):
+                spec = reg.get(f"h3.ref2video_{fam}_a.{n}")
+                self.assertTrue(spec.data["audio"])
+                vals = {"PROMPT": "x", "SEED": 1, "VID_W": 640, "VID_H": 352, "FRAMES": 56, "AUDIO": "m.wav", "AUDIO_SECS": 2.33,
+                        **{f"REF{i}": "a.png" for i in range(1, n + 1)}}
+                wf = spec.render(vals)
+                self.assertEqual(wf["32"]["inputs"]["audio"], "m.wav")
+                self.assertEqual(wf["33"]["inputs"]["duration"], 2.33)
+                self.assertEqual(wf["5"]["inputs"]["ref_audios.ref_audio_0"], ["33", 0])
+
+    def test_engine_audio_rules(self):
+        import tempfile
+        from no0bz_production_studio.engine import check_audio
+        from no0bz_production_studio.errors import WorkflowError
+        with tempfile.TemporaryDirectory() as d:
+            ok = Path(d) / "a.wav"
+            ok.write_bytes(b"RIFF")
+            check_audio(ok)
+            bad = Path(d) / "a.exe"
+            bad.write_bytes(b"x")
+            with self.assertRaises(WorkflowError):
+                check_audio(bad)
+            with self.assertRaises(WorkflowError):
+                check_audio(Path(d) / "fehlt.wav")
+
+
 if __name__ == "__main__":
     unittest.main()

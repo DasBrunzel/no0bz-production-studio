@@ -43,6 +43,7 @@ def main(argv=None) -> int:
     g.add_argument("--seed", type=int)
     g.add_argument("--count", type=int, default=1)
     g.add_argument("--var", action="append", default=[], help="KEY=WERT")
+    g.add_argument("--audio", help="Audio-Referenz (wav/mp3/flac/ogg/m4a) fuer Workflows mit _a (<Audio 1> im Prompt)")
     g.add_argument("--single-subject", action="store_true")
     g.add_argument("--raw-prompt", action="store_true")
     g.add_argument("--realism", action="store_true", help="Anti-Filter-Text anhaengen (natuerlicherer Foto-Look)")
@@ -82,7 +83,7 @@ def main(argv=None) -> int:
         req = GenerationRequest(
             scene=a.scene, refs=[_parse_ref(r) for r in a.ref], fmt=a.format, quality=a.quality,
             engine=a.engine, mode=a.mode, workflow_id=a.workflow, project=a.project, name=a.name,
-            seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var),
+            seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var), audio=a.audio,
             single_subject=a.single_subject, raw_prompt=a.raw_prompt, realism=a.realism)
         for r in Engine(client, reg, ResultStore(s.data_dir)).generate(req):
             print(f"OK {r['path']} (Seed {r['seed']}, {r['workflow']})")

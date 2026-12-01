@@ -42,6 +42,7 @@ class GenerationRequest:
     expert: bool = False          # Experten-Modus: hoehere Grenzen (Anzahl, Megapixel)
     module: str = "reference"      # Modul, aus dem der Auftrag kommt (Inhaltsrichtlinie des Moduls)
     nsfw: bool = False            # Erwachsenen-Inhalt (nur Vermerk im Sidecar; Pruefung geschieht in der Oberflaeche/API)
+    audio: str | None = None      # Pfad einer Audio-Referenz (<Audio 1>, z. B. Musik) fuer Workflows mit "audio": true
 
 
 class Engine:
@@ -62,6 +63,11 @@ class Engine:
                 else self.registry.select(req.engine, req.mode, len(req.refs)))
         if len(req.refs) != spec.n_refs:
             raise WorkflowError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), erhalten: {len(req.refs)}.")
+        wants_audio = bool(spec.data.get("audio"))
+        if wants_audio != bool(req.audio):
+            raise WorkflowError(f"{spec.id} " + ("braucht eine Audio-Referenz." if wants_audio else "nimmt keine Audio-Referenz (Workflow mit Endung _a verwenden)."))
+        if req.audio:
+            check_audio(req.audio)
         merged_vars = {**spec.defaults, **(req.vars or {})}
         missing_vars = [v for v in spec.vars if v not in merged_vars]
         if missing_vars:
@@ -75,6 +81,7 @@ class Engine:
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
+        audio_up = self.client.upload_image(req.audio) if req.audio else None
         base_seed = req.seed if req.seed is not None else random.randint(0, 2**31 - 1)
         out = []
         for i in range(req.count):
@@ -82,6 +89,9 @@ class Engine:
                 raise WorkflowError("Abgebrochen.")
             seed = base_seed + i
             values = {"PROMPT": prompt, "SEED": seed, **merged_vars}
+            if audio_up:
+                values["AUDIO"] = audio_up
+                values["AUDIO_SECS"] = round(int(merged_vars.get("FRAMES", 24)) / 24.0, 2)  # Audio auf Clip-Laenge kuerzen (24 Bilder/s)
             for n, up in enumerate(uploaded, 1):
                 values[f"REF{n}"] = up
             if spec.size_from == "format":
@@ -103,6 +113,8 @@ class Engine:
                 "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if req.audio:
+                meta["audio"] = {"file": req.audio, "sha256": sha256_file(req.audio)}
             if videos:  # Clip neben dem Vorschaubild ablegen; das Vorschaubild ist das Ergebnis, der Clip gehoert dazu
                 meta["video"] = True
             path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)
@@ -114,6 +126,20 @@ class Engine:
             if on_result:
                 on_result(out[-1])
         return out
+
+
+AUDIO_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}
+MAX_AUDIO = 50 * 1024 * 1024
+
+
+def check_audio(path) -> None:
+    p = Path(path)
+    if p.suffix.lower() not in AUDIO_SUFFIXES:
+        raise WorkflowError(f"Audio-Typ {p.suffix or '?'} nicht erlaubt (wav, mp3, flac, ogg, m4a).")
+    if not p.is_file():
+        raise WorkflowError(f"Audio-Referenz nicht gefunden: {p.name}")
+    if p.stat().st_size > MAX_AUDIO:
+        raise WorkflowError("Audio-Datei zu gross (max. 50 MB).")
 
 
 def _pick(images, token):

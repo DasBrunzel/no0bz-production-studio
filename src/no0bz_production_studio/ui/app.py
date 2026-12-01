@@ -74,6 +74,7 @@ class GenIn(BaseModel):
     height: int | None = None
     nsfw: bool = False         # Erwachsenen-Inhalt (NSFW); gesperrt zusammen mit Foto-Referenzen realer Personen, wenn der Schalter aus ist
     module: str = "reference"  # Modul des Auftrags (bestimmt die Inhaltsrichtlinie)
+    audio: str | None = None   # Name einer hochgeladenen Audio-Referenz (/api/audio/upload) fuer Workflows mit "audio": true
     test_workflows: list[str] = []  # Testmodus: derselbe Auftrag mit diesen Workflows (zaehlt als ein Auftrag)
 
 
@@ -411,6 +412,39 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             cards.set_group(p, g.group)
         return {"n": len(paths), "group": " ".join(g.group.split())[:60]}
 
+    def audio_dir() -> Path:
+        return s.data_dir / "_audio"
+
+    @app.post("/api/audio/upload")
+    async def audio_upload(request: Request, filename: str):
+        """Legt eine Audio-Referenz (Musik/Stimme fuer H3 `<Audio 1>`) in <Datenordner>/_audio/ ab. Nie ueberschreiben."""
+        from ..engine import AUDIO_SUFFIXES
+        base = Path(filename).name
+        suffix = Path(base).suffix.lower()
+        if suffix not in AUDIO_SUFFIXES:
+            raise StudioError(f"Audio-Typ {suffix or '?'} nicht erlaubt (wav, mp3, flac, ogg, m4a).")
+        if int(request.headers.get("content-length") or 0) > MAX_UPLOAD:
+            raise StudioError("Datei zu gross (max. 50 MB).")
+        data = await request.body()
+        if not data or len(data) > MAX_UPLOAD:
+            raise StudioError("Leere oder zu grosse Datei.")
+        stem = re.sub(r"[^\w\-]", "_", Path(base).stem, flags=re.UNICODE).strip("_") or "audio"
+        d = audio_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        target = d / f"{stem}{suffix}"
+        n = 2
+        while target.exists():
+            target = d / f"{stem}_{n}{suffix}"
+            n += 1
+        with open(target, "xb") as f:
+            f.write(data)
+        return {"name": target.name, "bytes": len(data)}
+
+    @app.get("/api/audio")
+    def audio_list():
+        d = audio_dir()
+        return {"files": sorted(p.name for p in d.iterdir() if p.is_file()) if d.is_dir() else []}
+
     @app.post("/api/upload")
     async def upload(request: Request, dir_index: int, folder: str, filename: str):
         """Legt ein Referenzbild in <Referenzordner>/<Ordner-mit-Bindestrichen>/ ab. Nie ueberschreiben."""
@@ -567,6 +601,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             info.append({**d, "role": r.role})
         content_policy.check_request(scene=scene, nsfw_flag=nsfw, refs=info, module_policy=module_policy(module_id))
 
+    def audio_path(name: str | None):
+        if not name:
+            return None
+        p = (audio_dir() / Path(name).name)
+        if not p.is_file():
+            raise StudioError(f"Audio-Referenz '{name}' nicht gefunden (zuerst hochladen).")
+        return str(p)
+
     def build_request(g: GenIn):
         if g.fmt not in formats.RATIOS:
             raise StudioError(f"Unbekanntes Format '{g.fmt}'.")
@@ -594,7 +636,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             scene=scene, refs=refs, fmt=g.fmt, quality=g.quality, engine=g.engine, mode=mode,
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
-            raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module)
+            raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module,
+            audio=audio_path(g.audio))
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""

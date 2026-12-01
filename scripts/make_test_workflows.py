@@ -11,9 +11,12 @@ WF = Path(__file__).resolve().parents[1] / "workflows"
 LORA_W = "Krea2Weight_v3.safetensors"
 
 
+H3_MAX_REFS = 5  # nach den Tests der Referenzzahl (docs/knowledge/modelltests.md) anheben
+
+
 def dump(path, wf):
     s = json.dumps(wf, indent=1)
-    for k in ("WIDTH", "HEIGHT", "SEED", "STRENGTH", "SHEET_W", "SHEET_H", "STEPS", "SCENE_MP", "VID_W", "VID_H", "FRAMES"):
+    for k in ("WIDTH", "HEIGHT", "SEED", "STRENGTH", "SHEET_W", "SHEET_H", "STEPS", "SCENE_MP", "AUDIO_SECS", "VID_W", "VID_H", "FRAMES"):
         s = s.replace(f'"{{{{{k}}}}}"', f"{{{{{k}}}}}")
     (WF / path).parent.mkdir(exist_ok=True)
     (WF / path).write_text(s, "utf-8")
@@ -178,13 +181,17 @@ def h3_video(n):
     return g
 
 
-def h3_video_hd(n, post=False):
+def h3_video_hd(n, post=False, audio=False):
     """Ref2Video HD (nach dem Civitai-Workflow "MiniMax H3 Ref2VA ... LTX 2.3 Upscaler", LatentHeart): H3 Ref2VA mit Turbo-LoRA
     (ema_ckpt850, 4 Schritte) erzeugt Clip + Ton, danach LTX-2.3-Distilled: latent 2x hochskaliert, 3 Schritte Denoise 0,3, Ton bleibt."""
     g = h3_video(n)
     g["4"]["inputs"]["lora_name"] = "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors"
     g["30"] = {"class_type": "VAELoader", "inputs": {"vae_name": "minimax_h3_audio_vae_fp32.safetensors"}}
     g["5"]["inputs"]["audio_vae"] = ["30", 0]
+    if audio:  # Audio-Referenz (<Audio 1>), auf Clip-Laenge gekuerzt
+        g["32"] = {"class_type": "LoadAudio", "inputs": {"audio": "{{AUDIO}}"}}
+        g["33"] = {"class_type": "TrimAudioDuration", "inputs": {"audio": ["32", 0], "start_index": 0.0, "duration": "{{AUDIO_SECS}}"}}
+        g["5"]["inputs"]["ref_audios.ref_audio_0"] = ["33", 0]
     g["31"] = {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["10", 0], "vae": ["30", 0]}}
     for k in ("12", "13", "14", "15"):
         del g[k]
@@ -243,9 +250,12 @@ def main():
     dump("krea/krea2_youth_photo_t2i.json", krea_youth_photo())
     for k in range(2, 6):
         dump(f"h3/h3_ref2video_{k}.json", h3_video(k))
-    for k in range(2, 6):
-        dump(f"h3/h3_ref2video_hd_{k}.json", h3_video_hd(k))
-        dump(f"h3/h3_ref2video_full_{k}.json", h3_video_hd(k, post=True))
+    for k in range(2, H3_MAX_REFS + 1):
+        if k <= 5:
+            dump(f"h3/h3_ref2video_hd_{k}.json", h3_video_hd(k))
+            dump(f"h3/h3_ref2video_full_{k}.json", h3_video_hd(k, post=True))
+        dump(f"h3/h3_ref2video_hd_a_{k}.json", h3_video_hd(k, audio=True))
+        dump(f"h3/h3_ref2video_full_a_{k}.json", h3_video_hd(k, post=True, audio=True))
     dump("h3/h3_charsheet_1.json", h3_sheet())
     dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
     dump("krea/krea2_lora_t2i.json", krea_lora_t2i())
