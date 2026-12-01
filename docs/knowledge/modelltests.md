@@ -41,6 +41,20 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-01 – Studio-Workflow h3.ref2video_full.5: H3 Ref2VA + Ton + LTX-Upscaler + RIFE + NVIDIA VSR in einem Lauf
+- System: CachyOS
+- Setup: `h3.ref2video_full.5` ueber die Studio-CLI, 5 Referenzen, 640x352, 56 Bilder, Seed 9, Prompt wie im HD-Test.
+- Ergebnis: gut – Clip 2560x1408, 97 Bilder, 48 fps, mit Ton, Standbild abgelegt; ganze Kette (Ref2VA, LTX, RIFE, VSR) ohne Speicherfehler.
+- Laufzeit / VRAM: 209 s gesamt (Modelle waren durch Vorlaeufe im RAM-Cache, keine Parallellast).
+- Empfehlung: einsetzen fuer HD-/2K-Clips mit Ton; laengere Clips und 9:16 noch nicht geprueft.
+
+### 2026-12-01 – RIFE-Interpolation (rife49, x2) und NVIDIA RTX Video Super Resolution (x2, ULTRA) auf einem 1280x704-Clip (Civitai-Workflow, Schritte 3 und 4)
+- System: CachyOS (Treiber 620.73.04, RTX 3060 Ti)
+- Setup: `scripts/video_post_test.py`; Custom Nodes `comfyui-frame-interpolation` (rife49.pth aus der alten Installation kopiert, bfloat16, ensemble, fast_mode) und `comfyui_nvidia_rtx_nodes` mit Python-Paket `nvidia-vfx` 0.2 im Studio-ComfyUI installiert (nach Freigabe, Torch unveraendert, ComfyUI neu gestartet); Eingabe: der HD-Clip aus dem Test darunter (49 Bilder, 24 fps, Ton).
+- Ergebnis: gut – RIFE: 97 Bilder, 48 fps, Ton unveraendert; VSR: 2560x1408, 49 Bilder, Kanten/Filz sauber, keine Artefakte aufgefallen. **VSR laeuft unter Linux** (entgegen der Annahme).
+- Laufzeit / VRAM: RIFE 6 s, VSR 6 s fuer den ganzen 2-Sekunden-Clip (je einzeln), kein Speicherfehler. Hinweis: beim Abholen des Ergebnisses ist die letzte Ausgabedatei die gespeicherte (LoadVideo liefert eine Vorschaudatei der Eingabe).
+- Empfehlung: einsetzen (`h3.ref2video_full.N`); lange Clips bei 2560x1408 brauchen viel RAM (97 Bilder ca. 4 GB als Float).
+
 ### 2026-12-01 – Studio-Workflow h3.ref2video_hd.5: H3 Ref2VA + Turbo + Ton, danach LTX-2.3-Upscaler in einem Lauf (Schritt 2b)
 - System: CachyOS
 - Setup: `h3.ref2video_hd.5` ueber die Studio-CLI (`generate --raw-prompt`), 5 Referenzen (Ausgangsbild, Portrait, Ganzkoerper, Banjo, Raum), 640x352, 56 Bilder, Seed 7 (kalt) und Seed 8 (warm), sonst wie die beiden Einzeltests darunter. Der Studio-Weg legt Clip (.mp4, H.264 + AAC) und Standbild (.png) ab.

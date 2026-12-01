@@ -37,6 +37,15 @@ class HdWorkflows(unittest.TestCase):
         self.assertEqual(wf["15"]["class_type"], "SaveVideo")
         self.assertEqual(wf["13"]["class_type"], "SaveImage")
 
+    def test_full_variant_adds_rife_and_vsr(self):
+        spec = self.reg.get("h3.ref2video_full.2")
+        wf = spec.render({"PROMPT": "x", "SEED": 1, "VID_W": 640, "VID_H": 352, "FRAMES": 22, "REF1": "a.png", "REF2": "b.png"})
+        self.assertEqual(wf["70"]["class_type"], "RIFE VFI")
+        self.assertEqual(wf["71"]["inputs"]["images"], ["70", 0])
+        self.assertEqual(wf["64"]["inputs"]["images"], ["71", 0])
+        self.assertEqual(wf["64"]["inputs"]["fps"], 48)
+        self.assertIn("rife49.pth", spec.models)
+
     def test_models_listed_in_manifest(self):
         spec, wf = self.render(2)
         for n in wf.values():

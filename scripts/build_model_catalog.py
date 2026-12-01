@@ -57,6 +57,7 @@ SOURCES = {
     "LTX23_video_vae_bf16.safetensors": hf("Kijai/LTX2.3_comfy", "vae/LTX23_video_vae_bf16.safetensors", "vae", "LTX-2.3-Lizenz (Modellkarte pruefen)"),
     "LTX23_audio_vae_bf16.safetensors": hf("Kijai/LTX2.3_comfy", "vae/LTX23_audio_vae_bf16.safetensors", "vae", "LTX-2.3-Lizenz (Modellkarte pruefen)"),
     "ltx-2.3-spatial-upscaler-x2-1.1.safetensors": hf("Lightricks/LTX-2.3", "ltx-2.3-spatial-upscaler-x2-1.1.safetensors", "latent_upscale_models", "LTX-2.3-Lizenz (Modellkarte pruefen)"),
+    "rife49.pth": {"kind": "manual", "folder": "(Custom Node) comfyui-frame-interpolation/ckpts/rife", "license": "MIT (RIFE / Frame-Interpolation-Node)", "note": "RIFE 4.9: liegt im Ordner ckpts/rife des Custom Nodes comfyui-frame-interpolation (aus der bestehenden Installation kopiert, sonst laedt der Node ihn selbst)."},
     "qwen-image-2.1-consistency.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Qwen Image 2.1 Consistency LoRA (civitai 2969143): Download nur im angemeldeten Browser."},
     "qwen-image-2.1-outfit-swap.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Qwen Image 2.1 Outfit Swap Consistency LoRA (civitai 2983159): Download nur im angemeldeten Browser."},
     "gmsspritesheet1.safetensors": hf("Mystic07/flux-lora-spritesheet", "gmsspritesheet1.safetensors", "loras", "FLUX.1-dev Non-Commercial (laut Modellkarte); Trigger gmsspritesheet"),

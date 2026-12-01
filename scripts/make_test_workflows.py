@@ -178,7 +178,7 @@ def h3_video(n):
     return g
 
 
-def h3_video_hd(n):
+def h3_video_hd(n, post=False):
     """Ref2Video HD (nach dem Civitai-Workflow "MiniMax H3 Ref2VA ... LTX 2.3 Upscaler", LatentHeart): H3 Ref2VA mit Turbo-LoRA
     (ema_ckpt850, 4 Schritte) erzeugt Clip + Ton, danach LTX-2.3-Distilled: latent 2x hochskaliert, 3 Schritte Denoise 0,3, Ton bleibt."""
     g = h3_video(n)
@@ -216,6 +216,14 @@ def h3_video_hd(n):
         "13": {"class_type": "SaveImage", "inputs": {"images": ["63", 0], "filename_prefix": "studio/h3_video_hd_still"}},
         "64": {"class_type": "CreateVideo", "inputs": {"images": ["62", 0], "fps": 24, "audio": ["31", 0]}},
         "15": {"class_type": "SaveVideo", "inputs": {"video": ["64", 0], "filename_prefix": "studio/h3_video_hd", "format": "auto", "codec": "auto"}}})
+    if post:  # RIFE x2 (24 -> 48 Bilder/s) und NVIDIA RTX VSR x2, Ton bleibt
+        g["70"] = {"class_type": "RIFE VFI", "inputs": {"ckpt_name": "rife49.pth", "frames": ["62", 0], "clear_cache_after_n_frames": 10, "multiplier": 2, "fast_mode": True,
+                                                         "ensemble": True, "scale_factor": 1.0, "dtype": "bfloat16", "torch_compile": False, "batch_size": 1}}
+        g["71"] = {"class_type": "RTXVideoSuperResolution", "inputs": {"images": ["70", 0], "resize_type": "scale by multiplier", "resize_type.scale": 2.0, "quality": "ULTRA",
+                                                                        "strength": 1.0, "image_encoding": "8-bit RGB"}}
+        g["64"]["inputs"].update(images=["71", 0], fps=48)
+        g["15"]["inputs"]["filename_prefix"] = "studio/h3_video_full"
+        g["13"]["inputs"]["filename_prefix"] = "studio/h3_video_full_still"
     return g
 
 
@@ -237,6 +245,7 @@ def main():
         dump(f"h3/h3_ref2video_{k}.json", h3_video(k))
     for k in range(2, 6):
         dump(f"h3/h3_ref2video_hd_{k}.json", h3_video_hd(k))
+        dump(f"h3/h3_ref2video_full_{k}.json", h3_video_hd(k, post=True))
     dump("h3/h3_charsheet_1.json", h3_sheet())
     dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
     dump("krea/krea2_lora_t2i.json", krea_lora_t2i())

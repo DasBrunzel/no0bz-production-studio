@@ -25,7 +25,7 @@ Stand 2026-12-01, CachyOS, RTX 3060 Ti 8 GB, 62 GB RAM. Quelle: vom Benutzer gel
 ## Benoetigte Custom Nodes und Studio-Stand
 Fast alles sind **Core-Nodes** (MiniMax, LTXV*, Switch, Math): im Studio-ComfyUI ohne Zusatz nutzbar. Nur fuer die Oberflaeche des Originals noetig, fuer den Studio-Weg ersetzt:
 rgthree, easy-use, KJNodes (Get/Set, ImageResize, VAELoaderKJ), Impact, LayerStyle (PurgeVRAM), pysssss, CRT, RES4LYF → nicht noetig; `LTXVTiledVAEDecode` (ComfyUI-LTXVideo) → durch Core-`VAEDecodeTiled` ersetzt.
-**Noch fehlend (Freigabe offen):** `comfyui-frame-interpolation` (RIFE VFI), `comfyui_nvidia_rtx_nodes` (+ Python-Paket `nvidia-vfx`), `ComfyUI-VideoHelperSuite` (nur fuer Video/Audio-Referenzen). Die Installation wurde vom Auto-Modus-Schutz der Sitzung abgelehnt (git clone + pip), wartet auf ausdrueckliche Freigabe des Benutzers.
+**Installiert (Freigabe des Benutzers 2026-12-01):** `comfyui-frame-interpolation` (RIFE), `comfyui_nvidia_rtx_nodes` + Python-Paket `nvidia-vfx` 0.2 (Torch unveraendert). **Noch nicht installiert:** `ComfyUI-VideoHelperSuite` (nur fuer Video/Audio-Referenzen, siehe offene Punkte).
 Aenderung am Studio-ComfyUI: `extra_model_paths.yaml` bindet jetzt zusaetzlich `latent_upscale_models` der alten Installation lesend ein (ComfyUI neu gestartet, mit Freigabe).
 
 ## Machbarkeit auf 8 GB (gemessen, Details in `docs/knowledge/modelltests.md`)
@@ -34,9 +34,10 @@ Aenderung am Studio-ComfyUI: `extra_model_paths.yaml` bindet jetzt zusaetzlich `
 | Ref2VA + Turbo (ema_ckpt850) + Ton, 6 Referenzen, 640x352, 56 Bilder | laeuft, 128 s |
 | LTX-Upscaler x2 (640x352 → 1280x704, 49 Bilder, mit Ton) | laeuft, 98 s |
 | Beides in einem Studio-Workflow (`h3.ref2video_hd.N`) | laeuft: kalt 427 s, zweiter Lauf 527 s (Modellwechsel 21 GB + 21 GB, Parallellast) |
-| RIFE-Interpolation | noch nicht getestet (Node fehlt) |
-| NVIDIA VSR | noch nicht getestet; unter Linux ungeklaert, `nvidia-vfx` ist in der alten Installation nicht installiert |
+| RIFE-Interpolation x2 | laeuft, 6 s (1280x704, 49 Bilder) |
+| NVIDIA VSR x2 (ULTRA) | **laeuft unter Linux**, 6 s (1280x704 → 2560x1408) |
+| Alles in einem Studio-Workflow (`h3.ref2video_full.N`) | laeuft: 209 s, 2560x1408, 97 Bilder, 48 fps, mit Ton |
 | Audio-/Video-Referenzen | Workflow-seitig moeglich (`ref_audios`, `ref_videos`), im Studio fehlt der Upload fuer Audio/Video |
 
 ## Im Studio eingebaut
-Workflows `h3.ref2video_hd.2` bis `.5` (Manifest, `scripts/make_test_workflows.py::h3_video_hd`), Variablen `VID_W`, `VID_H`, `FRAMES`; Ausgabe: Clip 2x der Basisgroesse mit Ton + Standbild. Testwerkzeuge: `scripts/r2v_test.py` (--lora, --sound), `scripts/ltx_refine_test.py`. Hinweis: der LTX-Schritt schneidet die Bildzahl auf 8k+1 (56 → 49).
+Workflows `h3.ref2video_hd.2` bis `.5` (HD + Ton) und `h3.ref2video_full.2` bis `.5` (zusaetzlich RIFE x2 und VSR x2; 2560x1408, 48 fps) (Manifest, `scripts/make_test_workflows.py::h3_video_hd`), Variablen `VID_W`, `VID_H`, `FRAMES`; Ausgabe: Clip 2x der Basisgroesse mit Ton + Standbild. Testwerkzeuge: `scripts/r2v_test.py` (--lora, --sound), `scripts/ltx_refine_test.py`. Hinweis: der LTX-Schritt schneidet die Bildzahl auf 8k+1 (56 → 49).
