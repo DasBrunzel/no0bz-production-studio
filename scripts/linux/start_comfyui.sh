@@ -20,7 +20,8 @@ DIR="${DIR:-$HOME/no0bz-reference-studio-comfyui/ComfyUI}"
 
 [ -f "$DIR/main.py" ] || { echo "FEHLER: $DIR/main.py nicht gefunden (install_dir pruefen)." >&2; exit 1; }
 PY=""
-for c in "$DIR/../venv/bin/python" "$DIR/venv/bin/python"; do [ -x "$c" ] && PY="$c" && break; done
+# Bevorzugt: venv-cu130-t214 (Torch 2.14+cu130, noetig fuer 10-s-Clips und den LTX-Upscaler auf 8 GB), dann venv-cu130, dann venv.
+for c in "$DIR/../venv-cu130-t214/bin/python" "$DIR/../venv/bin/python" "$DIR/venv/bin/python"; do [ -x "$c" ] && PY="$c" && break; done
 [ -n "$PY" ] || { echo "FEHLER: keine venv bei $DIR gefunden." >&2; exit 1; }
 if (exec 3<>"/dev/tcp/$HOST/$PORT") 2>/dev/null; then
   echo "FEHLER: $HOST:$PORT ist bereits belegt (laeuft ComfyUI schon?)." >&2; exit 1
@@ -29,4 +30,8 @@ fi
 echo "ComfyUI: $DIR"
 echo "URL:     http://$HOST:$PORT"
 cd "$DIR"
-exec "$PY" main.py --listen "$HOST" --port "$PORT" "$@"
+# Auf 8 GB VRAM immer --lowvram, sofern kein anderer VRAM-Modus angegeben ist.
+EXTRA=(--lowvram)
+for a in "$@"; do case "$a" in --gpu-only|--highvram|--normalvram|--lowvram|--novram|--cpu) EXTRA=();; esac; done
+export PYTHONWARNINGS='ignore:`torch.jit.script` is deprecated:FutureWarning'
+exec "$PY" main.py --listen "$HOST" --port "$PORT" "${EXTRA[@]}" "$@"

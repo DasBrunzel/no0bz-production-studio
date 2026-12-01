@@ -41,12 +41,17 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-01 – Torch 2.14+cu130 (neue venv-Kopie `venv-cu130-t214`): LTX-Upscaler 10 s, RIFE, VSR, volle Kette 10 s im Studio
+- System: CachyOS; Kopie von `venv-cu130`, darin `torch==2.14.0` + torchvision/torchaudio aus dem cu130-Index (cuDNN 9.24, wie die alte Installation des Benutzers), plus opencv-contrib, nvidia-vfx, einops, scipy; ComfyUI mit `--lowvram`, Standard-Attention (keine Behelfsoptionen); Freigabe des Benutzers. Bestehende Umgebungen unveraendert.
+- Ergebnis: gut – der cuDNN-Fehler des LTX-Upscalers ist weg: 10-s-Clip (241 Bilder) auf 1280x704 in 142 s; RIFE x2 auf 1280x704/241 Bilder 24 s (481 Bilder, 48 fps); VSR x2 18 s (2560x1408). **Volle Kette `h3.ref2video_full.5` mit 243 Bildern (10 s), 5 Referenzen, ueber die Studio-CLI: 480 s, 2560x1408, 481 Bilder, 48 fps, mit Ton.** (Die Audio-Referenz aus dem Workflow des Benutzers fehlt im Studio-Workflow noch; der Ton kommt aus dem Audio-VAE.)
+- Empfehlung: `start_comfyui.sh` bevorzugt jetzt `venv-cu130-t214` und startet mit `--lowvram`; 10-s-Clips mit Ton, LTX, RIFE und VSR auf 8 GB sind damit moeglich.
+
 ### 2026-12-01 – Einstellungen aus dem eigenen Workflow des Benutzers (10 s, 6 Referenzen, Audio-Referenz) auf der Studio-ComfyUI: Umgebung entscheidet
 - System: CachyOS (RTX 3060 Ti 8 GB, 62 GB RAM); Studio-ComfyUI wie folgt gestartet: `venv` (Torch 2.11+cu128), danach `venv-cu130` (Torch 2.11+cu130, bereits vorhanden, nichts installiert), jeweils mit `--lowvram`. Alte Installation des Benutzers: Torch 2.14+cu130, `--lowvram`.
 - Setup: `scripts/r2v_test.py --audio-ref S02_inst.wav` (10 s Audio-Referenz als `<Audio 1>`), Prompt, Seed (613214759599566) und 6 Referenzen aus der Fassung des Benutzers, Turbo-LoRA ema_ckpt850, 4 Schritte, 640x352; LTX-Schritt `scripts/ltx_refine_test.py`.
 - Ergebnis Ref2VA: **243 Bilder (10 s) + Audio-Referenz**: cu128: Speicherfehler im Sampler (Traceback in `comfy_kitchen` eager `int8_linear`, die Umgebung warnt "PyTorch CUDA below 13.0"), auch mit `--lowvram`; **cu130 + `--lowvram`: laeuft, 144 s**, 10,1 s Clip mit Ton. 124 Bilder (5 s) liefen schon unter cu128 ohne `--lowvram` (196 s).
 - Ergebnis LTX-Upscaler unter cu130: Standard-Attention bricht ab (`cuDNN Frontend error: No valid execution plans built`, auch mit `enable_cudnn_sdp(False)` und `TORCH_CUDNN_SDPA_ENABLED=0` unveraendert); mit `--use-split-cross-attention`: **5 s (121 Bilder, 1280x704) laeuft, 124 s; 10 s (241 Bilder) schlaegt fehl** ("Not enough memory ... Need 2.1GB free, Have 1.4GB free"). Unter cu128 lief der LTX-Schritt mit 49 Bildern (98 s), 10 s dort nicht probiert.
-- Vermutung (nicht geprueft): Torch 2.14+cu130 der alten Installation behebt den cuDNN-Fehler; dann waere 10 s komplett moeglich. Das Update (neue venv-Kopie) wurde nicht gemacht (Installation in die vorhandene venv-cu130 vom Schutz der Sitzung abgelehnt, braucht Freigabe).
+- Torch 2.14+cu130 behebt den cuDNN-Fehler (siehe Eintrag darueber, neue venv-Kopie).
 - Empfehlung: Fuer die Kette ohne LTX (Ref2VA 10 s + Ton): cu130 + `--lowvram`. LTX-Upscaler bis ca. 5 s mit Split-Attention; 10 s braucht voraussichtlich Torch 2.14.
 
 ### 2026-12-01 – Studio-Workflow h3.ref2video_full.5: H3 Ref2VA + Ton + LTX-Upscaler + RIFE + NVIDIA VSR in einem Lauf
