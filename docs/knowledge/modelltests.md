@@ -23,6 +23,33 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – Krea 2 Turbo + Gewichts-Slider (Krea2Weight_v3, civitai 2513759) – Text-zu-Bild und mit Identity Edit
+- System: CachyOS
+- Setup: Workflow `krea2.weight_slider.0` (Krea 2 Turbo, LoRA `Krea2Weight_v3`, Staerke STRENGTH -4/-2/0/2/4, Seed 21, 3:4, 10 Schritte, CFG 1) mit Prompt "plain studio photograph of an adult man in a grey t-shirt and jeans, full body" (und Frau, -4/0/4, Seed 22); `krea2.identity_slider.2` (Identity Edit v2 + Slider hinter der Identity-LoRA, Staerke -3/-1,5/1,5/3, Szene Jessy-Ganzkoerper, Person Kade-Portrait, Seed 1001). SFW, Erwachsene.
+- Ergebnis: Text-zu-Bild: **gut, wirkt stark**: -4 sehr schlank/sehnig, 0 normal, +4 deutlich kraeftig bis massig, gleichmaessige Schritte. Mit Identity Edit: **wirkungslos**: die vier Bilder (-3 bis +3) sehen praktisch gleich aus, Kade bleibt gleich breit; Gesichtsmetrik zu Kade 0,75 / 0,73 / 0,67 / 0,70 (kein Trend, Streuung wie bei normalen Seeds).
+- Stärken / Schwächen: bei gleichem Seed aendert der Slider im Text-zu-Bild auch das Gesicht und die Anmutung der Person (Alter/Typ wechselt zwischen -4 und +4), Identitaet ist also nicht stabil; im Identity-Edit-Workflow ueberstimmt die Referenz den Slider vollstaendig. Fuer einen Editor-Regler heisst das: im Text-zu-Bild nutzbar zusammen mit anschliessender Identitaets-Korrektur; fuer bestehende Figuren funktioniert dieser Weg nicht.
+- Laufzeit / VRAM: Text-zu-Bild 32-47 s (erster Lauf mit Laden), Identity Edit mit Slider 151-159 s.
+- Empfehlung: Slider als Regler fuer neue Figuren (Text-zu-Bild) weiter pruefen; fuer vorhandene Figuren einen anderen Weg suchen (Slider auf die Szene vor dem Tausch, oder Qwen-Edit mit Koerperbau-Prompt).
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
+### 2026-12-01 – Klein 9B + Stil-LoRA PULPKHOR (Retro-Comic, civitai 2413450) – Stilwechsel mit Referenz
+- System: CachyOS
+- Setup: Workflow `flux2_9b.style_pulpkhor.1` (Klein 9B Q8 mit Edit-Referenz, LoRA PULPKHOR Staerke 0,6/1,0/1,3, ohne RealSkin/HighDetail), Prompt des Autors "Turn this image into PULPKHOR style. vintage comic illustration. Keep composition. distressed paper textures, scratches, and faint halftone printing dots.", Referenzen: Kade-Portrait (3:4, Seed 31) und Probenraum (16:9, Seed 32).
+- Ergebnis: gut – Retro-Comic-Look mit Papierstruktur, Rasterpunkten und Kratzern schon bei 0,6, Komposition bleibt erhalten, Kade klar erkennbar (Tattoos, Zopf, Brille). Gesichtsmetrik Kade-Portrait: 0,37 (0,6), 0,32 (1,0), 0,29 (1,3): die Stilisierung senkt die Metrik erwartungsgemaess, bei 0,6 am wenigsten. Probenraum: Raum und Ausstattung (Schaumstoffwaende, Schlagzeug, Amps) bleiben, Farben stark verschoben (rosa Boden, gruene Decke).
+- Stärken / Schwächen: staerkere Werte machen den Stil kraeftiger und die Gesichtstreue schlechter; ab 1,0 kaum noch Zusatzgewinn. Rand/Rahmen im Bild bei 0,6 (Zufall).
+- Laufzeit / VRAM: 20-30 s je Bild.
+- Empfehlung: einsetzen fuer Comic-Stil bei 0,6-1,0; Gesicht bei Personen mit der Metrik nach dem Stilwechsel beachten (Metrik passt nicht zu Zeichenstil, eher Sichtpruefung).
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
+### 2026-12-01 – Qwen Image 2.1 Person-Swap (BFS-Body-LoRA, nachgebaut aus dem AusBoss-Workflow)
+- System: CachyOS
+- Setup: Workflow `qwen21.person_swap.2` (Qwen Image 2.1 int8 ConvRot 7,3 GB, Qwen3-VL-8B int8, VAE 2.1, LoRA `bfs_body_swap_v1.0_qwen_2.1`, Cache-Node `QwenImage21Cache`, 25 Schritte, CFG 1, euler/simple, Szene 2 MP, Charakter 0,59 MP), Prompt im Wortlaut des LoRA-Autors; kein Speed-LoRA; AusBoss-Nodes (Version 2.30) wurden installiert (Kopie nach `custom_nodes`, Code vorher auf Netz-/Shell-Zugriffe geprueft, keine Pflicht-Abhaengigkeiten), die Rechenkette aber mit nativen Nodes nachgebaut. Szene Jessy-Ganzkoerper, Charakter Kade-Ganzkoerper, 3:4, Seeds 1 und 2.
+- Ergebnis: gut – Kade in beiden Seeds klar (Gesichtsmetrik 0,71 und 0,74 zu Kade, 0,04/0,08 zu Jessy), Tattoos, Stulpen mit Ketten, Zopf, Brille, Hose und Stiefel passen zur Referenz, Szene und Haltung bleiben.
+- Stärken / Schwächen: Gesicht, Kleidung und Koerper aus dem Charakterbild; Gegenrichtung (Szene Kade-Ganzkoerper, Charakter Jessy) scheiterte zweimal mit Speicherfehler im Sampler bei 2 MP Szene (siehe Wiederholung mit kleinerer Szene unten, falls vorhanden).
+- Laufzeit / VRAM: 239-263 s je Bild auf 8 GB (erster Lauf inkl. Laden).
+- Empfehlung: einsetzen fuer Koerper-/Figurentausch in Szenen; Laufzeit hoeher als H3-Charakter-Swap (145 s) und Krea (145 s), Gesichtstreue dazwischen (H3 0,77, Krea 0,78, Qwen 2.1 0,71-0,74); nur mit Personen, die zugestimmt haben (Lizenz/Autor); Qwen Research License (nicht kommerziell).
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
 ### 2026-12-01 – Nachttest (150 Läufe, alle vorhandenen Workflows): Überblick, Laufzeiten, Fehler
 - System: CachyOS
 - Setup: `scripts/night_batch.py`, feste Liste mit 154 Aufträgen (SFW), Seeds 1001/1002/1004/1005 (Runde 1, 2, 4, 5), 1003 (Hochformat, Kamera), 1006 (Refine), 1007 (Edit), Referenzen Kade/Jessy (Portrait, Ganzkörper), Bühne/Probenraum/Küche (Orte), DJ-Rig (Objekt). 150 Läufe ok. Auswertung (2026-12-01, nach Freigabe): Gesichtsmetrik (`--any-face`, bestes Gesicht, Kade- und Jessy-Portrait) für alle Läufe mit Personen und Sichtprüfung von Kontaktbögen je Test (ein Seed pro Zelle), nicht jedes Einzelbild.
