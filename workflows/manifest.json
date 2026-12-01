@@ -1064,7 +1064,9 @@
     "max": 2
    },
    "size_from": "reference1",
-   "vars": [],
+   "vars": [
+    "SCENE_MP"
+   ],
    "ref_label": "<image{n}>",
    "models": [
     "qwen_image_2.1_int8_convrot.safetensors",
@@ -1090,9 +1092,13 @@
     "PROMPT",
     "SEED",
     "REF1",
-    "REF2"
+    "REF2",
+    "SCENE_MP"
    ],
-   "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung"
+   "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung",
+   "defaults": {
+    "SCENE_MP": 2.0
+   }
   },
   {
    "version": "1.0.0",
@@ -1267,6 +1273,69 @@
    "defaults": {
     "STRENGTH": 1.0
    }
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 16,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.charsheet.1",
+   "engine": "h3image",
+   "file": "h3/h3_charsheet_1.json",
+   "description": "MiniMax H3 Charakterbogen aus einem Foto (Ref2VA, nachgebaut aus dem AusBoss-Workflow 'Character Sheet'): vier Ansichten (vorn, Dreiviertel, Seite, hinten) in einem Bild 3072x1536, Fast = 10 Schritte. Prompt im H3-Format (<Picture 1>, <Subject 1>). Experimentell, auf 8 GB ungetestet.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "reference1",
+   "vars": [
+    "SHEET_W",
+    "SHEET_H",
+    "STEPS",
+    "REFSIZE"
+   ],
+   "defaults": {
+    "SHEET_W": 3072,
+    "SHEET_H": 1536,
+    "STEPS": 10,
+    "REFSIZE": "max"
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoadImage",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "KSamplerSelect",
+    "BasicScheduler",
+    "BasicGuider",
+    "SamplerCustomAdvanced",
+    "VAEDecode",
+    "ImageFromBatch",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "SHEET_W",
+    "SHEET_H",
+    "STEPS",
+    "REFSIZE"
+   ],
+   "license_note": "MiniMax H3 Community License"
   },
   {
    "id": "h3image.multiref.3",

@@ -7,8 +7,8 @@ from pathlib import Path
 from .errors import WorkflowError
 
 _PLACEHOLDER = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
-_INT = {"SEED", "WIDTH", "HEIGHT"}
-_FLOAT = {"DENOISE", "MEGAPIXELS", "STRENGTH"}
+_INT = {"SEED", "WIDTH", "HEIGHT", "SHEET_W", "SHEET_H", "STEPS"}
+_FLOAT = {"DENOISE", "MEGAPIXELS", "STRENGTH", "SCENE_MP"}
 
 
 @dataclass

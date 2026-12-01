@@ -62,7 +62,7 @@
     0
    ],
    "upscale_method": "lanczos",
-   "megapixels": 2.0,
+   "megapixels": {{SCENE_MP}},
    "resolution_steps": 32
   }
  },

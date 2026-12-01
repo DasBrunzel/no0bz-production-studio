@@ -94,7 +94,7 @@ class TestWorkflows(unittest.TestCase):
     def test_every_workflow_renders_and_is_complete(self):
         for s in self.reg.specs:
             vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass",
-                    "DENOISE": 0.3, "MEGAPIXELS": 2.0, "STRENGTH": 1.0}
+                    "DENOISE": 0.3, "MEGAPIXELS": 2.0, "STRENGTH": 1.0, "SCENE_MP": 2.0, "SHEET_W": 3072, "SHEET_H": 1536, "STEPS": 10, "REFSIZE": "max"}
             vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 11)})
             wf = s.render(vals)
             self.assertTrue(all("class_type" in n for n in wf.values()), s.id)

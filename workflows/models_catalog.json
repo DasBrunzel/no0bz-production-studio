@@ -265,6 +265,7 @@
    "license": "MiniMax H3 Community License",
    "note": "",
    "workflows": [
+    "h3.charsheet.1",
     "h3image.charswap.2",
     "h3image.multiref.1",
     "h3image.multiref.2",
@@ -443,6 +444,34 @@
    "workflows": [
     "flux2_9b.style_pulpkhor.1"
    ]
+  },
+  {
+   "file": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+   "folder": "diffusion_models",
+   "kind": "hf",
+   "license": "MiniMax H3 Community License",
+   "note": "",
+   "workflows": [
+    "h3.charsheet.1"
+   ],
+   "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
+   "size": 20970379616,
+   "sha256": "9255f52b6677845ad238f20dfaafa94727053694127ab7f255c048f0f9365779"
+  },
+  {
+   "file": "minimax_h3_video_vae_fp16.safetensors",
+   "folder": "vae",
+   "kind": "hf",
+   "license": "MiniMax H3 Community License",
+   "note": "",
+   "workflows": [
+    "h3.charsheet.1"
+   ],
+   "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
+   "size": 5207808496,
+   "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"
   },
   {
    "file": "RealESRGAN_x2plus.pth",

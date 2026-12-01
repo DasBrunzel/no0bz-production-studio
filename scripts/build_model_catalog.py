@@ -45,6 +45,8 @@ SOURCES = {
     "bfs_body_swap_v1.0_qwen_2.1.safetensors": hf("Alissonerdx/BFS-Best-Face-Swap", "bfs_body_swap_v1.0_qwen_2.1.safetensors", "loras", "MIT (BFS), nur mit Zustimmung der abgebildeten Personen"),
     "Krea2Weight_v3.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Gewichts-Slider fuer Krea 2 (civitai 2513759, Version Krea2): Download nur im angemeldeten Browser."},
     "PULPKHOR.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Stil-LoRA Retro-Comic fuer Klein 9B (civitai 2413450): Download nur im angemeldeten Browser."},
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors", "diffusion_models", "MiniMax H3 Community License"),
+    "minimax_h3_video_vae_fp16.safetensors": hf("Comfy-Org/MiniMax-H3", "vae/minimax_h3_video_vae_fp16.safetensors", "vae", "MiniMax H3 Community License"),
     "RealESRGAN_x2plus.pth": {"kind": "url", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
                               "folder": "upscale_models", "license": "BSD-3-Clause (Real-ESRGAN)", "size": 67061725,
                               "sha256": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb", "note": ""},
