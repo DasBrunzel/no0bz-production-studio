@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Ref2Video-Test)
+- `scripts/r2v_test.py`: Testwerkzeug fuer H3-Ref2VA-Clips aus mehreren Referenzbildern (ohne Ton, optional Turbo-LoRA). Test mit echtem Paket (5 Referenzen, 640x352 in 70 s, 1152x640 in 150 s) ohne Speicherfehler, Details in `docs/knowledge/modelltests.md`. Noch nicht im Studio integriert.
+
 ### Added (2026-12-01, CachyOS, Ref2Video-Export)
 - **Export fuer Ref2Video** im Charakter-Editor: bis 9 freigegebene Bilder (Foto, Bogen, Close-ups, Ausdruecke) in einen neuen Ordner `Export_Ref2Video` der Kartenmappe, Reihen werden in Quadrate zerlegt (Seitenverhaeltnis), Groessenpruefung, `liste.md`. `ref2video_export.py`, `/api/character/export`. 169 Tests; kein Upload/Videolauf geprueft.
 

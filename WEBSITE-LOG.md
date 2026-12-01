@@ -371,3 +371,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Eine offizielle Anleitung von MiniMax fand sich nicht; die Grenzen (9 Bilder, 256 bis 5760 Pixel) stammen von Drittseiten.
 - Entscheidungen: Export nur aus freigegebenen Bildern, immer in einen neuen Ordner, nie überschreiben.
 - Bildvorschläge: Auswahl der Export-Bilder mit Nummern.
+
+## 2026-12-01 – Ref2Video-Test mit einem echten Referenzpaket
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (MiniMax H3 Ref2VA), ffmpeg, InsightFace (Gesichtsmetrik)
+- Ergebnis: Aus einer erfundenen Figur entstand ein Paket (Foto, Charakterbogen, Close-ups) und daraus kurze Videoclips mit zwei und mit fünf Referenzbildern. Sie laufen auf der 8-GB-Karte in 54 bis 150 Sekunden, Figur und Kleidung bleiben erhalten.
+- Schwierigkeiten: Das Gesicht ist im kleinen Clip nur etwa 40 Pixel groß, die Gesichtsmetrik daher kaum aussagekräftig; bei größerer Auflösung mäßig (0,37 bis 0,43). Das Studio kann Videoergebnisse noch nicht ablegen, der Test lief über ein eigenes Skript.
+- Entscheidungen: Test nur mit einer KI-Figur, nicht mit Fotos realer Personen; kein Upload zu einem Online-Dienst.
+- Bildvorschläge: Bildfolge aus dem Clip neben dem Charakterbogen.
