@@ -28,7 +28,7 @@ from ..errors import ComfyConnectionError, StudioError
 from ..formats import resolve_size
 from ..jobs import JobManager, TestBatch
 from ..joblog import JobLog
-from .. import character_editor as ce, netsec, sysinfo
+from .. import character_draft as cd, character_editor as ce, netsec, sysinfo
 from ..results import ResultStore
 from ..review import IMAGE_SUFFIXES, ReviewStore
 from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
@@ -1010,6 +1010,22 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     # --- Charakter-Editor, Stufe 1: Referenzpaket aus einem Foto (docs/CHARAKTER_EDITOR.md) ---
     def editor_finish(entry):
         """Auftrag des Editors beendet: Zustand in der Kartenmappe nachfuehren (Ergebnis wartet auf die Freigabe des Benutzers)."""
+        dr = (entry.get("summary") or {}).get("draft")
+        if dr:
+            try:
+                d = cd.load(s.data_dir, dr["id"])
+                rnd = next(r for r in d["rounds"] if r["n"] == dr["round"] and r.get("job") == entry["id"])
+                paths = [reviews.rel(Path(x)) for x in (entry.get("result_paths") or []) if x]
+                if paths:
+                    rnd.update(status="review", results=paths, error="")
+                elif entry["state"] == "cancelled":
+                    rnd.update(status="cancelled", error="")
+                else:
+                    rnd.update(status="failed", error=entry.get("error") or "Fehlgeschlagen.")
+                cd.save(s.data_dir, d)
+            except (StudioError, StopIteration, KeyError, OSError, ValueError):
+                pass
+            return
         ed = (entry.get("summary") or {}).get("editor")
         if not ed:
             return
@@ -1150,6 +1166,138 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         s_.update(status="approved", approved=dest.name)
         ce.save(folder, st)
         return editor_state(b.key)
+
+    # --- Charakter-Editor, Stufe 2: neue erfundene Figur aus einer Beschreibung ---
+    def draft_view(d: dict) -> dict:
+        known = {e["id"] for e in jobs.queue} | {h["id"] for h in jobs.history}
+        if jobs.current:
+            known.add(jobs.current["id"])
+        changed = False
+        for r in d["rounds"]:
+            if r.get("status") == "running" and r.get("job") not in known:
+                r.update(status="failed", error="Der Auftrag ist nicht mehr bekannt (Studio neu gestartet?).")
+                changed = True
+        if changed:
+            cd.save(s.data_dir, d)
+        return {**d, "fields_def": [{"id": k, "label": label} for k, label in cd.FIELDS], "types": list(cd.TYPES),
+                "strength_range": [cd.STRENGTH_MIN, cd.STRENGTH_MAX], "round_size": cd.ROUND_SIZE}
+
+    class DraftIn(BaseModel):
+        name: str
+        age: int | str
+        kind: str = "person"
+        fields: dict = {}
+        strength: float = 0.0
+
+    @app.get("/api/character/drafts")
+    def character_drafts():
+        return cd.list_all(s.data_dir)
+
+    @app.get("/api/character/draft")
+    def character_draft(id: str):
+        return draft_view(cd.load(s.data_dir, id))
+
+    @app.post("/api/character/draft")
+    def character_draft_new(b: DraftIn):
+        d = cd.new_draft(b.name, b.age, b.kind, b.fields, b.strength)
+        cd.save(s.data_dir, d)
+        return draft_view(d)
+
+    @app.put("/api/character/draft")
+    def character_draft_update(id: str, b: DraftIn):
+        d = cd.load(s.data_dir, id)
+        if d.get("card_key"):
+            raise StudioError("Diese Figur ist schon fixiert (Karte angelegt).")
+        d = cd.update_fields(d, b.name, b.age, b.kind, b.fields, b.strength)
+        cd.save(s.data_dir, d)
+        return draft_view(d)
+
+    @app.post("/api/character/draft/round")
+    def character_draft_round(id: str):
+        d = cd.load(s.data_dir, id)
+        if d.get("card_key"):
+            raise StudioError("Diese Figur ist schon fixiert (Karte angelegt).")
+        if any(r.get("status") == "running" for r in draft_view(d)["rounds"]):
+            raise StudioError("Eine Runde laeuft schon oder wartet in der Warteschlange.")
+        if len(d["rounds"]) >= 12:
+            raise StudioError("Hoechstens 12 Runden je Figur; fixiere eine Variante oder lege eine neue Figur an.")
+        info = []
+        content_policy.check_request(scene=d["prompt"], nsfw_flag=False, refs=info, module_policy="adult")
+        spec = registry.get("krea2.weight_slider.0")
+        seed = int.from_bytes(__import__("os").urandom(3), "big")
+        n = len(d["rounds"]) + 1
+        req = GenerationRequest(scene=d["prompt"], refs=[], fmt="3:4", quality="hd", engine="krea2", mode="generate", workflow_id=spec.id,
+                                project="charakter_entwurf_" + cd.path_of(s.data_dir, d["id"]).stem, name=f"runde{n}", seed=seed, count=cd.ROUND_SIZE,
+                                vars={"STRENGTH": d["strength"]}, raw_prompt=True, expert=expert(), module="character")
+        ensure_allowed(spec, req)
+        job = jobs.start(req, {"workflow": spec.id, "count": cd.ROUND_SIZE, "engine": "krea2", "scene": f"Entwurf {d['name']}, Runde {n}"[:120],
+                               "format": "3:4", "refs": 0, "name": f"{d['name']}: Runde {n}", "project": req.project, "module": "character",
+                               "cards": [], "draft": {"id": d["id"], "round": n}})
+        d["rounds"].append({"n": n, "seed": seed, "strength": d["strength"], "prompt": d["prompt"], "status": "running", "job": job["id"], "results": [], "error": ""})
+        cd.save(s.data_dir, d)
+        return draft_view(d)
+
+    class PickIn(BaseModel):
+        id: str
+        path: str
+
+    @app.post("/api/character/draft/pick")
+    def character_draft_pick(b: PickIn):
+        d = cd.load(s.data_dir, b.id)
+        if d.get("card_key"):
+            raise StudioError("Diese Figur ist schon fixiert (Karte angelegt).")
+        rnd = next((r for r in d["rounds"] if b.path in r.get("results", [])), None)
+        if not rnd:
+            raise StudioError("Dieses Bild gehoert nicht zu den Runden dieser Figur.")
+        d["pick"] = {"round": rnd["n"], "path": b.path}
+        cd.save(s.data_dir, d)
+        return draft_view(d)
+
+    @app.post("/api/character/draft/fix")
+    def character_draft_fix(id: str):
+        """Fixieren: legt die Karte (erfundene Figur, Alter ab 18) und eine Kopie der gewaehlten Variante an. Nur auf Klick des Benutzers."""
+        import shutil
+        d = cd.load(s.data_dir, id)
+        if d.get("card_key"):
+            raise StudioError("Diese Figur ist schon fixiert.")
+        if not d.get("pick"):
+            raise StudioError("Bitte zuerst eine Variante waehlen.")
+        cd.check_age(d["age"])
+        res = reviews.resolve(d["pick"]["path"])
+        ri = cards.category_root("Charakter")
+        root = s.reference_dirs[ri].resolve()
+        folder = root / safe_folder(d["name"])
+        if folder.exists():
+            raise StudioError("Es gibt schon eine Karte mit diesem Namen; bitte den Namen aendern.")
+        folder.mkdir()
+        stem = safe_folder(d["name"]) + "_ganzkoerper"
+        dest = folder / f"{stem}.png"
+        with open(res, "rb") as src, open(dest, "xb") as out:
+            shutil.copyfileobj(src, out)
+        side = reviews.sidecar(res)
+        if side.is_file():
+            with open(dest.with_suffix(".json"), "xb") as out:
+                out.write(side.read_bytes())
+        key = f"{ri}/{folder.name}"
+        fields = cd.card_fields(d)
+        fields["main_image"] = dest.name
+        cards.set_card_new(key, fields)
+        cards.set_info(key, dest.name, {"title": f"{d['name']}: Ganzkoerper", "origin": "fictional",
+                                        "notes": f"Charakter-Editor Stufe 2, Runde {d['pick']['round']}. Vom Benutzer gewaehlt und fixiert."})
+        reviews.set_status(d["pick"]["path"], "approved")
+        d["card_key"] = key
+        cd.save(s.data_dir, d)
+        return draft_view(d)
+
+    @app.post("/api/character/draft/discard")
+    def character_draft_discard(id: str):
+        """Entwurf loeschen (nur die kleine Entwurfsdatei, erzeugte Bilder bleiben in den Ergebnissen)."""
+        p = cd.path_of(s.data_dir, id)
+        d = cd.load(s.data_dir, id)
+        if d.get("card_key"):
+            raise StudioError("Diese Figur ist schon fixiert; ihre Karte loescht du in der Kartei.")
+        p.unlink()
+        return {"discarded": id}
 
     @app.get("/api/classify/status")
     def classify_status():
