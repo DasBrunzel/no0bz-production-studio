@@ -69,6 +69,7 @@ def main():
     a.add_argument("--audio", required=True)
     a.add_argument("--img", nargs="+", required=True)
     a.add_argument("--vid", nargs="*", default=[])
+    a.add_argument("--lengths", default="362,328,294,260", help="Laengen (Bilder) fuer die Reihe length, absteigend")
     a.add_argument("--only", default="length,refs,videos,portrait")
     o = a.parse_args()
     out = Path(o.out)
@@ -80,8 +81,8 @@ def main():
     vids = [c.upload_image(p) for p in o.vid]
     todo = o.only.split(",")
     if "length" in todo:  # Maximum laut Node: 362 Bilder (15 s); 17k+5
-        for frames in (362, 328, 294, 260):
-            if run(c, f"length_{frames}", graph(imgs[:5], audio, prompt, 640, 352, frames, 7, True), out):
+        for frames in [int(x) for x in o.lengths.split(",")]:
+            if run(c, f"length_{frames}_r2", graph(imgs[:5], audio, prompt, 640, 352, frames, 7, True), out):
                 break
     if "refs" in todo:
         for n in range(len(imgs), 1, -1):

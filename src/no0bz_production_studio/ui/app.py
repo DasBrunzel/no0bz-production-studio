@@ -74,6 +74,8 @@ class GenIn(BaseModel):
     height: int | None = None
     nsfw: bool = False         # Erwachsenen-Inhalt (NSFW); gesperrt zusammen mit Foto-Referenzen realer Personen, wenn der Schalter aus ist
     module: str = "reference"  # Modul des Auftrags (bestimmt die Inhaltsrichtlinie)
+    videos: list[str] = []     # Namen hochgeladener Video-Referenzen (/api/video/upload, bis 3), nur Workflows mit "video_refs"
+    video_secs: float = 12.0   # Video-Referenzen kuerzen (hoechstens 15 s)
     audio: str | None = None   # Name einer hochgeladenen Audio-Referenz (/api/audio/upload) fuer Workflows mit "audio": true
     test_workflows: list[str] = []  # Testmodus: derselbe Auftrag mit diesen Workflows (zaehlt als ein Auftrag)
 
@@ -440,6 +442,39 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             f.write(data)
         return {"name": target.name, "bytes": len(data)}
 
+    def video_dir() -> Path:
+        return s.data_dir / "_video"
+
+    @app.post("/api/video/upload")
+    async def video_upload(request: Request, filename: str):
+        """Legt eine Video-Referenz (H3 `<Video n>`) in <Datenordner>/_video/ ab. Nie ueberschreiben. Aufbereitung (24 fps, kuerzen) erst beim Erzeugen."""
+        from ..ref_video import MAX_VIDEO_BYTES, VIDEO_SUFFIXES
+        base = Path(filename).name
+        suffix = Path(base).suffix.lower()
+        if suffix not in VIDEO_SUFFIXES:
+            raise StudioError(f"Video-Typ {suffix or '?'} nicht erlaubt (mp4, mov, mkv, webm, m4v).")
+        if int(request.headers.get("content-length") or 0) > MAX_VIDEO_BYTES:
+            raise StudioError("Datei zu gross (max. 200 MB).")
+        data = await request.body()
+        if not data or len(data) > MAX_VIDEO_BYTES:
+            raise StudioError("Leere oder zu grosse Datei.")
+        stem = re.sub(r"[^\w\-]", "_", Path(base).stem, flags=re.UNICODE).strip("_") or "video"
+        d = video_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        target = d / f"{stem}{suffix}"
+        n = 2
+        while target.exists():
+            target = d / f"{stem}_{n}{suffix}"
+            n += 1
+        with open(target, "xb") as f:
+            f.write(data)
+        return {"name": target.name, "bytes": len(data)}
+
+    @app.get("/api/video")
+    def video_list():
+        d = video_dir()
+        return {"files": sorted(p.name for p in d.iterdir() if p.is_file()) if d.is_dir() else []}
+
     @app.get("/api/audio")
     def audio_list():
         d = audio_dir()
@@ -609,6 +644,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError(f"Audio-Referenz '{name}' nicht gefunden (zuerst hochladen).")
         return str(p)
 
+    def video_path(name: str):
+        p = video_dir() / Path(name).name
+        if not p.is_file():
+            raise StudioError(f"Video-Referenz '{name}' nicht gefunden (zuerst hochladen).")
+        return str(p)
+
     def build_request(g: GenIn):
         if g.fmt not in formats.RATIOS:
             raise StudioError(f"Unbekanntes Format '{g.fmt}'.")
@@ -637,7 +678,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module,
-            audio=audio_path(g.audio))
+            audio=audio_path(g.audio), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs)
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""

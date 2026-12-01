@@ -44,6 +44,8 @@ def main(argv=None) -> int:
     g.add_argument("--count", type=int, default=1)
     g.add_argument("--var", action="append", default=[], help="KEY=WERT")
     g.add_argument("--audio", help="Audio-Referenz (wav/mp3/flac/ogg/m4a) fuer Workflows mit _a (<Audio 1> im Prompt)")
+    g.add_argument("--video", action="append", default=[], help="Video-Referenz (<Video n>, bis 3, mp4/mov/...), wird auf 24 fps und --video-secs aufbereitet")
+    g.add_argument("--video-secs", type=float, default=12.0, help="Video-Referenzen auf diese Laenge kuerzen (Standard 12, hoechstens 15)")
     g.add_argument("--single-subject", action="store_true")
     g.add_argument("--raw-prompt", action="store_true")
     g.add_argument("--realism", action="store_true", help="Anti-Filter-Text anhaengen (natuerlicherer Foto-Look)")
@@ -83,7 +85,7 @@ def main(argv=None) -> int:
         req = GenerationRequest(
             scene=a.scene, refs=[_parse_ref(r) for r in a.ref], fmt=a.format, quality=a.quality,
             engine=a.engine, mode=a.mode, workflow_id=a.workflow, project=a.project, name=a.name,
-            seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var), audio=a.audio,
+            seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var), audio=a.audio, videos=a.video, video_secs=a.video_secs,
             single_subject=a.single_subject, raw_prompt=a.raw_prompt, realism=a.realism)
         for r in Engine(client, reg, ResultStore(s.data_dir)).generate(req):
             print(f"OK {r['path']} (Seed {r['seed']}, {r['workflow']})")

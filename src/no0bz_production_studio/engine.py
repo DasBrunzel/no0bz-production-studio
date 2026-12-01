@@ -4,13 +4,15 @@ Keine automatischen Schleifen: ein Aufruf erzeugt hoechstens `count` Bilder (max
 jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
 """
 import random
+import tempfile
 import time
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .comfy_client import ComfyClient
 from .errors import WorkflowError
 from .formats import resolve_size
+from .ref_video import add_to_workflow as add_video_refs, check_video, prepare as prepare_video
 from .results import ResultStore, sha256_file
 from .roles import REALISM_SUFFIX, Reference, build_prompt, filter_words
 from .workflows import WorkflowRegistry
@@ -42,6 +44,8 @@ class GenerationRequest:
     expert: bool = False          # Experten-Modus: hoehere Grenzen (Anzahl, Megapixel)
     module: str = "reference"      # Modul, aus dem der Auftrag kommt (Inhaltsrichtlinie des Moduls)
     nsfw: bool = False            # Erwachsenen-Inhalt (nur Vermerk im Sidecar; Pruefung geschieht in der Oberflaeche/API)
+    videos: list[str] = field(default_factory=list)  # Pfade von Video-Referenzen (<Video n>, bis 3) fuer Workflows mit "video_refs"
+    video_secs: float = 12.0      # Video-Referenzen auf diese Laenge kuerzen (hoechstens 15 s)
     audio: str | None = None      # Pfad einer Audio-Referenz (<Audio 1>, z. B. Musik) fuer Workflows mit "audio": true
 
 
@@ -68,6 +72,13 @@ class Engine:
             raise WorkflowError(f"{spec.id} " + ("braucht eine Audio-Referenz." if wants_audio else "nimmt keine Audio-Referenz (Workflow mit Endung _a verwenden)."))
         if req.audio:
             check_audio(req.audio)
+        vr = spec.data.get("video_refs")
+        if req.videos and not vr:
+            raise WorkflowError(f"{spec.id} nimmt keine Video-Referenzen (Workflow mit Endung _a verwenden).")
+        if vr and len(req.videos) > vr["max"]:
+            raise WorkflowError(f"Hoechstens {vr['max']} Video-Referenzen, erhalten: {len(req.videos)}.")
+        for v in req.videos:
+            check_video(v)
         merged_vars = {**spec.defaults, **(req.vars or {})}
         missing_vars = [v for v in spec.vars if v not in merged_vars]
         if missing_vars:
@@ -82,6 +93,14 @@ class Engine:
             prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
         audio_up = self.client.upload_image(req.audio) if req.audio else None
+        video_up = []
+        if req.videos:
+            area = int(merged_vars.get("VID_W", 640)) * int(merged_vars.get("VID_H", 352))
+            with tempfile.TemporaryDirectory() as td:
+                for i, v in enumerate(req.videos):
+                    out_p = Path(td) / f"{Path(v).stem}_ref24.mp4"
+                    prepare_video(v, out_p, req.video_secs, area)
+                    video_up.append(self.client.upload_image(str(out_p)))
         base_seed = req.seed if req.seed is not None else random.randint(0, 2**31 - 1)
         out = []
         for i in range(req.count):
@@ -98,6 +117,8 @@ class Engine:
                 values["WIDTH"], values["HEIGHT"] = resolve_size(
                     req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert)
             wf = spec.render(values)
+            if video_up:
+                add_video_refs(wf, video_up, vr.get("node", "5"))
             t0 = time.time()
             images = self.client.wait(self.client.queue(wf), on_progress=on_progress)
             videos = [im for im in images if Path(im.get("filename", "")).suffix.lower() in VIDEO_SUFFIXES]
@@ -113,6 +134,8 @@ class Engine:
                 "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if req.videos:
+                meta["videos"] = [{"file": v, "sha256": sha256_file(v)} for v in req.videos]
             if req.audio:
                 meta["audio"] = {"file": req.audio, "sha256": sha256_file(req.audio)}
             if videos:  # Clip neben dem Vorschaubild ablegen; das Vorschaubild ist das Ergebnis, der Clip gehoert dazu
