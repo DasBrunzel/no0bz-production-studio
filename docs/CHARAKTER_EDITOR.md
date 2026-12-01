@@ -1,6 +1,6 @@
 # Charakter-Editor (Entwurf, 2026-12-01)
 
-Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export, Ref2Video-Clip, Upscale-Schritt und Kinder-/Jugend-Modus gebaut (2026-12-01). Offen: Gesichts-Korrektur für Clips.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export, Ref2Video-Clip, Upscale-Schritt, Kinder-/Jugend-Modus und Gesichts-Korrektur für Clips gebaut (2026-12-01).** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
 
 ## Ziel
 Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
@@ -76,3 +76,9 @@ Entscheidung des Benutzers: wahlweise Bilderbuch-Illustration oder Foto-Stil (fo
 - **Gesperrt für Kinder-/Jugend-Karten**: Hochskalieren, Ref2Video-Clips, Gesichts-Korrektur, "Mehr davon". Karten brauchen Herkunft "erfundene Figur"; keine Fotos echter Kinder als Vorlage, auch nicht im Paket-Schritt.
 - **Real geprüft** (Scratch-Server, echte Bilder angesehen): Illustration, Mädchen 9: Runde mit 4 Varianten, Charakterbogen (vier Ansichten) und Close-ups sauber, vollständig bekleidet. Foto-Stil, Junge 8: Runde mit 4 Varianten und Charakterbogen unauffällig, vollständig bekleidet. Nicht live geprüft: Ausdrücke für Kinder-Karten (gleicher Workflow wie die Close-ups).
 - **Grenze (ehrlich)**: Wortlisten sind nur ein Netz, `youth_safe` ist eine Freigabe des Studios, keine Garantie über das, was das Bildmodell zeichnet. Jedes Ergebnis prüft und gibt der Benutzer selbst frei; ein eingetragenes Alter belegt nicht, wie die Figur im Bild wirkt.
+
+## Stand Gesichts-Korrektur für Clips (2026-12-01)
+- Editor-Seite, bei jedem fertigen Clip: Auswahl eines Porträts (die Gesichts-Close-ups oder Ausdrücke aus dem Paket, als Quadrat) und Knopf "Gesicht korrigieren". Ein Auftrag (`/api/clips/face-fix`, Modul `clip_face_fix.py`): Bilder des Clips einzeln korrigieren, zu einem neuen Clip zusammensetzen; Ergebnis ist ein neuer, ungeprüfter Eintrag (Standbild + Clip), das Original bleibt.
+- Dauer ca. 31 s je Bild (22 Bilder ca. 11 Minuten), höchstens 60 Bilder. Braucht `ffmpeg` und `ffprobe` im Pfad (Linux: Paket ffmpeg; Windows: ffmpeg in den PATH, ungetestet).
+- Regeln: gesperrt für Kinder-/Jugend-Karten; die Referenz muss ein Porträt sein (Ganzkörperfoto liefert schlechte Ergebnisse, gemessen 0,37 → 0,07); Inhaltsregeln wie bei der Einzelbild-Korrektur.
+- Messung: Ähnlichkeit 0,49 → 0,91, Flackern unverändert (Details in `docs/knowledge/modelltests.md`). Real geprüft über das Studio mit einem 6-Bilder-Clip (199 s). Nicht geprüft: Clips mit mehreren Gesichtern (es wird je Bild das größte korrigiert), Windows.

@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – Gesichts-Korrektur Bild fuer Bild an einem Ref2Video-Clip (Klein 9B, `flux2_9b.multiref.2`)
+- System: CachyOS
+- Setup: Testskript `scripts/clip_face_fix_test.py` und Studio-Auftrag `/api/clips/face-fix` (Modul `clip_face_fix.py`): Clip mit ffmpeg in Bilder zerlegen, je Bild das groesste Gesicht wie bei der Einzelbild-Korrektur (`face_fix`) neu zeichnen (Ausschnitt 2,6x Gesichtsgroesse, Klein 9B, feste Seed 42, Referenz = Gesichts-Close-up vorn als Quadrat 768x768, weich zurueckblenden, Farbangleich), wieder zu h264 zusammensetzen. Clip: `C_5refs_1152` (22 Bilder, 1152x640, Gesicht ca. 70 px, Ref2Video-Test vom selben Tag). Erster Versuch mit dem Ganzkoerperfoto als Referenz: schlecht (Aehnlichkeit 0,37 -> 0,07), Referenz muss ein Portraet sein.
+- Ergebnis: gut. Aehnlichkeit zum Portraet je Bild im Mittel 0,49 -> 0,91 (Streuung der Werte nach der Korrektur 0,009, kleinster 0,89), Flackern im Gesichtsausschnitt unveraendert (mittlere Bildaenderung zwischen Nachbarbildern 5,80 -> 5,88, Maximum 10,6 -> 11,4); im Vergleich der Einzelbilder wirken Gesicht, Haut und Naht natuerlich. Studio-Durchlauf mit einem 6-Bilder-Clip: Ergebnis als neuer, ungepruefter Eintrag mit Clip, Aehnlichkeit 0,493 -> 0,892.
+- Stärken / Schwächen: macht ein klein gerendertes Gesicht deutlich aehnlicher, ohne sichtbares Flackern. Teuer: ca. 31 bis 33 s je Bild (22 Bilder ca. 11,5 Minuten, 56 Bilder ca. 30 Minuten; begrenzt auf 60 Bilder). Die Aehnlichkeit wird gegen dasselbe Portrait gemessen, mit dem korrigiert wurde, der Wert zeigt also vor allem, dass das Gesicht der Referenz entspricht, nicht dass der Ausdruck passt. Ausdruck und Kopfhaltung bleiben vom Clip. Gesicht am oberen Bildrand (Ausschnitt abgeschnitten) ging im Test gut. Nur ein Gesicht je Bild (das groesste).
+- Laufzeit / VRAM: ca. 31 s je Bild auf der RTX 3060 Ti (8 GB), kein Speicherfehler.
+- Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
+- Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
+
 ### 2026-12-01 – Kinder-/Jugend-Modus: Krea 2 Turbo (Illustration/Foto-Stil) und H3-Paket als youth_safe geprueft
 - System: CachyOS
 - Setup: Workflows `krea2.youth_t2i.0` (feste LoRA `krea2_style_airy_anime_watercolor`, Staerke 1), `krea2.youth_photo_t2i.0` (ohne LoRA), `h3.charsheet.1`, `h3.charsheet_closeups.2` (Illustrations- bzw. Foto-Prompts); 3:4, je Runde 4 Bilder; erfundene Testfiguren: Maedchen 9 (Zoepfe, Brille, gruener Regenmantel, gelbe Gummistiefel, roter Rucksack, Illustration) und Junge 8 (kurze braune Haare, blaue Jacke, graues Sweatshirt, Jeans, weisse Turnschuhe, Foto-Stil).

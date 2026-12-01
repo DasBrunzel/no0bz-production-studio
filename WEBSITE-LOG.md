@@ -403,3 +403,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Wortlisten allein schützen nicht; deshalb gibt es feste Prompt-Vorlagen mit wenigen Textfeldern, strenge Begriffssperren und eine Freigabeliste von nur vier Workflows ohne frei wählbare LoRA. Erste Fassung nur mit Illustration, auf Wunsch um den Foto-Stil erweitert.
 - Entscheidungen: Keine Fotos echter Kinder als Vorlage, kein Körper-Regler, kein Hochskalieren, keine Clips, keine Gesichts-Korrektur in diesem Bereich; jedes Ergebnis prüft und gibt der Benutzer selbst frei.
 - Bildvorschläge: Charakterbogen im Aquarellstil (nur Illustration zeigen).
+
+## 2026-12-01 – Gesichts-Korrektur für Videoclips
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (FLUX.2 Klein 9B), ffmpeg, InsightFace (Gesichtsmetrik), Python
+- Ergebnis: Das Gesicht in einem erzeugten Clip lässt sich per Klick korrigieren: jedes Bild wird einzeln nach einem Porträt neu gezeichnet und der Clip neu zusammengesetzt. Gesichtsähnlichkeit im Mittel von 0,49 auf 0,91, ohne sichtbares Flackern; etwa 30 Sekunden je Bild.
+- Schwierigkeiten: Mit einem Ganzkörperfoto als Vorlage wurde das Ergebnis deutlich schlechter; es braucht ein Porträt. Lange Clips dauern entsprechend (22 Bilder etwa 11 Minuten).
+- Entscheidungen: Nicht für Kinder-/Jugend-Figuren, Ergebnis immer ungeprüft bis zur Freigabe per Klick, Original bleibt erhalten.
+- Bildvorschläge: Gesicht im Clip vorher und nachher.

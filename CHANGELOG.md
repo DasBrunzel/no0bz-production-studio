@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Gesichts-Korrektur fuer Clips)
+- **Gesichts-Korrektur fuer Clips**: Bilder des Clips einzeln nach einem Portraet korrigieren (Klein 9B, wie die Einzelbild-Korrektur) und neu zusammensetzen, Knopf im Clip-Bereich des Editors, `/api/clips/face-fix`, `clip_face_fix.py`, Testskripte `scripts/clip_face_fix_test.py`. Aehnlichkeit 0,49 -> 0,91, kein Flackern, ca. 31 s je Bild; gesperrt fuer Kinder-/Jugend-Karten; braucht ffmpeg. 182 Tests; echter Lauf ueber das Studio.
+
 ### Added (2026-12-01, CachyOS, Kinder-/Jugend-Modus im Charakter-Editor)
 - **Kinder-/Jugend-Modus** (Seite „Charakter“ → „Kinder und Jugend“): erfundene Figuren (Alter 4 bis 17) aus einer Beschreibung, wahlweise Bilderbuch-Illustration oder Foto-Stil, immer vollstaendig bekleidet; Referenzpaket (Charakterbogen, Close-ups, Ausdruecke) und Export. Strenge Textpruefung (`check_youth`), kein Koerper-Regler, kein Make-up/Tattoos, keine Fotos echter Kinder, kein Hochskalieren/Clips/Mehr davon. Vier Workflows als `youth_safe` freigegeben (`krea2.youth_t2i.0`, `krea2.youth_photo_t2i.0`, `h3.charsheet.1`, `h3.charsheet_closeups.2`), Modul `character_youth` aktiv. 181 Tests; echte Laeufe und Bilder geprueft (`docs/CHARAKTER_EDITOR.md`).
 

@@ -127,6 +127,23 @@
     }
     busy = "";
   }
+  let fixRef = $state("");
+  const portraits = $derived((exp?.candidates || []).filter((c) => c.id.startsWith("closeups:") || c.id.startsWith("expressions:")));
+  $effect(() => {
+    if (!fixRef && portraits.length) fixRef = portraits[0].id;
+  });
+  async function fixClip(v) {
+    if (!(await ask({ title: "Gesicht im Clip korrigieren?", text: `Jedes Bild des Clips wird einzeln korrigiert (ca. 30 Sekunden je Bild, ein Clip mit 22 Bildern braucht etwa 11 Minuten). Es entsteht ein neuer, ungeprüfter Clip; das Original bleibt.`, confirm: "Korrigieren" }))) return;
+    busy = "fix:" + v.job;
+    try {
+      await post("/api/clips/face-fix", { path: v.result, key: cardKey, ref_id: fixRef });
+      await watch();
+      toast("Korrektur gestartet (ein Auftrag in der Warteschlange).");
+    } catch (e) {
+      fail(e);
+    }
+    busy = "";
+  }
   let action = $state("");
   let vsize = $state("klein");
   let frames = $state(22);
@@ -304,6 +321,10 @@
               <button type="button" class="preview" aria-label="Clip ansehen" onclick={() => openOverlay({ ergebnis: v.result })}><img class="vthumb" src={resultImage(v.result)} alt="Clip" /></button>
             {/if}
             <span class="muted small">{v.action} · {v.size} · {LENGTHS[v.frames]}</span>
+            {#if v.result && v.status === "done" && portraits.length}
+              <select bind:value={fixRef} aria-label="Porträt für die Gesichts-Korrektur">{#each portraits as p (p.id)}<option value={p.id}>{p.label}</option>{/each}</select>
+              <button type="button" class="btn quiet" disabled={busy === "fix:" + v.job} onclick={() => fixClip(v)}>Gesicht korrigieren</button>
+            {/if}
           </div>
           {#if v.error}<Note tone="bad">{v.error}</Note>{/if}
         {/each}

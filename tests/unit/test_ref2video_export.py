@@ -130,6 +130,30 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(c.post("/api/character/upscale", json={"key": k, "id": "closeups:0"}).status_code, 400)
         self.assertEqual(c.post("/api/character/upscale/decide", json={"key": k, "id": "closeups:0", "decision": "approve"}).status_code, 400)  # nichts zu entscheiden
 
+    def test_clip_face_fix_validation(self):
+        import shutil as _sh
+        ce.save(self.f, {**ce.load(self.f), **self.state})
+        s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows", reference_dirs=[self.ref], comfy_dir=self.tmp / "nix")
+        c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
+        c.post("/api/queue/pause", json={"paused": True})
+        res = s.data_dir / "p" / "2026-12-01"
+        res.mkdir(parents=True)
+        Image.new("RGB", (64, 64)).save(res / "clip_v01.png")
+        body = {"path": "p/2026-12-01/clip_v01.png", "key": "0/Anna-Test", "ref_id": "closeups:0"}
+        self.assertEqual(c.post("/api/clips/face-fix", json=body).status_code, 400)  # kein Clip neben dem Bild
+        (res / "clip_v01.mp4").write_bytes(b"x")
+        if _sh.which("ffmpeg"):
+            r = c.post("/api/clips/face-fix", json=body)
+            self.assertEqual(r.status_code, 200, r.text)
+            q = c.get("/api/queue").json()["queued"][-1]
+            self.assertEqual(q["summary"]["workflow"], "face_fix.clip")
+            self.assertEqual(c.post("/api/clips/face-fix", json={**body, "ref_id": "expressions:0"}).status_code, 400)  # nicht freigegeben
+        # Kinder-/Jugend-Karte gesperrt
+        (self.ref / "Kind-Clip").mkdir()
+        Image.new("RGB", (16, 16)).save(self.ref / "Kind-Clip" / "a.png")
+        (self.ref / "Kind-Clip" / "card.json").write_text(json.dumps({"display_name": "Kind Clip", "age": "9", "origin": "fictional"}))
+        self.assertEqual(c.post("/api/clips/face-fix", json={**body, "key": "0/Kind-Clip", "ref_id": "karte:a.png"}).status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

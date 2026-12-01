@@ -28,7 +28,7 @@ from ..errors import ComfyConnectionError, StudioError
 from ..formats import resolve_size
 from ..jobs import JobManager, TestBatch
 from ..joblog import JobLog
-from .. import character_draft as cd, character_editor as ce, netsec, ref2video_export as r2v, sysinfo
+from .. import clip_face_fix as cff, character_draft as cd, character_editor as ce, netsec, ref2video_export as r2v, sysinfo
 from ..results import ResultStore
 from ..review import IMAGE_SUFFIXES, ReviewStore
 from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
@@ -202,6 +202,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def run_job(req, on_progress, on_result, cancelled):
         if getattr(req, "kind", None) == "face_fix":
             return run_face_fix(req, on_progress, on_result, cancelled)
+        if getattr(req, "kind", None) == "clip_face_fix":
+            return run_clip_face_fix(req, on_progress, on_result, cancelled)
         if isinstance(req, TestBatch):
             return run_test_batch(req, on_progress, on_result, cancelled)
         engine.generate(req, on_progress=on_progress, on_result=on_result, cancelled=cancelled)
@@ -1885,6 +1887,133 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raw.with_suffix(ext).unlink(missing_ok=True)
         on_result({"path": str(saved), "seed": captured[0]["seed"], "workflow": meta["workflow"]["id"], "warnings": meta["warnings"],
                    "face_fix": meta["face_fix"]})
+
+    def run_clip_face_fix(req, on_progress, on_result, cancelled):
+        """Clip Bild fuer Bild korrigieren (Gesicht nach Portraet neu zeichnen, weich zurueckblenden) und neu zusammensetzen; Ergebnis ungeprueft."""
+        import io
+        import shutil
+
+        from PIL import Image
+
+        from ..qc.face import cosine
+        src = reviews.resolve(req.path)
+        video = reviews.video_of(src)
+        if not video:
+            raise StudioError("Zu diesem Ergebnis gibt es keinen Clip.")
+        card = cards.get(req.key)
+        if card["fields"]["age_mode"] == "minor":
+            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
+        src_meta = reviews.item(src, full=True).get("meta", {})
+        ref = Path(req.ref_path)
+        if not ref.is_file():
+            raise StudioError("Bitte ein Portraet der Figur waehlen (ein Gesichts-Close-up, kein Ganzkoerperbild).")
+        content_policy.check_request(
+            scene="", nsfw_flag=bool(src_meta.get("nsfw")), module_policy=module_policy(src_meta.get("module", "reference"), internal=True),
+            refs=[{**content_policy.describe_ref(cards.image(req.key, req.ref_source), cards), "role": "character"}], workflow_youth_safe=None)
+        work = cff.workdir()
+        try:
+            files = cff.extract_frames(video, work)
+            fps = cff.fps_of(video)
+            with face_lock:
+                fe = _face_engine()
+                rf = fe.faces(str(ref))
+            if not rf:
+                raise StudioError("Im gewaehlten Portraet ist kein Gesicht erkennbar.")
+            ref_emb = rf[0].embedding
+            seed = req.seed if req.seed is not None else int.from_bytes(__import__("os").urandom(3), "big")
+            before, after, done, fixed_frames = [], [], 0, []
+            for i, f in enumerate(files):
+                if cancelled():
+                    raise StudioError("Abgebrochen.")
+                img = Image.open(f).convert("RGB")
+                with face_lock:
+                    faces = fe.faces(str(f))
+                if not faces:
+                    fixed_frames.append(img)
+                    continue
+                face = max(faces, key=lambda x: x.bbox[2] - x.bbox[0])
+                box = face_fix.crop_box(img.size, face.bbox)
+                target = max(640, min(1024, box[2] - box[0])) // 16 * 16
+                cp = work / f"crop_{i}.png"
+                img.crop(box).resize((target, target), Image.LANCZOS).save(cp)
+                got = []
+                greq = GenerationRequest(scene=face_fix.PROMPTS["flux2_9b"], refs=[Reference(str(cp), "style", "crop"), Reference(str(ref), "character", card["fields"]["display_name"])],
+                                         fmt="1:1", engine="flux2_9b", workflow_id=face_fix.WORKFLOWS["flux2_9b"], project="_face_tmp", name="clipframe", seed=seed,
+                                         raw_prompt=True, width=target, height=target, expert=True)
+                engine.generate(greq, on_progress=on_progress, on_result=got.append, cancelled=cancelled)
+                raw = Path(got[0]["path"])
+                res = face_fix.blend_back(img, Image.open(raw).convert("RGB"), box, face.bbox)
+                for ext in (".png", ".json"):
+                    raw.with_suffix(ext).unlink(missing_ok=True)
+                rp = work / f"fix_{i}.png"
+                res.save(rp)
+                with face_lock:
+                    fa = fe.faces(str(rp))
+                before.append(float(cosine(face.embedding, ref_emb)))
+                if fa:
+                    after.append(float(cosine(max(fa, key=lambda x: x.bbox[2] - x.bbox[0]).embedding, ref_emb)))
+                fixed_frames.append(res)
+                done += 1
+            if not done:
+                raise StudioError("In keinem Bild des Clips wurde ein Gesicht erkannt.")
+            for i, im in enumerate(fixed_frames, 1):
+                im.save(work / f"o_{i:04d}.png")
+            out_mp4 = work / "out.mp4"
+            cff.encode(work, fps, out_mp4)
+            mean = lambda xs: round(sum(xs) / len(xs), 3) if xs else None  # noqa: E731
+            sims = {"before_mean": mean(before), "after_mean": mean(after), "frames_fixed": done, "frames": len(files)}
+            meta = {"workflow": {"id": "face_fix.clip", "version": "1.0.0", "file": "face_fix"}, "engine": "flux2_9b", "format": "custom", "quality": "custom", "seed": seed,
+                    "prompt": face_fix.PROMPTS["flux2_9b"], "scene": f"Gesicht im Clip korrigiert nach {card['fields']['display_name']}",
+                    "references": [{"role": "character", "name": card["fields"]["display_name"], "file": str(ref)}], "video": True,
+                    "warnings": [] if sims["after_mean"] is None or sims["before_mean"] is None or sims["after_mean"] >= sims["before_mean"] - 0.02
+                    else ["Aehnlichkeit nach der Korrektur niedriger als vorher: Ergebnis pruefen."],
+                    "face_fix": {"source": req.path, "key": req.key, "title": card["fields"]["display_name"], "ref_file": req.ref_label, "clip": sims}, "status": "unreviewed"}
+            buf = io.BytesIO()
+            fixed_frames[len(fixed_frames) // 2].save(buf, "PNG")
+            saved = store.save(req.path.split("/", 1)[0], f"{Path(req.path).stem}_gesicht", buf.getvalue(), meta)
+            with open(saved.with_suffix(".mp4"), "xb") as o:
+                with open(out_mp4, "rb") as i_:
+                    shutil.copyfileobj(i_, o)
+            on_result({"path": str(saved), "seed": seed, "workflow": "face_fix.clip", "warnings": meta["warnings"], "face_fix": meta["face_fix"]})
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    class ClipFaceFixIn(BaseModel):
+        path: str
+        key: str
+        ref_id: str                # Bild des Editors (z. B. 'closeups:0' = Close-up vorn, 'photo') oder 'karte:<Dateiname>'
+        seed: int | None = None
+
+    @app.post("/api/clips/face-fix")
+    def clip_face_fix(f: ClipFaceFixIn):
+        """Gesicht im Clip korrigieren (Bild fuer Bild, ca. 30 s je Bild): Auftrag in der Warteschlange, Ergebnis ist ein neuer, ungeprueftes Clip-Ergebnis."""
+        src = reviews.resolve(f.path)
+        if not reviews.video_of(src):
+            raise StudioError("Zu diesem Ergebnis gibt es keinen Clip.")
+        card = cards.get(f.key)
+        if card["fields"]["age_mode"] == "minor":
+            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
+        cff.tool("ffmpeg")
+        folder = cards.folder(f.key)
+        if f.ref_id.startswith("karte:"):
+            name = f.ref_id[6:]
+            ref_path, source, label = cards.image(f.key, name), name, name
+        else:
+            st = ce.load(folder)
+            _n, c, im = r2v.prepare(folder, st, [f.ref_id], 1)[0]
+            refdir = cd.folder(s.data_dir) / "video_refs"
+            refdir.mkdir(exist_ok=True)
+            h = hashlib.sha1((str(folder) + c["id"] + c["file"] + str((folder / c["file"]).stat().st_mtime_ns)).encode()).hexdigest()[:16]
+            ref_path = refdir / f"{h}.png"
+            if not ref_path.is_file():
+                im.save(ref_path, "PNG")
+            source, label = c["file"], c["label"]
+        req = cff.ClipFaceFixRequest(path=f.path, key=f.key, ref_path=str(ref_path), ref_source=source, ref_label=label, seed=f.seed)
+        title = card["fields"]["display_name"]
+        job = jobs.start(req, {"workflow": "face_fix.clip", "count": 1, "engine": "flux2_9b", "scene": f"Gesicht im Clip korrigieren: {title}", "format": "Clip",
+                               "refs": 2, "name": Path(f.path).stem, "project": f.path.split("/", 1)[0], "module": "character", "cards": [f.key],
+                               "clip_face_fix": {"key": f.key}})
+        return {"job": job["id"]}
 
     @app.post("/api/faces/fix")
     def faces_fix(f: FaceFixIn):
