@@ -347,3 +347,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Eine Ideen-Vorgabe (Schalter fuer Erwachsenen-Inhalt mit Fotos realer Personen) widersprach einer spaeteren Entscheidung und wurde nicht gebaut. Das Teststeuerfeld fiel in einer flexiblen Spalte auf Hoehe null zusammen.
 - Entscheidungen: Netzzugriff standardmaessig aus, ohne Passwort startet er nicht; Ollama-Adressen nur im eigenen Netz.
 - Bildvorschlaege: Startseite mit Auslastung; Testmodus-Auswahl in „Erzeugen“.
+
+## 2026-12-01 – Testreihe der Modellkandidaten und Charakter-Editor Stufe 1
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Python, Svelte, InsightFace (Gesichtsmetrik)
+- Ergebnis: Rund 200 Testläufe mit allen vorhandenen Workflows und zehn neuen Bausteinen ausgewertet (Gesichtsmetrik und Sichtprüfung): Charakter-Swap (Krea 2, H3, Qwen 2.1), H3-Charakterbogen aus einem Foto, Close-ups und Ausdrücke, Stil-LoRAs, SeedVR2-Upscale. Daraus entstand Stufe 1 des Charakter-Editors: aus einem Foto in drei freigegebenen Schritten ein Referenzpaket (Bogen, Close-ups, Ausdrücke).
+- Schwierigkeiten: Auf 8 GB VRAM sind 5 Referenzen bei H3 grenzwertig, mehrere Läufe scheiterten am Speicher; der Körperbau-Slider wirkt nur im Text-zu-Bild, nicht zusammen mit Identity Edit. Ein ursprünglich geplanter Schalter für Erwachsenen-Inhalt mit Fotos realer Personen wurde nicht gebaut.
+- Entscheidungen: Freigabe nur per Klick, Schritt für Schritt statt Kette; Erwachsenen-Inhalt nie mit Fotos realer Personen, nie mit Kindern.
+- Bildvorschläge: Charakterbogen und Close-up-Reihe; Slider von schlank bis kräftig.

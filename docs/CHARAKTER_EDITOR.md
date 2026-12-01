@@ -1,0 +1,42 @@
+# Charakter-Editor (Entwurf, 2026-12-01)
+
+Status: **Stufe 1 (Referenzpaket aus einem Foto, Schritt für Schritt) gebaut und getestet am 2026-12-01; Stufe 2 (Varianten-Runde, Körperbau-Regler) noch Entwurf.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+
+## Ziel
+Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
+
+## Ablauf (Erwachsenen-Modus zuerst)
+1. **Start** – zwei Einstiege:
+   - **A. Aus einem Foto** (eigene Person oder mit Zustimmung; Herkunft „Foto einer realen Person“, nur SFW): ein Ganzkörperfoto genügt.
+   - **B. Aus einer Beschreibung** (erfundene Figur, Alter ab 18, Herkunft „Erfundene Figur“): Varianten-Runde.
+2. **Varianten-Runde (nur B)**: 4–6 Bilder aus Text (Klein 9B oder Krea 2 Turbo, ca. 25–35 s je Bild), feste Seeds je Runde. Der Benutzer wählt eines; „mehr davon“ erzeugt neue Varianten aus der Auswahl (Krea Identity Edit, 145 s je Bild, Gesichtstreue 0,7–0,8). Bausteine als Auswahlfelder mit Freitext: Gesicht, Haare, Haut, Alter (ab 18), Körperbau, Outfit, Make-up, Tattoos. **Körperbau-Regler** = Krea-2-Gewichtsslider (-4 bis +4) **nur in dieser Phase** (im Text-zu-Bild stark wirksam, mit Identity Edit wirkungslos, ändert aber auch das Gesicht).
+3. **Fixieren**: Benutzer gibt das Hauptbild frei → Karte wird angelegt (Name, Alter ab 18, Herkunft, Beschreibung aus den Bausteinen, Hauptbild); Gesichts-Referenz (Metrik) wird festgehalten.
+4. **Referenzpaket** (je ein Auftrag in der Warteschlange, Ergebnis nur mit Freigabe ablegen):
+   - Charakterbogen vier Ansichten (H3 `h3.charsheet.1`, ca. 8 Min, 3072×1536).
+   - Close-ups (`h3.charsheet_closeups.2`, ca. 6 Min), optional Ausdrücke (ca. 6 Min), optional Upscale (`seedvr2.upscale.1`, 20–30 s).
+   - Optional Outfit-Varianten (Qwen 2.1 Outfit-Swap-LoRA, ca. 130 s) und Stil-Varianten (Klein-/Krea-Stil-LoRAs).
+   - Ergebnis: Dateien in der Kartenmappe mit Ansichts-Namen, Gesichtswerte je Ansicht (Anzeige).
+5. **Export** für Ref2Video: Ordner mit Bogen, Close-ups, Ausdrücken und Liste (Anzahl, Format) nach Vorgaben von MiniMax H3 (Bildlimit 9 laut Drittseiten, noch zu prüfen).
+
+## Bausteine aus den Tests (gemessen)
+| Schritt | Workflow | Zeit | Gesicht (Metrik) |
+|---|---|---|---|
+| Text-zu-Bild | `flux2_9b.text_to_image`, `krea2.weight_slider.0` | 25–45 s | – |
+| Körperbau-Regler | `krea2.weight_slider.0` | 35 s | Gesicht ändert sich |
+| Ähnliche Variante / Tausch | `krea2.identity_edit.2` | 145 s | 0,78 |
+| Charakterbogen | `h3.charsheet.1` | 8 Min | vorn 0,74/0,68 |
+| Close-ups, Ausdrücke | `h3.charsheet_closeups.2` | 6 Min | vorn 0,80/0,68 |
+| Upscale | `seedvr2.upscale.1` | 20–30 s | ca. ±0,07 |
+| Outfit | `qwen21.edit_lora.2` + Outfit-LoRA | 130 s | – |
+
+## Grenzen und Regeln
+- Erwachsenen-Modus: Alter fest ab 18, nur SFW-Pakete; Erwachsenen-Inhalt weiter nur für erfundene Erwachsene über die bestehenden Regeln, nicht Teil des Editors. Fotos realer Personen: nie Erwachsenen-Inhalt.
+- Kinder-/Jugend-Modus: getrennt (Modul `character_youth`), erst nach Prüfung eines `youth_safe`-Workflows; nicht in der ersten Stufe.
+- Körperbau-Regler wirkt nur vor dem Fixieren; nachträgliche Änderungen = neue Varianten-Runde.
+- H3 mit 5 und mehr Referenzen auf 8 GB grenzwertig; Paket-Schritte laufen nacheinander, nicht parallel.
+- Kein LoRA-Training (Entscheidung 2026-11-29).
+
+## Technische Skizze
+- Modul `character` (Seite „Charakter“, bereits angelegt) bekommt den Editor als Assistent mit Schritten 1–5; der Zustand liegt als `editor.json` in der Kartenmappe (Runden, Auswahl, Seeds, Auftrags-IDs).
+- Backend: `/api/character/*` (Runde starten, Auswahl, fixieren, Paket-Schritt starten, Export); alle Läufe über die vorhandene Warteschlange (Jobs, Abbrechen, Verlauf), Inhaltsprüfung wie bisher.
+- Frontend: Svelte-Assistent im Stil der übrigen Seiten, Ergebnisse mit den vorhandenen Betrachtern (Vergleich A/B, Gesichtsmarkierung).

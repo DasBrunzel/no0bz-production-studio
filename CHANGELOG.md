@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Charakter-Editor Stufe 1)
+- **Charakter-Editor, Stufe 1** (Seite „Charakter“, Erwachsene): Referenzpaket aus einem Foto Schritt fuer Schritt (Charakterbogen, Close-ups, Ausdruecke). Jeder Schritt ist ein Auftrag in der Warteschlange, das Ergebnis gilt erst nach Klick „Freigeben“ als abgelegt (Kopie in die Kartenmappe, Gruppe „Referenzpaket“, nie ueberschreiben, Original bleibt); naechste Schritte brauchen den freigegebenen Bogen. Backend `character_editor.py`, `/api/character/editor` (+ `/start`, `/decide`), Zustand `editor.json` in der Kartenmappe, Inhaltsregeln wie bisher, Kinder-/Jugend-Karten gesperrt. Entwurf und Stufe 2 (Varianten-Runde, Koerperbau-Regler): `docs/CHARAKTER_EDITOR.md`. Echter Durchlauf mit ComfyUI geprueft (Bogen 462 s).
+
 ### Added (2026-12-01, CachyOS, Testreihe)
 - Workflows `seedvr2.upscale.1` (Engine `seedvr2`), `krea2.lora_t2i.0`, `flux2.lora_t2i.0`; Stil-LoRAs (Krea 2, DeverStyle, Limbicnation) und SeedVR2 getestet.
 - Workflows `qwen21.edit_lora.1/.2`, `h3.charsheet_closeups.2`, `flux2_9b.lora_t2i.0`; Manifest-Schalter `free_before` (Speicher vor grossen Laeufen freigeben, `ComfyClient.free_memory`).
