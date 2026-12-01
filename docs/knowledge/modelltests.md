@@ -23,6 +23,70 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – Nachttest (150 Läufe, alle vorhandenen Workflows): Überblick, Laufzeiten, Fehler
+- System: CachyOS
+- Setup: `scripts/night_batch.py`, feste Liste mit 154 Aufträgen (SFW), Seeds 1001/1002/1004/1005 (Runde 1, 2, 4, 5), 1003 (Hochformat, Kamera), 1006 (Refine), 1007 (Edit), Referenzen Kade/Jessy (Portrait, Ganzkörper), Bühne/Probenraum/Küche (Orte), DJ-Rig (Objekt). 150 Läufe ok. Auswertung (2026-12-01, nach Freigabe): Gesichtsmetrik (`--any-face`, bestes Gesicht, Kade- und Jessy-Portrait) für alle Läufe mit Personen und Sichtprüfung von Kontaktbögen je Test (ein Seed pro Zelle), nicht jedes Einzelbild.
+- Ergebnis: Laufzeiten (min/Mittel/max, s, 8 GB): flux2 (4B) Text 4/6/14, 1 Ref 10/15/22, 2 Refs 13, 3 Refs 19, 4 Refs 26; flux2_9b Text 16/25/34, 1 Ref 31/37/44, 2 Refs 42, 3 Refs 48, 4 Refs 60; qwen 1 Ref 38/49/58, 2 Refs 49, 3 Refs 62; h3image 1 Ref 62, 2 Refs 107, 3 Refs 164, 4 Refs 230; h3image.charswap.2 145; krea2.identity_edit.2 145; qwen.camera_angle 48; flux2.refine 39; qwen.edit.keep_size.2 52. (flux2.multiref.2 mit 2 s war ein Treffer im ComfyUI-Cache nach abgebrochenem Erstlauf.)
+- Fehler: (1) `h3image.w4a8.5` und `h3image.w4a8fast.5` mit 5 Referenzen: 4 von 4 Läufen im Nachttest und ein Wiederholungslauf mit exakt den Eingaben des früheren Erfolgs endeten mit Speicherfehler im Conditioning (CUDA frei nur ca. 80 MB bei 4,3 GB von Torch belegt, Desktop/Browser belegen ca. 0,3 GB). Der Erfolg vom Abend (300 s und 252 s) ist unter den heutigen Bedingungen nicht reproduzierbar: 5 Referenzen auf 8 GB sind **grenzwertig**, nicht zuverlaessig. `free_before` (Speicher vor dem Lauf freigeben) hat nichts geaendert. (2) Die CLI kannte nur 5 Seitenverhaeltnisse (21:9 ua. abgelehnt): behoben. (3) `qwen.segment_swap` im Nachttest: Ergebnis unbrauchbar (Maske auf der falschen Person, Geisterfiguren), der Test war mit meinem Prompt/SEGMENT falsch aufgesetzt, kein Urteil ueber den Workflow.
+- Stärken / Schwächen: siehe die folgenden Einträge.
+- Laufzeit / VRAM: siehe oben.
+- Empfehlung: H3 mit 5 oder mehr Referenzen nur mit moeglichst leerer GPU (Browser/Desktop schliessen) probieren; sonst 4 Referenzen.
+- Belege: lokal `Bilder/Data/nachttest/` (Bilder, Protokoll, Übersicht), nicht im Repo.
+
+### 2026-12-01 – Nachttest: Ein- und Zwei-Personen-Szenen (Gesichtstreue je Engine)
+- System: CachyOS
+- Setup: 1 Ref: Kade-Portrait in Bar bzw. Jessy-Portrait in Küche; 2 Refs: beide nebeneinander auf Strasse; Gesichtsmetrik (bestes Gesicht, Kade/Jessy), je 4 Seeds, 16:9. Die Metrik vergleicht mit dem Portrait; kleine Gesichter in Weitwinkelbildern werten niedriger.
+- Ergebnis: gut für eine Person, brauchbar für zwei. 1 Ref Kade: qwen 0,83 (0,77-0,88), flux2_9b 0,77, flux2 4B 0,75, h3image 0,64 (0,56-0,78). 1 Ref Jessy: qwen 0,52, flux2_9b 0,52, flux2 4B 0,49, h3image 0,46 (Jessy liegt bei allen niedriger, Referenz-Portrait wirkt strenger gegen Smileys, siehe Sichtprüfung: Gesicht stimmt, lachender Ausdruck zieht die Metrik herunter). 2 Refs (Kade/Jessy): h3image 0,53/0,47, qwen 0,42/0,37, flux2_9b 0,40/0,33, flux2 4B 0,35/0,33; im Bild sind in allen vier beide Personen erkennbar, Tattoos, Zopf, Sonnenbrille, Haar stimmen.
+- Stärken / Schwächen: Qwen am treuesten bei einer Person; H3 am besten bei zwei. In 1-Ref-Läufen mit Kade erschienen in einzelnen Bildern mehrere Gesichter (bis 4 bei qwen, bis 9 bei flux2_9b Hintergrundpersonen): Prompt "nur referenzierte Personen" nutzen.
+- Laufzeit / VRAM: siehe Überblick.
+- Empfehlung: 1 Person: Qwen oder Klein 9B; 2 Personen: H3 (ca. 107 s) oder Qwen (49 s) je nach Bedarf an Geschwindigkeit.
+- Belege: lokal `Bilder/Data/nachttest/`.
+
+### 2026-12-01 – Nachttest: Szenen mit Ort (3 und 4 Referenzen)
+- System: CachyOS
+- Setup: 3 Refs: Probenraum + Kade + Jessy; 4 Refs: Club-Bühne + Kade + Jessy + DJ-Rig; je 4 Seeds, 16:9.
+- Ergebnis: brauchbar. Alle Engines behalten den Ort (Schaumstoffwände, Backsteinbühne). 3 Refs: qwen.multiref.3 Kade 0,73 / Jessy 0,71 (Personen gross im Bild, Ort stark beschnitten); flux2 0,25/0,19, flux2_9b 0,28/0,15, h3image 0,20/0,17 (Personen klein und weit weg, Metrik wertet kleine Gesichter niedrig, Sichtprüfung: erkennbar, aber nicht belegt). 4 Refs: flux2 0,28/0,23, flux2_9b 0,31/0,20, h3image 0,29/0,17; das Rig erscheint, aber nur sinngemaess; in allen drei Bildern taucht der Zuschauer-Ausschnitt der Ortsreferenz auf (Personen im Ort werden mitgenommen, bekanntes Problem).
+- Stärken / Schwächen: Qwen liefert groessere Personen, aber verliert den Raum; Klein/H3 halten den Raum, die Personen werden klein. Ortsreferenzen ohne Personen verwenden.
+- Laufzeit / VRAM: 3 Refs: flux2 19 s, flux2_9b 48 s, qwen 62 s, h3 164 s; 4 Refs: flux2 26 s, flux2_9b 60 s, h3 230 s.
+- Empfehlung: Raum behalten: Klein 9B oder H3; Personen gross: Qwen; Gesichter danach mit der Gesichts-Korrektur nachziehen.
+- Belege: lokal `Bilder/Data/nachttest/`.
+
+### 2026-12-01 – Nachttest: Personentausch Krea 2 Identity Edit gegen H3 Character-Swap (je 4 Seeds)
+- System: CachyOS
+- Setup: `krea2.identity_edit.2` und `h3image.charswap.2`, 3:4, Szene = Ganzkoerperbild, Person = Portrait: Jessy→Kade (Szene Jessy-Ganzkoerper, Person Kade-Portrait) und Kade→Jessy.
+- Ergebnis: gut. Jessy→Kade: Krea 0,78 (0,67-0,85), H3 0,77 (0,73-0,81). Kade→Jessy: Krea Jessy 0,79 (Kade 0,04), H3 Jessy 0,59 (Kade 0,08).
+- Stärken / Schwächen: Krea gleichwertig bis deutlich besser in der Gesichtstreue; **Krea schneidet auf Portrait zu** (Person-Referenz ist ein Portrait → Ergebnis ist ein Portrait, die Ganzkoerper-Szene geht verloren), **H3 behaelt Haltung und Ausschnitt der Szene** (Ganzkoerper bleibt Ganzkoerper), Kleidung stammt dann aus der Szene bzw. frei erfunden.
+- Laufzeit / VRAM: Krea 145 s, H3 145 s.
+- Empfehlung: Szene und Rahmung behalten: H3-Charakter-Swap; nur die Person/das Gesicht zaehlt: Krea 2 Identity Edit; fuer beides ein Ganzkoerper-Referenzbild der Person verwenden.
+- Belege: lokal `Bilder/Data/nachttest/`.
+
+### 2026-12-01 – Nachttest: Qwen Kamerawinkel-LoRA (`qwen.camera_angle`) an Kade-Ganzkoerper
+- System: CachyOS
+- Setup: Seed 1003, 3:4, Prompts `<sks> <Blick> <Hoehe> <Distanz>`; Gesichtsmetrik zu Kade.
+- Ergebnis: gut fuer Front, weniger fuer Seite/Rueckseite. Front/Augenhoehe/Naheinstellung 0,86, Front/weit 0,83, Front/hoch 0,61, Front/tief 0,56, links/Augenhoehe/medium 0,37 (reines Profil), Rueckansicht: kein Gesicht (korrekt).
+- Stärken / Schwächen: Wechsel Front→Seite funktioniert (Profil mit Sonnenbrille, Zopf, Tattoos erkennbar); starke Hoehenwinkel kosten Gesichtstreue.
+- Laufzeit / VRAM: 48 s (42-65).
+- Empfehlung: einsetzen fuer Ansichten eines Charakters (Charakterbogen-Bausteine); Gesicht danach pruefen.
+- Belege: lokal `Bilder/Data/nachttest/`.
+
+### 2026-12-01 – Nachttest: FLUX.2 refine und Qwen keep_size
+- System: CachyOS
+- Setup: `flux2.refine` mit Denoise 0,2 und 0,4 auf drei meiner frueheren Ergebnisbilder (Charakter-Swap, Krea-Identity-Edit, 5-Ref-Buehne); `qwen.edit.keep_size.2`: Kade-Ganzkoerper in den Club, Jessy-Ganzkoerper in die Kueche.
+- Ergebnis: Refine: Gesichtsaehnlichkeit unveraendert (Charakter-Swap 0,73 → 0,73, Krea 0,82 → 0,82, Buehne Kade/Jessy 0,67/0,66) und kein Unterschied zwischen Denoise 0,2 und 0,4 in der Metrik; ca. 39 s. keep_size: Jessy in Kueche 0,72 (gut), Kade im Club 0,48 (schwach).
+- Stärken / Schwächen: Refine veraendert die Identitaet nicht (sicher), ob Details sichtbar besser werden, wurde nicht Bild fuer Bild geprueft. keep_size uebernimmt den Ort unterschiedlich gut.
+- Laufzeit / VRAM: refine 39 s, keep_size 52 s.
+- Empfehlung: Refine als letzter Schritt zur Detailverbesserung weiter nutzbar; keep_size fuer Orts-Wechsel nur mit Sichtpruefung.
+- Belege: lokal `Bilder/Data/nachttest/`.
+
+### 2026-12-01 – H3 Image w4a8 mit Fast-LoRA (pdmd 2nfe) und 8 Referenzen – Ergebnis von Test 3
+- System: CachyOS
+- Setup: `h3image.w4a8fast.5`: Low-VRAM-Modell, Fast-LoRA (1,96 GB, Staerke 1,0), 2 Schritte, 5 Referenzen wie im Test mit w4a8; `h3image.w4a8.8`: 8 Referenzen, 6 Schritte.
+- Ergebnis: Fast-LoRA gut: Kade 0,67 und Jessy 0,67, Bild brauchbar, aber nur 2 von 3 Personen (der zweite Kade fehlt) und dieselben Schrift-/Logo-Artefakte unten. 8 Referenzen: Speicherfehler im Conditioning (auch mit w4a8), also auf 8 GB nicht moeglich.
+- Stärken / Schwächen: Zeit 252 s gegen 300 s (nicht 3x schneller wie bei 2 statt 6 Schritten erwartet, Laden und Conditioning dominieren); spaetere Laeufe mit 5 Referenzen scheiterten am Speicher (siehe Überblick).
+- Laufzeit / VRAM: 252 s fuer 1 Bild (5 Referenzen, Fast).
+- Empfehlung: Fast-LoRA nur bei 5 Referenzen ueberhaupt versuchen; kein klarer Zeitgewinn, Qualitaet etwas schlechter; 8 Referenzen nicht auf 8 GB.
+- Belege: lokal `Bilder/Data/modelltest/2026-12-01/w4a8fast_5refs_v01.png`.
+
 ### 2026-12-01 – MiniMax H3 Image w4a8 (Low-VRAM, 12,5 GB) mit 5 Referenzen – Speicherfehler-Test
 - System: CachyOS
 - Setup: Workflow `h3image.w4a8.5` (Kopie von `h3image.multiref.5`, nur Modelldatei `minimax_h3_image_pruned_w4a8.safetensors`, SHA-256 geprueft), Text-Encoder wie bisher int8 32B, 6 Schritte, CFG 1, 16:9 hd, Seed 4242. Referenzen: Buehne (Ort), Kade-Portrait, Jessy-Portrait, DJ-Rig (Objekt), Kade-Portrait ohne Brille. Kein AusBoss-Workflow und keine Custom Nodes; nur die Modelldatei aus dem AusBoss-Rezept "8 Pictures" uebernommen. Fast-LoRA (2 Schritte) liegt vor, **nicht** getestet.
