@@ -65,6 +65,8 @@ class Engine:
         if missing_vars:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
         self.preflight(spec)
+        if spec.data.get("free_before") and hasattr(self.client, "free_memory"):
+            self.client.free_memory()  # grosse Modelle (H3 mit vielen Referenzen): vorher Speicher frei raeumen
 
         prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]

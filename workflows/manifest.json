@@ -1144,7 +1144,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": false,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "free_before": true
   },
   {
    "id": "flux2.multiref.4",
@@ -1250,7 +1251,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 16
+   "min_vram_gb": 16,
+   "free_before": true
   },
   {
    "id": "h3image.w4a8.5",
@@ -1302,7 +1304,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "free_before": true
   },
   {
    "id": "h3image.w4a8fast.5",
@@ -1356,7 +1359,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "free_before": true
   },
   {
    "id": "h3image.w4a8.8",
@@ -1411,7 +1415,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "free_before": true
   },
   {
    "id": "h3image.multiref.6",
@@ -1464,7 +1469,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 16
+   "min_vram_gb": 16,
+   "free_before": true
   },
   {
    "id": "h3image.multiref.7",
@@ -1518,7 +1524,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 24
+   "min_vram_gb": 24,
+   "free_before": true
   },
   {
    "id": "h3image.multiref.8",
@@ -1573,7 +1580,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 24
+   "min_vram_gb": 24,
+   "free_before": true
   },
   {
    "id": "h3image.multiref.9",
@@ -1629,7 +1637,8 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 24
+   "min_vram_gb": 24,
+   "free_before": true
   }
  ]
 }

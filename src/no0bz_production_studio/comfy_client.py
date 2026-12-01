@@ -81,6 +81,10 @@ class ComfyClient:
         """Bricht die gerade laufende Ausfuehrung in ComfyUI ab."""
         self._json("POST", "/interrupt", {"prompt_id": self.last_prompt_id} if self.last_prompt_id else {})
 
+    def free_memory(self) -> None:
+        """Bittet ComfyUI, geladene Modelle und Zwischenspeicher freizugeben (gegen Speicherfehler nach Modellwechseln auf 8 GB)."""
+        self._json("POST", "/free", {"unload_models": True, "free_memory": True})
+
     def queue(self, workflow: dict) -> str:
         code, d = self._json("POST", "/prompt", {"prompt": workflow, "client_id": self.client_id})
         if code != 200:

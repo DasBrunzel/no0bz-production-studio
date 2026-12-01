@@ -6,6 +6,7 @@ from .comfy_client import ComfyClient
 from .config import load_settings
 from .engine import Engine, GenerationRequest
 from .errors import StudioError
+from .formats import RATIOS
 from .results import ResultStore
 from .roles import ROLES, Reference
 from .workflows import WorkflowRegistry
@@ -32,7 +33,7 @@ def main(argv=None) -> int:
     g = sub.add_parser("generate")
     g.add_argument("scene")
     g.add_argument("--ref", action="append", default=[], help=f"ROLLE:PFAD[:NAME], Rollen: {', '.join(ROLES)}")
-    g.add_argument("--format", default="16:9", choices=["16:9", "9:16", "4:3", "3:4", "1:1"])
+    g.add_argument("--format", default="16:9", choices=list(RATIOS))
     g.add_argument("--quality", default="standard")
     g.add_argument("--engine", default="qwen", choices=["qwen", "flux2", "flux2_9b", "h3image", "krea2"])
     g.add_argument("--mode", default="generate")
