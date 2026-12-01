@@ -6,6 +6,7 @@
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
 ### Added (2026-12-01, CachyOS, Testreihe)
+- Workflows `seedvr2.upscale.1` (Engine `seedvr2`), `krea2.lora_t2i.0`, `flux2.lora_t2i.0`; Stil-LoRAs (Krea 2, DeverStyle, Limbicnation) und SeedVR2 getestet.
 - Workflows `qwen21.edit_lora.1/.2`, `h3.charsheet_closeups.2`, `flux2_9b.lora_t2i.0`; Manifest-Schalter `free_before` (Speicher vor grossen Laeufen freigeben, `ComfyClient.free_memory`).
 - Workflows `qwen21.person_swap.2`, `krea2.weight_slider.0`, `krea2.identity_slider.2`, `flux2_9b.style_pulpkhor.1`, `h3.charsheet.1` (`scripts/make_test_workflows.py`), Engine `qwen21`; Variablen STRENGTH, SCENE_MP, SHEET_W/H, STEPS, REFSIZE. AusBoss-Nodes (2.30, mit Freigabe des Benutzers) in der Studio-ComfyUI installiert, `comfyui-krea2edit` kopiert. Nachttest (`scripts/night_batch.py`, 150 Laeufe) und Auswertung in `docs/knowledge/modelltests.md`.
 - Workflow `h3image.w4a8.5` (H3 Image Low-VRAM w4a8, 5 Referenzen auf 8 GB, `min_vram_gb` 8) und Katalogeintrag; Modelltest in `docs/knowledge/modelltests.md`.

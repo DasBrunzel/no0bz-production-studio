@@ -23,6 +23,33 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – Stil-LoRAs im Vergleich: Krea 2 (fal-Stile), Klein 9B (DeverStyle), Klein 4B Pixel-Art (Limbicnation) – mit und ohne LoRA
+- System: CachyOS
+- Setup: Workflows `krea2.lora_t2i.0`, `flux2_9b.lora_t2i.0`, `flux2.lora_t2i.0` (LORA, STRENGTH), je STRENGTH 0 gegen 1,0, Seeds 5/6/1/2, Prompt "portrait of a bald man with a grey braided beard, sunglasses and a black sleeveless shirt, looking at the camera" plus Trigger. LoRAs per Hash geprueft: `laoK888/fal-Krea-2-Style-LoRAs` (comfy-Version: acid-horror-manga, airy-anime-watercolor, aged-wetplate-monochrome, je 235 MB, Trigger "<name> style", Krea-2-Community-Lizenz), `DeverStyle/Flux.2-Klein-Loras` (arcane 83 MB `arcane_visual_style`, cyanide_and_happiness 83 MB `ch_visual_style`, devil_may_cry 166 MB `dmc_style`, fuer Klein 9B distilled, Apache-2.0), `Limbicnation/pixel-art-lora` (Klein 4B, 325 MB, "pixel art sprite, ..., game asset, transparent background", Apache-2.0). Sichtpruefung der Kontaktbogen, keine Gesichtsmetrik (Stilbilder).
+- Ergebnis: Krea-Stile gut und stark: acid horror manga (gelber Comic-Hintergrund, harte Schraffur), airy anime watercolor (Aquarell-Anime mit Kontur), aged wetplate monochrome (Nassplatten-Foto); der Trigger-Text allein (STRENGTH 0) erzeugt schon eine Naeherung, die LoRA macht den Stil deutlich kraeftiger und gleichmaessiger. Klein 9B: arcane und devil may cry klar wirksam (stark stilisiert: Arcane-Malstil mit Farbverlauf, Devil-May-Cry-Anime mit Konturen), **cyanide and happiness ohne sichtbaren Effekt** (Foto mit und ohne LoRA praktisch gleich, vermutlich passt der Prompt/das Motiv nicht zum Stil oder der Trigger greift hier nicht). Klein 4B Pixel-Art: schon ohne LoRA Pixel-Art durch den Prompt; mit LoRA etwas sauberere Pixelkanten, ein Ausreisser mit Muster im Shirt und Rand/Block unten; "transparent background" wird als Schachbrett-Muster gemalt, nicht als echte Transparenz.
+- Stärken / Schwächen: Stil-LoRAs aendern das Aussehen stark, Gesichtstreue nicht gemessen (Stilbilder, Metrik unpassend); Zopf, Sonnenbrille, Bart bleiben meist erhalten. Zwei Seeds nur fuer die Pixel-LoRA.
+- Laufzeit / VRAM: Krea 32-74 s, Klein 9B 19-26 s, Klein 4B 6-18 s je Bild.
+- Empfehlung: Krea-Stile und Dever Arcane/Devil May Cry einsetzen fuer Stilbilder; C&H und Pixel-LoRA nur bei Bedarf; Stil-LoRA nach Personenbildern mit Gesichtskorrektur absichern.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
+### 2026-12-01 – SeedVR2 3B Upscale 2x (nachgebaut aus dem AusBoss-Workflow)
+- System: CachyOS
+- Setup: Workflow `seedvr2.upscale.1` (neu): Eingabe 2x (Lanczos) → SeedVR2Preprocess → getiltes Kodieren (512, Ueberlappung 128) → SeedVR2Conditioning → 1 Schritt KSampler (euler/simple, CFG 1) → getiltes Dekodieren → Farbangleichung `lab`; Modell `seedvr2_3b_int8_convrot` (3,5 GB) und VAE `seedvr2_ema_vae_fp16`. Eingaben: Charakter-Swap-Ergebnis (960x1280), Kade-Close-up-Reihe (3072x768), Charakterbogen (3072x1536).
+- Ergebnis: gut fuer kleine und mittlere Bilder, nicht fuer den ganzen Bogen: Charakter-Swap 960x1280 → 1920x2560 in 20 s, Gesicht 193 → 388 px, Gesichtsmetrik zu Kade 0,77 → 0,70 (leichte Einbusse, Hauttextur wirkt kraeftiger/rauer, Sonnenbrille und Tattoo scharf); Close-up-Reihe 3072x768 → 6144x1536 in 30 s, Metrik 0,78 → 0,79 (unveraendert). Der ganze Bogen (3072x1536 → 6144x3072) scheiterte mit Speicherfehler.
+- Stärken / Schwächen: schnell (ein Schritt), Farben bleiben (lab), Detail mehr; kann Haut ueberstrukturieren.
+- Laufzeit / VRAM: 20-30 s; Bogen 6144x3072 nicht auf 8 GB.
+- Empfehlung: einsetzen als letzter Schritt fuer Einzelbilder und Close-up-Reihen bis ca. 6144 Pixel Breite; den Bogen vorher in die vier Ansichten teilen oder nur Close-ups hochskalieren.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
+### 2026-12-01 – H3 Close-ups mit Gesichtsausdruecken (vier Ausdruecke nebeneinander)
+- System: CachyOS
+- Setup: `h3.charsheet_closeups.2`, Ref-Groesse "match", Prompt-Variante des AusBoss-Workflows mit den Ausdruecken ruhig, warmes Laecheln, ueberrascht mit hochgezogenen Augenbrauen, veraergert mit leichtem Stirnrunzeln; Kade und Jessy aus je Ganzkoerper-Foto plus Charakterbogen, 3072x768, Seed 7.
+- Ergebnis: sehr gut – vier deutlich verschiedene Ausdruecke bei gleicher Person: Kade 0,73 / 0,66 / 0,60 / 0,64, Jessy 0,69 / 0,61 / 0,57 / 0,58 (ruhig / Laecheln / ueberrascht / veraergert); Brille, Bart, Zopf, Kopf-Tattoo bleiben (Kade: Sonnenbrille in den drei ruhigen/laechelnden/veraergerten Bildern, im ueberraschten Bild ohne Brille, so wie der Prompt es mit "Augenbrauen" nahelegt).
+- Stärken / Schwächen: Metrik faellt bei staerkerem Ausdruck (Ueberraschung) auf 0,57-0,60, die Person bleibt erkennbar; die Brille wird bei Ueberraschung weggelassen (nicht wie in der Referenz).
+- Laufzeit / VRAM: 397 s (Kade) und 359 s (Jessy) je Reihe.
+- Empfehlung: einsetzen fuer Gesichts-Referenzsets mit Ausdruecken (Ref2Video); bei Brillentraegern "behaelt die Brille auf" in den Prompt aufnehmen.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
 ### 2026-12-01 – H3 Charakterbogen: Close-ups (Kopf, vier Ansichten) zum fertigen Bogen
 - System: CachyOS
 - Setup: Workflow `h3.charsheet_closeups.2` (neu): Ref2VA int8, Bild 1 = Foto (Ganzkoerper), Bild 2 = fertiger Charakterbogen aus dem Test davor, Reihe 3072x768 (vier Quadrate), Ref-Groesse "match" (mit "max" Speicherfehler bei zwei Referenzbildern), 10 Schritte, er_sde/beta, Prompt im H3-Format wie im AusBoss-Workflow (vorn, Dreiviertel, Profil, hinten), Seed 7.

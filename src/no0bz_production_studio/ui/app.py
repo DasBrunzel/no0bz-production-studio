@@ -42,6 +42,7 @@ ENGINES = {
     "flux2": "FLUX.2 Klein 4B (schnelle Entwuerfe)",
     "krea2": "Krea 2 Turbo (Identity Edit, experimentell)",
     "qwen21": "Qwen Image 2.1 (Person-Swap, experimentell)",
+    "seedvr2": "SeedVR2 (Upscale 2x, experimentell)",
 }
 MODEL_FOLDERS = {"qwen": "qwen_image_edit_2511", "flux2": "flux2_klein_4b", "flux2_9b": "flux2_klein_9b",
                  "h3image": "minimax_h3_image"}
