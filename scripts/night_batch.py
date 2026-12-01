@@ -28,9 +28,14 @@ REFS = {
     "PROBE": ("location", R / "orte/flux2_klein_9b/orte-flux2_9b_probenraum_v01.png", "rehearsal room"),
     "KITCHEN": ("location", R / "orte/flux2_klein_9b/orte-flux2_9b_kueche_v01.png", "kitchen"),
     "RIG": ("object", R / "requsiten/Aleksi-Niemi/RIG_aleksi.png", "dj rig"),
+    "KP2": ("character", K / "KADE_portrait_ohne_brille.png", "kade without glasses"),
+    # frueher erzeugte Modelltest-Bilder als Quellen fuer Refine/Edit
+    "SW1": ("location", R / "Data/modelltest/2026-11-30/charswap_v1_v01.png", "source"),
+    "SW2": ("location", R / "Data/modelltest/2026-11-30/krea2_idedit_v01.png", "source"),
+    "SW3": ("location", R / "Data/modelltest/2026-12-01/w4a8_5refs_v01.png", "source"),
 }
 EST = {"flux2.text_to_image": 70, "flux2_9b.text_to_image": 160, "flux2": 100, "flux2_9b": 170, "qwen": 220, "h3image.multiref": 330,
-       "h3image.w4a8": 340, "h3image.charswap": 200, "krea2": 200, "qwen.camera_angle": 170, "flux2.refine": 170}
+       "h3image.w4a8": 340, "h3image.charswap": 200, "krea2": 200, "qwen.camera_angle": 170, "flux2.refine": 170, "qwen.edit": 220, "qwen.segment": 260}
 ENGINE = lambda wf: wf.split(".")[0]
 
 
@@ -74,6 +79,22 @@ def jobs():
                     txt = ("Replace the woman in {1} with the character from {2}. Keep her position, pose and framing. Preserve the background. Carry over the reference character's face, costume and materials."
                            if sc == "JG" else "Replace the man in {1} with the character from {2}. Keep his position, pose and framing. Preserve the background. Carry over the reference character's face, costume and materials.")
                 add(rnd, wf, nm, txt, [sc, pe], fmt="3:4", seed=seed, raw=True)
+    # Runde 6/7: Low-VRAM-H3 mit 5 Referenzen (+Fast-LoRA), Refine, Edit, Segment-Swap, weitere Texte und Formate
+    for seed in (1001, 1002):
+        for wf in ("h3image.w4a8.5", "h3image.w4a8fast.5"):
+            add(6, wf, "r5_club", "<Picture 1> is the location: the club stage. The man from <Picture 2> stands on the left of the stage and the woman from <Picture 3> stands on the right, both facing the camera. The device from <Picture 4> stands in the middle on a table. <Picture 5> shows the same man without glasses, who stands behind the table. Keep every person's face and outfit as in their reference.",
+                ["CLUB", "KP", "JP", "RIG", "KP2"], seed=seed, raw=True)
+    for src in ("SW1", "SW2", "SW3"):
+        for dn in (0.2, 0.4):
+            add(6, "flux2.refine", f"refine_{src}_d{int(dn*10)}", "Refine details, keep the image identical.", [src], fmt="16:9", seed=1006, raw=True, extra=["--var", f"DENOISE={dn}"])
+    add(7, "qwen.edit.keep_size.2", "edit_kade_in_club", "Place the man from image 1 into the location from image 2. Keep his pose, face and outfit.", ["KG", "CLUB"], fmt="3:4", seed=1007)
+    add(7, "qwen.edit.keep_size.2", "edit_jessy_in_kueche", "Place the woman from image 1 into the location from image 2. Keep her pose, face and outfit.", ["JG", "KITCHEN"], fmt="3:4", seed=1007)
+    add(7, "qwen.segment_swap", "seg_person_swap", "The man from image 2 replaces the person. Keep the background.", ["JG", "KG"], fmt="3:4", seed=1007, extra=["--var", "SEGMENT=woman"])
+    for rnd, seed in ((7, 1008), (7, 1009)):
+        for wf in ("flux2.text_to_image", "flux2_9b.text_to_image"):
+            add(rnd, wf, "txt_kueche_1x1", "A small apartment kitchen in the morning, a coffee pot on the stove, a window with a curtain, nobody there.", [], fmt="1:1", seed=seed)
+            add(rnd, wf, "txt_buehne_21x9", "An empty small club stage with a drum kit, two microphone stands and a brick wall behind it, nobody there.", [], fmt="21:9", seed=seed)
+            add(rnd, wf, "txt_gitarre_4x3", "A worn acoustic guitar on a wooden chair in front of a plain wall, soft daylight from a window.", [], fmt="4:3", seed=seed)
     # Runde 3: Hochformat, Ganzkoerper, Kamerawinkel, Refinement
     for wf in ("qwen.multiref.2", "flux2_9b.multiref.2", "h3image.multiref.2"):
         add(3, wf, "r2_ganzkoerper_hoch", "The man from {1} and the woman from {2} stand side by side in front of a plain grey wall, full body visible, both facing the camera.", ["KG", "JG"], fmt="9:16", seed=1003)
@@ -120,6 +141,14 @@ def main():
             print(j["round"], j["wf"], j["name"], j["fmt"], j["refs"])
         return
     done, skipped = 0, 0
+    already = set()
+    if log.exists():  # schon erfolgreich gelaufene Auftraege nicht wiederholen (Neustart nach Ergaenzung der Liste)
+        for l in log.read_text("utf-8").splitlines():
+            r = json.loads(l)
+            if r["ok"]:
+                already.add((r["workflow"], r["name"], r["seed"], r["fmt"]))
+    plan = [j for j in plan if (j["wf"], j["name"], j["seed"], j["fmt"]) not in already]
+    print(f"{len(plan)} Auftraege uebrig nach Abzug der schon erledigten")
     for j in plan:
         if (outdir / "STOP").exists():
             print("STOP-Datei gefunden, Ende.")
@@ -137,6 +166,7 @@ def main():
                "--workflow", j["wf"], "--format", j["fmt"], "--seed", str(j["seed"]), "--project", a.project, "--name", f"r{j['round']}_{j['name']}__{j['wf'].replace('.', '-')}"]
         if j["raw"]:
             cmd.append("--raw-prompt")
+        cmd += j["extra"]
         for k in j["refs"]:
             role, path, nm = REFS[k]
             cmd += ["--ref", f"{role}:{path}:{nm}"]
