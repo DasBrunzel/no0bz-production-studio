@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – MiniMax H3 Charakterbogen aus einem Foto (Ref2VA, nachgebaut aus dem AusBoss-Workflow "Character Sheet")
+- System: CachyOS
+- Setup: Workflow `h3.charsheet.1` (neu, experimentell): `minimax_h3_ref2va_pruned_int8_convrot` (21 GB), Text-Encoder int8 32B, Video-VAE fp16, `MiniMaxH3ReferenceToVideo` (Ref-Groesse "max", 5 Frames), er_sde/beta, 10 Schritte (Fast, CFG 1, kein LoRA), Blatt 3072x1536 = vier Ansichten (vorn, Dreiviertel, Seite, hinten) in einem Bild, Prompt im H3-Format wie im AusBoss-Workflow (Hintergrund weiss, ohne Zusatzdetails), erstes Bild des kurzen "Videos" ist das Blatt. Eingabe: Kade-Ganzkoerper bzw. Jessy-Ganzkoerper, Seed 7. Gesichtsmetrik je Ansicht an zugeschnittenen Vierteln.
+- Ergebnis: sehr gut – laeuft in voller Groesse auf 8 GB (kein Speicherfehler). Alle vier Ansichten vorhanden und folgerichtig (vorn, Dreiviertel, strenges Profil, Rueckansicht), Kleidung, Tattoos, Zopf, Stulpen mit Ketten, Haar, Cargohose, Doc Martens ueber die Ansichten konsistent. Gesichtsmetrik: Kade vorn 0,74, Dreiviertel 0,67, Profil 0,23, hinten kein Gesicht (korrekt); Jessy vorn 0,68, Dreiviertel 0,46, Profil 0,17, hinten kein Gesicht. Die Profil-Werte sind niedrig, weil die Metrik Profile schlecht vergleicht (Referenzportrait frontal), die Sichtpruefung zeigt dieselbe Person.
+- Stärken / Schwächen: erzeugt das Referenzpaket (Frontal, Dreiviertel, Profil, Rueckseite) in einem Lauf und ohne Zusatz-Nodes; Details (Tattoo-Muster) wandern zwischen Ansichten leicht, Kades Schultertattoo und der Koerperbau (Bauch) variieren; keine Gesichts-Naehe bei kleinen Ansichten gemessen.
+- Laufzeit / VRAM: 480 s (Kade) und 461 s (Jessy) je Blatt auf 8 GB (Modellladen inbegriffen, 3072x1536, Ref-Groesse max, 10 Schritte).
+- Empfehlung: einsetzen als Baustein fuer das Charakter-Modul (Referenzpaket fuer Video); mit der Gesichts-Korrektur und Close-ups (nicht getestet: Kopf-Close-ups, Ausdruecke, SeedVR2-Upscale, "Redraw each view") ergaenzen. Lizenz: MiniMax H3 Community License.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
 ### 2026-12-01 – Krea 2 Turbo + Gewichts-Slider (Krea2Weight_v3, civitai 2513759) – Text-zu-Bild und mit Identity Edit
 - System: CachyOS
 - Setup: Workflow `krea2.weight_slider.0` (Krea 2 Turbo, LoRA `Krea2Weight_v3`, Staerke STRENGTH -4/-2/0/2/4, Seed 21, 3:4, 10 Schritte, CFG 1) mit Prompt "plain studio photograph of an adult man in a grey t-shirt and jeans, full body" (und Frau, -4/0/4, Seed 22); `krea2.identity_slider.2` (Identity Edit v2 + Slider hinter der Identity-LoRA, Staerke -3/-1,5/1,5/3, Szene Jessy-Ganzkoerper, Person Kade-Portrait, Seed 1001). SFW, Erwachsene.
@@ -45,8 +54,8 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - System: CachyOS
 - Setup: Workflow `qwen21.person_swap.2` (Qwen Image 2.1 int8 ConvRot 7,3 GB, Qwen3-VL-8B int8, VAE 2.1, LoRA `bfs_body_swap_v1.0_qwen_2.1`, Cache-Node `QwenImage21Cache`, 25 Schritte, CFG 1, euler/simple, Szene 2 MP, Charakter 0,59 MP), Prompt im Wortlaut des LoRA-Autors; kein Speed-LoRA; AusBoss-Nodes (Version 2.30) wurden installiert (Kopie nach `custom_nodes`, Code vorher auf Netz-/Shell-Zugriffe geprueft, keine Pflicht-Abhaengigkeiten), die Rechenkette aber mit nativen Nodes nachgebaut. Szene Jessy-Ganzkoerper, Charakter Kade-Ganzkoerper, 3:4, Seeds 1 und 2.
 - Ergebnis: gut – Kade in beiden Seeds klar (Gesichtsmetrik 0,71 und 0,74 zu Kade, 0,04/0,08 zu Jessy), Tattoos, Stulpen mit Ketten, Zopf, Brille, Hose und Stiefel passen zur Referenz, Szene und Haltung bleiben.
-- Stärken / Schwächen: Gesicht, Kleidung und Koerper aus dem Charakterbild; Gegenrichtung (Szene Kade-Ganzkoerper, Charakter Jessy) scheiterte zweimal mit Speicherfehler im Sampler bei 2 MP Szene (siehe Wiederholung mit kleinerer Szene unten, falls vorhanden).
-- Laufzeit / VRAM: 239-263 s je Bild auf 8 GB (erster Lauf inkl. Laden).
+- Stärken / Schwächen: Gesicht, Kleidung und Koerper aus dem Charakterbild; Gegenrichtung (Szene Kade-Ganzkoerper, Charakter Jessy) scheiterte zweimal mit Speicherfehler im Sampler bei 2 MP Szene; mit `SCENE_MP=1.0` (Szene 1 statt 2 MP) laeuft sie in 118-137 s: Jessy 0,61 und 0,61 (Kade 0,11).
+- Laufzeit / VRAM: 239-263 s je Bild bei 2 MP Szene, 118-137 s bei 1 MP Szene (8 GB); 2 MP Szene mit Kade-Ganzkoerper als Szene fuehrt zu Speicherfehlern.
 - Empfehlung: einsetzen fuer Koerper-/Figurentausch in Szenen; Laufzeit hoeher als H3-Charakter-Swap (145 s) und Krea (145 s), Gesichtstreue dazwischen (H3 0,77, Krea 0,78, Qwen 2.1 0,71-0,74); nur mit Personen, die zugestimmt haben (Lizenz/Autor); Qwen Research License (nicht kommerziell).
 - Belege: lokal `Bilder/Data/testreihe2/`.
 
