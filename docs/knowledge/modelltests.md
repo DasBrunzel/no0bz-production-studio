@@ -23,6 +23,33 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – H3 Charakterbogen: Close-ups (Kopf, vier Ansichten) zum fertigen Bogen
+- System: CachyOS
+- Setup: Workflow `h3.charsheet_closeups.2` (neu): Ref2VA int8, Bild 1 = Foto (Ganzkoerper), Bild 2 = fertiger Charakterbogen aus dem Test davor, Reihe 3072x768 (vier Quadrate), Ref-Groesse "match" (mit "max" Speicherfehler bei zwei Referenzbildern), 10 Schritte, er_sde/beta, Prompt im H3-Format wie im AusBoss-Workflow (vorn, Dreiviertel, Profil, hinten), Seed 7.
+- Ergebnis: sehr gut – Kopf-Close-ups mit klaren Details: Kade vorn 0,80, Dreiviertel 0,73, Profil 0,47, hinten kein Gesicht (korrekt); Jessy vorn 0,68, Dreiviertel 0,58, Profil 0,28. Deutlich bessere Gesichtswerte als die Gesichter im Ganzkoerper-Bogen (vorn 0,74/0,68). Tattoos auf dem Kopf (Kade), Sonnenbrille, Bart, Zopf, Hinterkopf sichtbar und ueber die Ansichten stimmig.
+- Stärken / Schwächen: liefert das Gesichts-Referenzset fuer Multi-Ref und die Gesichts-Korrektur; Tattoo-Muster am Hinterkopf wird frei erfunden (im Foto nicht sichtbar). Ausdruecke-Variante und SeedVR2-Upscale nicht getestet.
+- Laufzeit / VRAM: 359 s (Kade) und 364 s (Jessy) je Reihe auf 8 GB, Ref-Groesse "match". Beim ersten Versuch mit "max" Speicherfehler.
+- Empfehlung: einsetzen als zweiter Schritt nach dem Charakterbogen (Referenzpaket: Bogen + Close-ups); Lizenz: MiniMax H3 Community License.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
+### 2026-12-01 – Qwen Image 2.1 Consistency-LoRA und Outfit-Swap-LoRA (civitai 2969143 / 2983159) – mit und ohne LoRA
+- System: CachyOS
+- Setup: Workflows `qwen21.edit_lora.1` und `.2` (neu; LORA, STRENGTH, SCENE_MP), Szene 1 MP, 25 Schritte, Seeds 1 und 2, STRENGTH 0 (ohne) gegen 1,0. Consistency: Kade-Ganzkoerper, "Turn this picture into a watercolor painting. Keep the composition." Outfit-Swap: Person Kade-Ganzkoerper (Bild 1), Outfit aus Jessy-Ganzkoerper (Bild 2: schwarzes weites T-Shirt, Cargohose, Stiefel), Prompt des Autors. Massstab fuer die Ausrichtung ist eine einfache eigene Kennzahl (Kantenkorrelation zum Quellbild nach Verkleinerung auf 256x384), keine Pixelmessung wie beim Autor.
+- Ergebnis: gut – beide LoRAs verbessern die Ausrichtung am Original: Watercolor Kantenkorrelation ohne/mit LoRA 0,31 → 0,75 (Seed 1) und 0,34 → 0,54 (Seed 2); Outfit-Swap 0,34 → 0,45 und 0,41 → 0,61. Der Stil (Aquarell) und das neue Outfit (T-Shirt, Cargohose, Stiefel) werden in beiden Faellen umgesetzt. Mit der Outfit-LoRA bleiben Stulpen und Tattoos der Person erhalten (Seed 1 ohne LoRA verliert die Stulpen).
+- Stärken / Schwächen: Konsistenz ohne neues Gesicht; Gesichtsmetrik nicht gemessen. Gegenprobe zwischen den Seeds zeigt starke Streuung, nur zwei Seeds.
+- Laufzeit / VRAM: ohne LoRA 96-104 s, mit LoRA 128-132 s je Bild auf 8 GB.
+- Empfehlung: einsetzen fuer Stil- und Outfit-Wechsel mit Bildrahmen-Treue (Masken, Stitching, Vorher/Nachher); LoRA-Stärke 1,0; Lizenz: Qwen Research License.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
+### 2026-12-01 – Klein 9B + Sprite-Sheet-LoRA (Mystic07, Trigger gmsspritesheet) – nicht erwartungsgemaess
+- System: CachyOS
+- Setup: Workflow `flux2_9b.lora_t2i.0` (neu), LoRA `gmsspritesheet1.safetensors` (158 MB, Hash geprueft, trainiert auf Klein-Base 9B, wir nutzen Klein 9B Q8), Staerke 0 und 1,0, 1:1, Seeds 1 und 2, Prompt "gmsspritesheet, a sprite sheet of a bald bearded man ... walking animation frames facing four directions, pixel art".
+- Ergebnis: brauchbar, aber nicht wie beschrieben – mit LoRA entstehen vier fast gleiche Chibi-Sprites mit Seitenansicht im Schritt (Pixel-Stil, saubere Kanten), nicht vier Richtungen; ohne LoRA kommt ein klares Pixel-Art-Blatt mit Vorderansicht, Rueckansicht und zwei Seitenansichten (Richtungsblatt) im Stil eines Spiels.
+- Stärken / Schwächen: das LoRA zwingt den chibi-haften LPC-aehnlichen Stil, verliert aber die vier Richtungen; die Figur passt nur grob zur Beschreibung. Ohne LoRA ist die Aufgabe "Blatt mit vier Richtungen" besser geloest.
+- Laufzeit / VRAM: 24-28 s je Bild; beim ersten Versuch mit LoRA Speicherfehler im VAE-Decode, mit `free_before` und Wiederholung durch.
+- Empfehlung: LoRA nicht als Standard; nur testen, wenn der LPC-Chibi-Stil gewuenscht ist; fuer Richtungsblaetter den Prompt ohne LoRA verwenden.
+- Belege: lokal `Bilder/Data/testreihe2/`.
+
 ### 2026-12-01 – MiniMax H3 Charakterbogen aus einem Foto (Ref2VA, nachgebaut aus dem AusBoss-Workflow "Character Sheet")
 - System: CachyOS
 - Setup: Workflow `h3.charsheet.1` (neu, experimentell): `minimax_h3_ref2va_pruned_int8_convrot` (21 GB), Text-Encoder int8 32B, Video-VAE fp16, `MiniMaxH3ReferenceToVideo` (Ref-Groesse "max", 5 Frames), er_sde/beta, 10 Schritte (Fast, CFG 1, kein LoRA), Blatt 3072x1536 = vier Ansichten (vorn, Dreiviertel, Seite, hinten) in einem Bild, Prompt im H3-Format wie im AusBoss-Workflow (Hintergrund weiss, ohne Zusatzdetails), erstes Bild des kurzen "Videos" ist das Blatt. Eingabe: Kade-Ganzkoerper bzw. Jessy-Ganzkoerper, Seed 7. Gesichtsmetrik je Ansicht an zugeschnittenen Vierteln.
