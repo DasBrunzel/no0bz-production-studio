@@ -10,7 +10,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from no0bz_production_studio import config, modules  # noqa: E402
+from no0bz_production_studio import config, modules, content_policy as cp  # noqa: E402
+from no0bz_production_studio.errors import StudioError  # noqa: E402
 from no0bz_production_studio.config import Settings  # noqa: E402
 from no0bz_production_studio.settings_store import SettingsStore  # noqa: E402
 from no0bz_production_studio.ui.app import create_app  # noqa: E402
@@ -262,8 +263,12 @@ class ContentRulesTests(unittest.TestCase):
         m = json.loads((ROOT / "workflows" / "manifest.json").read_text("utf-8"))
         vetted = {"krea2.youth_t2i.0", "krea2.youth_photo_t2i.0", "h3.charsheet.1", "h3.charsheet_closeups.2", "h3.ref2video.2", "h3.ref2video.3", "h3.ref2video.4",
                   "h3.ref2video.5", "seedvr2.upscale.1", "flux2_9b.multiref.2", "krea2.identity_edit.2"}  # bewusst geprueft und freigegeben, siehe docs/CHARAKTER_EDITOR.md (Kinder-/Jugend-Modus)
-        self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_safe")}, vetted)  # alles andere: nicht freigegeben (default deny)
-        self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_only")}, vetted)  # alle freigegebenen nur aus dem Jugend-Bereich nutzbar
+        # Entscheidung des Benutzers 2026-12-02: Kinder/Jugendliche duerfen in Videos vorkommen, solange es kein NSFW ist (Video-Seite, `_a`-Workflows);
+        # die Sperren fuer Erwachsenen-Inhalt, Bade-/Unterwaesche-Begriffe und Fotos realer Kinder bleiben (check_request), `youth_only` gilt dort nicht.
+        video_ok = {w["id"] for w in m["workflows"] if w["id"].startswith(("h3.ref2video_base_a.", "h3.ref2video_hd_a.", "h3.ref2video_full_a."))}
+        self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_safe")}, vetted | video_ok)  # alles andere: nicht freigegeben (default deny)
+        self.assertFalse(any(w.get("youth_only") for w in m["workflows"] if w["id"] in video_ok))
+        self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_only")}, vetted)  # die Jugend-Bereich-Workflows nur von dort nutzbar
         for wid in ("krea2.youth_t2i.0", "krea2.youth_photo_t2i.0"):  # die H3-Workflows haben Referenzbilder (Foto, Bogen) und feste Vorlagen
             w = next(w for w in m["workflows"] if w["id"] == wid)
             self.assertEqual((w["vars"], w["refs"]), ([], {"min": 0, "max": 0}))  # keine frei waehlbare LoRA, keine Referenzbilder
@@ -273,6 +278,23 @@ class ContentRulesTests(unittest.TestCase):
     def test_nsfw_flag_is_recorded_for_allowed_requests(self):
         from no0bz_production_studio.engine import GenerationRequest
         self.assertTrue(hasattr(GenerationRequest("x", []), "nsfw"))
+
+
+class VideoWithMinorsTests(unittest.TestCase):
+    """Kinder/Jugendliche in Videos: erlaubt ohne NSFW; alles andere bleibt gesperrt (Entscheidung des Benutzers 2026-12-02)."""
+    MINOR = {"name": "Noah", "role": "character", "age_mode": "minor", "origin": "fictional"}
+
+    def test_video_workflow_with_minor_card_is_allowed_without_nsfw(self):
+        cp.check_request(scene="They dance in the park to music.", nsfw_flag=False, refs=[self.MINOR], module_policy="mixed", workflow_youth_safe=True)
+
+    def test_nsfw_swimwear_and_real_photos_stay_blocked(self):
+        with self.assertRaises(StudioError):
+            cp.check_request(scene="They dance.", nsfw_flag=True, refs=[self.MINOR], module_policy="mixed", workflow_youth_safe=True)
+        with self.assertRaises(StudioError):
+            cp.check_request(scene="He wears swimwear at the pool.", nsfw_flag=False, refs=[self.MINOR], module_policy="mixed", workflow_youth_safe=True)
+        with self.assertRaises(StudioError):
+            cp.check_request(scene="They dance.", nsfw_flag=False, refs=[{**self.MINOR, "origin": "real_photo"}], module_policy="mixed", workflow_youth_safe=True)
+
 
 
 if __name__ == "__main__":

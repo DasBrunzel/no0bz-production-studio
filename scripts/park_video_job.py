@@ -1,4 +1,4 @@
-"""Auftrag "Tanz im Park" an das laufende Studio (Port 8766): vier Erwachsene, Ort, Requisite, Tanzvideo + Musik. Aufruf: python park_video_job.py WORKFLOW FRAMES NAME [dry]
+"""Auftrag "Tanz im Park" an das laufende Studio (Port 8766): vier Erwachsene, Ort, Requisite, Tanzvideo + Musik. Aufruf: python park_video_job.py WORKFLOW FRAMES NAME [dry|run [SEED]]
 Beispiel: python scripts/park_video_job.py h3.ref2video_hd_a.6 294 tanz_im_park_hd"""
 import json
 import sys
@@ -17,6 +17,7 @@ def post(path, body):
 
 wf, frames, name = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 dry = len(sys.argv) > 4 and sys.argv[4] == "dry"
+seed = int(sys.argv[5]) if len(sys.argv) > 5 else None  # optional: fester Seed (Wiederholung)
 ids = {"Lena": "2/Lena-Berger/Lena-Berger_ganzkoerper.png", "Carmen": "2/Carmen-Delgado/Carmen-Delgado_ganzkoerper.png",
        "Marcus": "2/Marcus-Osei/Marcus-Osei_ganzkoerper.png", "Walter": "2/Walter-Brandt/Walter-Brandt_ganzkoerper.png"}
 order = list(ids)
@@ -48,5 +49,5 @@ Only the music of <Audio 1> is audible.
 
 AVOID: text, logos, extra people, morphing faces, flickering, changing clothes, distorted hands."""
 body = {"scene": scene, "refs": refs, "fmt": "16:9", "engine": "h3image", "workflow_id": wf, "project": "video", "name": name, "count": 1, "raw_prompt": True,
-        "module": "video", "vars": {"VID_W": 640, "VID_H": 352, "FRAMES": frames}, "audio": "tanzen.mp3", "videos": ["tanzen.mp4"], "video_secs": 12}
+        "module": "video", "seed": seed, "vars": {"VID_W": 640, "VID_H": 352, "FRAMES": frames}, "audio": "tanzen.mp3", "videos": ["tanzen.mp4"], "video_secs": 12}
 print(post("/api/preview" if dry else "/api/generate", body))

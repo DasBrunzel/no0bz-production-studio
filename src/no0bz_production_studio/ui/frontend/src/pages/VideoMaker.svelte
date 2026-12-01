@@ -29,6 +29,7 @@
   let mode = $state("base");
   let orient = $state("landscape");
   let name = $state("clip");
+  let seed = $state("");
   let busy = $state(false);
   let uploading = $state("");
 
@@ -97,7 +98,7 @@
       const [w, h] = SIZES[orient];
       const body = {
         scene, refs: form.refs.map((r) => ({ id: r.id, role: r.role, name: r.label })), fmt: "16:9", engine: "h3image", workflow_id: wfId,
-        project: "video", name: name.trim() || "clip", seed: null, count: 1, raw_prompt: true, module: "video",
+        project: "video", name: name.trim() || "clip", seed: seed === "" ? null : Number(seed), count: 1, raw_prompt: true, module: "video",
         vars: { VID_W: w, VID_H: h, FRAMES: frames }, audio: audio || null, videos, video_secs: videoSecs,
       };
       const r = await post("/api/generate", body);
@@ -188,7 +189,9 @@
         <select bind:value={mode}>{#each Object.entries(MODES) as [k, v] (k)}<option value={k}>{v[0]}</option>{/each}</select>
       </label>
       <label class="field"><span>Name</span><input class="input" bind:value={name} /></label>
+      <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={seed} /></label>
     </div>
+    <p class="muted small">Selten legen sich Muster (z. B. gelbe Punktraster) über das Bild; sie hängen am Seed. Dann mit einem anderen Seed neu erzeugen.</p>
     <p class="muted small">{MODES[mode][1]}.{mode !== "base" ? ` Ergebnis ${SIZES[orient][0] * (mode === "full" ? 4 : 2)} × ${SIZES[orient][1] * (mode === "full" ? 4 : 2)} Pixel.` : ""} Gemessene Laufzeiten auf 8 GB: 10 s Basis ca. 2,5 min, 12 s Voll ca. 10 bis 14 min.</p>
     {#if problem && (n || scene)}<Note tone="warn">{problem}</Note>{/if}
     <div>
