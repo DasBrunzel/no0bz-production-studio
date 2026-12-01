@@ -59,6 +59,55 @@ class DraftLogicTests(unittest.TestCase):
             cd.new_draft("A", 30, "man", {}, 9)
 
 
+class YouthLogicTests(unittest.TestCase):
+    def test_age_range(self):
+        self.assertEqual(cd.check_age("4", True), 4)
+        self.assertEqual(cd.check_age(17, True), 17)
+        for bad in (3, 18, 40, "x", None):
+            with self.assertRaises(StudioError, msg=str(bad)):
+                cd.check_age(bad, True)
+
+    def test_texts_are_strict(self):
+        for bad in ("in a bikini", "naked", "shirtless", "bare legs", "tight crop top", "photorealistic", "a real photo", "sexy", "lying in bed",
+                    "pajamas", "x" * 101, "x {y}", "Badeanzug", "barfuss"):
+            with self.assertRaises(StudioError, msg=bad):
+                cd.clean_text(bad, "t", True)
+        self.assertEqual(cd.clean_text("red raincoat, yellow boots", "t", True), "red raincoat, yellow boots")
+
+    def test_prompt_is_illustration_and_dressed(self):
+        d = cd.new_draft("Lena", 9, "girl", {"hair": "two brown braids", "outfit": "green dress, white sneakers"}, 3.0, "youth")
+        self.assertIn("watercolor children's picture-book illustration", d["prompt"])
+        self.assertIn("a girl, about 9 years old, two brown braids, green dress, white sneakers", d["prompt"])
+        self.assertIn("fully dressed in everyday clothes", d["prompt"])
+        self.assertEqual(d["strength"], 0.0)  # kein Koerper-Regler
+        self.assertNotIn("makeup", d["fields"])
+        for bad in (("Lena", 18, "girl"), ("Lena", 9, "woman"), ("Lena", 9, "man")):
+            with self.assertRaises(StudioError):
+                cd.new_draft(bad[0], bad[1], bad[2], {}, 0, "youth")
+        with self.assertRaises(StudioError):
+            cd.new_draft("Lena", 9, "girl", {"outfit": "swimsuit"}, 0, "youth")
+        with self.assertRaises(StudioError):
+            cd.new_draft("Max", 30, "man", {}, 0, "nix")
+
+    def test_photo_style_keeps_all_limits(self):
+        d = cd.new_draft("Ben", 8, "boy", {"hair": "short brown hair", "outfit": "blue jacket, jeans"}, 0, "youth", "photo")
+        self.assertEqual((d["style"], d["mode"]), ("photo", "youth"))
+        self.assertIn("wholesome documentary-style photograph of a boy, about 8 years old, short brown hair, blue jacket, jeans", d["prompt"])
+        self.assertIn("fully dressed in everyday clothes", d["prompt"])
+        for bad in ("photorealistic", "a real photo", "bare chest", "swimsuit", "tight"):  # Benutzertexte bleiben streng, auch im Foto-Stil
+            with self.assertRaises(StudioError, msg=bad):
+                cd.new_draft("Ben", 8, "boy", {"outfit": bad}, 0, "youth", "photo")
+        with self.assertRaises(StudioError):
+            cd.new_draft("Ben", 8, "boy", {}, 0, "youth", "nix")
+        with self.assertRaises(StudioError):
+            cd.new_draft("Ben", 20, "boy", {}, 0, "youth", "photo")
+
+    def test_adult_mode_unchanged(self):
+        with self.assertRaises(StudioError):
+            cd.new_draft("A", 12, "man", {}, 0)  # Erwachsenen-Modus bleibt ab 18
+        self.assertEqual(cd.new_draft("A", 30, "man", {}, 0)["mode"], "adult")
+
+
 class DraftApiTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -94,6 +143,26 @@ class DraftApiTests(unittest.TestCase):
         rnd = r.json()["rounds"][-1]
         self.assertEqual((rnd["n"], rnd["source"], rnd["status"]), (2, paths[1], "running"))
         self.assertEqual(self.c.post("/api/character/draft/more", params={"id": d["id"], "path": paths[1]}).status_code, 400)  # laeuft schon
+
+    def test_youth_draft_round_uses_youth_workflow_and_blocks_more(self):
+        body = {"name": "Lena", "age": 9, "kind": "girl", "fields": {"hair": "two brown braids"}, "strength": 5, "mode": "youth"}
+        r = self.c.post("/api/character/draft", json=body)
+        self.assertEqual(r.status_code, 200, r.text)
+        d = r.json()
+        self.assertEqual((d["mode"], d["types"], d["age_range"], d["strength"]), ("youth", ["boy", "girl", "child"], [4, 17], 0.0))
+        self.assertEqual([f["id"] for f in d["fields_def"]], ["face", "hair", "skin", "outfit", "extra"])
+        self.assertEqual(self.c.post("/api/character/draft", json={**body, "age": 18}).status_code, 400)
+        self.assertEqual(self.c.post("/api/character/draft", json={**body, "fields": {"outfit": "bikini"}}).status_code, 400)
+        r = self.c.post("/api/character/draft/round", params={"id": d["id"]})
+        self.assertEqual(r.status_code, 200, r.text)
+        paths = self.fake_round(d)
+        self.assertEqual(self.c.post("/api/character/draft/more", params={"id": d["id"], "path": paths[0]}).status_code, 400)
+        self.c.post("/api/character/draft/pick", json={"id": d["id"], "path": paths[0]})
+        r = self.c.post("/api/character/draft/fix", params={"id": d["id"]})
+        self.assertEqual(r.status_code, 200, r.text)
+        card = json.loads((self.ref / "Lena" / "card.json").read_text("utf-8")) if (self.ref / "Lena").is_dir() else None
+        self.assertIsNotNone(card)
+        self.assertEqual((card["origin"], card["age"]), ("fictional", "9"))
 
     def test_create_validates(self):
         self.assertEqual(self.create().status_code, 200)

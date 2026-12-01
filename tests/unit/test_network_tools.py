@@ -215,7 +215,7 @@ class StudioApiTests(unittest.TestCase):
     def test_modules_and_character_hub(self):
         mods = {m["id"]: m for m in self.c.get("/api/modules").json()}
         self.assertEqual(mods["character"]["pages"][0]["id"], "charakter")
-        self.assertEqual(mods["character_youth"]["status"], "coming")
+        self.assertEqual(mods["character_youth"]["status"], "active")
         self.assertEqual(mods["props"]["pages"][0]["id"], "requisit-erzeugen")
         self.assertEqual(mods["home"]["pages"][0]["id"], "start")
         # Charakter-Module erzeugen selbst nichts

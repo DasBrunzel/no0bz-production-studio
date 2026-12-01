@@ -178,7 +178,20 @@ def h3_video(n):
     return g
 
 
+def krea_youth_photo():
+    """Kinder-/Jugend-Modus, Foto-Stil: Krea 2 Turbo ohne jede LoRA, keine Variablen ausser Prompt/Seed/Groesse."""
+    import copy
+    wf = copy.deepcopy(krea_lora_t2i())
+    node = wf.pop("4")
+    for n in wf.values():
+        if n["inputs"].get("model") == ["4", 0]:
+            n["inputs"]["model"] = list(node["inputs"]["model"])
+    wf["10"]["inputs"]["filename_prefix"] = "studio/krea2_youth_photo_t2i"
+    return wf
+
+
 def main():
+    dump("krea/krea2_youth_photo_t2i.json", krea_youth_photo())
     for k in range(2, 6):
         dump(f"h3/h3_ref2video_{k}.json", h3_video(k))
     dump("h3/h3_charsheet_1.json", h3_sheet())

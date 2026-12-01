@@ -81,8 +81,8 @@ Gedanken dazu (noch nicht geprüft/getestet):
 - Foto-Anleitung mit Beispielbildern für jede Pose/jedes Lichtbeispiel, erzeugt mit ComfyUI aus erfundenen Beispielpersonen (keine realen Personen).
 
 ### Idee 1c: Kinder-/Jugend-Charaktere (SFW) im Editor (2026-11-30)
-**Status: teilweise umgesetzt (2026-11-30):** technische Trennung im Backend (Altersmodus aus der Karte, Richtlinie `sfw_only`, nur `youth_safe`-Workflows, Herkunft ausdrücklich "erfunden", Sperren gegen sexuelle Begriffe/Badebekleidung mit Hinweisen auf Minderjährige; Commits 7657bad, 8f28556, 3ca11e4). Derzeit ist **kein** Workflow als `youth_safe` freigegeben, also wird mit Kinder-/Jugend-Karten nichts erzeugt. Fehlt: Editor und die geprüften Workflows.
-Für Familiengeschichten, Märchen, Animation. Noch nicht umgesetzt.
+**Status: teilweise umgesetzt (2026-11-30):** technische Trennung im Backend (Altersmodus aus der Karte, Richtlinie `sfw_only`, nur `youth_safe`-Workflows, Herkunft ausdrücklich "erfunden", Sperren gegen sexuelle Begriffe/Badebekleidung mit Hinweisen auf Minderjährige; Commits 7657bad, 8f28556, 3ca11e4). **Editor und vier geprüfte `youth_safe`-Workflows gebaut (2026-12-01, Illustration und Foto-Stil, siehe `docs/CHARAKTER_EDITOR.md`).**
+Für Familiengeschichten, Märchen, Animation. Umgesetzt (Stand siehe oben).
 - Zwei getrennte Modi; der **Altersbereich bestimmt den Modus**, nicht umgekehrt. Kein fließender Übergang von Kind zu Erwachsen mit NSFW.
 - Im Kinder-/Jugend-Modus ist NSFW **dauerhaft aus** (kein Schalter): NSFW-Modelle und -LoRAs werden in diesen Workflows nicht geladen,
   Prompts werden zusätzlich gefiltert. Ein reiner Textauftrag an das Modell reicht als Schutz nicht.

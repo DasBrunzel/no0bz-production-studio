@@ -1,6 +1,6 @@
 # Charakter-Editor (Entwurf, 2026-12-01)
 
-Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export, Ref2Video-Clip und Upscale-Schritt gebaut (2026-12-01). Offen: Kinder-/Jugend-Modus, Gesichts-Korrektur für Clips.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export, Ref2Video-Clip, Upscale-Schritt und Kinder-/Jugend-Modus gebaut (2026-12-01). Offen: Gesichts-Korrektur für Clips.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
 
 ## Ziel
 Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
@@ -31,7 +31,7 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
 
 ## Grenzen und Regeln
 - Erwachsenen-Modus: Alter fest ab 18, nur SFW-Pakete; Erwachsenen-Inhalt weiter nur für erfundene Erwachsene über die bestehenden Regeln, nicht Teil des Editors. Fotos realer Personen: nie Erwachsenen-Inhalt.
-- Kinder-/Jugend-Modus: getrennt (Modul `character_youth`), erst nach Prüfung eines `youth_safe`-Workflows; nicht in der ersten Stufe.
+- Kinder-/Jugend-Modus: getrennt (Modul `character_youth`), siehe Abschnitt "Stand Kinder-/Jugend-Modus".
 - Körperbau-Regler wirkt nur vor dem Fixieren; nachträgliche Änderungen = neue Varianten-Runde.
 - H3 mit 5 und mehr Referenzen auf 8 GB grenzwertig; Paket-Schritte laufen nacheinander, nicht parallel.
 - Kein LoRA-Training (Entscheidung 2026-11-29).
@@ -65,3 +65,14 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
 - Editor-Seite, Bereich "Hochskalieren (2x, SeedVR2, optional)": je Paketbild (Ausgangsfoto, Close-ups, Ausdrücke; nicht der ganze Bogen, 6144x3072 passt nicht in 8 GB) ein Knopf. Ein Auftrag (`seedvr2.upscale.1`, ca. 30 s), Ergebnis ungeprüft bis zum Klick "Freigeben" (Kopie in die Kartenmappe als `<Karte>_<Bild>_2x.png`, Gruppe "Referenzpaket"; "Verwerfen" legt nichts ab). Zustand in `editor.json` (`upscales`).
 - Freigegebene hochskalierte Bilder erscheinen im Export und in der Clip-Auswahl als eigene Bilder ("... 2x hochskaliert"); die Originale bleiben.
 - Real geprüft über das Studio: Close-up vorn 768x768 → 1536x1536, Gesichtsmetrik zum Foto 0,651 → 0,638. Nicht geprüft: Ausdrücke/Foto über die Oberfläche, Windows.
+
+## Stand Kinder-/Jugend-Modus (2026-12-01)
+Entscheidung des Benutzers: wahlweise Bilderbuch-Illustration oder Foto-Stil (fotorealistisch); eine erste, strengere Fassung nur mit Illustration wurde auf Wunsch um den Foto-Stil erweitert. Alle übrigen Sperren sind für beide Stile gleich.
+- **Wo**: Charakter → "Kinder und Jugend" → "Neue Figur" (Entwurf, Runden mit je 4 Varianten, wählen, fixieren → Karte), danach Referenzpaket (Charakterbogen, Close-ups, Ausdrücke) und Export (nur Dateien kopieren/zuschneiden).
+- **Eingaben**: Alter 4 bis 17, Typ Junge/Mädchen/Kind, fünf Felder (Gesicht, Haare, Haut, Kleidung, Sonstiges), je höchstens 100 Zeichen. Kein Körperbau-Regler, kein Make-up, keine Tattoos, kein "Mehr davon". Der Prompt enthält immer "fully dressed in everyday clothes".
+- **Textprüfung** (`character_draft.check_youth`): Wortlisten der Inhaltsregeln (sexuelle Begriffe, Badebekleidung/Unterwäsche/Entkleiden) plus Körper-, Foto-/Realismus-, Schlafzimmer- und Enge-Kleidung-Begriffe; gilt für alle Felder, Name, Hintergrund, Details und Ausdrücke des Pakets.
+- **Workflows (`youth_safe`)**: `krea2.youth_t2i.0` (feste Aquarell-LoRA, Illustration), `krea2.youth_photo_t2i.0` (keine LoRA, Foto-Stil), `h3.charsheet.1`, `h3.charsheet_closeups.2` (Paket). Alle ohne frei wählbare LoRA; der Entwurfs-Workflow ohne Referenzbilder. Der Test `test_no_workflow_is_youth_safe_until_vetted` hält die Liste fest. Alle anderen Workflows bleiben für Kinder-/Jugend-Karten gesperrt.
+- **Paket**: Der Stil steht in `editor.json` der Karte (`style`); bei Illustration werden die Foto-Wörter der H3-Prompts durch Aquarell-Illustration ersetzt, bei Foto-Stil bleibt der Foto-Prompt.
+- **Gesperrt für Kinder-/Jugend-Karten**: Hochskalieren, Ref2Video-Clips, Gesichts-Korrektur, "Mehr davon". Karten brauchen Herkunft "erfundene Figur"; keine Fotos echter Kinder als Vorlage, auch nicht im Paket-Schritt.
+- **Real geprüft** (Scratch-Server, echte Bilder angesehen): Illustration, Mädchen 9: Runde mit 4 Varianten, Charakterbogen (vier Ansichten) und Close-ups sauber, vollständig bekleidet. Foto-Stil, Junge 8: Runde mit 4 Varianten und Charakterbogen unauffällig, vollständig bekleidet. Nicht live geprüft: Ausdrücke für Kinder-Karten (gleicher Workflow wie die Close-ups).
+- **Grenze (ehrlich)**: Wortlisten sind nur ein Netz, `youth_safe` ist eine Freigabe des Studios, keine Garantie über das, was das Bildmodell zeichnet. Jedes Ergebnis prüft und gibt der Benutzer selbst frei; ein eingetragenes Alter belegt nicht, wie die Figur im Bild wirkt.

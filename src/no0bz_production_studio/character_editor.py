@@ -69,26 +69,42 @@ def clean_text(value, what: str, allow_empty: bool = True) -> str:
     return t
 
 
-def build_prompt(step: str, background: str = "", details: str = "", expressions=None) -> tuple[str, dict]:
-    """Prompt und die zur Anzeige gespeicherten, geprueften Eingaben."""
+def _illustrated(text: str) -> str:
+    """Kinder-/Jugend-Karten: Illustrationsstil der Referenz beibehalten, nie Foto-Stil."""
+    for a, b in (("Live-action photograph. Sharp focus, natural skin texture, fine detail in the hair and the fabric.",
+                  "Soft watercolor picture-book illustration in exactly the style of <Picture 1>, gentle colors, clean outlines."),
+                 ("in the photographic style of <Picture 1>", "in the same watercolor illustration style as <Picture 1>"),
+                 ("four photographs of", "four illustrations of"), ("four close-up photographs of", "four close-up illustrations of"),
+                 ("The target video is a static image", "The target is a static picture")):
+        text = text.replace(a, b)
+    assert "photograph" not in text.lower() and "live-action" not in text.lower()
+    return text
+
+
+def build_prompt(step: str, background: str = "", details: str = "", expressions=None, youth: bool = False, illustration: bool = True) -> tuple[str, dict]:
+    """Prompt und die zur Anzeige gespeicherten, geprueften Eingaben. `youth`: Kinder-/Jugend-Karte (strengere Textpruefung); `illustration`: Illustrationsstil beibehalten statt Foto-Stil."""
     if step not in STEPS:
         raise StudioError("Unbekannter Schritt.")
-    bg = clean_text(background, "Hintergrund") or DEFAULT_BACKGROUND
+    from .character_draft import check_youth
+    clean = (lambda v, what, allow_empty=True: (lambda t: (check_youth(t, what), t)[1])(clean_text(v, what, allow_empty))) if youth else clean_text
+    bg = clean(background, "Hintergrund") or DEFAULT_BACKGROUND
     params = {"background": bg}
     if step == "sheet":
-        det = clean_text(details, "Was das Foto nicht zeigt")
+        det = clean(details, "Was das Foto nicht zeigt")
         params["details"] = det
         d1 = f" <Subject 1> also has these details: {det}." if det else ""
         d2 = f" In every view where they can be seen, <Subject 1> has these details: {det}." if det else ""
-        return SHEET.format(d1=d1, d2=d2, bg=bg), params
-    if step == "closeups":
-        return CLOSEUPS.format(bg=bg), params
-    exp = list(expressions or DEFAULT_EXPRESSIONS)
-    if len(exp) != 4:
-        raise StudioError("Vier Ausdruecke angeben.")
-    exp = [clean_text(e, f"Ausdruck {i}", allow_empty=False) for i, e in enumerate(exp, 1)]
-    params["expressions"] = exp
-    return EXPRESSIONS.format(bg=bg, e1=exp[0], e2=exp[1], e3=exp[2], e4=exp[3]), params
+        text = SHEET.format(d1=d1, d2=d2, bg=bg)
+    elif step == "closeups":
+        text = CLOSEUPS.format(bg=bg)
+    else:
+        exp = list(expressions or DEFAULT_EXPRESSIONS)
+        if len(exp) != 4:
+            raise StudioError("Vier Ausdruecke angeben.")
+        exp = [clean(e, f"Ausdruck {i}", allow_empty=False) for i, e in enumerate(exp, 1)]
+        params["expressions"] = exp
+        text = EXPRESSIONS.format(bg=bg, e1=exp[0], e2=exp[1], e3=exp[2], e4=exp[3])
+    return (_illustrated(text) if youth and illustration else text), params
 
 
 def load(folder: Path) -> dict:

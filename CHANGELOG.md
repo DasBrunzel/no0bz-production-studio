@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Kinder-/Jugend-Modus im Charakter-Editor)
+- **Kinder-/Jugend-Modus** (Seite „Charakter“ → „Kinder und Jugend“): erfundene Figuren (Alter 4 bis 17) aus einer Beschreibung, wahlweise Bilderbuch-Illustration oder Foto-Stil, immer vollstaendig bekleidet; Referenzpaket (Charakterbogen, Close-ups, Ausdruecke) und Export. Strenge Textpruefung (`check_youth`), kein Koerper-Regler, kein Make-up/Tattoos, keine Fotos echter Kinder, kein Hochskalieren/Clips/Mehr davon. Vier Workflows als `youth_safe` freigegeben (`krea2.youth_t2i.0`, `krea2.youth_photo_t2i.0`, `h3.charsheet.1`, `h3.charsheet_closeups.2`), Modul `character_youth` aktiv. 181 Tests; echte Laeufe und Bilder geprueft (`docs/CHARAKTER_EDITOR.md`).
+
 ### Added (2026-12-01, CachyOS, Upscale-Schritt)
 - **Upscale-Schritt im Charakter-Editor**: einzelne Paketbilder 2x hochskalieren (SeedVR2), Freigabe per Klick legt eine Kopie in die Kartenmappe, hochskalierte Bilder sind im Export und in der Clip-Auswahl waehlbar. `/api/character/upscale` (+ `/decide`). 174 Tests; echter Lauf (768 -> 1536, Gesicht 0,651 -> 0,638).
 

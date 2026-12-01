@@ -10,22 +10,29 @@
   import Mark from "./Mark.svelte";
   import Note from "./Note.svelte";
 
-  let { draftId } = $props(); // "neu" oder die ID
+  let { draftId, youth = false } = $props(); // "neu" oder die ID; youth = Kinder-/Jugend-Modus (nur beim Anlegen)
   const isNew = $derived(draftId === "neu");
   let d = $state.raw(null);
   let error = $state("");
   let busy = $state(false);
   let name = $state("");
-  let age = $state(30);
-  let kind = $state("person");
+  let age = $state(youth ? 9 : 30);
+  let kind = $state(youth ? "child" : "person");
   let strength = $state(0);
+  let style = $state("illustration");
+  const STYLES = { illustration: "Bilderbuch-Illustration (Aquarell)", photo: "Foto-Stil" };
   let fields = $state({});
-  const KINDS = { man: "Mann", woman: "Frau", person: "Person" };
-  const DEFS = [["face", "Gesicht"], ["hair", "Haare"], ["skin", "Haut"], ["build", "Körperbau (Text)"], ["outfit", "Outfit"], ["makeup", "Make-up"], ["tattoos", "Tattoos"], ["extra", "Sonstiges"]];
+  const KINDS_ADULT = { man: "Mann", woman: "Frau", person: "Person" };
+  const KINDS_YOUTH = { boy: "Junge", girl: "Mädchen", child: "Kind" };
+  const DEFS_ADULT = [["face", "Gesicht"], ["hair", "Haare"], ["skin", "Haut"], ["build", "Körperbau (Text)"], ["outfit", "Outfit"], ["makeup", "Make-up"], ["tattoos", "Tattoos"], ["extra", "Sonstiges"]];
+  const DEFS_YOUTH = [["face", "Gesicht"], ["hair", "Haare"], ["skin", "Haut"], ["outfit", "Kleidung"], ["extra", "Sonstiges (z. B. Brille, Rucksack)"]];
+  const isYouth = $derived(d ? d.mode === "youth" : youth);
+  const KINDS = $derived(isYouth ? KINDS_YOUTH : KINDS_ADULT);
+  const DEFS = $derived(isYouth ? DEFS_YOUTH : DEFS_ADULT);
 
   function fill(x) {
     d = x;
-    name = x.name; age = x.age; kind = x.kind; strength = x.strength; fields = { ...x.fields };
+    name = x.name; age = x.age; kind = x.kind; strength = x.strength; fields = { ...x.fields }; style = x.style || "illustration";
   }
   async function load() {
     if (isNew) return;
@@ -45,17 +52,17 @@
   $effect(() => {
     draftId;
     d = null;
-    if (isNew) { name = ""; age = 30; kind = "person"; strength = 0; fields = {}; } else load();
+    if (isNew) { name = ""; age = youth ? 9 : 30; kind = youth ? "child" : "person"; strength = 0; fields = {}; } else load();
   });
 
-  const body = () => ({ name, age, kind, fields, strength });
+  const body = () => ({ name, age, kind, fields, strength, mode: isYouth ? "youth" : "adult", style });
   const fixed = $derived(!!d?.card_key);
   async function save() {
     busy = true;
     try {
       if (isNew) {
         const x = await post("/api/character/draft", body());
-        location.hash = "#/charakter?figur=" + x.id;
+        location.hash = "#/charakter?figur=" + x.id + (isYouth ? "&bereich=kinder" : "");
       } else {
         fill(await put("/api/character/draft?id=" + d.id, body()));
         toast("Gespeichert. Die nächste Runde nutzt den neuen Text.");
@@ -102,7 +109,7 @@
   }
   async function discard() {
     if (!(await ask({ title: "Entwurf verwerfen?", text: "Nur die Entwurfsdatei wird gelöscht; erzeugte Bilder bleiben unter Ergebnisse.", confirm: "Verwerfen", danger: true }))) return;
-    try { await post("/api/character/draft/discard?id=" + d.id, {}); location.hash = "#/charakter"; } catch (e) { fail(e); }
+    try { await post("/api/character/draft/discard?id=" + d.id, {}); location.hash = isYouth ? "#/charakter?bereich=kinder" : "#/charakter"; } catch (e) { fail(e); }
   }
   const running = (r) => store.job.state === "running" && store.job.summary?.draft?.id === d?.id && store.job.summary.draft.round === r.n;
 </script>
@@ -110,15 +117,24 @@
 <section class="stack">
   <div class="row between">
     <h2>{isNew ? "Neue Figur" : d?.name || "Figur"}</h2>
-    <a class="btn quiet" href="#/charakter">Zurück zur Auswahl</a>
+    <a class="btn quiet" href={isYouth ? "#/charakter?bereich=kinder" : "#/charakter"}>Zurück zur Auswahl</a>
   </div>
   {#if error}<Note tone="bad">{error}</Note>{/if}
   {#if !isNew && !d && !error}<p class="muted">Wird geladen …</p>{:else}
-    <Note>Der Editor erzeugt nur erfundene Erwachsene (Alter ab 18) und nur jugendfreie Bilder. Englische Stichworte funktionieren am besten.</Note>
+    {#if isYouth}
+      <Note>Kinder-/Jugend-Figuren: nur erfundene Figuren (keine Fotos echter Kinder als Vorlage), wahlweise Bilderbuch-Illustration oder Foto-Stil, immer vollständig bekleidet. Erwachsenen-Inhalt, Körperbau-Regler, Make-up und Tattoos gibt es hier nicht; bestimmte Begriffe werden abgelehnt. Englische Stichworte funktionieren am besten.</Note>
+    {:else}
+      <Note>Der Editor erzeugt nur erfundene Erwachsene (Alter ab 18) und nur jugendfreie Bilder. Englische Stichworte funktionieren am besten.</Note>
+    {/if}
     <fieldset class="stack" disabled={fixed || busy}>
       <div class="form-grid">
         <label class="field"><span>Name</span><input class="input" maxlength="60" bind:value={name} /></label>
-        <label class="field"><span>Alter (ab 18)</span><input class="input" type="number" min="18" max="120" bind:value={age} /></label>
+        <label class="field"><span>{isYouth ? "Alter (4 bis 17)" : "Alter (ab 18)"}</span><input class="input" type="number" min={isYouth ? 4 : 18} max={isYouth ? 17 : 120} bind:value={age} /></label>
+        {#if isYouth}
+          <label class="field"><span>Stil{isNew ? "" : " (nach dem Anlegen fest)"}</span>
+            <select bind:value={style} disabled={!isNew}>{#each Object.entries(STYLES) as [k, v]}<option value={k}>{v}</option>{/each}</select>
+          </label>
+        {/if}
         <label class="field"><span>Typ</span>
           <select bind:value={kind}>{#each Object.entries(KINDS) as [k, v]}<option value={k}>{v}</option>{/each}</select>
         </label>
@@ -128,10 +144,10 @@
           <label class="field"><span>{label}</span><input class="input" maxlength="200" bind:value={fields[k]} placeholder={k === "hair" ? "short grey hair" : k === "outfit" ? "black sleeveless shirt, jeans, boots" : ""} /></label>
         {/each}
       </div>
-      <label class="field"><span>Körperbau-Regler: {strength > 0 ? "kräftiger" : strength < 0 ? "schlanker" : "neutral"} ({strength})</span>
+      {#if !isYouth}<label class="field"><span>Körperbau-Regler: {strength > 0 ? "kräftiger" : strength < 0 ? "schlanker" : "neutral"} ({strength})</span>
         <input type="range" min="-6" max="6" step="0.5" bind:value={strength} />
       </label>
-      <p class="muted small">Der Regler wirkt nur hier beim Erzeugen neuer Varianten (Krea 2 Turbo). Er verändert auch das Gesicht; nach dem Fixieren lässt sich der Körperbau nicht mehr ändern.</p>
+      <p class="muted small">Der Regler wirkt nur hier beim Erzeugen neuer Varianten (Krea 2 Turbo). Er verändert auch das Gesicht; nach dem Fixieren lässt sich der Körperbau nicht mehr ändern.</p>{/if}
       <div class="row"><button type="button" class="btn primary" disabled={!name.trim()} onclick={save}>{isNew ? "Entwurf anlegen" : "Änderungen speichern"}</button></div>
     </fieldset>
 
@@ -148,7 +164,7 @@
           <div class="row">
             <h3>Runde {r.n}{r.source ? " (mehr davon)" : ""}</h3>
             {#if r.status === "running"}<Mark icon="pending" label="läuft oder wartet" />{:else if r.status === "failed"}<Mark icon="alert" tone="bad" label="fehlgeschlagen" />{:else if r.status === "cancelled"}<Mark icon="minus" label="abgebrochen" />{/if}
-            <span class="muted small">Regler {r.strength}</span>
+            {#if !isYouth}<span class="muted small">Regler {r.strength}</span>{/if}
           </div>
           {#if running(r)}<p class="muted small">{phaseLabel(store.job.phase)}, Bild {Math.min(store.job.index || 1, r.source ? 2 : 4)} von {r.source ? 2 : 4}, {duration(store.job.elapsed)}</p>{/if}
           {#if r.error}<Note tone="bad">{r.error}</Note>{/if}
@@ -159,7 +175,7 @@
                 <div class="var" class:on>
                   <button type="button" class="img" aria-label="Groß ansehen" onclick={() => openOverlay({ ergebnis: path })}><img src={resultImage(path)} alt="Variante" loading="lazy" /></button>
                   <button type="button" class="btn" class:primary={on} disabled={fixed} onclick={() => pick(path)}>{on ? "Gewählt" : "Diese wählen"}</button>
-                  <button type="button" class="btn quiet" disabled={fixed || busy || d.rounds.some((x) => x.status === "running")} title="Zwei neue Varianten derselben Person (ca. 5 Minuten)" onclick={() => more(path)}>Mehr davon</button>
+                  {#if !isYouth}<button type="button" class="btn quiet" disabled={fixed || busy || d.rounds.some((x) => x.status === "running")} title="Zwei neue Varianten derselben Person (ca. 5 Minuten)" onclick={() => more(path)}>Mehr davon</button>{/if}
                 </div>
               {/each}
             </div>

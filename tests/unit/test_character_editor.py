@@ -62,6 +62,20 @@ class PromptTests(unittest.TestCase):
             ce.build_prompt("nix")
 
 
+class YouthPromptTests(unittest.TestCase):
+    def test_illustration_vs_photo_templates(self):
+        p, _ = ce.build_prompt("sheet", youth=True, illustration=True)
+        self.assertNotIn("photograph", p.lower())
+        self.assertIn("watercolor", p)
+        p2, _ = ce.build_prompt("closeups", youth=True, illustration=False)
+        self.assertIn("photograph", p2.lower())  # Foto-Stil bleibt Foto-Stil
+        for bad in ("a bikini", "bare legs", "naked"):
+            with self.assertRaises(StudioError, msg=bad):
+                ce.build_prompt("sheet", details=bad, youth=True, illustration=False)
+        with self.assertRaises(StudioError):
+            ce.build_prompt("expressions", expressions=["calm", "smile", "sexy look", "sad"], youth=True)
+
+
 class EditorApiTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -96,16 +110,27 @@ class EditorApiTests(unittest.TestCase):
         self.assertTrue(by["sheet"]["available"])
         self.assertFalse(by["closeups"]["available"])
         self.assertEqual(s["images"], ["a.png"])
-        self.assertFalse(self.state("0/Kind-Test")["allowed"])
+        kid = self.state("0/Kind-Test")  # Kinder-/Jugend-Karte, erfunden: erlaubt (H3-Workflows sind youth_safe), mit Jugend-Kennzeichen
+        self.assertTrue(kid["allowed"] and kid["youth"])
+        self.assertFalse(self.state()["youth"])
         self.assertEqual(self.c.get("/api/character/editor", params={"key": "0/gibtsnicht"}).status_code, 400)
 
     def test_order_minor_and_double_start(self):
         r = self.c.post("/api/character/editor/start", json={"key": self.key, "step": "closeups", "photo": "a.png"})
         self.assertEqual(r.status_code, 400)
         self.assertIn("Zuerst", r.json()["detail"])
+        r = self.c.post("/api/character/editor/start", json={"key": "0/Kind-Test", "step": "sheet", "photo": "a.png", "details": "wearing a swimsuit"})
+        self.assertEqual(r.status_code, 400)  # strenge Textpruefung im Jugend-Modus
         r = self.c.post("/api/character/editor/start", json={"key": "0/Kind-Test", "step": "sheet", "photo": "a.png"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(self.c.get("/api/queue").json()["queued"][-1]["summary"]["module"], "character_youth")
+        # Kinder-Karte mit Herkunft Foto: gesperrt
+        (self.ref / "Kind-Foto").mkdir()
+        Image.new("RGB", (16, 16)).save(self.ref / "Kind-Foto" / "a.png")
+        (self.ref / "Kind-Foto" / "card.json").write_text(json.dumps({"display_name": "Kind Foto", "age": "9", "origin": "real_photo"}))
+        r = self.c.post("/api/character/editor/start", json={"key": "0/Kind-Foto", "step": "sheet", "photo": "a.png"})
         self.assertEqual(r.status_code, 400)
-        self.assertIn("Kinder", r.json()["detail"])
+        self.assertIn("erfundene", r.json()["detail"])
         r = self.c.post("/api/character/editor/start", json={"key": self.key, "step": "sheet"})
         self.assertEqual(r.status_code, 400)  # kein Foto gewaehlt
         r = self.c.post("/api/character/editor/start", json={"key": self.key, "step": "sheet", "photo": "a.png", "background": "a grey wall"})
@@ -113,7 +138,7 @@ class EditorApiTests(unittest.TestCase):
         sh = [x for x in r.json()["steps"] if x["id"] == "sheet"][0]
         self.assertEqual((sh["status"], sh["params"]["background"]), ("running", "a grey wall"))
         q = self.c.get("/api/queue").json()
-        self.assertEqual(q["queued"][0]["summary"]["editor"], {"key": self.key, "step": "sheet"})
+        self.assertEqual(q["queued"][-1]["summary"]["editor"], {"key": self.key, "step": "sheet"})
         self.assertEqual(self.c.post("/api/character/editor/start", json={"key": self.key, "step": "sheet", "photo": "a.png"}).status_code, 400)
 
     def test_unknown_job_after_restart_is_failed(self):

@@ -395,3 +395,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der ganze Charakterbogen ist für die 8-GB-Karte zu groß, er ist vom Upscale ausgenommen.
 - Entscheidungen: Freigabe nur per Klick, Originale bleiben; die Gesichtsähnlichkeit bleibt fast gleich (0,65 auf 0,64).
 - Bildvorschläge: Close-up vorher und nachher.
+
+## 2026-12-01 – Charakter-Editor: Kinder-/Jugend-Modus
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (Krea 2 Turbo, MiniMax H3), Svelte, Browser-Prüfung an einer Test-Kopie
+- Ergebnis: Der Editor kann jetzt auch erfundene Kinder- und Jugendfiguren (4 bis 17 Jahre) für Familiengeschichten, Märchen und Animation erstellen, wahlweise als Bilderbuch-Illustration oder im Foto-Stil, samt Charakterbogen und Close-ups. Alles bleibt jugendfrei und bekleidet.
+- Schwierigkeiten: Wortlisten allein schützen nicht; deshalb gibt es feste Prompt-Vorlagen mit wenigen Textfeldern, strenge Begriffssperren und eine Freigabeliste von nur vier Workflows ohne frei wählbare LoRA. Erste Fassung nur mit Illustration, auf Wunsch um den Foto-Stil erweitert.
+- Entscheidungen: Keine Fotos echter Kinder als Vorlage, kein Körper-Regler, kein Hochskalieren, keine Clips, keine Gesichts-Korrektur in diesem Bereich; jedes Ergebnis prüft und gibt der Benutzer selbst frei.
+- Bildvorschläge: Charakterbogen im Aquarellstil (nur Illustration zeigen).

@@ -1094,12 +1094,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         card = cards.get(key)
         imgs = [i["name"] for i in card["images"]]
         mode = card["fields"]["age_mode"]
+        allowed, reason = True, ""
+        if mode == content_policy.MINOR:
+            ok_wf = all(registry.get(x["workflow"]).data.get("youth_safe", False) for x in ce.STEPS.values())
+            if card["fields"]["origin_effective"] != "fictional":
+                allowed, reason = False, "Kinder-/Jugend-Figuren nur mit Herkunft 'erfundene Figur' (keine Fotos realer Kinder)."
+            elif not ok_wf:
+                allowed, reason = False, "Die Workflows des Referenzpakets sind fuer den Kinder-/Jugend-Modus noch nicht freigegeben (youth_safe)."
         return {"key": key, "card": {"title": card["fields"]["display_name"], "age_mode": mode, "origin": card["fields"]["origin_effective"]},
                 "photo": st["photo"] if st["photo"] in imgs else "", "images": imgs,
                 "steps": [ce.step_view(st, n) for n in ce.STEPS], "videos": st["videos"][-6:][::-1], "upscale_sources": r2v.upscale_sources(st),
                 "defaults": {"background": ce.DEFAULT_BACKGROUND, "expressions": ce.DEFAULT_EXPRESSIONS},
-                "allowed": mode != content_policy.MINOR,
-                "reason": "" if mode != content_policy.MINOR else "Der Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben."}
+                "youth": mode == content_policy.MINOR, "allowed": allowed, "reason": reason}
 
     @app.get("/api/character/editor")
     def character_editor(key: str):
@@ -1128,7 +1134,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         st = ce.load(folder)
         photo = st.get("photo")
         if photo and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR:
-            raise StudioError("Der Charakter-Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben.")
+            raise StudioError("Clips sind fuer Kinder-/Jugend-Karten nicht freigegeben (Workflow nicht youth_safe).")
         if any(v.get("status") == "running" for v in st["videos"]):
             raise StudioError("Ein Clip laeuft schon oder wartet in der Warteschlange.")
         action = ce.clean_text(b.action, "Handlung") or r2v.DEFAULT_ACTION
@@ -1176,7 +1182,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError("Dieses Bild laesst sich nicht hochskalieren (nicht freigegeben, der ganze Bogen ist zu gross).")
         photo = st.get("photo")
         if photo and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR:
-            raise StudioError("Der Charakter-Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben.")
+            raise StudioError("Hochskalieren ist fuer Kinder-/Jugend-Karten nicht freigegeben (Workflow nicht youth_safe).")
         if (st["upscales"].get(b.id) or {}).get("status") == "running":
             raise StudioError("Dieses Bild wird schon hochskaliert oder wartet in der Warteschlange.")
         _n, c, im = r2v.prepare(folder, st, [b.id], 1)[0]
@@ -1275,8 +1281,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not photo_name:
             raise StudioError("Bitte ein Foto der Figur waehlen.")
         photo = cards.image(b.key, photo_name)
-        if cards.age_mode_of(photo) == content_policy.MINOR:
-            raise StudioError("Der Charakter-Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben.")
+        youth = cards.age_mode_of(photo) == content_policy.MINOR
+        if youth and cards.origin_of(photo) != "fictional":
+            raise StudioError("Kinder-/Jugend-Figuren nur mit ausdruecklich gesetzter Herkunft 'erfundene Figur' (keine Fotos realer Kinder).")
         if (st["steps"].get(b.step) or {}).get("status") == "running":
             raise StudioError("Dieser Schritt laeuft schon oder wartet in der Warteschlange.")
         sdef = ce.STEPS[b.step]
@@ -1286,20 +1293,21 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             if need.get("status") != "approved" or not need.get("approved"):
                 raise StudioError(f"Zuerst '{ce.STEPS[sdef['needs']]['title']}' erzeugen und freigeben.")
             refs.append(Reference(path=str(cards.image(b.key, need["approved"])), role="character", name=""))
-        prompt, params = ce.build_prompt(b.step, b.background, b.details, b.expressions or None)
+        prompt, params = ce.build_prompt(b.step, b.background, b.details, b.expressions or None, youth, youth and st.get("style", "illustration") == "illustration")
         info = [{**content_policy.describe_ref(Path(r.path), cards), "role": r.role} for r in refs]
-        content_policy.check_request(scene=prompt, nsfw_flag=False, refs=info, module_policy="adult")
+        content_policy.check_request(scene=prompt, nsfw_flag=False, refs=info, module_policy="sfw_only" if youth else "adult")
         spec = registry.get(sdef["workflow"])
         seed = int.from_bytes(__import__("os").urandom(3), "big")
         title = cards.get(b.key)["fields"]["display_name"]
         req = GenerationRequest(scene=prompt, refs=refs, fmt="16:9", quality="hd", engine="h3image", mode="generate", workflow_id=spec.id,
                                 project="charakter_" + safe_folder(folder.name), name=b.step, seed=seed, count=1,
-                                vars={"REFSIZE": "match"} if sdef["needs"] else None, raw_prompt=True, expert=expert(), module="character")
+                                vars={"REFSIZE": "match"} if sdef["needs"] else None, raw_prompt=True, expert=expert(),
+                                module="character_youth" if youth else "character")
         ensure_allowed(spec, req)
         if len(refs) != spec.n_refs:
             raise StudioError(f"{spec.id} braucht {spec.n_refs} Referenz(en).")
         job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "h3image", "scene": f"{sdef['title']}: {title}"[:120], "format": "16:9",
-                               "refs": len(refs), "name": f"{title}: {sdef['title']}", "project": req.project, "module": "character",
+                               "refs": len(refs), "name": f"{title}: {sdef['title']}", "project": req.project, "module": req.module,
                                "cards": [b.key], "editor": {"key": b.key, "step": b.step}})
         st["photo"] = photo_name
         st["steps"][b.step] = {"status": "running", "job": job["id"], "seed": seed, "params": params, "result": None, "approved": None, "error": ""}
@@ -1363,8 +1371,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 changed = True
         if changed:
             cd.save(s.data_dir, d)
-        return {**d, "fields_def": [{"id": k, "label": label} for k, label in cd.FIELDS], "types": list(cd.TYPES),
-                "strength_range": [cd.STRENGTH_MIN, cd.STRENGTH_MAX], "round_size": cd.ROUND_SIZE, "more_size": cd.MORE_SIZE}
+        youth = d.get("mode") == "youth"
+        return {**d, "mode": "youth" if youth else "adult", "fields_def": [{"id": k, "label": label} for k, label in (cd.YOUTH_FIELDS if youth else cd.FIELDS)],
+                "types": list(cd.YOUTH_TYPES if youth else cd.TYPES), "strength_range": [cd.STRENGTH_MIN, cd.STRENGTH_MAX], "round_size": cd.ROUND_SIZE,
+                "more_size": cd.MORE_SIZE, "styles": cd.YOUTH_STYLES, "age_range": [cd.YOUTH_MIN_AGE, cd.YOUTH_MAX_AGE] if youth else [18, 120]}
 
     class DraftIn(BaseModel):
         name: str
@@ -1372,6 +1382,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         kind: str = "person"
         fields: dict = {}
         strength: float = 0.0
+        mode: str = "adult"
+        style: str = "illustration"
 
     @app.get("/api/character/drafts")
     def character_drafts():
@@ -1383,7 +1395,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
     @app.post("/api/character/draft")
     def character_draft_new(b: DraftIn):
-        d = cd.new_draft(b.name, b.age, b.kind, b.fields, b.strength)
+        d = cd.new_draft(b.name, b.age, b.kind, b.fields, b.strength, b.mode, b.style)
         cd.save(s.data_dir, d)
         return draft_view(d)
 
@@ -1405,17 +1417,23 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError("Eine Runde laeuft schon oder wartet in der Warteschlange.")
         if len(d["rounds"]) >= 12:
             raise StudioError("Hoechstens 12 Runden je Figur; fixiere eine Variante oder lege eine neue Figur an.")
+        youth = d.get("mode") == "youth"
         info = []
-        content_policy.check_request(scene=d["prompt"], nsfw_flag=False, refs=info, module_policy="adult")
-        spec = registry.get("krea2.weight_slider.0")
+        content_policy.check_request(scene=d["prompt"], nsfw_flag=False, refs=info, module_policy="sfw_only" if youth else "adult")
+        if youth:
+            cd.check_age(d["age"], True)
+            for k, label in cd.YOUTH_FIELDS:  # die Vorlage selbst enthaelt Stilwoerter; geprueft werden die Texte des Benutzers
+                cd.check_youth(d["fields"].get(k, ""), label)
+        spec = registry.get(cd.YOUTH_WORKFLOWS.get(d.get("style", "illustration")) if youth else "krea2.weight_slider.0")
         seed = int.from_bytes(__import__("os").urandom(3), "big")
         n = len(d["rounds"]) + 1
         req = GenerationRequest(scene=d["prompt"], refs=[], fmt="3:4", quality="hd", engine="krea2", mode="generate", workflow_id=spec.id,
                                 project="charakter_entwurf_" + cd.path_of(s.data_dir, d["id"]).stem, name=f"runde{n}", seed=seed, count=cd.ROUND_SIZE,
-                                vars={"STRENGTH": d["strength"]}, raw_prompt=True, expert=expert(), module="character")
+                                vars=None if youth else {"STRENGTH": d["strength"]}, raw_prompt=True, expert=expert(),
+                                module="character_youth" if youth else "character")
         ensure_allowed(spec, req)
         job = jobs.start(req, {"workflow": spec.id, "count": cd.ROUND_SIZE, "engine": "krea2", "scene": f"Entwurf {d['name']}, Runde {n}"[:120],
-                               "format": "3:4", "refs": 0, "name": f"{d['name']}: Runde {n}", "project": req.project, "module": "character",
+                               "format": "3:4", "refs": 0, "name": f"{d['name']}: Runde {n}", "project": req.project, "module": req.module,
                                "cards": [], "draft": {"id": d["id"], "round": n}})
         d["rounds"].append({"n": n, "seed": seed, "strength": d["strength"], "prompt": d["prompt"], "status": "running", "job": job["id"], "results": [], "error": ""})
         cd.save(s.data_dir, d)
@@ -1429,6 +1447,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError("Diese Figur ist schon fixiert (Karte angelegt).")
         if any(r.get("status") == "running" for r in draft_view(d)["rounds"]):
             raise StudioError("Eine Runde laeuft schon oder wartet in der Warteschlange.")
+        if d.get("mode") == "youth":
+            raise StudioError("'Mehr davon' gibt es im Kinder-/Jugend-Modus nicht (der Workflow ist dafuer nicht freigegeben); starte eine neue Runde.")
         if len(d["rounds"]) >= 12:
             raise StudioError("Hoechstens 12 Runden je Figur; fixiere eine Variante oder lege eine neue Figur an.")
         if not any(path in r.get("results", []) for r in d["rounds"]):
@@ -1476,7 +1496,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError("Diese Figur ist schon fixiert.")
         if not d.get("pick"):
             raise StudioError("Bitte zuerst eine Variante waehlen.")
-        cd.check_age(d["age"])
+        cd.check_age(d["age"], d.get("mode") == "youth")
         res = reviews.resolve(d["pick"]["path"])
         ri = cards.category_root("Charakter")
         root = s.reference_dirs[ri].resolve()
@@ -1499,6 +1519,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         cards.set_info(key, dest.name, {"title": f"{d['name']}: Ganzkoerper", "origin": "fictional",
                                         "notes": f"Charakter-Editor Stufe 2, Runde {d['pick']['round']}. Vom Benutzer gewaehlt und fixiert."})
         reviews.set_status(d["pick"]["path"], "approved")
+        if d.get("mode") == "youth":
+            ce.save(folder, {**ce.load(folder), "style": d.get("style", "illustration"), "photo": dest.name})
         d["card_key"] = key
         cd.save(s.data_dir, d)
         return draft_view(d)

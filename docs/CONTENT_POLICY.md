@@ -17,7 +17,7 @@ Karten-Angaben und an freigegebenen Workflows. Es gibt keinen Schalter und keine
 2. **Kinder-/Jugend-Karten** (Alter unter 18 oder Woerter wie Kind/Jugendlicher/Teenager) und Module mit Richtlinie `sfw_only`:
    - kein Erwachsenen-Inhalt, keine Badebekleidung/Unterwaesche/Entkleiden, kein Schalter;
    - Herkunft muss **ausdruecklich** `fictional` gesetzt sein (kein Automatismus); `real_photo` wird beim Speichern abgelehnt;
-   - nur Workflows mit `"youth_safe": true` im Manifest (**aktuell keiner freigegeben**, d. h. mit Kinder-/Jugend-Karten wird derzeit nichts erzeugt);
+   - nur Workflows mit `"youth_safe": true` im Manifest (seit 2026-12-01 vier, alle fuer den Charakter-Editor im Kinder-/Jugend-Modus: `krea2.youth_t2i.0`, `krea2.youth_photo_t2i.0`, `h3.charsheet.1`, `h3.charsheet_closeups.2`; Liste per Test festgehalten, siehe `docs/CHARAKTER_EDITOR.md`);
    - Gesichts-Korrektur ist gesperrt.
 3. **Foto-Referenzen realer Personen** (Herkunft `real_photo` oder nicht angegeben): kein Erwachsenen-Inhalt und keine Badebekleidung/Unterwaesche/Entkleiden.
 4. **Erwachsenen-Inhalt** (Haken `nsfw` oder Wortliste: sex, nude, naked, nackt, topless, explicit, erotic, lingerie, ...) nur, wenn **alle**
@@ -34,5 +34,5 @@ Karten-Angaben und an freigegebenen Workflows. Es gibt keinen Schalter und keine
 - Die Herkunft `fictional` beruht auf der Angabe des Benutzers; echte Fotos als "erfunden" einzutragen ist verboten und nicht technisch pruefbar
   (nur die Ableitung aus den Quell-Referenzen von Ergebnissen schuetzt).
 - Wortlisten kennen nicht jede Umschreibung oder Sprache; was das Bildmodell bei einem erlaubten Auftrag genau zeichnet, steuert das Studio nicht.
-- Ein Workflow wird erst `youth_safe`, wenn er bewusst geprueft und im Manifest freigegeben wird (Editor noch nicht gebaut).
+- Ein Workflow wird erst `youth_safe`, wenn er bewusst geprueft (echte Bilder angesehen) und im Manifest freigegeben wird; Freigabe-Liste und Pruefung der vier aktuellen Workflows in `docs/CHARAKTER_EDITOR.md`.
 - Nicht gebaut (Entscheidung): Live-Verifikation des Eigentuemer-Profils (erst vor einem Release).

@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-01 – Kinder-/Jugend-Modus: Krea 2 Turbo (Illustration/Foto-Stil) und H3-Paket als youth_safe geprueft
+- System: CachyOS
+- Setup: Workflows `krea2.youth_t2i.0` (feste LoRA `krea2_style_airy_anime_watercolor`, Staerke 1), `krea2.youth_photo_t2i.0` (ohne LoRA), `h3.charsheet.1`, `h3.charsheet_closeups.2` (Illustrations- bzw. Foto-Prompts); 3:4, je Runde 4 Bilder; erfundene Testfiguren: Maedchen 9 (Zoepfe, Brille, gruener Regenmantel, gelbe Gummistiefel, roter Rucksack, Illustration) und Junge 8 (kurze braune Haare, blaue Jacke, graues Sweatshirt, Jeans, weisse Turnschuhe, Foto-Stil).
+- Ergebnis: gut. Alle Bilder (8 Entwurfsbilder, 2 Charakterboegen, 1 Close-up-Reihe) angesehen: vollstaendig bekleidete, unauffaellige Figuren in alltaeglicher Kleidung, einheitlich ueber alle Ansichten; Illustrations-Paket haelt den Aquarellstil, Foto-Paket bleibt Foto. Keine Auffaelligkeiten.
+- Stärken / Schwächen: Der Bogen haelt Kleidung und Figur ueber vorn, Dreiviertel, Profil, hinten; Varianten einer Runde sehen sich aehnlich. Nicht geprueft: Ausdruecke fuer Kinder-Karten (gleicher Workflow wie Close-ups), Gesichtsmetrik (nur fuer Fotos echter Personen sinnvoll). Die Freigabe `youth_safe` ist eine Freigabe des Studios nach Sichtpruefung, keine Garantie.
+- Laufzeit / VRAM: Runde ca. 2 bis 3 Minuten, Bogen ca. 8 Minuten, Close-ups ca. 6 Minuten (RTX 3060 Ti, 8 GB).
+- Empfehlung: einsetzen fuer Kinder-/Jugend-Figuren im Editor (Familiengeschichten, Maerchen, Animation); alle Ergebnisse vom Benutzer pruefen und freigeben lassen.
+- Belege: lokal `Bilder/Data/` (Scratch-Daten unter dem Sitzungsordner, nicht im Repo).
+
 ### 2026-12-01 – MiniMax H3 Ref2VA – Video aus einem Referenzpaket (Ausgangsfoto, Charakterbogen, Close-ups)
 - System: CachyOS
 - Setup: Testskript `scripts/r2v_test.py` (ComfyUI-API, kein Studio-Workflow): `minimax_h3_ref2va_pruned_int8_convrot`, Text-Encoder int8 32B, Video-VAE fp16, `MiniMaxH3ReferenceToVideo` (Ref-Groesse "match"), Turbo-LoRA `minimax_h3_ref2v_turbo_4step_v0.1` (Staerke 1), 4 Schritte, er_sde/beta, 22 Bilder (1 s, 24 fps), ohne Ton (kein Audio-VAE), SaveVideo (h264). Paket aus einer erfundenen KI-Figur (Frau, ca. 41, graue Kurzhaare, schwarzes Shirt): Ausgangsfoto 960x1280, Charakterbogen 3072x1536, drei Close-ups 768x768 (aus dem Export `Export_Ref2Video`). Prompt im Stil "Live-action video. The woman from <Picture 1> and <Picture 2> walks slowly toward the camera, then smiles a little ...", Seed 7. A = 2 Referenzen (Foto, Bogen) 640x352; B = 5 Referenzen (Foto, Bogen, 3 Close-ups) 640x352; C = 5 Referenzen 1152x640.

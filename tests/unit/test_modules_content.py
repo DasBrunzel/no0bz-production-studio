@@ -30,7 +30,7 @@ class ModuleTests(unittest.TestCase):
     def test_discovery_and_flags(self):
         mods = {m["id"]: m for m in modules.discover()}
         self.assertEqual(set(mods), {"home", "reference", "character", "character_youth", "props", "locations", "system"})
-        self.assertEqual((mods["reference"]["status"], mods["character"]["status"], mods["character_youth"]["status"]), ("active", "active", "coming"))
+        self.assertEqual((mods["reference"]["status"], mods["character"]["status"], mods["character_youth"]["status"]), ("active", "active", "active"))
         self.assertFalse(mods["character"]["generates"] and mods["character_youth"]["generates"])  # nur Oberflaeche, erzeugen nicht
         self.assertEqual(mods["reference"]["policy"]["content"], "mixed")
         self.assertEqual(mods["character"]["policy"], {"content": "adult", "min_age": 18})
@@ -242,7 +242,7 @@ class ContentRulesTests(unittest.TestCase):
     def test_unknown_or_unavailable_module(self):
         b = {**self.body("f"), "module": "gibtsnicht"}
         self.assertEqual(self.c.post("/api/preview", json=b).status_code, 400)
-        b = {**self.body("f"), "module": "character_youth"}      # noch nicht verfuegbar (status coming)
+        b = {**self.body("f"), "module": "character_youth"}      # erzeugt nicht ueber /api/generate (generates: false), nur ueber den Editor
         self.assertEqual(self.c.post("/api/preview", json=b).status_code, 400)
 
     def test_promote_inherits_origin(self):
@@ -260,7 +260,13 @@ class ContentRulesTests(unittest.TestCase):
 
     def test_no_workflow_is_youth_safe_until_vetted(self):
         m = json.loads((ROOT / "workflows" / "manifest.json").read_text("utf-8"))
-        self.assertEqual([w["id"] for w in m["workflows"] if w.get("youth_safe")], [])  # Standard: nicht freigegeben (default deny)
+        vetted = {"krea2.youth_t2i.0", "krea2.youth_photo_t2i.0", "h3.charsheet.1", "h3.charsheet_closeups.2"}  # bewusst geprueft und freigegeben, siehe docs/CHARAKTER_EDITOR.md (Kinder-/Jugend-Modus)
+        self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_safe")}, vetted)  # alles andere: nicht freigegeben (default deny)
+        for wid in vetted - {"h3.charsheet.1", "h3.charsheet_closeups.2"}:  # die H3-Workflows haben Referenzbilder (Foto, Bogen) und feste Vorlagen
+            w = next(w for w in m["workflows"] if w["id"] == wid)
+            self.assertEqual((w["vars"], w["refs"]), ([], {"min": 0, "max": 0}))  # keine frei waehlbare LoRA, keine Referenzbilder
+            self.assertNotIn("{{LORA}}", (ROOT / "workflows" / w["file"]).read_text("utf-8"))
+        self.assertNotIn("LoraLoader", (ROOT / "workflows" / "krea/krea2_youth_photo_t2i.json").read_text("utf-8"))
 
     def test_nsfw_flag_is_recorded_for_allowed_requests(self):
         from no0bz_production_studio.engine import GenerationRequest

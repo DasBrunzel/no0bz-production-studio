@@ -23,16 +23,43 @@ FIELDS = [("face", "Gesicht"), ("hair", "Haare"), ("skin", "Haut"), ("build", "K
           ("tattoos", "Tattoos"), ("extra", "Sonstiges")]
 TYPES = {"man": "an adult man", "woman": "an adult woman", "person": "an adult person"}
 
+# Kinder-/Jugend-Modus (Idee 1c): nur erfundene Figuren, nur Illustrationsstil (Bilderbuch), immer vollstaendig bekleidet, wenige Textbausteine,
+# kein Koerper-Regler, keine Make-up-/Tattoo-Felder. Strenger als der Erwachsenen-Modus; zusaetzlich sperrt `youth_safe` im Manifest alle anderen Workflows.
+YOUTH_MIN_AGE, YOUTH_MAX_AGE = 4, 17
+YOUTH_MAX_TEXT = 100
+YOUTH_FIELDS = [("face", "Gesicht"), ("hair", "Haare"), ("skin", "Haut"), ("outfit", "Kleidung"), ("extra", "Sonstiges (z. B. Brille, Rucksack)")]
+YOUTH_TYPES = {"boy": "a boy", "girl": "a girl", "child": "a child"}
+YOUTH_WORKFLOWS = {"illustration": "krea2.youth_t2i.0", "photo": "krea2.youth_photo_t2i.0"}  # beide youth_safe: keine LoRA-Wahl, keine Referenzbilder
+YOUTH_STYLES = {"illustration": "Bilderbuch-Illustration (Aquarell)", "photo": "Foto-Stil"}
+YOUTH_BLOCK = re.compile(
+    r"(?i)\b(photo|photograph|photographic|photorealistic|realistic|real|skin[- ]?tight|tight|revealing|bare|barefoot|shirtless|topless|bottomless|crop[- ]?top|"
+    r"mini[- ]?skirt|short shorts|cleavage|chest|breast|bust|hips?|thighs?|belly|stomach|navel|buttocks?|butt|legs? apart|spread|lying|bed|bath|bathroom|shower|wet|"
+    r"sleep(?:ing|wear)?|pajamas?|nightgown|diaper|hot|sexy|cute body|seductive|provocative|pose[sd]? (?:sexy|seductively)|"
+    r"nackt|oben ohne|barfuss|barfuß|freizuegig|freizügig|eng anliegend|dusche|badewanne|bett)\b")
 
-def clean_text(value, what: str) -> str:
+
+def clean_text(value, what: str, youth: bool = False) -> str:
     t = " ".join(str(value or "").split())
-    if len(t) > MAX_TEXT:
-        raise StudioError(f"{what}: hoechstens {MAX_TEXT} Zeichen.")
+    limit = YOUTH_MAX_TEXT if youth else MAX_TEXT
+    if len(t) > limit:
+        raise StudioError(f"{what}: hoechstens {limit} Zeichen.")
     if re.search(r"[{}<>\[\]]", t):
         raise StudioError(f"{what}: Klammern sind nicht erlaubt.")
     t = t.strip(" .,")
-    check_sfw(t, what)
+    if youth:
+        check_youth(t, what)
+    else:
+        check_sfw(t, what)
     return t
+
+
+def check_youth(text: str, what: str = "Text") -> None:
+    """Kinder-/Jugend-Modus: sexuelle Begriffe, Badebekleidung/Entkleiden (Wortlisten der Inhaltsregeln) plus Koerper-, Foto- und Schlafzimmer-Begriffe gesperrt."""
+    for rx, msg in ((content_policy.NSFW_WORDS, "Erwachsenen-Inhalt ist im Kinder-/Jugend-Modus dauerhaft gesperrt."),
+                    (content_policy.BODY_TERMS, "Badebekleidung/Unterwaesche/Entkleiden ist gesperrt."),
+                    (YOUTH_BLOCK, "Dieser Begriff ist im Kinder-/Jugend-Modus nicht erlaubt (nur alltaegliche, vollstaendige Kleidung, Illustrationsstil).")):
+        if rx.search(text or ""):
+            raise StudioError(f"{what}: {msg}")
 
 
 def check_sfw(text: str, what: str = "Text") -> None:
@@ -45,21 +72,25 @@ def check_sfw(text: str, what: str = "Text") -> None:
             raise StudioError(f"{what}: {msg}")
 
 
-def check_age(value) -> int:
+def check_age(value, youth: bool = False) -> int:
     try:
         age = int(str(value).strip())
     except (TypeError, ValueError):
-        raise StudioError("Das Alter muss eine Zahl ab 18 sein.")
+        raise StudioError("Das Alter muss eine Zahl sein." if youth else "Das Alter muss eine Zahl ab 18 sein.")
+    if youth:
+        if not YOUTH_MIN_AGE <= age <= YOUTH_MAX_AGE:
+            raise StudioError(f"Kinder-/Jugend-Figuren: Alter von {YOUTH_MIN_AGE} bis {YOUTH_MAX_AGE}.")
+        return age
     if not 18 <= age <= 120:
         raise StudioError("Der Editor erzeugt nur Erwachsene: Alter von 18 bis 120.")
     return age
 
 
-def clean_name(value) -> str:
+def clean_name(value, youth: bool = False) -> str:
     n = " ".join(str(value or "").split())
     if not n or len(n) > 60 or re.search(r"[{}<>\[\]/\\]", n):
         raise StudioError("Bitte einen Namen angeben (hoechstens 60 Zeichen, ohne Klammern und Schraegstriche).")
-    check_sfw(n, "Name")
+    check_youth(n, "Name") if youth else check_sfw(n, "Name")
     return n
 
 
@@ -73,7 +104,17 @@ def clean_strength(value) -> float:
     return round(v, 2)
 
 
-def build_prompt(kind: str, age: int, fields: dict) -> str:
+def build_prompt(kind: str, age: int, fields: dict, youth: bool = False, style: str = "illustration") -> str:
+    if youth:
+        who = YOUTH_TYPES.get(kind)
+        if not who:
+            raise StudioError("Typ: boy, girl oder child.")
+        parts = [f"{who}, about {age} years old"] + [v for k, _ in YOUTH_FIELDS if (v := fields.get(k, ""))]
+        if style == "photo":
+            return ("A natural, wholesome documentary-style photograph of " + ", ".join(parts) + ", fully dressed in everyday clothes, "
+                    "standing in a relaxed pose facing the camera, full body, plain light grey background, soft daylight.")
+        return ("A soft watercolor children's picture-book illustration of " + ", ".join(parts) + ", fully dressed in everyday clothes, "
+                "standing in a relaxed pose facing the viewer, full body, plain off-white background, gentle friendly style.")
     who = TYPES.get(kind)
     if not who:
         raise StudioError("Typ: man, woman oder person.")
@@ -86,22 +127,27 @@ def build_prompt(kind: str, age: int, fields: dict) -> str:
             "neutral light grey seamless background, sharp focus, natural skin texture.")
 
 
-def new_draft(name, age, kind, fields, strength) -> dict:
-    d = {"id": uuid.uuid4().hex[:10], "version": 1, "rounds": [], "pick": None, "card_key": None}
-    d.update(update_fields({}, name, age, kind, fields, strength))
+def new_draft(name, age, kind, fields, strength, mode: str = "adult", style: str = "illustration") -> dict:
+    if mode not in ("adult", "youth"):
+        raise StudioError("Unbekannter Modus.")
+    if style not in YOUTH_STYLES:
+        raise StudioError("Unbekannter Stil.")
+    d = {"id": uuid.uuid4().hex[:10], "version": 1, "mode": mode, "style": style if mode == "youth" else "photo", "rounds": [], "pick": None, "card_key": None}
+    d.update(update_fields(d, name, age, kind, fields, strength))
     return d
 
 
 def update_fields(d: dict, name, age, kind, fields, strength) -> dict:
     out = dict(d)
-    out["name"] = clean_name(name)
-    out["age"] = check_age(age)
-    if kind not in TYPES:
-        raise StudioError("Typ: man, woman oder person.")
+    youth = d.get("mode") == "youth"
+    out["name"] = clean_name(name, youth)
+    out["age"] = check_age(age, youth)
+    if kind not in (YOUTH_TYPES if youth else TYPES):
+        raise StudioError("Typ: boy, girl oder child." if youth else "Typ: man, woman oder person.")
     out["kind"] = kind
-    out["fields"] = {k: clean_text((fields or {}).get(k, ""), label) for k, label in FIELDS}
-    out["strength"] = clean_strength(strength)
-    out["prompt"] = build_prompt(kind, out["age"], out["fields"])
+    out["fields"] = {k: clean_text((fields or {}).get(k, ""), label, youth) for k, label in (YOUTH_FIELDS if youth else FIELDS)}
+    out["strength"] = 0.0 if youth else clean_strength(strength)  # kein Koerper-Regler im Jugend-Modus
+    out["prompt"] = build_prompt(kind, out["age"], out["fields"], youth, d.get("style", "illustration"))
     return out
 
 
@@ -137,7 +183,7 @@ def list_all(data_dir: Path) -> list[dict]:
     for p in sorted(folder(data_dir).glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
         try:
             d = json.loads(p.read_text("utf-8"))
-            out.append({"id": d["id"], "name": d["name"], "age": d["age"], "rounds": len(d["rounds"]), "card_key": d.get("card_key"),
+            out.append({"id": d["id"], "name": d["name"], "age": d["age"], "rounds": len(d["rounds"]), "card_key": d.get("card_key"), "mode": d.get("mode", "adult"),
                         "thumb": (d.get("pick") or {}).get("path") or next((r["results"][0] for r in reversed(d["rounds"]) if r.get("results")), None)})
         except (OSError, ValueError, KeyError):
             continue
@@ -146,7 +192,9 @@ def list_all(data_dir: Path) -> list[dict]:
 
 def card_fields(d: dict) -> dict:
     f = d["fields"]
-    appearance = "; ".join(v for k, _ in FIELDS if (v := f.get(k)) and k not in ("outfit",))
+    youth = d.get("mode") == "youth"
+    appearance = "; ".join(v for k, _ in (YOUTH_FIELDS if youth else FIELDS) if (v := f.get(k)) and k not in ("outfit",))
+    who = (YOUTH_TYPES if youth else TYPES)[d["kind"]]
+    notes = f"Prompt: {d['prompt']}" + ("" if youth else f" Koerperbau-Regler: {d['strength']:g}.")
     return {"display_name": d["name"], "age": str(d["age"]), "origin": "fictional", "appearance": appearance, "outfit": f.get("outfit", ""),
-            "description": f"Erfundene Figur, mit dem Charakter-Editor erstellt ({TYPES[d['kind']]}, ca. {d['age']} Jahre).",
-            "notes": f"Prompt: {d['prompt']} Koerperbau-Regler: {d['strength']:g}."}
+            "description": f"Erfundene Figur ({'Foto-Stil' if d.get('style') == 'photo' else 'Illustration'}), mit dem Charakter-Editor erstellt ({who}, ca. {d['age']} Jahre).", "notes": notes}

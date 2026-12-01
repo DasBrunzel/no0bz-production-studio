@@ -164,9 +164,12 @@
   <section class="stack">
     <div class="row between">
       <h2>{s.card.title}</h2>
-      <a class="btn quiet" href="#/charakter">Zurück zur Auswahl</a>
+      <a class="btn quiet" href={s.youth ? "#/charakter?bereich=kinder" : "#/charakter"}>Zurück zur Auswahl</a>
     </div>
     {#if !s.allowed}<Note tone="warn">{s.reason}</Note>{/if}
+    {#if s.youth}
+      <Note>Kinder-/Jugend-Figur: nur erfundene Figuren, vollständig bekleidet. Hochskalieren und Clips gibt es für diesen Bereich nicht; Beschreibungen werden streng geprüft.</Note>
+    {/if}
     {#if s.card.origin === "real_photo"}
       <Note>Diese Karte gilt als Foto einer realen Person: Das Paket entsteht nur jugendfrei, und nur mit Personen, die zugestimmt haben.</Note>
     {/if}
@@ -238,7 +241,7 @@
       </div>
     {/each}
 
-    {#if s.upscale_sources?.length}
+    {#if s.upscale_sources?.length && !s.youth}
       <div class="step stack">
         <h3>Hochskalieren (2x, SeedVR2, optional)</h3>
         <p class="muted small">Macht ein einzelnes Paketbild doppelt so groß und schärfer (ca. 30 Sekunden). Der ganze Charakterbogen geht nicht (zu groß für 8 GB). Das Gesicht kann dabei leicht abweichen (gemessen etwa 0,07 weniger Ähnlichkeit); prüfe das Ergebnis. Freigabe legt eine Kopie in die Kartenmappe und macht sie im Export wählbar.</p>
@@ -281,6 +284,7 @@
         <div class="row">
           <button type="button" class="btn primary" disabled={!chosen.length || busy === "export"} onclick={doExport}><Icon name="check" size={16} />{chosen.length} Bilder exportieren</button>
         </div>
+        {#if !s.youth}
         <h3>Kurzer Clip aus diesen Bildern (Ref2Video, ohne Ton)</h3>
         <p class="muted small">Nimmt die oben gewählten Bilder (2 bis 5) als Referenzen. Der Clip erscheint unter Ergebnisse und hier; Freigabe nur per Klick im Betrachter. Die Gesichtstreue ist mäßig (siehe Modelltests); größere Auflösung hilft.</p>
         <label class="field"><span>Handlung (Englisch, optional, z. B. "waves at the camera")</span><input class="input" maxlength="200" placeholder="walks slowly toward the camera and smiles a little" bind:value={action} /></label>
@@ -303,6 +307,7 @@
           </div>
           {#if v.error}<Note tone="bad">{v.error}</Note>{/if}
         {/each}
+        {/if}
         {#if exported}
           <Note tone={exported.warnings.length ? "warn" : "ok"}>Exportiert in <span class="mono">{exported.folder}</span> (Kartenmappe): {exported.files.map((f) => f.file).join(", ")}, dazu liste.md.{#each exported.warnings as w} {w}{/each}</Note>
         {/if}

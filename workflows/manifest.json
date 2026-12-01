@@ -1333,6 +1333,104 @@
    "license_note": "Krea-2-Lizenz pruefen"
   },
   {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "krea2.youth_t2i.0",
+   "engine": "krea2",
+   "file": "krea/krea2_youth_t2i.json",
+   "description": "Krea 2 Turbo Text-zu-Bild fuer den Kinder-/Jugend-Modus: feste Illustrations-LoRA (airy anime watercolor, Aquarell-Bilderbuchstil), keine frei waehlbare LoRA, keine Referenzen, kein Koerper-Regler. Nur ueber den Charakter-Editor (Modul character_youth). Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [],
+   "defaults": {},
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2_style_airy_anime_watercolor.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "CLIPTextEncode",
+    "ConditioningZeroOut",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT"
+   ],
+   "license_note": "Krea-2-Lizenz pruefen",
+   "youth_safe": true
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "krea2.youth_photo_t2i.0",
+   "engine": "krea2",
+   "file": "krea/krea2_youth_photo_t2i.json",
+   "description": "Krea 2 Turbo Text-zu-Bild fuer den Kinder-/Jugend-Modus, Foto-Stil: keine LoRA, keine Referenzen, keine frei waehlbaren Variablen. Nur ueber den Charakter-Editor (Modul character_youth). Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [],
+   "defaults": {},
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "CLIPTextEncode",
+    "ConditioningZeroOut",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT"
+   ],
+   "license_note": "Krea-2-Lizenz pruefen",
+   "youth_safe": true
+  },
+  {
    "id": "krea2.identity_slider.2",
    "engine": "krea2",
    "mode": "generate",
@@ -1628,7 +1726,8 @@
     "REFSIZE"
    ],
    "license_note": "MiniMax H3 Community License",
-   "free_before": true
+   "free_before": true,
+   "youth_safe": true
   },
   {
    "version": "1.0.0",
@@ -1693,7 +1792,8 @@
     "REFSIZE"
    ],
    "license_note": "MiniMax H3 Community License",
-   "free_before": true
+   "free_before": true,
+   "youth_safe": true
   },
   {
    "version": "1.0.0",

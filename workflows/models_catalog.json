@@ -190,6 +190,8 @@
     "krea2.identity_slider.2",
     "krea2.lora_t2i.0",
     "krea2.weight_slider.0",
+    "krea2.youth_photo_t2i.0",
+    "krea2.youth_t2i.0",
     "qwen.camera_angle",
     "qwen.edit.keep_size.2",
     "qwen.multiref.1",
@@ -336,7 +338,9 @@
     "krea2.identity_edit.2",
     "krea2.identity_slider.2",
     "krea2.lora_t2i.0",
-    "krea2.weight_slider.0"
+    "krea2.weight_slider.0",
+    "krea2.youth_photo_t2i.0",
+    "krea2.youth_t2i.0"
    ]
   },
   {
@@ -349,7 +353,9 @@
     "krea2.identity_edit.2",
     "krea2.identity_slider.2",
     "krea2.lora_t2i.0",
-    "krea2.weight_slider.0"
+    "krea2.weight_slider.0",
+    "krea2.youth_photo_t2i.0",
+    "krea2.youth_t2i.0"
    ]
   },
   {
@@ -443,6 +449,16 @@
    "page": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap",
    "size": 209753576,
    "sha256": "7dc0a53aba4dbc70c204f498936a619d226559da11011f748c389189af46b664"
+  },
+  {
+   "file": "krea2_style_airy_anime_watercolor.safetensors",
+   "folder": "loras",
+   "kind": "manual",
+   "license": "fal Krea-2-Style-LoRA, Lizenz pruefen",
+   "note": "Aquarell-Anime-Stil (Illustration), fest im Kinder-/Jugend-Workflow krea2.youth_t2i.0.",
+   "workflows": [
+    "krea2.youth_t2i.0"
+   ]
   },
   {
    "file": "Krea2Weight_v3.safetensors",

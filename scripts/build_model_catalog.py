@@ -43,6 +43,7 @@ SOURCES = {
     "qwen3vl_8b_int8_convrot.safetensors": hf("Comfy-Org/Qwen-Image-2.1", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "text_encoders", "Qwen Research License"),
     "qwen_image_2.1_vae_bf16.safetensors": hf("Comfy-Org/Qwen-Image-2.1", "vae/qwen_image_2.1_vae_bf16.safetensors", "vae", "Qwen Research License"),
     "bfs_body_swap_v1.0_qwen_2.1.safetensors": hf("Alissonerdx/BFS-Best-Face-Swap", "bfs_body_swap_v1.0_qwen_2.1.safetensors", "loras", "MIT (BFS), nur mit Zustimmung der abgebildeten Personen"),
+    "krea2_style_airy_anime_watercolor.safetensors": {"kind": "manual", "folder": "loras", "license": "fal Krea-2-Style-LoRA, Lizenz pruefen", "note": "Aquarell-Anime-Stil (Illustration), fest im Kinder-/Jugend-Workflow krea2.youth_t2i.0."},
     "Krea2Weight_v3.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Gewichts-Slider fuer Krea 2 (civitai 2513759, Version Krea2): Download nur im angemeldeten Browser."},
     "PULPKHOR.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Stil-LoRA Retro-Comic fuer Klein 9B (civitai 2413450): Download nur im angemeldeten Browser."},
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors", "diffusion_models", "MiniMax H3 Community License"),
