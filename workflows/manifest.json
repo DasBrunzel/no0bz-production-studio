@@ -1570,11 +1570,11 @@
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,
-   "tested": false,
+   "tested": "2026-12-01",
    "outputs": [
     "images"
    ],
-   "min_vram_gb": 16,
+   "min_vram_gb": 8,
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "id": "h3.charsheet.1",
    "engine": "h3image",
@@ -1634,11 +1634,11 @@
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,
-   "tested": false,
+   "tested": "2026-12-01",
    "outputs": [
     "images"
    ],
-   "min_vram_gb": 16,
+   "min_vram_gb": 8,
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "id": "h3.charsheet_closeups.2",
    "engine": "h3image",

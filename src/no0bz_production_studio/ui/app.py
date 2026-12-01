@@ -28,7 +28,7 @@ from ..errors import ComfyConnectionError, StudioError
 from ..formats import resolve_size
 from ..jobs import JobManager, TestBatch
 from ..joblog import JobLog
-from .. import netsec, sysinfo
+from .. import character_editor as ce, netsec, sysinfo
 from ..results import ResultStore
 from ..review import IMAGE_SUFFIXES, ReviewStore
 from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
@@ -218,7 +218,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             return None
         return ProgressListener(client.base, client.client_id, on_event)
     joblog = JobLog(cache / "jobs.sqlite")
-    jobs = JobManager(run_job, progress_factory, interrupt=getattr(client, "interrupt", None), on_finish=joblog.add)
+    def on_finish(entry):
+        try:
+            joblog.add(entry)
+        finally:
+            editor_finish(entry)
+    jobs = JobManager(run_job, progress_factory, interrupt=getattr(client, "interrupt", None), on_finish=on_finish)
     auth = netsec.AuthStore(auth_file or netsec.AUTH_FILE)
 
     def run_test_batch(batch, on_progress, on_result, cancelled):
@@ -545,9 +550,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return thumb(p, max(120, min(size, 1024))) if thumb_ else FileResponse(p)
 
     # --- Erzeugen ---
-    def module_policy(module_id: str) -> str:
+    def module_policy(module_id: str, internal: bool = False) -> str:
+        """Richtlinie des Moduls; Module ohne eigenes Erzeugen (`generates: false`) nur fuer eigene Assistenten (internal), nie ueber /api/generate."""
         m = next((x for x in mods if x["id"] == module_id), None)
-        if not m or not m["enabled"] or m["status"] != "active" or m.get("generates") is False:
+        if not m or not m["enabled"] or m["status"] != "active" or (m.get("generates") is False and not internal):
             raise StudioError(f"Modul '{module_id}' ist nicht verfuegbar.")
         return (m.get("policy") or {}).get("content", "mixed")
 
@@ -592,7 +598,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
         if req is not None and not spec.data.get("youth_safe", False):
             minors = any(r.role == "character" and cards.age_mode_of(Path(r.path)) == "minor" for r in req.refs)
-            if module_policy(req.module) == "sfw_only" or minors:
+            if module_policy(req.module, internal=True) == "sfw_only" or minors:
                 raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
         if expert():
             return
@@ -1000,6 +1006,150 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     classifier = Classifier()
     dl_state = {"running": False, "error": None, "progress": {}}
     face_holder2 = {}
+
+    # --- Charakter-Editor, Stufe 1: Referenzpaket aus einem Foto (docs/CHARAKTER_EDITOR.md) ---
+    def editor_finish(entry):
+        """Auftrag des Editors beendet: Zustand in der Kartenmappe nachfuehren (Ergebnis wartet auf die Freigabe des Benutzers)."""
+        ed = (entry.get("summary") or {}).get("editor")
+        if not ed:
+            return
+        try:
+            folder = cards.folder(ed["key"])
+            st = ce.load(folder)
+            step = st["steps"].get(ed["step"])
+            if not step or step.get("job") != entry["id"]:
+                return
+            paths = entry.get("result_paths") or []
+            if entry["state"] == "done" and paths and paths[0]:
+                step.update(status="review", result=reviews.rel(Path(paths[0])), error="")
+            elif entry["state"] == "cancelled":
+                step.update(status="cancelled", error="")
+            else:
+                step.update(status="failed", error=entry.get("error") or "Fehlgeschlagen.")
+            ce.save(folder, st)
+        except (StudioError, OSError, KeyError, ValueError):
+            pass
+
+    def editor_state(key: str) -> dict:
+        folder = cards.folder(key)
+        st = ce.load(folder)
+        known = {e["id"] for e in jobs.queue} | {h["id"] for h in jobs.history}
+        if jobs.current:
+            known.add(jobs.current["id"])
+        changed = False
+        for s_ in st["steps"].values():
+            if s_.get("status") == "running" and s_.get("job") not in known:
+                s_.update(status="failed", error="Der Auftrag ist nicht mehr bekannt (Studio neu gestartet?).")
+                changed = True
+        if changed:
+            ce.save(folder, st)
+        card = cards.get(key)
+        imgs = [i["name"] for i in card["images"]]
+        mode = card["fields"]["age_mode"]
+        return {"key": key, "card": {"title": card["fields"]["display_name"], "age_mode": mode, "origin": card["fields"]["origin_effective"]},
+                "photo": st["photo"] if st["photo"] in imgs else "", "images": imgs,
+                "steps": [ce.step_view(st, n) for n in ce.STEPS],
+                "defaults": {"background": ce.DEFAULT_BACKGROUND, "expressions": ce.DEFAULT_EXPRESSIONS},
+                "allowed": mode != content_policy.MINOR,
+                "reason": "" if mode != content_policy.MINOR else "Der Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben."}
+
+    @app.get("/api/character/editor")
+    def character_editor(key: str):
+        return editor_state(key)
+
+    class EditorStartIn(BaseModel):
+        key: str
+        step: str
+        photo: str = ""
+        background: str = ""
+        details: str = ""
+        expressions: list[str] = []
+
+    @app.post("/api/character/editor/start")
+    def character_editor_start(b: EditorStartIn):
+        if b.step not in ce.STEPS:
+            raise StudioError("Unbekannter Schritt.")
+        folder = cards.folder(b.key)
+        st = ce.load(folder)
+        photo_name = b.photo or st["photo"]
+        if not photo_name:
+            raise StudioError("Bitte ein Foto der Figur waehlen.")
+        photo = cards.image(b.key, photo_name)
+        if cards.age_mode_of(photo) == content_policy.MINOR:
+            raise StudioError("Der Charakter-Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben.")
+        if (st["steps"].get(b.step) or {}).get("status") == "running":
+            raise StudioError("Dieser Schritt laeuft schon oder wartet in der Warteschlange.")
+        sdef = ce.STEPS[b.step]
+        refs = [Reference(path=str(photo), role="character", name="")]
+        if sdef["needs"]:
+            need = st["steps"].get(sdef["needs"]) or {}
+            if need.get("status") != "approved" or not need.get("approved"):
+                raise StudioError(f"Zuerst '{ce.STEPS[sdef['needs']]['title']}' erzeugen und freigeben.")
+            refs.append(Reference(path=str(cards.image(b.key, need["approved"])), role="character", name=""))
+        prompt, params = ce.build_prompt(b.step, b.background, b.details, b.expressions or None)
+        info = [{**content_policy.describe_ref(Path(r.path), cards), "role": r.role} for r in refs]
+        content_policy.check_request(scene=prompt, nsfw_flag=False, refs=info, module_policy="adult")
+        spec = registry.get(sdef["workflow"])
+        seed = int.from_bytes(__import__("os").urandom(3), "big")
+        title = cards.get(b.key)["fields"]["display_name"]
+        req = GenerationRequest(scene=prompt, refs=refs, fmt="16:9", quality="hd", engine="h3image", mode="generate", workflow_id=spec.id,
+                                project="charakter_" + safe_folder(folder.name), name=b.step, seed=seed, count=1,
+                                vars={"REFSIZE": "match"} if sdef["needs"] else None, raw_prompt=True, expert=expert(), module="character")
+        ensure_allowed(spec, req)
+        if len(refs) != spec.n_refs:
+            raise StudioError(f"{spec.id} braucht {spec.n_refs} Referenz(en).")
+        job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "h3image", "scene": f"{sdef['title']}: {title}"[:120], "format": "16:9",
+                               "refs": len(refs), "name": f"{title}: {sdef['title']}", "project": req.project, "module": "character",
+                               "cards": [b.key], "editor": {"key": b.key, "step": b.step}})
+        st["photo"] = photo_name
+        st["steps"][b.step] = {"status": "running", "job": job["id"], "seed": seed, "params": params, "result": None, "approved": None, "error": ""}
+        ce.save(folder, st)
+        return editor_state(b.key)
+
+    class EditorDecideIn(BaseModel):
+        key: str
+        step: str
+        decision: str  # approve | reject
+
+    @app.post("/api/character/editor/decide")
+    def character_editor_decide(b: EditorDecideIn):
+        """Freigabe oder Ablehnung: nur auf Klick des Benutzers. Freigabe legt das Bild als Kopie in die Kartenmappe (nie ueberschreiben)."""
+        import shutil
+        if b.step not in ce.STEPS or b.decision not in ("approve", "reject"):
+            raise StudioError("Ungueltige Anfrage.")
+        folder = cards.folder(b.key)
+        st = ce.load(folder)
+        s_ = st["steps"].get(b.step) or {}
+        if s_.get("status") != "review" or not s_.get("result"):
+            raise StudioError("Dieser Schritt wartet nicht auf eine Entscheidung.")
+        res = reviews.resolve(s_["result"])
+        if b.decision == "reject":
+            reviews.set_status(s_["result"], "rejected")
+            s_["status"] = "rejected"
+            ce.save(folder, st)
+            return editor_state(b.key)
+        stem = f"{safe_folder(folder.name)}_{b.step}"
+        for v in range(1, 1000):
+            dest = folder / (f"{stem}.png" if v == 1 else f"{stem}_{v:02d}.png")
+            if not dest.exists() and not any(folder.glob(dest.stem + ".*")):
+                break
+        else:
+            raise StudioError("Kein freier Dateiname.")
+        with open(res, "rb") as src, open(dest, "xb") as out:
+            shutil.copyfileobj(src, out)
+        side = reviews.sidecar(res)
+        if side.is_file():
+            with open(dest.with_suffix(".json"), "xb") as out:
+                out.write(side.read_bytes())
+        sdef = ce.STEPS[b.step]
+        origin = cards.origin_of(cards.image(b.key, st["photo"])) if st["photo"] else "real_photo"
+        cards.set_info(b.key, dest.name, {"title": f"{cards.get(b.key)['fields']['display_name']}: {sdef['title']}", "group": sdef["group"],
+                                          "origin": origin if origin in ("fictional", "real_photo") else "real_photo",
+                                          "notes": f"Charakter-Editor, Workflow {sdef['workflow']}, Seed {s_.get('seed')}. Vom Benutzer freigegeben."})
+        reviews.set_status(s_["result"], "approved")
+        s_.update(status="approved", approved=dest.name)
+        ce.save(folder, st)
+        return editor_state(b.key)
 
     @app.get("/api/classify/status")
     def classify_status():
