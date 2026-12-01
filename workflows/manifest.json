@@ -1277,6 +1277,62 @@
    "license_note": "Krea-2-Lizenz pruefen"
   },
   {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "krea2.lora_t2i.0",
+   "engine": "krea2",
+   "file": "krea/krea2_lora_t2i.json",
+   "description": "Krea 2 Turbo Text-zu-Bild mit frei waehlbarer Stil-LoRA (LORA, STRENGTH), z. B. fal Krea-2-Style-LoRAs; Trigger am Ende des Prompts. Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [
+    "LORA",
+    "STRENGTH"
+   ],
+   "defaults": {
+    "LORA": "krea2_style_airy_anime_watercolor.safetensors",
+    "STRENGTH": 1.0
+   },
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "CLIPTextEncode",
+    "ConditioningZeroOut",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "LORA",
+    "STRENGTH"
+   ],
+   "license_note": "Krea-2-Lizenz pruefen"
+  },
+  {
    "id": "krea2.identity_slider.2",
    "engine": "krea2",
    "mode": "generate",
@@ -1455,6 +1511,62 @@
    "free_before": true
   },
   {
+   "id": "flux2.lora_t2i.0",
+   "engine": "flux2",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "flux2/lora_t2i.json",
+   "description": "Klein 4B Text-zu-Bild mit frei waehlbarer LoRA (LORA, STRENGTH), z. B. Pixel-Art-Sprites (Limbicnation). Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [
+    "LORA",
+    "STRENGTH"
+   ],
+   "models": [
+    "flux-2-klein-4b-fp8.safetensors",
+    "flux2-vae.safetensors",
+    "qwen_3_4b.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "KSamplerSelect",
+    "LoraLoaderModelOnly",
+    "RandomNoise",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "LORA",
+    "STRENGTH"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "LORA": "limbicnation_pixel_art_klein4b.safetensors",
+    "STRENGTH": 1.0
+   }
+  },
+  {
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,
@@ -1581,6 +1693,52 @@
     "REFSIZE"
    ],
    "license_note": "MiniMax H3 Community License",
+   "free_before": true
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": false,
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "seedvr2.upscale.1",
+   "engine": "seedvr2",
+   "file": "seedvr2/seedvr2_upscale_1.json",
+   "description": "SeedVR2 3B (int8) Upscale 2x mit Farbangleichung (lab), 1 Schritt, getiltes Kodieren/Dekodieren; nachgebaut aus dem AusBoss-Workflow. Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "reference1",
+   "vars": [],
+   "defaults": {},
+   "ref_label": "image {n}",
+   "models": [
+    "seedvr2_3b_int8_convrot.safetensors",
+    "seedvr2_ema_vae_fp16.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "VAELoader",
+    "LoadImage",
+    "ImageScaleBy",
+    "SeedVR2Preprocess",
+    "VAEEncodeTiled",
+    "SeedVR2Conditioning",
+    "KSampler",
+    "VAEDecodeTiled",
+    "SeedVR2PostProcessing",
+    "SaveImage"
+   ],
+   "inputs": [
+    "SEED",
+    "REF1"
+   ],
+   "license_note": "SeedVR2-Lizenz pruefen",
    "free_before": true
   },
   {

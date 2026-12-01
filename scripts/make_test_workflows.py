@@ -67,6 +67,50 @@ def klein9b_lora_t2i():
     return s
 
 
+def seedvr2():
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "seedvr2_3b_int8_convrot.safetensors", "weight_dtype": "default"}},
+        "2": {"class_type": "VAELoader", "inputs": {"vae_name": "seedvr2_ema_vae_fp16.safetensors"}},
+        "3": {"class_type": "LoadImage", "inputs": {"image": "{{REF1}}"}},
+        "4": {"class_type": "ImageScaleBy", "inputs": {"image": ["3", 0], "upscale_method": "lanczos", "scale_by": 2.0}},
+        "5": {"class_type": "SeedVR2Preprocess", "inputs": {"resized_images": ["4", 0]}},
+        "6": {"class_type": "VAEEncodeTiled", "inputs": {"pixels": ["5", 0], "vae": ["2", 0], "tile_size": 512, "overlap": 128, "temporal_size": 4096, "temporal_overlap": 8}},
+        "7": {"class_type": "SeedVR2Conditioning", "inputs": {"model": ["1", 0], "vae_conditioning": ["6", 0]}},
+        "8": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "seed": "{{SEED}}", "steps": 1, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple",
+                                                   "positive": ["7", 0], "negative": ["7", 1], "latent_image": ["6", 0], "denoise": 1.0}},
+        "9": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["8", 0], "vae": ["2", 0], "tile_size": 512, "overlap": 128, "temporal_size": 4096, "temporal_overlap": 8}},
+        "10": {"class_type": "SeedVR2PostProcessing", "inputs": {"images": ["9", 0], "original_resized_images": ["4", 0], "color_correction_method": "lab"}},
+        "11": {"class_type": "SaveImage", "inputs": {"images": ["10", 0], "filename_prefix": "studio/seedvr2_upscale"}},
+    }
+
+
+def krea_lora_t2i():
+    wf = krea_t2i()
+    wf["4"]["inputs"]["lora_name"] = "{{LORA}}"
+    wf["10"]["inputs"]["filename_prefix"] = "studio/krea2_lora_t2i"
+    return wf
+
+
+def klein4b_lora_t2i():
+    s = (WF / "flux2/text_to_image.json").read_text("utf-8")
+    wf = json.loads(re.sub(r"\{\{(WIDTH|HEIGHT|SEED)\}\}", "1", s).replace('"{{PROMPT}}"', '"x"'))
+    # UNETLoader bleibt Quelle des Modells; LoRA dazwischen schalten
+    unet = [k for k, v in wf.items() if v["class_type"] == "UNETLoader"][0]
+    users = [k for k, v in wf.items() if any(isinstance(x, list) and x[0] == unet for x in v["inputs"].values())]
+    out = s.replace('"filename_prefix": "ref_studio/flux2_t2i"', '"filename_prefix": "studio/flux2_lora_t2i"')
+    node = ',\n "300": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["%s", 0], "lora_name": "{{LORA}}", "strength_model": {{STRENGTH}}}}\n}' % unet
+    out = out.rstrip()
+    out = out[:-1].rstrip() + node
+    for u in users:
+        if u == "300":
+            continue
+        out_json = json.loads(re.sub(r"\{\{(WIDTH|HEIGHT|SEED|STRENGTH)\}\}", "1", out).replace('"{{PROMPT}}"', '"x"').replace('"{{LORA}}"', '"x"'))
+    # Referenzen des Guiders auf die LoRA umlenken
+    out = re.sub(r'("class_type": "CFGGuider",\s*"inputs": \{\s*"model": \[\s*)"%s"' % unet, r'\1"300"', out)
+    assert '"300"' in out.split('"CFGGuider"')[1][:200], "CFGGuider nicht umgelenkt"
+    return out
+
+
 def krea_t2i():
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "krea2_turbo_fp8_scaled.safetensors", "weight_dtype": "default"}},
@@ -111,6 +155,9 @@ def h3_sheet():
 
 def main():
     dump("h3/h3_charsheet_1.json", h3_sheet())
+    dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
+    dump("krea/krea2_lora_t2i.json", krea_lora_t2i())
+    (WF / "flux2/lora_t2i.json").write_text(klein4b_lora_t2i(), "utf-8")
     dump("h3/h3_charsheet_closeups_2.json", h3_closeups())
     dump("qwen/qwen21_edit_lora_1.json", qwen21_edit(1))
     dump("qwen/qwen21_edit_lora_2.json", qwen21_edit(2))
@@ -188,6 +235,13 @@ def main():
         if n == 1:
             e["nodes"] = [x for x in e["nodes"]]
         add("qwen21.person_swap.2" if n == 1 else "qwen21.edit_lora.1", e)
+    su = json.loads(json.dumps(ids["h3.charsheet.1"]))
+    su.update(id="seedvr2.upscale.1", engine="seedvr2", file="seedvr2/seedvr2_upscale_1.json", refs={"min": 1, "max": 1}, vars=[], defaults={}, size_from="reference1",
+              description="SeedVR2 3B (int8) Upscale 2x mit Farbangleichung (lab), 1 Schritt, getiltes Kodieren/Dekodieren; nachgebaut aus dem AusBoss-Workflow. Experimentell.",
+              models=["seedvr2_3b_int8_convrot.safetensors", "seedvr2_ema_vae_fp16.safetensors"],
+              nodes=["UNETLoader", "VAELoader", "LoadImage", "ImageScaleBy", "SeedVR2Preprocess", "VAEEncodeTiled", "SeedVR2Conditioning", "KSampler", "VAEDecodeTiled", "SeedVR2PostProcessing", "SaveImage"],
+              inputs=["SEED", "REF1"], ref_label="image {n}", min_vram_gb=8, license_note="SeedVR2-Lizenz pruefen")
+    add("h3.charsheet_closeups.2", su)
     cu = json.loads(json.dumps(ids["h3.charsheet.1"]))
     cu.update(id="h3.charsheet_closeups.2", file="h3/h3_charsheet_closeups_2.json", refs={"min": 2, "max": 2},
               description="H3 Close-ups (vorn, Dreiviertel, Profil, hinten) in einer Reihe 3072x768 zum Charakterbogen: Bild 1 = Foto, Bild 2 = fertiger Bogen. Nachgebaut aus dem AusBoss-Workflow. Experimentell.",
@@ -199,6 +253,18 @@ def main():
     kl["models"] = [x for x in kl["models"] if not x.startswith("CIV_")]
     kl["inputs"] = ["PROMPT", "SEED", "WIDTH", "HEIGHT", "LORA", "STRENGTH"]
     add("flux2_9b.style_pulpkhor.1", kl)
+    k4 = json.loads(json.dumps(ids["flux2.text_to_image"]))
+    k4.update(id="flux2.lora_t2i.0", file="flux2/lora_t2i.json", vars=["LORA", "STRENGTH"], defaults={"LORA": "limbicnation_pixel_art_klein4b.safetensors", "STRENGTH": 1.0},
+              experimental=True, tested=False, inputs=["PROMPT", "SEED", "WIDTH", "HEIGHT", "LORA", "STRENGTH"],
+              description="Klein 4B Text-zu-Bild mit frei waehlbarer LoRA (LORA, STRENGTH), z. B. Pixel-Art-Sprites (Limbicnation). Experimentell.")
+    k4["nodes"] = sorted(set(k4["nodes"]) | {"LoraLoaderModelOnly"})
+    add("flux2_9b.lora_t2i.0", k4)
+    kr = json.loads(json.dumps(ids["krea2.weight_slider.0"]))
+    kr.update(id="krea2.lora_t2i.0", file="krea/krea2_lora_t2i.json", vars=["LORA", "STRENGTH"], defaults={"LORA": "krea2_style_airy_anime_watercolor.safetensors", "STRENGTH": 1.0},
+              inputs=["PROMPT", "SEED", "WIDTH", "HEIGHT", "LORA", "STRENGTH"], tested=False,
+              description="Krea 2 Turbo Text-zu-Bild mit frei waehlbarer Stil-LoRA (LORA, STRENGTH), z. B. fal Krea-2-Style-LoRAs; Trigger am Ende des Prompts. Experimentell.")
+    kr["models"] = [x for x in kr["models"] if x != LORA_W]
+    add("krea2.weight_slider.0", kr)
     (WF / "manifest.json").write_text(json.dumps(m, indent=1, ensure_ascii=False), "utf-8")
     print("ok")
 

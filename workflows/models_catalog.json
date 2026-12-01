@@ -8,6 +8,7 @@
    "license": "Apache-2.0",
    "note": "",
    "workflows": [
+    "flux2.lora_t2i.0",
     "flux2.multiref.1",
     "flux2.multiref.2",
     "flux2.multiref.3",
@@ -27,6 +28,7 @@
    "license": "FLUX.2 [dev] Non-Commercial (VAE)",
    "note": "",
    "workflows": [
+    "flux2.lora_t2i.0",
     "flux2.multiref.1",
     "flux2.multiref.2",
     "flux2.multiref.3",
@@ -53,6 +55,7 @@
    "license": "Apache-2.0 (Qwen3)",
    "note": "",
    "workflows": [
+    "flux2.lora_t2i.0",
     "flux2.multiref.1",
     "flux2.multiref.2",
     "flux2.multiref.3",
@@ -185,6 +188,7 @@
    "workflows": [
     "krea2.identity_edit.2",
     "krea2.identity_slider.2",
+    "krea2.lora_t2i.0",
     "krea2.weight_slider.0",
     "qwen.camera_angle",
     "qwen.edit.keep_size.2",
@@ -327,6 +331,7 @@
    "workflows": [
     "krea2.identity_edit.2",
     "krea2.identity_slider.2",
+    "krea2.lora_t2i.0",
     "krea2.weight_slider.0"
    ]
   },
@@ -339,6 +344,7 @@
    "workflows": [
     "krea2.identity_edit.2",
     "krea2.identity_slider.2",
+    "krea2.lora_t2i.0",
     "krea2.weight_slider.0"
    ]
   },
@@ -512,6 +518,34 @@
    "page": "https://huggingface.co/Mystic07/flux-lora-spritesheet",
    "size": 165704456,
    "sha256": "84a1208827550224f9001323ec530312831c9679fa2b9d4eedc286b3fccb2826"
+  },
+  {
+   "file": "seedvr2_3b_int8_convrot.safetensors",
+   "folder": "diffusion_models",
+   "kind": "hf",
+   "license": "SeedVR2-Lizenz pruefen (Modellkarte)",
+   "note": "",
+   "workflows": [
+    "seedvr2.upscale.1"
+   ],
+   "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/SeedVR2",
+   "size": 3458259704,
+   "sha256": "c3dec8bcc5916843a8a858572970597462e1f2dc598d6dfd818f6cd40f53a157"
+  },
+  {
+   "file": "seedvr2_ema_vae_fp16.safetensors",
+   "folder": "vae",
+   "kind": "hf",
+   "license": "SeedVR2-Lizenz pruefen (Modellkarte)",
+   "note": "",
+   "workflows": [
+    "seedvr2.upscale.1"
+   ],
+   "url": "https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/SeedVR2",
+   "size": 501324814,
+   "sha256": "20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1"
   },
   {
    "file": "RealESRGAN_x2plus.pth",

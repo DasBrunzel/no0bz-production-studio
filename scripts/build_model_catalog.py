@@ -50,6 +50,8 @@ SOURCES = {
     "qwen-image-2.1-consistency.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Qwen Image 2.1 Consistency LoRA (civitai 2969143): Download nur im angemeldeten Browser."},
     "qwen-image-2.1-outfit-swap.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Qwen Image 2.1 Outfit Swap Consistency LoRA (civitai 2983159): Download nur im angemeldeten Browser."},
     "gmsspritesheet1.safetensors": hf("Mystic07/flux-lora-spritesheet", "gmsspritesheet1.safetensors", "loras", "FLUX.1-dev Non-Commercial (laut Modellkarte); Trigger gmsspritesheet"),
+    "seedvr2_3b_int8_convrot.safetensors": hf("Comfy-Org/SeedVR2", "diffusion_models/seedvr2_3b_int8_convrot.safetensors", "diffusion_models", "SeedVR2-Lizenz pruefen (Modellkarte)"),
+    "seedvr2_ema_vae_fp16.safetensors": hf("Comfy-Org/SeedVR2", "vae/seedvr2_ema_vae_fp16.safetensors", "vae", "SeedVR2-Lizenz pruefen (Modellkarte)"),
     "RealESRGAN_x2plus.pth": {"kind": "url", "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
                               "folder": "upscale_models", "license": "BSD-3-Clause (Real-ESRGAN)", "size": 67061725,
                               "sha256": "49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb", "note": ""},
