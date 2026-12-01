@@ -67,9 +67,11 @@ class Engine:
                 else self.registry.select(req.engine, req.mode, len(req.refs)))
         if len(req.refs) != spec.n_refs:
             raise WorkflowError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), erhalten: {len(req.refs)}.")
-        wants_audio = bool(spec.data.get("audio"))
-        if wants_audio != bool(req.audio):
-            raise WorkflowError(f"{spec.id} " + ("braucht eine Audio-Referenz." if wants_audio else "nimmt keine Audio-Referenz (Workflow mit Endung _a verwenden)."))
+        audio_mode = spec.data.get("audio")  # True = Pflicht, "optional" = wahlfrei, sonst keine Audio-Referenz
+        if audio_mode is True and not req.audio:
+            raise WorkflowError(f"{spec.id} braucht eine Audio-Referenz.")
+        if not audio_mode and req.audio:
+            raise WorkflowError(f"{spec.id} nimmt keine Audio-Referenz (Workflow mit Endung _a verwenden).")
         if req.audio:
             check_audio(req.audio)
         vr = spec.data.get("video_refs")
@@ -108,8 +110,8 @@ class Engine:
                 raise WorkflowError("Abgebrochen.")
             seed = base_seed + i
             values = {"PROMPT": prompt, "SEED": seed, **merged_vars}
-            if audio_up:
-                values["AUDIO"] = audio_up
+            if audio_mode:
+                values["AUDIO"] = audio_up or "-"
                 values["AUDIO_SECS"] = round(int(merged_vars.get("FRAMES", 24)) / 24.0, 2)  # Audio auf Clip-Laenge kuerzen (24 Bilder/s)
             for n, up in enumerate(uploaded, 1):
                 values[f"REF{n}"] = up
@@ -117,6 +119,10 @@ class Engine:
                 values["WIDTH"], values["HEIGHT"] = resolve_size(
                     req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert)
             wf = spec.render(values)
+            if audio_mode and not audio_up:  # wahlfrei und nicht angegeben: Audio-Knoten entfernen
+                for nid in ("32", "33"):
+                    wf.pop(nid, None)
+                wf["5"]["inputs"].pop("ref_audios.ref_audio_0", None)
             if video_up:
                 add_video_refs(wf, video_up, vr.get("node", "5"))
             t0 = time.time()

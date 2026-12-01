@@ -17,6 +17,9 @@
 - `scripts/r2v_test.py`: `--lora`, `--sound`, `--prompt-file`; neu `scripts/ltx_refine_test.py` (LTX-Upscaler auf fertigem Clip). Modellkatalog um 8 Dateien erweitert.
 - Studio-ComfyUI: `latent_upscale_models` der bestehenden Installation lesend in `extra_model_paths.yaml` eingebunden (Neustart mit Freigabe). Zusaetzlich `h3.ref2video_full.2` bis `.5` (plus RIFE x2 und NVIDIA RTX VSR x2: 2560x1408, 48 fps; 209 s); Custom Nodes `comfyui-frame-interpolation`, `comfyui_nvidia_rtx_nodes` (+ `nvidia-vfx`) im Studio-ComfyUI installiert, `scripts/video_post_test.py`. VSR laeuft unter Linux. Neue Umgebung `venv-cu130-t214` (Torch 2.14+cu130), `start_comfyui.sh` bevorzugt sie und startet mit `--lowvram`: 10-s-Clips (243 Bilder) mit Ton, LTX-Upscaler, RIFE und VSR laufen auf 8 GB (volle Kette 480 s). Noch offen: Audio-/Video-Referenzen im Studio.
 
+### Added (2026-12-01, CachyOS, Seite "Video")
+- **Modul Video** mit Seite "Video erzeugen": Referenzbilder, Audio-/Video-Upload, Ablauf Basis/HD/Voll, Laenge 5-15 s, Hoch-/Querformat; neue Workflows `h3.ref2video_base_a.1..9` (ohne LTX, bis 15 s) und `_a.1` fuer HD/Voll; Audio-Referenz jetzt wahlfrei (`"audio": "optional"`). UI-Test im Browser (74 s, Clip mit Ton). `GET /api/video`, `GET /api/audio`.
+
 ### Added (2026-12-01, CachyOS, Video-Referenz)
 - **Video-Referenz im Studio** (`<Video n>`, bis 3): `ref_video.py` (ffmpeg: 24 fps, kuerzen auf `video_secs` Standard 12 s, auf Clip-Flaeche verkleinern, Ton behalten), `GenerationRequest.videos`/`video_secs`, CLI `--video`/`--video-secs`, API `POST /api/video/upload`, `GET /api/video`, Felder `videos`/`video_secs` in `/api/generate`; Manifest-Schluessel `video_refs` auf den `_a`-Workflows. Test mit Tanzvideo + Musik (12 s, 851 s) und `tests/unit/test_ref_video.py`. Nachtest: 15 s und 13,7 s scheitern im LTX-Schritt (nicht am Browser), Ref2VA allein 15 s geht.
 

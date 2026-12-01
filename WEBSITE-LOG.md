@@ -434,3 +434,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: 15 Sekunden gehen nur ohne den Hochskalierungsschritt (Speichergrenze der 8-GB-Karte); eine neue Torch-Version war nötig, damit zehn Sekunden überhaupt liefen.
 - Entscheidungen: Referenzvideos werden automatisch auf 24 Bilder pro Sekunde und 12 Sekunden aufbereitet, das Original bleibt unverändert.
 - Bildvorschläge: Tänzerin und Puppe in vier Einzelbildern nebeneinander.
+
+## 2026-12-01 – Video-Seite im Studio
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte, ComfyUI, Browser-Prüfung
+- Ergebnis: Das Studio hat eine eigene Seite „Video“: Referenzbilder auswählen, Musik und Bewegungs-Video hochladen, Länge und Qualität wählen, Clip erzeugen. Ohne den Hochskalierungsschritt gehen bis zu 15 Sekunden.
+- Schwierigkeiten: Beim Testen merkt man, dass eine geöffnete Seite neu geladen werden muss, damit frisch hochgeladene Dateien in der Auswahl erscheinen; die Auswahl wird beim Öffnen der Seite gelesen.
+- Entscheidungen: Musik ist wahlfrei; ohne Datei entsteht der Ton im Modell. Die Bildauswahl wird mit der Seite „Erzeugen“ geteilt.
+- Bildvorschläge: Screenshot der Video-Seite mit ausgewählten Referenzen.

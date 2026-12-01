@@ -1,0 +1,211 @@
+<script>
+  // Video erzeugen: Referenzbilder + optional Musik (Audio-Referenz) + bis zu 3 Referenzvideos -> Clip (MiniMax H3 Ref2VA, optional LTX/RIFE/VSR).
+  import { onMount } from "svelte";
+  import { api, post, refImage } from "../lib/api.js";
+  import { usable } from "../lib/labels.js";
+  import { store, form, watch } from "../lib/store.svelte.js";
+  import { fail, toast } from "../lib/ui.svelte.js";
+  import JobPanel from "../components/JobPanel.svelte";
+  import Icon from "../components/Icon.svelte";
+  import Note from "../components/Note.svelte";
+  import RefPicker from "../overlays/RefPicker.svelte";
+
+  const LENGTHS = [[124, "5 s"], [192, "8 s"], [243, "10 s"], [294, "12 s"], [328, "13,7 s"], [362, "15 s"]];
+  const MODES = {
+    base: ["Basis", "nur Referenz-zu-Video, 24 Bilder/s, bis 15 s, am schnellsten"],
+    hd: ["HD", "dazu LTX-Upscaler (doppelte Größe), bis 12 s"],
+    full: ["Voll", "dazu 48 Bilder/s (RIFE) und nochmal doppelte Größe (NVIDIA VSR, 4-fache Größe insgesamt), bis 12 s"],
+  };
+  const SIZES = { landscape: [640, 352, "Querformat 640 × 352"], portrait: [352, 640, "Hochformat 352 × 640"] };
+
+  let picking = $state(false);
+  let scene = $state("");
+  let audioFiles = $state.raw([]);
+  let videoFiles = $state.raw([]);
+  let audio = $state("");
+  let videos = $state([]);
+  let videoSecs = $state(12);
+  let frames = $state(124);
+  let mode = $state("base");
+  let orient = $state("landscape");
+  let name = $state("clip");
+  let busy = $state(false);
+  let uploading = $state("");
+
+  const n = $derived(form.refs.length);
+  const known = $derived(new Map(store.refs.map((r) => [r.id, r])));
+  const tooLong = $derived(mode !== "base" && frames > 294);
+  const wfId = $derived(`h3.ref2video_${mode}_a.${n}`);
+  const workflow = $derived(store.workflows.find((w) => w.id === wfId));
+  const running = $derived(store.job.state === "running");
+  const problem = $derived(
+    n < 1 ? "Mindestens ein Referenzbild wählen." : n > 9 ? "Höchstens 9 Referenzbilder." : !workflow ? `Workflow ${wfId} fehlt (Studio neu starten?).`
+      : !usable(workflow) ? `${wfId}: ${workflow.reason || "nicht verfügbar"}` : tooLong ? "HD und Voll gehen auf 8 GB nur bis 12 s. Länge verkürzen oder „Basis“ wählen."
+        : !scene.trim() ? "Beschreibung fehlt." : ""
+  );
+  // Tags, die der Prompt nutzen sollte (Hinweis)
+  const tags = $derived([
+    ...Array.from({ length: n }, (_, i) => `<Picture ${i + 1}>`),
+    ...videos.map((_, i) => `<Video ${i + 1}>`),
+    ...(audio ? ["<Audio 1>"] : []),
+  ]);
+  const missing = $derived(tags.filter((t) => !scene.includes(t)));
+
+  async function loadFiles() {
+    try {
+      audioFiles = (await api("/api/audio")).files;
+      videoFiles = (await api("/api/video")).files;
+    } catch {
+      /* Server kennt die Endpunkte noch nicht: Listen bleiben leer */
+    }
+  }
+  onMount(loadFiles);
+
+  async function upload(kind, input) {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    uploading = kind;
+    try {
+      const r = await api(`/api/${kind}/upload?filename=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
+      await loadFiles();
+      if (kind === "audio") audio = r.name;
+      else if (videos.length < 3) videos = [...videos, r.name];
+      toast(`„${r.name}“ hochgeladen.`);
+    } catch (e) {
+      fail(e);
+    }
+    uploading = "";
+  }
+  function addVideo(v) {
+    if (v && !videos.includes(v) && videos.length < 3) videos = [...videos, v];
+  }
+  function move(i, by) {
+    const [r] = form.refs.splice(i, 1);
+    form.refs.splice(i + by, 0, r);
+  }
+  function skeleton() {
+    const pics = form.refs.map((r, i) => `<Subject ${i + 1}> is ${r.label || r.name} (<Picture ${i + 1}>).`).join("\n");
+    const vid = videos.map((_, i) => `<Video ${i + 1}> is the motion reference: its movement is transferred to <Subject 1>.`).join("\n");
+    const aud = audio ? "<Audio 1> is the music of the clip." : "";
+    scene = `subject_definitions:\n${[pics, vid, aud].filter(Boolean).join("\n")}\n\nsummary:\n[reference generation] \n\ndetailed_description:\n`;
+  }
+  async function start() {
+    busy = true;
+    try {
+      const [w, h] = SIZES[orient];
+      const body = {
+        scene, refs: form.refs.map((r) => ({ id: r.id, role: r.role, name: r.label })), fmt: "16:9", engine: "h3image", workflow_id: wfId,
+        project: "video", name: name.trim() || "clip", seed: null, count: 1, raw_prompt: true, module: "video",
+        vars: { VID_W: w, VID_H: h, FRAMES: frames }, audio: audio || null, videos, video_secs: videoSecs,
+      };
+      const r = await post("/api/generate", body);
+      toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Auftrag gestartet.");
+      await watch();
+    } catch (e) {
+      fail(e);
+    }
+    busy = false;
+  }
+</script>
+
+<header class="toolbar"><h1>Video erzeugen</h1></header>
+
+<div class="page stack">
+  <Note>Experimentell: MiniMax H3 (Lizenz: MiniMax H3 Community License, laut Civitai-Seite nicht für EU, UK, Korea, USA gewährt). Der Clip landet in der Galerie, die Freigabe bleibt bei dir.</Note>
+
+  <section class="stack">
+    <div class="row between"><h2>Referenzbilder</h2><span class="muted small">Bild 1, 2, … im Prompt als &lt;Picture n&gt;</span></div>
+    <div class="refs">
+      {#each form.refs as r, i (r.id)}
+        <article class="ref">
+          <div class="thumb">{#if known.get(r.id)}<img src={refImage(r.id)} alt="" />{/if}<span class="num">{i + 1}</span></div>
+          <div class="row">
+            <b title={r.name}>{r.name}</b>
+            <button type="button" class="btn quiet icon" aria-label="{r.name} nach vorn" disabled={i === 0} onclick={() => move(i, -1)}><Icon name="left" size={16} /></button>
+            <button type="button" class="btn quiet icon" aria-label="{r.name} nach hinten" disabled={i === form.refs.length - 1} onclick={() => move(i, 1)}><Icon name="right" size={16} /></button>
+            <button type="button" class="btn quiet icon" aria-label="{r.name} entfernen" onclick={() => form.refs.splice(i, 1)}><Icon name="x" size={16} /></button>
+          </div>
+        </article>
+      {/each}
+      {#if n < 9}
+        <button type="button" class="add" onclick={() => (picking = true)}><Icon name="plus" size={22} /><b>{n ? "Weiteres Bild" : "Referenzbild wählen"}</b></button>
+      {/if}
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>Musik oder Stimme (Audio-Referenz, optional)</h2>
+    <div class="row">
+      <select bind:value={audio} aria-label="Audio-Referenz">
+        <option value="">Keine (Ton entsteht aus dem Modell)</option>
+        {#each audioFiles as f (f)}<option value={f}>{f}</option>{/each}
+      </select>
+      <label class="btn"><Icon name="upload" size={16} />{uploading === "audio" ? "Lädt …" : "Audio hochladen"}
+        <input type="file" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*" hidden onchange={(e) => upload("audio", e.currentTarget)} /></label>
+    </div>
+    <p class="muted small">wav, mp3, flac, ogg, m4a bis 50 MB. Wird auf die Clip-Länge gekürzt. Im Prompt als &lt;Audio 1&gt;.</p>
+  </section>
+
+  <section class="stack">
+    <h2>Bewegungs-Video (Referenzvideo, optional, bis 3)</h2>
+    <div class="row">
+      <select onchange={(e) => { addVideo(e.currentTarget.value); e.currentTarget.value = ""; }} aria-label="Referenzvideo hinzufügen">
+        <option value="">Hochgeladenes Video hinzufügen …</option>
+        {#each videoFiles.filter((f) => !videos.includes(f)) as f (f)}<option value={f}>{f}</option>{/each}
+      </select>
+      <label class="btn"><Icon name="upload" size={16} />{uploading === "video" ? "Lädt …" : "Video hochladen"}
+        <input type="file" accept=".mp4,.mov,.mkv,.webm,.m4v,video/*" hidden onchange={(e) => upload("video", e.currentTarget)} /></label>
+    </div>
+    {#each videos as v, i (v)}
+      <div class="row"><b>&lt;Video {i + 1}&gt;</b><span class="mono small">{v}</span>
+        <button type="button" class="btn quiet icon" aria-label="{v} entfernen" onclick={() => (videos = videos.filter((x) => x !== v))}><Icon name="x" size={16} /></button></div>
+    {/each}
+    {#if videos.length}
+      <label class="field"><span>Referenzvideo kürzen auf (Sekunden, 2 bis 15)</span><input class="input" type="number" min="2" max="15" step="1" bind:value={videoSecs} /></label>
+    {/if}
+    <p class="muted small">mp4, mov, mkv, webm, m4v bis 200 MB. Wird automatisch auf 24 Bilder/s gebracht, gekürzt und verkleinert; das Original bleibt unverändert. Der Ton des Videos gehört dazu. Im Prompt als &lt;Video n&gt;.</p>
+  </section>
+
+  <section class="stack">
+    <h2><label for="vscene">Beschreibung</label></h2>
+    <textarea id="vscene" rows="10" bind:value={scene} placeholder="Im H3-Format: subject_definitions, summary, detailed_description (Englisch). Mit <Picture n>, <Video n>, <Audio 1>."></textarea>
+    <div class="row"><button type="button" class="btn quiet" onclick={skeleton}>Gerüst aus den Referenzen einfügen</button></div>
+    {#if missing.length}<Note tone="warn">Im Prompt nicht erwähnt: {missing.join(", ")}</Note>{/if}
+  </section>
+
+  <section class="stack">
+    <h2>Einstellungen</h2>
+    <div class="form-grid">
+      <label class="field"><span>Länge</span>
+        <select bind:value={frames}>{#each LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</select>
+      </label>
+      <label class="field"><span>Format (Basisgröße)</span>
+        <select bind:value={orient}>{#each Object.entries(SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</select>
+      </label>
+      <label class="field"><span>Ablauf</span>
+        <select bind:value={mode}>{#each Object.entries(MODES) as [k, v] (k)}<option value={k}>{v[0]}</option>{/each}</select>
+      </label>
+      <label class="field"><span>Name</span><input class="input" bind:value={name} /></label>
+    </div>
+    <p class="muted small">{MODES[mode][1]}.{mode !== "base" ? ` Ergebnis ${SIZES[orient][0] * (mode === "full" ? 4 : 2)} × ${SIZES[orient][1] * (mode === "full" ? 4 : 2)} Pixel.` : ""} Gemessene Laufzeiten auf 8 GB: 10 s Basis ca. 2,5 min, 12 s Voll ca. 10 bis 14 min.</p>
+    {#if problem && (n || scene)}<Note tone="warn">{problem}</Note>{/if}
+    <div>
+      <button type="button" class="btn primary" disabled={!!problem || busy} onclick={start}>{running ? "In Warteschlange legen" : "Video erzeugen"}</button>
+    </div>
+  </section>
+  {#if store.job.state !== "idle"}<JobPanel />{/if}
+</div>
+
+{#if picking}<RefPicker onclose={() => (picking = false)} />{/if}
+
+<style>
+  .page { max-width: 820px; }
+  .refs { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .ref { display: grid; gap: 0.35rem; width: 9rem; }
+  .thumb { position: relative; aspect-ratio: 1; background: var(--surface-2, #0001); border-radius: 0.5rem; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .num { position: absolute; top: 0.25rem; left: 0.25rem; background: #000a; color: #fff; border-radius: 0.5rem; padding: 0 0.4rem; font-size: 0.8rem; }
+  .add { display: grid; place-items: center; gap: 0.25rem; width: 9rem; aspect-ratio: 1; border: 1px dashed currentColor; border-radius: 0.5rem; background: none; color: inherit; opacity: 0.8; cursor: pointer; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+</style>

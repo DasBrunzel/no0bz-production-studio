@@ -41,6 +41,13 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-01 – Studio-Seite „Video“ (neues Modul): Referenzbilder, Audio-/Video-Upload, Ablauf Basis/HD/Voll, Workflow ohne LTX (`h3.ref2video_base_a.N`)
+- System: CachyOS; Test-Studio (Port 8791, eigener Datenordner) mit der ComfyUI aus `venv-cu130-t214`, `--lowvram`; Browser-Pruefung im eingebauten Browser.
+- Setup: Seite `#/video-erzeugen` (Modul `video`): Bilder ueber den Referenz-Picker, Audio und Video hochladen (API per curl geprueft: mp3 480 KB, mp4 11 MB; falscher Typ `.exe` wird abgelehnt), Dropdowns zeigen die hochgeladenen Dateien; Auftrag ueber die Oberflaeche: 2 Referenzen (Portrait, Raum), ohne Audio-Referenz, Basis, 5 s (124 Bilder), 640x352, Prompt "winkt in die Kamera".
+- Ergebnis: gut – Auftrag lief durch (`h3.ref2video_base_a.2`, wahlfreie Audio-Referenz ohne Datei: Audio-Knoten entfernt), Clip 640x352, 124 Bilder, mit Ton aus dem Audio-VAE; Puppe winkt wie verlangt. 74 s.
+- Nicht in der Oberflaeche durchgespielt: Audio-/Video-Auswahl im Auftrag (Engine und CLI sind mit Tanzvideo + Musik getestet, 851 s), Ablauf HD/Voll aus der Seite, 15 s Basis aus der Seite (Ref2VA 15 s allein lief im Skript: 202 s).
+- Empfehlung: einsetzen; Datei-Upload per Klick im Browser nicht getestet (nur API).
+
 ### 2026-12-01 – H3 Video-Referenz (Tanzvideo) + Audio-Referenz (Musik), 12 s, volle Kette ueber das Studio; Nachtest 15 s ohne Browser-Last
 - System: CachyOS; `venv-cu130-t214` (Torch 2.14+cu130), `--lowvram`; Browser des Benutzers aus (keine parallele GPU-Last).
 - Setup: `h3.ref2video_full_a.5` ueber die Studio-CLI, `--video tanzen.mp4` (1080x1920, 60 fps, 15 s, Ton; vom Studio auf 24 fps, 12 s und ca. 352x640-Flaeche aufbereitet) und `--audio tanzen.mp3` (auf 12,25 s gekuerzt), 5 Referenzbilder (Banjo-Joe-Set aus dem Workflow des Benutzers), 640x352, 294 Bilder, Prompt im H3-Format mit `<Video 1>` = Bewegungsreferenz, `<Audio 1>` = Musik, Seed 7. Video-Referenz bringt ihren eigenen Ton als `ref_video_audios` mit (Soundtrack des Referenzvideos).

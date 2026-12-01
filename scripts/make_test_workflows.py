@@ -181,7 +181,7 @@ def h3_video(n):
     return g
 
 
-def h3_video_hd(n, post=False, audio=False):
+def h3_video_hd(n, post=False, audio=False, lite=False):
     """Ref2Video HD (nach dem Civitai-Workflow "MiniMax H3 Ref2VA ... LTX 2.3 Upscaler", LatentHeart): H3 Ref2VA mit Turbo-LoRA
     (ema_ckpt850, 4 Schritte) erzeugt Clip + Ton, danach LTX-2.3-Distilled: latent 2x hochskaliert, 3 Schritte Denoise 0,3, Ton bleibt."""
     g = h3_video(n)
@@ -193,6 +193,11 @@ def h3_video_hd(n, post=False, audio=False):
         g["33"] = {"class_type": "TrimAudioDuration", "inputs": {"audio": ["32", 0], "start_index": 0.0, "duration": "{{AUDIO_SECS}}"}}
         g["5"]["inputs"]["ref_audios.ref_audio_0"] = ["33", 0]
     g["31"] = {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["10", 0], "vae": ["30", 0]}}
+    if lite:  # nur Ref2VA (Turbo, Ton), ohne LTX-Schritt: bis 15 s auf 8 GB
+        g["14"]["inputs"]["audio"] = ["31", 0]
+        g["13"]["inputs"]["filename_prefix"] = "studio/h3_video_base_still"
+        g["15"]["inputs"]["filename_prefix"] = "studio/h3_video_base"
+        return g
     for k in ("12", "13", "14", "15"):
         del g[k]
     g.update({
@@ -250,8 +255,9 @@ def main():
     dump("krea/krea2_youth_photo_t2i.json", krea_youth_photo())
     for k in range(2, 6):
         dump(f"h3/h3_ref2video_{k}.json", h3_video(k))
-    for k in range(2, H3_MAX_REFS + 1):
-        if k <= 5:
+    for k in range(1, H3_MAX_REFS + 1):
+        dump(f"h3/h3_ref2video_base_a_{k}.json", h3_video_hd(k, audio=True, lite=True))
+        if k <= 5 and k >= 2:
             dump(f"h3/h3_ref2video_hd_{k}.json", h3_video_hd(k))
             dump(f"h3/h3_ref2video_full_{k}.json", h3_video_hd(k, post=True))
         dump(f"h3/h3_ref2video_hd_a_{k}.json", h3_video_hd(k, audio=True))

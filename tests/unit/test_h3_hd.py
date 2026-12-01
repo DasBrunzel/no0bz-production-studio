@@ -68,6 +68,19 @@ class AudioWorkflows(unittest.TestCase):
                 self.assertEqual(wf["33"]["inputs"]["duration"], 2.33)
                 self.assertEqual(wf["5"]["inputs"]["ref_audios.ref_audio_0"], ["33", 0])
 
+    def test_base_workflows_have_no_ltx_and_optional_audio(self):
+        reg = WorkflowRegistry(ROOT / "workflows")
+        for n in range(1, 10):
+            spec = reg.get(f"h3.ref2video_base_a.{n}")
+            self.assertEqual(spec.data["audio"], "optional")
+            self.assertEqual(spec.data["video_refs"]["max"], 3)
+            vals = {"PROMPT": "x", "SEED": 1, "VID_W": 640, "VID_H": 352, "FRAMES": 362, "AUDIO": "-", "AUDIO_SECS": 15.08, **{f"REF{i}": "a.png" for i in range(1, n + 1)}}
+            wf = spec.render(vals)
+            ct = {v["class_type"] for v in wf.values()}
+            self.assertNotIn("LTXVLatentUpsampler", ct)
+            self.assertEqual(wf["14"]["inputs"]["audio"], ["31", 0])
+            self.assertEqual(wf["15"]["class_type"], "SaveVideo")
+
     def test_engine_audio_rules(self):
         import tempfile
         from no0bz_production_studio.engine import check_audio

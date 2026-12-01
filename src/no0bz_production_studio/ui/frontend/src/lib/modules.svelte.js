@@ -14,7 +14,7 @@ export function registerPage(moduleId, pageId, component, options = {}) {
 }
 
 // Icon-Namen des Backends → Symbole der Oberflaeche
-const ICONS = { generate: "create", queue: "queue", gallery: "gallery", cards: "card", references: "layers", settings: "gear", system: "terminal", home: "home", prop: "prop", location: "location", character: "character" };
+const ICONS = { generate: "create", queue: "queue", gallery: "gallery", cards: "card", references: "layers", settings: "gear", system: "terminal", home: "home", prop: "prop", location: "location", character: "character", video: "play" };
 
 // Nur fuer Server, die /api/modules noch nicht kennen.
 const FALLBACK = [
