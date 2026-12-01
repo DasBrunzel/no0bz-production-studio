@@ -32,6 +32,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-01 – H3 Ref2VA mit neuem Turbo-LoRA (ema_ckpt850) und Ton, 6 Referenzen (Civitai-Workflow LatentHeart, Schritt 1)
+- System: CachyOS
+- Setup: Testskript `scripts/r2v_test.py --turbo --sound --lora minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors`; `minimax_h3_ref2va_pruned_int8_convrot`, Text-Encoder int8 32B (statt nvfp4_awq der Vorlage, die liegt nicht vor), Video-VAE fp16, Audio-VAE `minimax_h3_audio_vae_fp32` (Ton aus dem Audio-VAE, ohne Audio-Referenz), 4 Schritte er_sde/beta, 640x352, 56 Bilder (2,3 s), 6 Referenzen (Ausgangsbild, Portrait, Ganzkoerper, mit Banjo, Banjo, Raum) und Prompt aus dem eigenen Workflow des Benutzers (Puppe, Banjo, Kamin), Seed 7.
+- Ergebnis: gut – laeuft ohne Speicherfehler durch; Raum, Puppe und Banjo bleiben ueber den Clip stabil, Schiebebewegung der Kamera und Spielbewegung sichtbar; Clip hat einen AAC-Ton (H.264 + AAC, 2,3 s).
+- Stärken / Schwächen: 6 Referenzen + Ton gehen auf 8 GB; Ton nur technisch geprueft (Stream vorhanden), nicht auf Musikalitaet; 640x352 ist klein, Hochskalierung folgt in Schritt 2.
+- Laufzeit / VRAM: 128 s gesamt (inkl. Modell laden), 6 Referenzen, 56 Bilder.
+- Empfehlung: einsetzen (Workflow `h3.ref2video.*` um Ton und neuen LoRA erweitern). Lizenz: MiniMax H3 Community License.
+- Belege: lokal `/tmp` (nicht versioniert).
+
 ### 2026-12-01 – Kinder-/Jugend-Modus: Krea 2 Turbo (Illustration/Foto-Stil) und H3-Paket als youth_safe geprueft
 - System: CachyOS
 - Setup: Workflows `krea2.youth_t2i.0` (feste LoRA `krea2_style_airy_anime_watercolor`, Staerke 1), `krea2.youth_photo_t2i.0` (ohne LoRA), `h3.charsheet.1`, `h3.charsheet_closeups.2` (Illustrations- bzw. Foto-Prompts); 3:4, je Runde 4 Bilder; erfundene Testfiguren: Maedchen 9 (Zoepfe, Brille, gruener Regenmantel, gelbe Gummistiefel, roter Rucksack, Illustration) und Junge 8 (kurze braune Haare, blaue Jacke, graues Sweatshirt, Jeans, weisse Turnschuhe, Foto-Stil).
