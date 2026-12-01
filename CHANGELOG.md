@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Charakter-Editor Stufe 2)
+- **Neue Figur aus einer Beschreibung** (Seite „Charakter“): Entwurf mit Bausteinen und Koerperbau-Regler, Runden mit je 4 Varianten (Krea 2 Turbo), Auswahl und Fixieren zur Karte (erfundene Figur, Alter ab 18, Kategorie Charakter). Backend `character_draft.py`, `/api/character/draft*`, Entwuerfe als JSON in `<data_dir>/_charakter/`. Eingaben auf sexuelle Begriffe, Badebekleidung und Hinweise auf Minderjaehrige geprueft. 164 Tests, echter Durchlauf (Runde, Waehlen, Fixieren) geprueft.
+
 ### Added (2026-12-01, CachyOS, Charakter-Editor Stufe 1)
 - **Charakter-Editor, Stufe 1** (Seite „Charakter“, Erwachsene): Referenzpaket aus einem Foto Schritt fuer Schritt (Charakterbogen, Close-ups, Ausdruecke). Jeder Schritt ist ein Auftrag in der Warteschlange, das Ergebnis gilt erst nach Klick „Freigeben“ als abgelegt (Kopie in die Kartenmappe, Gruppe „Referenzpaket“, nie ueberschreiben, Original bleibt); naechste Schritte brauchen den freigegebenen Bogen. Backend `character_editor.py`, `/api/character/editor` (+ `/start`, `/decide`), Zustand `editor.json` in der Kartenmappe, Inhaltsregeln wie bisher, Kinder-/Jugend-Karten gesperrt. Entwurf und Stufe 2 (Varianten-Runde, Koerperbau-Regler): `docs/CHARAKTER_EDITOR.md`. Echter Durchlauf mit ComfyUI geprueft (Bogen 462 s).
 

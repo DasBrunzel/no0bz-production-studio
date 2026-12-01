@@ -2,9 +2,10 @@
   // Menuepunkt „Charakter“: Wahl Erwachsene / Kinder und Jugend. Die Trennung steht im Backend (zwei Module, getrennte Regeln);
   // diese Seite zeigt sie nur an. Der Editor wird spaeter gemeinsam gebaut.
   import { onMount } from "svelte";
-  import { api, cardImage } from "../lib/api.js";
+  import { api, cardImage, resultImage } from "../lib/api.js";
   import { route } from "../lib/router.svelte.js";
   import CharacterEditor from "../components/CharacterEditor.svelte";
+  import CharacterBuilder from "../components/CharacterBuilder.svelte";
   import { loadCards, store } from "../lib/store.svelte.js";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
@@ -12,9 +13,11 @@
 
   let mode = $state("adult");
   let mods = $state.raw([]);
+  let drafts = $state.raw([]);
   onMount(async () => {
     try { mods = await api("/api/modules"); } catch {}
     if (!store.cardsLoaded) loadCards().catch(() => {});
+    try { drafts = await api("/api/character/drafts"); } catch {}
   });
   const mod = $derived(mods.find((m) => m.id === (mode === "adult" ? "character" : "character_youth")));
   const cards = $derived(store.cards.filter((c) => c.category === "Charakter" && !c.is_model_folder));
@@ -48,7 +51,26 @@
   {#if mode === "adult"}
     {#if route.params.editor}
       <CharacterEditor cardKey={route.params.editor} />
+    {:else if route.params.figur}
+      <CharacterBuilder draftId={route.params.figur} />
     {:else}
+      <section class="stack">
+        <h2>Neue Figur aus einer Beschreibung</h2>
+        <p class="muted">Beschreibe eine erfundene erwachsene Figur, wähle aus Runden mit je vier Varianten und lege sie als Karte an. Danach erzeugst du das Referenzpaket.</p>
+        <div class="row">
+          <a class="btn primary" href="#/charakter?figur=neu">Neue Figur</a>
+        </div>
+        {#if drafts.length}
+          <div class="cards">
+            {#each drafts as x (x.id)}
+              <a class="card" href={x.card_key ? `#/charakter?editor=${encodeURIComponent(x.card_key)}` : `#/charakter?figur=${x.id}`}>
+                {#if x.thumb}<img src={resultImage(x.thumb)} alt="" loading="lazy" />{/if}
+                <span>{x.name}{x.card_key ? " (fixiert)" : ` (${x.rounds} Runden)`}</span>
+              </a>
+            {/each}
+          </div>
+        {/if}
+      </section>
       <section class="stack">
         <h2>Referenzpaket aus einem Foto</h2>
         <p class="muted">Wähle eine Figur aus der Kartei. Der Editor erzeugt Schritt für Schritt Charakterbogen, Close-ups und Ausdrücke; jedes Ergebnis legst du selbst frei.</p>
@@ -70,7 +92,7 @@
 
   {#if mod}<div class="row"><Mark icon="shield" tone="ok" label="Regel im Backend: {mod.policy.content === 'sfw_only' ? 'nur jugendfrei' : 'Erwachsene (Mindestalter ' + (mod.policy.min_age ?? 18) + ')'}" /></div>{/if}
 
-  <Note>Stufe 1 des Editors (Referenzpaket aus einem Foto) ist fertig. Varianten-Runde aus Text und Körperbau-Regler folgen als Stufe 2 (Entwurf: docs/CHARAKTER_EDITOR.md). Figuren legst du in der <a href="#/kartei">Kartei</a> an (Alter und Herkunft in der Karte).</Note>
+  <Note>Der Editor hat zwei Wege: neue Figur aus einer Beschreibung (Runden, Körperbau-Regler, Karte anlegen) und Referenzpaket aus einem Foto. Offen: Export für Ref2Video, Kinder-/Jugend-Modus (Entwurf: docs/CHARAKTER_EDITOR.md). Figuren legst du in der <a href="#/kartei">Kartei</a> an (Alter und Herkunft in der Karte).</Note>
 </div>
 
 <style>

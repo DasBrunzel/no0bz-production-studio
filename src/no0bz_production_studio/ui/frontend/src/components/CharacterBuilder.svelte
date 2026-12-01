@@ -1,0 +1,187 @@
+<script>
+  // Charakter-Editor, Stufe 2: neue erfundene Figur aus einer Beschreibung. Runden mit je 4 Varianten, waehlen, fixieren (Karte anlegen).
+  import { onMount } from "svelte";
+  import { api, post, put, resultImage } from "../lib/api.js";
+  import { duration, phaseLabel } from "../lib/labels.js";
+  import { openOverlay } from "../lib/router.svelte.js";
+  import { loadCards, store, watch } from "../lib/store.svelte.js";
+  import { ask, fail, toast } from "../lib/ui.svelte.js";
+  import Icon from "./Icon.svelte";
+  import Mark from "./Mark.svelte";
+  import Note from "./Note.svelte";
+
+  let { draftId } = $props(); // "neu" oder die ID
+  const isNew = $derived(draftId === "neu");
+  let d = $state.raw(null);
+  let error = $state("");
+  let busy = $state(false);
+  let name = $state("");
+  let age = $state(30);
+  let kind = $state("person");
+  let strength = $state(0);
+  let fields = $state({});
+  const KINDS = { man: "Mann", woman: "Frau", person: "Person" };
+  const DEFS = [["face", "Gesicht"], ["hair", "Haare"], ["skin", "Haut"], ["build", "Körperbau (Text)"], ["outfit", "Outfit"], ["makeup", "Make-up"], ["tattoos", "Tattoos"], ["extra", "Sonstiges"]];
+
+  function fill(x) {
+    d = x;
+    name = x.name; age = x.age; kind = x.kind; strength = x.strength; fields = { ...x.fields };
+  }
+  async function load() {
+    if (isNew) return;
+    try {
+      const x = await api("/api/character/draft?id=" + encodeURIComponent(draftId));
+      if (!d) fill(x); else d = x;
+      error = "";
+    } catch (e) {
+      error = e.message;
+    }
+  }
+  onMount(() => {
+    load();
+    const t = setInterval(() => d?.rounds.some((r) => r.status === "running") && load(), 3000);
+    return () => clearInterval(t);
+  });
+  $effect(() => {
+    draftId;
+    d = null;
+    if (isNew) { name = ""; age = 30; kind = "person"; strength = 0; fields = {}; } else load();
+  });
+
+  const body = () => ({ name, age, kind, fields, strength });
+  const fixed = $derived(!!d?.card_key);
+  async function save() {
+    busy = true;
+    try {
+      if (isNew) {
+        const x = await post("/api/character/draft", body());
+        location.hash = "#/charakter?figur=" + x.id;
+      } else {
+        fill(await put("/api/character/draft?id=" + d.id, body()));
+        toast("Gespeichert. Die nächste Runde nutzt den neuen Text.");
+      }
+    } catch (e) { fail(e); }
+    busy = false;
+  }
+  async function round() {
+    busy = true;
+    try {
+      d = await post("/api/character/draft/round?id=" + d.id, {});
+      await watch();
+      toast("Runde gestartet (4 Bilder, ca. 2 bis 3 Minuten).");
+    } catch (e) { fail(e); }
+    busy = false;
+  }
+  async function pick(path) {
+    if (fixed) return;
+    try { d = await post("/api/character/draft/pick", { id: d.id, path }); } catch (e) { fail(e); }
+  }
+  async function fix() {
+    const ok = await ask({
+      title: `„${d.name}“ fixieren?`,
+      text: `Es wird eine Karte angelegt (erfundene Figur, Alter ${d.age}, Kategorie Charakter) und die gewählte Variante als Ganzkörperbild hineinkopiert. Danach lässt sich die Beschreibung hier nicht mehr ändern.`,
+      confirm: "Fixieren, Karte anlegen",
+    });
+    if (!ok) return;
+    busy = true;
+    try {
+      d = await post("/api/character/draft/fix?id=" + d.id, {});
+      toast("Karte angelegt.");
+      loadCards().catch(() => {});
+    } catch (e) { fail(e); }
+    busy = false;
+  }
+  async function discard() {
+    if (!(await ask({ title: "Entwurf verwerfen?", text: "Nur die Entwurfsdatei wird gelöscht; erzeugte Bilder bleiben unter Ergebnisse.", confirm: "Verwerfen", danger: true }))) return;
+    try { await post("/api/character/draft/discard?id=" + d.id, {}); location.hash = "#/charakter"; } catch (e) { fail(e); }
+  }
+  const running = (r) => store.job.state === "running" && store.job.summary?.draft?.id === d?.id && store.job.summary.draft.round === r.n;
+</script>
+
+<section class="stack">
+  <div class="row between">
+    <h2>{isNew ? "Neue Figur" : d?.name || "Figur"}</h2>
+    <a class="btn quiet" href="#/charakter">Zurück zur Auswahl</a>
+  </div>
+  {#if error}<Note tone="bad">{error}</Note>{/if}
+  {#if !isNew && !d && !error}<p class="muted">Wird geladen …</p>{:else}
+    <Note>Der Editor erzeugt nur erfundene Erwachsene (Alter ab 18) und nur jugendfreie Bilder. Englische Stichworte funktionieren am besten.</Note>
+    <fieldset class="stack" disabled={fixed || busy}>
+      <div class="form-grid">
+        <label class="field"><span>Name</span><input class="input" maxlength="60" bind:value={name} /></label>
+        <label class="field"><span>Alter (ab 18)</span><input class="input" type="number" min="18" max="120" bind:value={age} /></label>
+        <label class="field"><span>Typ</span>
+          <select bind:value={kind}>{#each Object.entries(KINDS) as [k, v]}<option value={k}>{v}</option>{/each}</select>
+        </label>
+      </div>
+      <div class="form-grid">
+        {#each DEFS as [k, label]}
+          <label class="field"><span>{label}</span><input class="input" maxlength="200" bind:value={fields[k]} placeholder={k === "hair" ? "short grey hair" : k === "outfit" ? "black sleeveless shirt, jeans, boots" : ""} /></label>
+        {/each}
+      </div>
+      <label class="field"><span>Körperbau-Regler: {strength > 0 ? "kräftiger" : strength < 0 ? "schlanker" : "neutral"} ({strength})</span>
+        <input type="range" min="-6" max="6" step="0.5" bind:value={strength} />
+      </label>
+      <p class="muted small">Der Regler wirkt nur hier beim Erzeugen neuer Varianten (Krea 2 Turbo). Er verändert auch das Gesicht; nach dem Fixieren lässt sich der Körperbau nicht mehr ändern.</p>
+      <div class="row"><button type="button" class="btn primary" disabled={!name.trim()} onclick={save}>{isNew ? "Entwurf anlegen" : "Änderungen speichern"}</button></div>
+    </fieldset>
+
+    {#if d}
+      <details><summary>Prompt dieser Beschreibung</summary><p class="prose small">{d.prompt}</p></details>
+      <div class="row">
+        <button type="button" class="btn primary" disabled={fixed || busy || d.rounds.some((r) => r.status === "running")} onclick={round}><Icon name="play" size={16} />{d.rounds.length ? "Neue Runde" : "Erste Runde starten"}</button>
+        <span class="muted small">4 Varianten, ca. 2 bis 3 Minuten</span>
+        {#if d.rounds.some((r) => r.status === "running")}<a href="#/warteschlange">Warteschlange ansehen</a>{/if}
+      </div>
+
+      {#each [...d.rounds].reverse() as r (r.n)}
+        <div class="round stack">
+          <div class="row">
+            <h3>Runde {r.n}</h3>
+            {#if r.status === "running"}<Mark icon="pending" label="läuft oder wartet" />{:else if r.status === "failed"}<Mark icon="alert" tone="bad" label="fehlgeschlagen" />{:else if r.status === "cancelled"}<Mark icon="minus" label="abgebrochen" />{/if}
+            <span class="muted small">Regler {r.strength}</span>
+          </div>
+          {#if running(r)}<p class="muted small">{phaseLabel(store.job.phase)}, Bild {Math.min(store.job.index || 1, 4)} von 4, {duration(store.job.elapsed)}</p>{/if}
+          {#if r.error}<Note tone="bad">{r.error}</Note>{/if}
+          {#if r.results.length}
+            <div class="grid">
+              {#each r.results as path (path)}
+                {@const on = d.pick?.path === path}
+                <div class="var" class:on>
+                  <button type="button" class="img" aria-label="Groß ansehen" onclick={() => openOverlay({ ergebnis: path })}><img src={resultImage(path)} alt="Variante" loading="lazy" /></button>
+                  <button type="button" class="btn" class:primary={on} disabled={fixed} onclick={() => pick(path)}>{on ? "Gewählt" : "Diese wählen"}</button>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/each}
+
+      {#if d.pick && !fixed}
+        <div class="row">
+          <button type="button" class="btn primary" disabled={busy} onclick={fix}><Icon name="check" size={16} />Gewählte Variante fixieren (Karte anlegen)</button>
+        </div>
+      {/if}
+      {#if fixed}
+        <Note tone="ok">Die Karte „{d.name}“ ist angelegt (erfundene Figur, Alter {d.age}). Als Nächstes kannst du das Referenzpaket erzeugen.</Note>
+        <div class="row">
+          <a class="btn primary" href="#/charakter?editor={encodeURIComponent(d.card_key)}">Referenzpaket erzeugen</a>
+          <button type="button" class="btn" onclick={() => openOverlay({ karte: d.card_key })}>Karte ansehen</button>
+        </div>
+      {:else}
+        <div class="row"><button type="button" class="btn quiet" onclick={discard}><Icon name="trash" size={16} />Entwurf verwerfen</button></div>
+      {/if}
+    {/if}
+  {/if}
+</section>
+
+<style>
+  .between { justify-content: space-between; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  .round { padding: 12px 0; border-top: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .var { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid var(--line); border-radius: var(--r); }
+  .var.on { border-color: var(--select); }
+  .img { padding: 0; border: 0; background: var(--mat); cursor: zoom-in; border-radius: var(--r); overflow: hidden; }
+  .img img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+</style>

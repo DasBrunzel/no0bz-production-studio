@@ -1,6 +1,6 @@
 # Charakter-Editor (Entwurf, 2026-12-01)
 
-Status: **Stufe 1 (Referenzpaket aus einem Foto, Schritt für Schritt) gebaut und getestet am 2026-12-01; Stufe 2 (Varianten-Runde, Körperbau-Regler) noch Entwurf.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. Offen: Export für Ref2Video, Upscale als Schritt, Kinder-/Jugend-Modus, Varianten „mehr davon“ aus einer Auswahl.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
 
 ## Ziel
 Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
@@ -40,3 +40,9 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
 - Modul `character` (Seite „Charakter“, bereits angelegt) bekommt den Editor als Assistent mit Schritten 1–5; der Zustand liegt als `editor.json` in der Kartenmappe (Runden, Auswahl, Seeds, Auftrags-IDs).
 - Backend: `/api/character/*` (Runde starten, Auswahl, fixieren, Paket-Schritt starten, Export); alle Läufe über die vorhandene Warteschlange (Jobs, Abbrechen, Verlauf), Inhaltsprüfung wie bisher.
 - Frontend: Svelte-Assistent im Stil der übrigen Seiten, Ergebnisse mit den vorhandenen Betrachtern (Vergleich A/B, Gesichtsmarkierung).
+
+## Stand Stufe 2 (2026-12-01)
+- Seite „Charakter“ → „Neue Figur“: Name, Alter (18 bis 120), Typ (Mann/Frau/Person), acht Textbausteine (Gesicht, Haare, Haut, Körperbau, Outfit, Make-up, Tattoos, Sonstiges), Körperbau-Regler (-6 bis +6, Krea 2 Turbo mit Gewichts-Slider).
+- Runde = 4 Bilder (ca. 2 bis 3 Minuten, ein Auftrag in der Warteschlange), neue Runden beliebig bis 12; Auswahl und „Fixieren“ nur per Klick; Fixieren legt die Karte (erfundene Figur, Alter, Kategorie Charakter, Beschreibung aus den Bausteinen) und eine Kopie des Ganzkörperbildes an, danach geht es mit dem Referenzpaket (Stufe 1) weiter.
+- Regeln: alle Eingaben werden auf sexuelle Begriffe, Badebekleidung/Entkleiden und Hinweise auf Minderjährige geprüft; nur Erwachsene, nur jugendfrei.
+- Beobachtung: Die vier Varianten einer Runde sehen sich bei gleichem Prompt sehr ähnlich (gleiche Beschreibung, nur andere Seeds). Mehr Vielfalt entsteht über geänderte Bausteine oder neue Runden. „Mehr davon“ aus einer gewählten Variante (Krea Identity Edit) ist noch nicht gebaut.
