@@ -44,3 +44,7 @@ Workflows `h3.ref2video_hd.2` bis `.5` (HD + Ton) und `h3.ref2video_full.2` bis 
 
 ## Einstellungen des Benutzers (10 s, 6 Referenzen, Audio-Referenz) – Stand
 Alles laeuft mit **Torch 2.14+cu130** (neue Umgebung `venv-cu130-t214` neben der Studio-`venv`, `--lowvram`; `scripts/linux/start_comfyui.sh` waehlt sie automatisch): Ref2VA 10 s + Audio-Referenz 144 s, LTX-Upscaler 10 s 142 s, RIFE 24 s, VSR 18 s, volle Studio-Kette `h3.ref2video_full.5` mit 243 Bildern 480 s (2560x1408, 48 fps, Ton). Unter Torch 2.11 (cu128: Speicherfehler beim Ref2VA mit 10 s; cu130: cuDNN-Fehler im LTX-Schritt) ging es nicht. Details: `docs/knowledge/modelltests.md`. `scripts/r2v_test.py` kennt `--audio-ref` und `--audio-secs`; die Audio-Referenz ist im Studio-Workflow noch nicht eingebaut (braucht Audio-Upload, `LoadAudio` ist Core).
+
+## Audio-Referenz und Grenzen (2026-12-01)
+Audio-Referenz im Studio: Workflows `h3.ref2video_hd_a.N` / `h3.ref2video_full_a.N` (N = 2 bis 9 Referenzbilder; `<Audio 1>` im Prompt), Upload ueber `POST /api/audio/upload?filename=...` (Ablage `<Datenordner>/_audio/`, `GET /api/audio`), Feld `audio` im Auftrag `/api/generate`, CLI `generate --audio DATEI`. Die Datei wird auf Clip-Laenge gekuerzt. Eine Oberflaeche zum Hochladen gibt es noch nicht (nur API/CLI).
+Grenzen (siehe Eintrag in `modelltests.md`): 9 Referenzbilder gehen, 3 Referenzvideos gehen (nur Testskript), 9:16 geht, Laenge: 12 s (294 Bilder) laeuft, 13,7 s und 15 s mit Speicherfehler (Browser-Last beim Test).

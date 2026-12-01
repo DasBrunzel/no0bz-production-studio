@@ -11,7 +11,7 @@ WF = Path(__file__).resolve().parents[1] / "workflows"
 LORA_W = "Krea2Weight_v3.safetensors"
 
 
-H3_MAX_REFS = 5  # nach den Tests der Referenzzahl (docs/knowledge/modelltests.md) anheben
+H3_MAX_REFS = 9  # Maximum des H3-Knotens; 9 Referenzbilder getestet (docs/knowledge/modelltests.md); Varianten ohne Audio nur bis 5
 
 
 def dump(path, wf):
