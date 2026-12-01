@@ -40,6 +40,23 @@ def candidates(state: dict) -> list[dict]:
         for i in range(4):
             out.append({"id": f"expressions:{i}", "label": f"Ausdruck {i + 1}" + (f": {exp[i]}" if i < len(exp) and exp[i] else ""),
                         "file": approved("expressions"), "part": i, "default": i == 1})
+    base = list(out)
+    for cid, u in (state.get("upscales") or {}).items():
+        src = next((c for c in base if c["id"] == cid), None)
+        if src and u.get("status") == "approved" and u.get("approved"):
+            out.append({"id": "up:" + cid, "label": src["label"] + " (2x hochskaliert)", "file": u["approved"], "part": None, "default": False})
+    return out
+
+
+def upscale_sources(state: dict) -> list[dict]:
+    """Bilder, die sich hochskalieren lassen (ohne den ganzen Bogen: 6144x3072 passt nicht in 8 GB), mit Zustand des Schritts."""
+    ups = state.get("upscales") or {}
+    out = []
+    for c in candidates(state):
+        if c["id"] == "sheet" or c["id"].startswith("up:"):
+            continue
+        u = ups.get(c["id"]) or {}
+        out.append({**c, "status": u.get("status", "none"), "job": u.get("job"), "result": u.get("result"), "approved": u.get("approved"), "error": u.get("error", "")})
     return out
 
 

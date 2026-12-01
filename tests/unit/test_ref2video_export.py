@@ -104,6 +104,32 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(post().status_code, 400)  # laeuft schon
         self.assertTrue(list((s.data_dir / "_charakter" / "video_refs").glob("*.png")))
 
+    def test_upscale_sources_and_export_candidate(self):
+        ids = [c["id"] for c in r2v.upscale_sources(self.state)]
+        self.assertEqual(ids, ["photo", "closeups:0", "closeups:1", "closeups:2", "closeups:3"])  # ohne den ganzen Bogen
+        Image.new("RGB", (1536, 1536), "red").save(self.f / "up.png")
+        self.state["upscales"] = {"closeups:0": {"status": "approved", "approved": "up.png"}, "closeups:1": {"status": "review", "approved": None}}
+        cands = {c["id"]: c for c in r2v.candidates(self.state)}
+        self.assertIn("up:closeups:0", cands)
+        self.assertNotIn("up:closeups:1", cands)  # nur freigegebene
+        self.assertIn("2x hochskaliert", cands["up:closeups:0"]["label"])
+        out = r2v.export(self.f, self.state, ["up:closeups:0"], "x")
+        self.assertEqual((out["files"][0]["w"], out["files"][0]["h"]), (1536, 1536))
+
+    def test_upscale_api(self):
+        ce.save(self.f, {**ce.load(self.f), **self.state})
+        s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows", reference_dirs=[self.ref], comfy_dir=self.tmp / "nix")
+        c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
+        c.post("/api/queue/pause", json={"paused": True})
+        k = "0/Anna-Test"
+        self.assertEqual(c.post("/api/character/upscale", json={"key": k, "id": "sheet"}).status_code, 400)
+        self.assertEqual(c.post("/api/character/upscale", json={"key": k, "id": "expressions:0"}).status_code, 400)
+        r = c.post("/api/character/upscale", json={"key": k, "id": "closeups:0"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual({u["id"]: u["status"] for u in r.json()["upscale_sources"]}["closeups:0"], "running")
+        self.assertEqual(c.post("/api/character/upscale", json={"key": k, "id": "closeups:0"}).status_code, 400)
+        self.assertEqual(c.post("/api/character/upscale/decide", json={"key": k, "id": "closeups:0", "decision": "approve"}).status_code, 400)  # nichts zu entscheiden
+
 
 if __name__ == "__main__":
     unittest.main()

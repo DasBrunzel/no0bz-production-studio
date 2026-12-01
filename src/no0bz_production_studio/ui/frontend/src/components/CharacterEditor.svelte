@@ -33,7 +33,7 @@
   }
   onMount(() => {
     load();
-    const t = setInterval(() => (s?.steps.some((x) => x.status === "running") || s?.videos?.some((x) => x.status === "running")) && load(), 3000);
+    const t = setInterval(() => (s?.steps.some((x) => x.status === "running") || s?.upscale_sources?.some((x) => x.status === "running") || s?.videos?.some((x) => x.status === "running")) && load(), 3000);
     return () => clearInterval(t);
   });
   $effect(() => {
@@ -72,7 +72,7 @@
   let exp = $state.raw(null);
   let chosen = $state([]);
   let exported = $state.raw(null);
-  const approvedKey = $derived((s?.steps || []).map((x) => x.id + ":" + x.status + ":" + x.approved).join("|"));
+  const approvedKey = $derived([...(s?.steps || []).map((x) => x.id + ":" + x.status + ":" + x.approved), ...(s?.upscale_sources || []).map((x) => x.id + ":" + x.approved)].join("|"));
   $effect(() => {
     approvedKey;
     loadExport();
@@ -97,6 +97,31 @@
     try {
       exported = await post("/api/character/export", { key: cardKey, ids: chosen });
       toast(`Exportiert: ${exported.files.length} Bilder im Ordner ${exported.folder}.`);
+    } catch (e) {
+      fail(e);
+    }
+    busy = "";
+  }
+  async function upscale(src) {
+    busy = "up:" + src.id;
+    try {
+      s = await post("/api/character/upscale", { key: cardKey, id: src.id });
+      await watch();
+      toast("Hochskalieren gestartet (ca. 30 Sekunden).");
+    } catch (e) {
+      fail(e);
+    }
+    busy = "";
+  }
+  async function upDecide(src, decision) {
+    if (decision === "reject" && !(await ask({ title: "Hochskaliertes Bild verwerfen?", text: "Es wird als abgelehnt markiert und nicht in die Kartenmappe gelegt. Du kannst es neu erzeugen.", confirm: "Verwerfen", danger: true }))) return;
+    busy = "up:" + src.id;
+    try {
+      s = await post("/api/character/upscale/decide", { key: cardKey, id: src.id, decision });
+      if (decision === "approve") {
+        toast("Freigegeben und in die Kartenmappe gelegt.");
+        loadCards().catch(() => {});
+      }
     } catch (e) {
       fail(e);
     }
@@ -212,6 +237,32 @@
         {/if}
       </div>
     {/each}
+
+    {#if s.upscale_sources?.length}
+      <div class="step stack">
+        <h3>Hochskalieren (2x, SeedVR2, optional)</h3>
+        <p class="muted small">Macht ein einzelnes Paketbild doppelt so groß und schärfer (ca. 30 Sekunden). Der ganze Charakterbogen geht nicht (zu groß für 8 GB). Das Gesicht kann dabei leicht abweichen (gemessen etwa 0,07 weniger Ähnlichkeit); prüfe das Ergebnis. Freigabe legt eine Kopie in die Kartenmappe und macht sie im Export wählbar.</p>
+        <div class="cands">
+          {#each s.upscale_sources as u (u.id)}
+            <div class="cand" class:on={u.status === "approved"}>
+              <span class="thumb" style={bgOf(u)}></span>
+              <span class="small">{u.label}</span>
+              {#if u.status === "running"}<Mark icon="pending" label="läuft oder wartet" />{/if}
+              {#if u.status === "approved"}<Mark icon="check" tone="ok" label="freigegeben" />{/if}
+              {#if u.status === "failed"}<Mark icon="alert" tone="bad" label="fehlgeschlagen" />{/if}
+              {#if u.status === "review" && u.result}
+                <button type="button" class="preview" aria-label="Ergebnis groß ansehen" onclick={() => openOverlay({ ergebnis: u.result })}><img class="vthumb" src={resultImage(u.result)} alt="Hochskaliert" /></button>
+                <button type="button" class="btn primary" disabled={busy === "up:" + u.id} onclick={() => upDecide(u, "approve")}>Freigeben</button>
+                <button type="button" class="btn" disabled={busy === "up:" + u.id} onclick={() => upDecide(u, "reject")}>Verwerfen</button>
+              {:else if u.status !== "running"}
+                <button type="button" class="btn" disabled={!s.allowed || busy === "up:" + u.id || s.upscale_sources.some((x) => x.status === "running")} onclick={() => upscale(u)}>{u.status === "none" || u.status === "approved" ? "Hochskalieren" : "Neu hochskalieren"}</button>
+              {/if}
+              {#if u.error}<span class="small">{u.error}</span>{/if}
+            </div>
+          {/each}
+        </div>
+      </div>
+    {/if}
 
     {#if exp && exp.candidates.length}
       <div class="step stack">

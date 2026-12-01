@@ -387,3 +387,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das Ergebnissystem kannte nur Bilder. Statt alles umzubauen, ist das Standbild das Ergebnis und der Clip liegt daneben, so bleiben Galerie, Freigabe und Papierkorb unverändert.
 - Entscheidungen: Clips ohne Ton, Länge bis etwa 2,3 Sekunden, Freigabe nur per Klick; getestet mit einer erfundenen Figur.
 - Bildvorschläge: Clip-Bereich im Editor; Betrachter mit Player.
+
+## 2026-12-01 – Charakter-Editor: Upscale-Schritt
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (SeedVR2), InsightFace (Gesichtsmetrik), Svelte, Browser-Prüfung an einer Test-Kopie
+- Ergebnis: Einzelne Bilder des Referenzpakets lassen sich mit einem Klick auf doppelte Größe bringen (Close-up 768 auf 1536 Pixel in etwa 30 Sekunden). Nach der Freigabe liegt eine Kopie in der Kartenmappe und ist im Export wählbar.
+- Schwierigkeiten: Der ganze Charakterbogen ist für die 8-GB-Karte zu groß, er ist vom Upscale ausgenommen.
+- Entscheidungen: Freigabe nur per Klick, Originale bleiben; die Gesichtsähnlichkeit bleibt fast gleich (0,65 auf 0,64).
+- Bildvorschläge: Close-up vorher und nachher.

@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Upscale-Schritt)
+- **Upscale-Schritt im Charakter-Editor**: einzelne Paketbilder 2x hochskalieren (SeedVR2), Freigabe per Klick legt eine Kopie in die Kartenmappe, hochskalierte Bilder sind im Export und in der Clip-Auswahl waehlbar. `/api/character/upscale` (+ `/decide`). 174 Tests; echter Lauf (768 -> 1536, Gesicht 0,651 -> 0,638).
+
 ### Added (2026-12-01, CachyOS, Ref2Video im Studio)
 - **Ref2Video-Clip im Charakter-Editor**: Workflows `h3.ref2video.2` bis `.5` (MiniMax H3 Ref2VA, Turbo-LoRA, ohne Ton), `/api/character/video`, Bereich "Kurzer Clip" unter dem Export. Die Engine legt Videoausgaben neben dem Vorschaubild ab (`<name>_vNN.mp4`, Feld `video` im Sidecar), neuer Endpunkt `/api/result-video`, Videoplayer im Ergebnis-Betrachter, Papierkorb nimmt den Clip mit. 172 Tests; echter Lauf ueber das Studio (86 s).
 

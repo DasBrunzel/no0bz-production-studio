@@ -1,6 +1,6 @@
 # Charakter-Editor (Entwurf, 2026-12-01)
 
-Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export und Ref2Video-Clip im Studio gebaut (2026-12-01). Offen: Upscale als Schritt, Kinder-/Jugend-Modus.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
+Status: **Stufe 1 (Referenzpaket aus einem Foto) und Stufe 2 (neue Figur aus einer Beschreibung: Runden mit je 4 Varianten, Körperbau-Regler, Karte anlegen) gebaut und getestet am 2026-12-01. „Mehr davon“ aus einer Variante gebaut (2026-12-01). Export, Ref2Video-Clip und Upscale-Schritt gebaut (2026-12-01). Offen: Kinder-/Jugend-Modus, Gesichts-Korrektur für Clips.** Grundlagen: `docs/IDEEN_SAMMLUNG.md` (Idee 1, 1b, 1c), Modelltests vom 2026-12-01 in `docs/knowledge/modelltests.md`, Regeln in `docs/CONTENT_POLICY.md`.
 
 ## Ziel
 Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) und daraus ein **Referenzpaket** für Szenen und für Ref2Video (MiniMax H3): Charakterbogen, Close-ups, Ausdrücke. Jede Änderung ist ein neuer Generierungslauf; kein Echtzeit-Editor. Freigabe nur durch Klick des Benutzers, keine automatischen Schleifen.
@@ -60,3 +60,8 @@ Aus einem Foto oder einer Beschreibung entsteht eine **Figur** (Kartei-Karte) un
 - Ablage: Das Ergebnis ist das Standbild (PNG, Sidecar-JSON, Feld `video`); der Clip liegt als MP4 mit gleichem Namen daneben. Der Betrachter spielt den Clip ab (`/api/result-video`, Teilabrufe); Freigabe/Ablehnung/Papierkorb gelten für den ganzen Eintrag. Quadrat-Zuschnitte der Close-ups liegen unter `<data_dir>/_charakter/video_refs/`.
 - Regeln: dieselben Inhaltsregeln wie der Editor (Handlung ohne sexuelle Begriffe, Badebekleidung, Hinweise auf Minderjährige; Kinder-/Jugend-Karten gesperrt; Herkunft und Alter kommen von den Quelldateien der Karte).
 - Real geprüft: 5 Referenzen, 640x352, 39 Bilder, 86 s über das Studio. Nicht geprüft: 1152x640 und 56 Bilder über das Studio, Windows, Clips mit Ton.
+
+## Stand Upscale-Schritt (2026-12-01)
+- Editor-Seite, Bereich "Hochskalieren (2x, SeedVR2, optional)": je Paketbild (Ausgangsfoto, Close-ups, Ausdrücke; nicht der ganze Bogen, 6144x3072 passt nicht in 8 GB) ein Knopf. Ein Auftrag (`seedvr2.upscale.1`, ca. 30 s), Ergebnis ungeprüft bis zum Klick "Freigeben" (Kopie in die Kartenmappe als `<Karte>_<Bild>_2x.png`, Gruppe "Referenzpaket"; "Verwerfen" legt nichts ab). Zustand in `editor.json` (`upscales`).
+- Freigegebene hochskalierte Bilder erscheinen im Export und in der Clip-Auswahl als eigene Bilder ("... 2x hochskaliert"); die Originale bleiben.
+- Real geprüft über das Studio: Close-up vorn 768x768 → 1536x1536, Gesichtsmetrik zum Foto 0,651 → 0,638. Nicht geprüft: Ausdrücke/Foto über die Oberfläche, Windows.

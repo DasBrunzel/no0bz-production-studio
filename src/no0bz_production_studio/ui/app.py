@@ -1040,6 +1040,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         try:
             folder = cards.folder(ed["key"])
             st = ce.load(folder)
+            if ed.get("upscale"):
+                u = st["upscales"].get(ed["upscale"])
+                if u and u.get("job") == entry["id"]:
+                    paths = entry.get("result_paths") or []
+                    if entry["state"] == "done" and paths and paths[0]:
+                        u.update(status="review", result=reviews.rel(Path(paths[0])), error="")
+                    elif entry["state"] == "cancelled":
+                        u.update(status="cancelled", error="")
+                    else:
+                        u.update(status="failed", error=entry.get("error") or "Fehlgeschlagen.")
+                    ce.save(folder, st)
+                return
             if ed.get("video"):
                 v = next((x for x in st["videos"] if x.get("job") == entry["id"]), None)
                 if v:
@@ -1073,7 +1085,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if jobs.current:
             known.add(jobs.current["id"])
         changed = False
-        for s_ in [*st["steps"].values(), *st["videos"]]:
+        for s_ in [*st["steps"].values(), *st["videos"], *st["upscales"].values()]:
             if s_.get("status") == "running" and s_.get("job") not in known:
                 s_.update(status="failed", error="Der Auftrag ist nicht mehr bekannt (Studio neu gestartet?).")
                 changed = True
@@ -1084,7 +1096,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         mode = card["fields"]["age_mode"]
         return {"key": key, "card": {"title": card["fields"]["display_name"], "age_mode": mode, "origin": card["fields"]["origin_effective"]},
                 "photo": st["photo"] if st["photo"] in imgs else "", "images": imgs,
-                "steps": [ce.step_view(st, n) for n in ce.STEPS], "videos": st["videos"][-6:][::-1],
+                "steps": [ce.step_view(st, n) for n in ce.STEPS], "videos": st["videos"][-6:][::-1], "upscale_sources": r2v.upscale_sources(st),
                 "defaults": {"background": ce.DEFAULT_BACKGROUND, "expressions": ce.DEFAULT_EXPRESSIONS},
                 "allowed": mode != content_policy.MINOR,
                 "reason": "" if mode != content_policy.MINOR else "Der Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben."}
@@ -1147,6 +1159,91 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                                "name": f"{title}: Clip", "project": req.project, "module": "character", "cards": [b.key], "editor": {"key": b.key, "video": True}})
         st["videos"].append({"job": job["id"], "status": "running", "action": action, "size": b.size, "frames": b.frames, "ids": ids, "seed": seed,
                              "result": None, "error": ""})
+        ce.save(folder, st)
+        return editor_state(b.key)
+
+    class UpscaleIn(BaseModel):
+        key: str
+        id: str
+
+    @app.post("/api/character/upscale")
+    def character_upscale(b: UpscaleIn):
+        """Ein Paketbild 2x hochskalieren (SeedVR2, ein Auftrag, Ergebnis ungeprueft bis zur Freigabe per Klick)."""
+        folder = cards.folder(b.key)
+        st = ce.load(folder)
+        src = next((c for c in r2v.upscale_sources(st) if c["id"] == b.id), None)
+        if not src:
+            raise StudioError("Dieses Bild laesst sich nicht hochskalieren (nicht freigegeben, der ganze Bogen ist zu gross).")
+        photo = st.get("photo")
+        if photo and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR:
+            raise StudioError("Der Charakter-Editor ist fuer den Kinder-/Jugend-Modus (Alter unter 18) noch nicht freigegeben.")
+        if (st["upscales"].get(b.id) or {}).get("status") == "running":
+            raise StudioError("Dieses Bild wird schon hochskaliert oder wartet in der Warteschlange.")
+        _n, c, im = r2v.prepare(folder, st, [b.id], 1)[0]
+        refdir = cd.folder(s.data_dir) / "video_refs"
+        refdir.mkdir(exist_ok=True)
+        h = hashlib.sha1((str(folder) + c["id"] + c["file"] + str((folder / c["file"]).stat().st_mtime_ns)).encode()).hexdigest()[:16]
+        f = refdir / f"{h}.png"
+        if not f.is_file():
+            im.save(f, "PNG")
+        ref = Reference(path=str(f), role="character", name="")
+        info = [{**content_policy.describe_ref(folder / c["file"], cards), "role": "character"}]
+        content_policy.check_request(scene="upscale", nsfw_flag=False, refs=info, module_policy="adult")
+        spec = registry.get("seedvr2.upscale.1")
+        seed = int.from_bytes(__import__("os").urandom(3), "big")
+        title = cards.get(b.key)["fields"]["display_name"]
+        req = GenerationRequest(scene="upscale", refs=[ref], fmt="16:9", quality="hd", engine="seedvr2", mode="generate", workflow_id=spec.id,
+                                project="charakter_" + safe_folder(folder.name), name="hochskaliert", seed=seed, count=1, raw_prompt=True, expert=expert(), module="character")
+        ensure_allowed(spec, req)
+        job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "seedvr2", "scene": f"Hochskalieren: {title}"[:120], "format": "16:9", "refs": 1,
+                               "name": f"{title}: {c['label']} hochskalieren", "project": req.project, "module": "character", "cards": [b.key],
+                               "editor": {"key": b.key, "upscale": b.id}})
+        st["upscales"][b.id] = {"status": "running", "job": job["id"], "seed": seed, "result": None, "approved": None, "error": ""}
+        ce.save(folder, st)
+        return editor_state(b.key)
+
+    class UpscaleDecideIn(BaseModel):
+        key: str
+        id: str
+        decision: str  # approve | reject
+
+    @app.post("/api/character/upscale/decide")
+    def character_upscale_decide(b: UpscaleDecideIn):
+        """Freigabe/Ablehnung des hochskalierten Bildes, nur auf Klick. Freigabe legt eine Kopie in die Kartenmappe (nie ueberschreiben)."""
+        import shutil
+        if b.decision not in ("approve", "reject"):
+            raise StudioError("Ungueltige Anfrage.")
+        folder = cards.folder(b.key)
+        st = ce.load(folder)
+        u = st["upscales"].get(b.id) or {}
+        src = next((c for c in r2v.upscale_sources(st) if c["id"] == b.id), None)
+        if u.get("status") != "review" or not u.get("result") or not src:
+            raise StudioError("Dieses Bild wartet nicht auf eine Entscheidung.")
+        res = reviews.resolve(u["result"])
+        if b.decision == "reject":
+            reviews.set_status(u["result"], "rejected")
+            u["status"] = "rejected"
+            ce.save(folder, st)
+            return editor_state(b.key)
+        stem = f"{safe_folder(folder.name)}_{r2v.slug(src['label'])}_2x"
+        for v in range(1, 1000):
+            dest = folder / (f"{stem}.png" if v == 1 else f"{stem}_{v:02d}.png")
+            if not dest.exists() and not any(folder.glob(dest.stem + ".*")):
+                break
+        else:
+            raise StudioError("Kein freier Dateiname.")
+        with open(res, "rb") as s_in, open(dest, "xb") as out:
+            shutil.copyfileobj(s_in, out)
+        side = reviews.sidecar(res)
+        if side.is_file():
+            with open(dest.with_suffix(".json"), "xb") as out:
+                out.write(side.read_bytes())
+        origin = cards.origin_of(folder / src["file"])
+        cards.set_info(b.key, dest.name, {"title": f"{cards.get(b.key)['fields']['display_name']}: {src['label']}, 2x hochskaliert", "group": "Referenzpaket",
+                                          "origin": origin if origin in ("fictional", "real_photo") else "real_photo",
+                                          "notes": f"Charakter-Editor, SeedVR2 2x, Seed {u.get('seed')}. Vom Benutzer freigegeben."})
+        reviews.set_status(u["result"], "approved")
+        u.update(status="approved", approved=dest.name)
         ce.save(folder, st)
         return editor_state(b.key)
 
