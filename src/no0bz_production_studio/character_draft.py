@@ -15,6 +15,9 @@ from .errors import StudioError
 
 MAX_TEXT = 200
 ROUND_SIZE = 4
+MORE_SIZE = 2  # "mehr davon": Identity Edit braucht ca. 145 s je Bild
+MORE_PROMPT = ("Create a new photograph of this same person with the same face, hair, clothing and build, standing in a slightly different relaxed pose, "
+               "same neutral light grey studio background.")
 STRENGTH_MIN, STRENGTH_MAX = -6.0, 6.0
 FIELDS = [("face", "Gesicht"), ("hair", "Haare"), ("skin", "Haut"), ("build", "Körperbau (Text)"), ("outfit", "Outfit"), ("makeup", "Make-up"),
           ("tattoos", "Tattoos"), ("extra", "Sonstiges")]

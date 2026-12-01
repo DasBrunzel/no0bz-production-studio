@@ -84,6 +84,17 @@ class DraftApiTests(unittest.TestCase):
         cd.save(self.s.data_dir, dd)
         return paths
 
+    def test_more_of_this(self):
+        d = self.create().json()
+        self.c.post("/api/character/draft/round", params={"id": d["id"]})
+        paths = self.fake_round(d)
+        self.assertEqual(self.c.post("/api/character/draft/more", params={"id": d["id"], "path": "fremd/x.png"}).status_code, 400)
+        r = self.c.post("/api/character/draft/more", params={"id": d["id"], "path": paths[1]})
+        self.assertEqual(r.status_code, 200, r.text)
+        rnd = r.json()["rounds"][-1]
+        self.assertEqual((rnd["n"], rnd["source"], rnd["status"]), (2, paths[1], "running"))
+        self.assertEqual(self.c.post("/api/character/draft/more", params={"id": d["id"], "path": paths[1]}).status_code, 400)  # laeuft schon
+
     def test_create_validates(self):
         self.assertEqual(self.create().status_code, 200)
         self.assertEqual(self.create(age=17).status_code, 400)

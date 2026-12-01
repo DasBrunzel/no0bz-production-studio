@@ -5,6 +5,9 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Added (2026-12-01, CachyOS, Charakter-Editor „Mehr davon“)
+- **„Mehr davon“** an jeder Variante der Figuren-Runden: 2 neue Bilder derselben Person mit leicht anderer Haltung (Krea Identity Edit, ca. 5 Minuten, eigene Runde), `/api/character/draft/more`. 165 Tests; Workflow real ueber die Kommandozeile geprueft (gleiche Person, andere Haltung).
+
 ### Added (2026-12-01, CachyOS, Charakter-Editor Stufe 2)
 - **Neue Figur aus einer Beschreibung** (Seite „Charakter“): Entwurf mit Bausteinen und Koerperbau-Regler, Runden mit je 4 Varianten (Krea 2 Turbo), Auswahl und Fixieren zur Karte (erfundene Figur, Alter ab 18, Kategorie Charakter). Backend `character_draft.py`, `/api/character/draft*`, Entwuerfe als JSON in `<data_dir>/_charakter/`. Eingaben auf sexuelle Begriffe, Badebekleidung und Hinweise auf Minderjaehrige geprueft. 164 Tests, echter Durchlauf (Runde, Waehlen, Fixieren) geprueft.
 

@@ -355,3 +355,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Auf 8 GB VRAM sind 5 Referenzen bei H3 grenzwertig, mehrere Läufe scheiterten am Speicher; der Körperbau-Slider wirkt nur im Text-zu-Bild, nicht zusammen mit Identity Edit. Ein ursprünglich geplanter Schalter für Erwachsenen-Inhalt mit Fotos realer Personen wurde nicht gebaut.
 - Entscheidungen: Freigabe nur per Klick, Schritt für Schritt statt Kette; Erwachsenen-Inhalt nie mit Fotos realer Personen, nie mit Kindern.
 - Bildvorschläge: Charakterbogen und Close-up-Reihe; Slider von schlank bis kräftig.
+
+## 2026-12-01 – Charakter-Editor: „Mehr davon“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (Krea 2 Identity Edit), Python, Svelte
+- Ergebnis: An jeder Variante einer Figuren-Runde gibt es den Knopf „Mehr davon“: zwei neue Bilder derselben Person mit leicht anderer Haltung, in etwa fünf Minuten.
+- Schwierigkeiten: Die Standard-Anweisung des Identity-Edit-Workflows („ersetze die Person“) liefert fast eine Kopie; erst eine Anweisung für eine neue Aufnahme derselben Person brachte Variation.
+- Entscheidungen: Zwei statt vier Bilder je Runde wegen 145 Sekunden pro Bild; zählt als normale Runde (höchstens 12).
+- Bildvorschläge: Ausgangsbild neben den beiden neuen Varianten.

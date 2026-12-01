@@ -76,6 +76,15 @@
     if (fixed) return;
     try { d = await post("/api/character/draft/pick", { id: d.id, path }); } catch (e) { fail(e); }
   }
+  async function more(path) {
+    busy = true;
+    try {
+      d = await post("/api/character/draft/more?id=" + d.id + "&path=" + encodeURIComponent(path), {});
+      await watch();
+      toast("Runde „mehr davon“ gestartet (2 Bilder, ca. 5 Minuten).");
+    } catch (e) { fail(e); }
+    busy = false;
+  }
   async function fix() {
     const ok = await ask({
       title: `„${d.name}“ fixieren?`,
@@ -137,11 +146,11 @@
       {#each [...d.rounds].reverse() as r (r.n)}
         <div class="round stack">
           <div class="row">
-            <h3>Runde {r.n}</h3>
+            <h3>Runde {r.n}{r.source ? " (mehr davon)" : ""}</h3>
             {#if r.status === "running"}<Mark icon="pending" label="läuft oder wartet" />{:else if r.status === "failed"}<Mark icon="alert" tone="bad" label="fehlgeschlagen" />{:else if r.status === "cancelled"}<Mark icon="minus" label="abgebrochen" />{/if}
             <span class="muted small">Regler {r.strength}</span>
           </div>
-          {#if running(r)}<p class="muted small">{phaseLabel(store.job.phase)}, Bild {Math.min(store.job.index || 1, 4)} von 4, {duration(store.job.elapsed)}</p>{/if}
+          {#if running(r)}<p class="muted small">{phaseLabel(store.job.phase)}, Bild {Math.min(store.job.index || 1, r.source ? 2 : 4)} von {r.source ? 2 : 4}, {duration(store.job.elapsed)}</p>{/if}
           {#if r.error}<Note tone="bad">{r.error}</Note>{/if}
           {#if r.results.length}
             <div class="grid">
@@ -150,6 +159,7 @@
                 <div class="var" class:on>
                   <button type="button" class="img" aria-label="Groß ansehen" onclick={() => openOverlay({ ergebnis: path })}><img src={resultImage(path)} alt="Variante" loading="lazy" /></button>
                   <button type="button" class="btn" class:primary={on} disabled={fixed} onclick={() => pick(path)}>{on ? "Gewählt" : "Diese wählen"}</button>
+                  <button type="button" class="btn quiet" disabled={fixed || busy || d.rounds.some((x) => x.status === "running")} title="Zwei neue Varianten derselben Person (ca. 5 Minuten)" onclick={() => more(path)}>Mehr davon</button>
                 </div>
               {/each}
             </div>

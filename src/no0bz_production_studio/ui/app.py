@@ -1180,7 +1180,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if changed:
             cd.save(s.data_dir, d)
         return {**d, "fields_def": [{"id": k, "label": label} for k, label in cd.FIELDS], "types": list(cd.TYPES),
-                "strength_range": [cd.STRENGTH_MIN, cd.STRENGTH_MAX], "round_size": cd.ROUND_SIZE}
+                "strength_range": [cd.STRENGTH_MIN, cd.STRENGTH_MAX], "round_size": cd.ROUND_SIZE, "more_size": cd.MORE_SIZE}
 
     class DraftIn(BaseModel):
         name: str
@@ -1234,6 +1234,36 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                                "format": "3:4", "refs": 0, "name": f"{d['name']}: Runde {n}", "project": req.project, "module": "character",
                                "cards": [], "draft": {"id": d["id"], "round": n}})
         d["rounds"].append({"n": n, "seed": seed, "strength": d["strength"], "prompt": d["prompt"], "status": "running", "job": job["id"], "results": [], "error": ""})
+        cd.save(s.data_dir, d)
+        return draft_view(d)
+
+    @app.post("/api/character/draft/more")
+    def character_draft_more(id: str, path: str):
+        """'Mehr davon': neue Varianten der Person aus einer vorhandenen Variante (Krea Identity Edit, gleiche Person, andere Haltung)."""
+        d = cd.load(s.data_dir, id)
+        if d.get("card_key"):
+            raise StudioError("Diese Figur ist schon fixiert (Karte angelegt).")
+        if any(r.get("status") == "running" for r in draft_view(d)["rounds"]):
+            raise StudioError("Eine Runde laeuft schon oder wartet in der Warteschlange.")
+        if len(d["rounds"]) >= 12:
+            raise StudioError("Hoechstens 12 Runden je Figur; fixiere eine Variante oder lege eine neue Figur an.")
+        if not any(path in r.get("results", []) for r in d["rounds"]):
+            raise StudioError("Dieses Bild gehoert nicht zu den Runden dieser Figur.")
+        src = reviews.resolve(path)
+        content_policy.check_request(scene=cd.MORE_PROMPT, nsfw_flag=False, refs=[], module_policy="adult")
+        spec = registry.get("krea2.identity_edit.2")
+        seed = int.from_bytes(__import__("os").urandom(3), "big")
+        n = len(d["rounds"]) + 1
+        req = GenerationRequest(scene=cd.MORE_PROMPT, refs=[Reference(path=str(src), role="character", name=""), Reference(path=str(src), role="character", name="")],
+                                fmt="3:4", quality="hd", engine="krea2", mode="generate", workflow_id=spec.id,
+                                project="charakter_entwurf_" + cd.path_of(s.data_dir, d["id"]).stem, name=f"runde{n}", seed=seed, count=cd.MORE_SIZE,
+                                raw_prompt=True, expert=expert(), module="character")
+        ensure_allowed(spec, req)
+        job = jobs.start(req, {"workflow": spec.id, "count": cd.MORE_SIZE, "engine": "krea2", "scene": f"Entwurf {d['name']}, Runde {n} (mehr davon)"[:120],
+                               "format": "3:4", "refs": 2, "name": f"{d['name']}: Runde {n} (mehr davon)", "project": req.project, "module": "character",
+                               "cards": [], "draft": {"id": d["id"], "round": n}})
+        d["rounds"].append({"n": n, "seed": seed, "strength": d["strength"], "prompt": cd.MORE_PROMPT, "source": path, "status": "running", "job": job["id"],
+                            "results": [], "error": ""})
         cd.save(s.data_dir, d)
         return draft_view(d)
 
