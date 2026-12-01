@@ -419,3 +419,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Zwei je 21 GB große Modelle nacheinander, der erste Lauf braucht dadurch mehrere Minuten; die Installation zusätzlicher Erweiterungen (Interpolation, NVIDIA-Hochskalierung) wartet auf Freigabe.
 - Entscheidungen: Nicht den ganzen Graphen nachbauen, sondern nur die Teile, die laufen; Audio- und Video-Referenzen später.
 - Bildvorschläge: Einzelbilder vor und nach der Hochskalierung nebeneinander.
+## 2026-12-01 – Kinder-/Jugend-Figuren: alle Schritte getestet und die Gesichts-Korrektur verbessert
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (Krea 2, MiniMax H3, SeedVR2, FLUX.2 Klein), InsightFace, ffmpeg, Svelte
+- Ergebnis: Kinder- und Jugendfiguren können im Editor jetzt dieselben Schritte wie Erwachsene: Ausdrücke, Hochskalieren, kurze Clips, „Mehr davon“, Gesichts-Korrektur und Export. Alle Schritte liefen mit echten Bildern durch, die Ergebnisse waren unauffällig und bekleidet. Die freigegebenen Workflows lassen sich für Kinderkarten nur noch über den Jugend-Bereich nutzen.
+- Schwierigkeiten: Die automatische Wahl der Referenz bei der Gesichts-Korrektur nahm ein Ganzkörperfoto und lieferte ein verzerrtes Gesicht; jetzt zählen nur Porträts. Bei Zeichnungen erkennt die Gesichtserkennung keine Gesichter, dort gibt es die Korrektur nicht.
+- Entscheidungen: Jedes Ergebnis prüft und gibt der Benutzer selbst frei; keine Zusatzanweisungen bei der Korrektur von Kinderbildern; Körper-Regler, Make-up und Tattoos bleiben aus.
+- Bildvorschläge: Ausdrücke-Reihe der Illustration und des Fotos.

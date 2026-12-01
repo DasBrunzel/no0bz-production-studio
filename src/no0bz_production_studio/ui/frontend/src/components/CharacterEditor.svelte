@@ -185,7 +185,7 @@
     </div>
     {#if !s.allowed}<Note tone="warn">{s.reason}</Note>{/if}
     {#if s.youth}
-      <Note>Kinder-/Jugend-Figur: nur erfundene Figuren, vollständig bekleidet. Hochskalieren und Clips gibt es für diesen Bereich nicht; Beschreibungen werden streng geprüft.</Note>
+      <Note>Kinder-/Jugend-Figur: nur erfundene Figuren, vollständig bekleidet, alle Texte werden streng geprüft. Alle Schritte laufen nur über diesen Bereich; die Gesichts-Korrektur gibt es nur für Ergebnisse von hier, ohne Zusatzanweisung und nur im Foto-Stil (bei Illustrationen erkennt die Gesichtserkennung keine Gesichter).</Note>
     {/if}
     {#if s.card.origin === "real_photo"}
       <Note>Diese Karte gilt als Foto einer realen Person: Das Paket entsteht nur jugendfrei, und nur mit Personen, die zugestimmt haben.</Note>
@@ -258,7 +258,7 @@
       </div>
     {/each}
 
-    {#if s.upscale_sources?.length && !s.youth}
+    {#if s.upscale_sources?.length}
       <div class="step stack">
         <h3>Hochskalieren (2x, SeedVR2, optional)</h3>
         <p class="muted small">Macht ein einzelnes Paketbild doppelt so groß und schärfer (ca. 30 Sekunden). Der ganze Charakterbogen geht nicht (zu groß für 8 GB). Das Gesicht kann dabei leicht abweichen (gemessen etwa 0,07 weniger Ähnlichkeit); prüfe das Ergebnis. Freigabe legt eine Kopie in die Kartenmappe und macht sie im Export wählbar.</p>
@@ -301,7 +301,6 @@
         <div class="row">
           <button type="button" class="btn primary" disabled={!chosen.length || busy === "export"} onclick={doExport}><Icon name="check" size={16} />{chosen.length} Bilder exportieren</button>
         </div>
-        {#if !s.youth}
         <h3>Kurzer Clip aus diesen Bildern (Ref2Video, ohne Ton)</h3>
         <p class="muted small">Nimmt die oben gewählten Bilder (2 bis 5) als Referenzen. Der Clip erscheint unter Ergebnisse und hier; Freigabe nur per Klick im Betrachter. Die Gesichtstreue ist mäßig (siehe Modelltests); größere Auflösung hilft.</p>
         <label class="field"><span>Handlung (Englisch, optional, z. B. "waves at the camera")</span><input class="input" maxlength="200" placeholder="walks slowly toward the camera and smiles a little" bind:value={action} /></label>
@@ -321,14 +320,13 @@
               <button type="button" class="preview" aria-label="Clip ansehen" onclick={() => openOverlay({ ergebnis: v.result })}><img class="vthumb" src={resultImage(v.result)} alt="Clip" /></button>
             {/if}
             <span class="muted small">{v.action} · {v.size} · {LENGTHS[v.frames]}</span>
-            {#if v.result && v.status === "done" && portraits.length}
+            {#if v.result && v.status === "done" && portraits.length && s.style !== "illustration"}
               <select bind:value={fixRef} aria-label="Porträt für die Gesichts-Korrektur">{#each portraits as p (p.id)}<option value={p.id}>{p.label}</option>{/each}</select>
               <button type="button" class="btn quiet" disabled={busy === "fix:" + v.job} onclick={() => fixClip(v)}>Gesicht korrigieren</button>
             {/if}
           </div>
           {#if v.error}<Note tone="bad">{v.error}</Note>{/if}
         {/each}
-        {/if}
         {#if exported}
           <Note tone={exported.warnings.length ? "warn" : "ok"}>Exportiert in <span class="mono">{exported.folder}</span> (Kartenmappe): {exported.files.map((f) => f.file).join(", ")}, dazu liste.md.{#each exported.warnings as w} {w}{/each}</Note>
         {/if}

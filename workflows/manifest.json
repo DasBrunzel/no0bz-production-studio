@@ -727,7 +727,9 @@
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": false,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "id": "flux2_9b.multiref.3",
@@ -943,7 +945,9 @@
    "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "id": "h3image.multiref.2",
@@ -1380,7 +1384,8 @@
     "HEIGHT"
    ],
    "license_note": "Krea-2-Lizenz pruefen",
-   "youth_safe": true
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -1428,7 +1433,8 @@
     "HEIGHT"
    ],
    "license_note": "Krea-2-Lizenz pruefen",
-   "youth_safe": true
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "id": "krea2.identity_slider.2",
@@ -1727,7 +1733,8 @@
    ],
    "license_note": "MiniMax H3 Community License",
    "free_before": true,
-   "youth_safe": true
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -1793,7 +1800,8 @@
    ],
    "license_note": "MiniMax H3 Community License",
    "free_before": true,
-   "youth_safe": true
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -1859,7 +1867,9 @@
     "VID_H",
     "FRAMES"
    ],
-   "license_note": "MiniMax H3 Community License"
+   "license_note": "MiniMax H3 Community License",
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -1926,7 +1936,9 @@
     "VID_H",
     "FRAMES"
    ],
-   "license_note": "MiniMax H3 Community License"
+   "license_note": "MiniMax H3 Community License",
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -1994,7 +2006,9 @@
     "VID_H",
     "FRAMES"
    ],
-   "license_note": "MiniMax H3 Community License"
+   "license_note": "MiniMax H3 Community License",
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -2063,7 +2077,9 @@
     "VID_H",
     "FRAMES"
    ],
-   "license_note": "MiniMax H3 Community License"
+   "license_note": "MiniMax H3 Community License",
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "version": "1.0.0",
@@ -2109,7 +2125,9 @@
     "REF1"
    ],
    "license_note": "SeedVR2-Lizenz pruefen",
-   "free_before": true
+   "free_before": true,
+   "youth_safe": true,
+   "youth_only": true
   },
   {
    "id": "h3image.multiref.3",

@@ -175,7 +175,7 @@
                 <div class="var" class:on>
                   <button type="button" class="img" aria-label="Groß ansehen" onclick={() => openOverlay({ ergebnis: path })}><img src={resultImage(path)} alt="Variante" loading="lazy" /></button>
                   <button type="button" class="btn" class:primary={on} disabled={fixed} onclick={() => pick(path)}>{on ? "Gewählt" : "Diese wählen"}</button>
-                  {#if !isYouth}<button type="button" class="btn quiet" disabled={fixed || busy || d.rounds.some((x) => x.status === "running")} title="Zwei neue Varianten derselben Person (ca. 5 Minuten)" onclick={() => more(path)}>Mehr davon</button>{/if}
+                  <button type="button" class="btn quiet" disabled={fixed || busy || d.rounds.some((x) => x.status === "running")} title="Zwei neue Varianten derselben Person (ca. 5 Minuten)" onclick={() => more(path)}>Mehr davon</button>
                 </div>
               {/each}
             </div>

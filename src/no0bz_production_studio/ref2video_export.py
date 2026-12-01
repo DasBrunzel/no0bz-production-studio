@@ -139,8 +139,14 @@ VIDEO_MIN_REFS, VIDEO_MAX_REFS = 2, 5
 DEFAULT_ACTION = "walks slowly toward the camera and smiles a little"
 
 
-def video_prompt(n_refs: int, action: str) -> str:
-    """Prompt im H3-Format; `action` ist geprueft (eine Zeile, ohne Klammern)."""
+def video_prompt(n_refs: int, action: str, youth_style: str | None = None) -> str:
+    """Prompt im H3-Format; `action` ist geprueft (eine Zeile, ohne Klammern). `youth_style`: None = Erwachsene, sonst 'illustration' oder 'photo' (Kinder-/Jugend-Karte)."""
     pics = " and ".join(f"<Picture {i}>" for i in range(1, n_refs + 1)) if n_refs <= 2 else f"<Picture 1> to <Picture {n_refs}>"
+    if youth_style == "illustration":
+        return (f"Soft watercolor picture-book animation in exactly the style of {pics}. The child shown in {pics} stands on a plain off-white floor and {action}. "
+                "Their face, hair, skin, clothing and accessories stay exactly as in the reference pictures, fully dressed in everyday clothes. Static camera, soft even light.")
+    if youth_style == "photo":
+        return (f"Live-action video. The child shown in {pics} stands on a plain light grey studio floor and {action}. "
+                "Their face, hair, skin, clothing and accessories stay exactly as in the reference pictures, fully dressed in everyday clothes. Static camera, soft even light.")
     return (f"Live-action video. The person shown in {pics} stands on a plain light grey studio floor and {action}. "
             "Their face, hair, skin, body, clothing and accessories stay exactly as in the reference pictures. Static camera, soft even light.")

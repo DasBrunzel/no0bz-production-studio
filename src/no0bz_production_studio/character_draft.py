@@ -38,6 +38,21 @@ YOUTH_BLOCK = re.compile(
     r"nackt|oben ohne|barfuss|barfuß|freizuegig|freizügig|eng anliegend|dusche|badewanne|bett)\b")
 
 
+MORE_PROMPT_YOUTH = {
+    "illustration": ("Create a new picture of this same child with the same face, hair, clothing and build, in exactly the same watercolor picture-book illustration style, "
+                     "standing in a slightly different relaxed pose, same plain off-white background."),
+    "photo": ("Create a new photograph of this same child with the same face, hair, clothing and build, standing in a slightly different relaxed pose, "
+              "same plain light grey studio background, fully dressed in everyday clothes."),
+}
+
+
+def more_prompt(d: dict) -> str:
+    """Anweisung fuer 'Mehr davon' (Identity Edit); im Jugend-Modus je nach Stil, kindgerecht und vollstaendig bekleidet."""
+    if d.get("mode") == "youth":
+        return MORE_PROMPT_YOUTH[d.get("style", "illustration")]
+    return MORE_PROMPT
+
+
 def clean_text(value, what: str, youth: bool = False) -> str:
     t = " ".join(str(value or "").split())
     limit = YOUTH_MAX_TEXT if youth else MAX_TEXT

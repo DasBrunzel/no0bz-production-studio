@@ -17,7 +17,7 @@ Karten-Angaben und an freigegebenen Workflows. Es gibt keinen Schalter und keine
 2. **Kinder-/Jugend-Karten** (Alter unter 18 oder Woerter wie Kind/Jugendlicher/Teenager) und Module mit Richtlinie `sfw_only`:
    - kein Erwachsenen-Inhalt, keine Badebekleidung/Unterwaesche/Entkleiden, kein Schalter;
    - Herkunft muss **ausdruecklich** `fictional` gesetzt sein (kein Automatismus); `real_photo` wird beim Speichern abgelehnt;
-   - nur Workflows mit `"youth_safe": true` im Manifest (seit 2026-12-01 vier, alle fuer den Charakter-Editor im Kinder-/Jugend-Modus: `krea2.youth_t2i.0`, `krea2.youth_photo_t2i.0`, `h3.charsheet.1`, `h3.charsheet_closeups.2`; Liste per Test festgehalten, siehe `docs/CHARAKTER_EDITOR.md`);
+   - nur Workflows mit `"youth_safe": true` im Manifest (seit 2026-12-01 elf, alle nur fuer den Charakter-Editor im Kinder-/Jugend-Modus und zusaetzlich `youth_only`, d. h. fuer Kinder-/Jugend-Karten nur mit dem Modul `character_youth` nutzbar; Liste per Test festgehalten, siehe `docs/CHARAKTER_EDITOR.md`);
    - Gesichts-Korrektur ist gesperrt.
 3. **Foto-Referenzen realer Personen** (Herkunft `real_photo` oder nicht angegeben): kein Erwachsenen-Inhalt und keine Badebekleidung/Unterwaesche/Entkleiden.
 4. **Erwachsenen-Inhalt** (Haken `nsfw` oder Wortliste: sex, nude, naked, nackt, topless, explicit, erotic, lingerie, ...) nur, wenn **alle**

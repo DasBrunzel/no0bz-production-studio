@@ -5,6 +5,10 @@
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 
+### Changed (2026-12-01, CachyOS, Kinder-/Jugend-Karten: alle Editor-Schritte)
+- **Kinder-/Jugend-Karten koennen jetzt alles, was Erwachsene im Editor koennen** (ausser Koerper-Regler, Make-up, Tattoos): Ausdruecke, Hochskalieren, Ref2Video-Clips (Prompt je Stil, Handlung streng geprueft), "Mehr davon" (kindgerechte Anweisung), Gesichts-Korrektur (Bild und Clip, nur Foto-Stil, nur Ergebnisse aus dem Jugend-Bereich, ohne Zusatzanweisung), Export. Elf Workflows `youth_safe` + neu `youth_only` (nur mit Modul `character_youth`, `ensure_allowed`). Alles live mit echten Bildern geprueft (`docs/knowledge/modelltests.md`). 186 Tests.
+- **Gesichts-Korrektur (Einzelbild) optimiert**: Referenz nur noch ein Portraet (einzelnes, grosses Gesicht) oder das Gesichts-Close-up des Editors statt Ganzkoerperfoto/Bogen/Reihe (lieferte verzerrte Gesichter); Warnung, wenn im Ergebnis kein Gesicht mehr erkannt wird; klare Meldung bei Illustrationen.
+
 ### Added (2026-12-01, CachyOS, Gesichts-Korrektur fuer Clips)
 - **Gesichts-Korrektur fuer Clips**: Bilder des Clips einzeln nach einem Portraet korrigieren (Klein 9B, wie die Einzelbild-Korrektur) und neu zusammensetzen, Knopf im Clip-Bereich des Editors, `/api/clips/face-fix`, `clip_face_fix.py`, Testskripte `scripts/clip_face_fix_test.py`. Aehnlichkeit 0,49 -> 0,91, kein Flackern, ca. 31 s je Bild; gesperrt fuer Kinder-/Jugend-Karten; braucht ffmpeg. 182 Tests; echter Lauf ueber das Studio.
 

@@ -598,10 +598,13 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
-        if req is not None and not spec.data.get("youth_safe", False):
+        if req is not None:
             minors = any(r.role == "character" and cards.age_mode_of(Path(r.path)) == "minor" for r in req.refs)
             if module_policy(req.module, internal=True) == "sfw_only" or minors:
-                raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
+                if not spec.data.get("youth_safe", False):
+                    raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
+                if spec.data.get("youth_only", False) and req.module != "character_youth":
+                    raise StudioError(f"{spec.id} ist fuer Kinder-/Jugend-Karten nur unter Charakter > Kinder und Jugend nutzbar (youth_only).")
         if expert():
             return
         need = spec.data.get("min_vram_gb", 8)
@@ -1107,7 +1110,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 "photo": st["photo"] if st["photo"] in imgs else "", "images": imgs,
                 "steps": [ce.step_view(st, n) for n in ce.STEPS], "videos": st["videos"][-6:][::-1], "upscale_sources": r2v.upscale_sources(st),
                 "defaults": {"background": ce.DEFAULT_BACKGROUND, "expressions": ce.DEFAULT_EXPRESSIONS},
-                "youth": mode == content_policy.MINOR, "allowed": allowed, "reason": reason}
+                "youth": mode == content_policy.MINOR, "style": st.get("style", "illustration") if mode == content_policy.MINOR else "photo",
+                "allowed": allowed, "reason": reason}
 
     @app.get("/api/character/editor")
     def character_editor(key: str):
@@ -1135,13 +1139,17 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         folder = cards.folder(b.key)
         st = ce.load(folder)
         photo = st.get("photo")
-        if photo and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR:
-            raise StudioError("Clips sind fuer Kinder-/Jugend-Karten nicht freigegeben (Workflow nicht youth_safe).")
+        youth = bool(photo) and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR
+        if youth and cards.origin_of(cards.image(b.key, photo)) != "fictional":
+            raise StudioError("Kinder-/Jugend-Figuren nur mit ausdruecklich gesetzter Herkunft 'erfundene Figur' (keine Fotos realer Kinder).")
         if any(v.get("status") == "running" for v in st["videos"]):
             raise StudioError("Ein Clip laeuft schon oder wartet in der Warteschlange.")
         action = ce.clean_text(b.action, "Handlung") or r2v.DEFAULT_ACTION
-        cd.check_sfw(action, "Handlung")
-        prompt = r2v.video_prompt(len(set(b.ids)), action)
+        if youth:
+            cd.check_youth(action, "Handlung")
+        else:
+            cd.check_sfw(action, "Handlung")
+        prompt = r2v.video_prompt(len(set(b.ids)), action, st.get("style", "illustration") if youth else None)
         ids = list(dict.fromkeys(b.ids))
         refdir = cd.folder(s.data_dir) / "video_refs"
         refdir.mkdir(exist_ok=True)
@@ -1154,17 +1162,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 im.save(f, "PNG")
             refs.append(Reference(path=str(f), role="character", name=""))
         info = [{**content_policy.describe_ref(folder / c["file"], cards), "role": "character"} for c in used]  # Herkunft/Alter der Quelldatei in der Kartenmappe
-        content_policy.check_request(scene=prompt, nsfw_flag=False, refs=info, module_policy="adult")
+        content_policy.check_request(scene=prompt, nsfw_flag=False, refs=info, module_policy="sfw_only" if youth else "adult")
         spec = registry.get(f"h3.ref2video.{len(refs)}")
         w, h_ = r2v.VIDEO_SIZES[b.size]
         seed = int.from_bytes(__import__("os").urandom(3), "big")
         title = cards.get(b.key)["fields"]["display_name"]
         req = GenerationRequest(scene=prompt, refs=refs, fmt="16:9", quality="hd", engine="h3image", mode="generate", workflow_id=spec.id,
                                 project="charakter_" + safe_folder(folder.name), name="clip", seed=seed, count=1,
-                                vars={"VID_W": w, "VID_H": h_, "FRAMES": b.frames}, raw_prompt=True, expert=expert(), module="character")
+                                vars={"VID_W": w, "VID_H": h_, "FRAMES": b.frames}, raw_prompt=True, expert=expert(),
+                                module="character_youth" if youth else "character")
         ensure_allowed(spec, req)
         job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "h3image", "scene": f"Clip: {title}"[:120], "format": "16:9", "refs": len(refs),
-                               "name": f"{title}: Clip", "project": req.project, "module": "character", "cards": [b.key], "editor": {"key": b.key, "video": True}})
+                               "name": f"{title}: Clip", "project": req.project, "module": req.module, "cards": [b.key], "editor": {"key": b.key, "video": True}})
         st["videos"].append({"job": job["id"], "status": "running", "action": action, "size": b.size, "frames": b.frames, "ids": ids, "seed": seed,
                              "result": None, "error": ""})
         ce.save(folder, st)
@@ -1183,8 +1192,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not src:
             raise StudioError("Dieses Bild laesst sich nicht hochskalieren (nicht freigegeben, der ganze Bogen ist zu gross).")
         photo = st.get("photo")
-        if photo and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR:
-            raise StudioError("Hochskalieren ist fuer Kinder-/Jugend-Karten nicht freigegeben (Workflow nicht youth_safe).")
+        youth = bool(photo) and cards.age_mode_of(cards.image(b.key, photo)) == content_policy.MINOR
+        if youth and cards.origin_of(cards.image(b.key, photo)) != "fictional":
+            raise StudioError("Kinder-/Jugend-Figuren nur mit ausdruecklich gesetzter Herkunft 'erfundene Figur' (keine Fotos realer Kinder).")
         if (st["upscales"].get(b.id) or {}).get("status") == "running":
             raise StudioError("Dieses Bild wird schon hochskaliert oder wartet in der Warteschlange.")
         _n, c, im = r2v.prepare(folder, st, [b.id], 1)[0]
@@ -1196,15 +1206,16 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             im.save(f, "PNG")
         ref = Reference(path=str(f), role="character", name="")
         info = [{**content_policy.describe_ref(folder / c["file"], cards), "role": "character"}]
-        content_policy.check_request(scene="upscale", nsfw_flag=False, refs=info, module_policy="adult")
+        content_policy.check_request(scene="upscale", nsfw_flag=False, refs=info, module_policy="sfw_only" if youth else "adult")
         spec = registry.get("seedvr2.upscale.1")
         seed = int.from_bytes(__import__("os").urandom(3), "big")
         title = cards.get(b.key)["fields"]["display_name"]
         req = GenerationRequest(scene="upscale", refs=[ref], fmt="16:9", quality="hd", engine="seedvr2", mode="generate", workflow_id=spec.id,
-                                project="charakter_" + safe_folder(folder.name), name="hochskaliert", seed=seed, count=1, raw_prompt=True, expert=expert(), module="character")
+                                project="charakter_" + safe_folder(folder.name), name="hochskaliert", seed=seed, count=1, raw_prompt=True, expert=expert(),
+                                module="character_youth" if youth else "character")
         ensure_allowed(spec, req)
         job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "seedvr2", "scene": f"Hochskalieren: {title}"[:120], "format": "16:9", "refs": 1,
-                               "name": f"{title}: {c['label']} hochskalieren", "project": req.project, "module": "character", "cards": [b.key],
+                               "name": f"{title}: {c['label']} hochskalieren", "project": req.project, "module": req.module, "cards": [b.key],
                                "editor": {"key": b.key, "upscale": b.id}})
         st["upscales"][b.id] = {"status": "running", "job": job["id"], "seed": seed, "result": None, "approved": None, "error": ""}
         ce.save(folder, st)
@@ -1449,26 +1460,26 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError("Diese Figur ist schon fixiert (Karte angelegt).")
         if any(r.get("status") == "running" for r in draft_view(d)["rounds"]):
             raise StudioError("Eine Runde laeuft schon oder wartet in der Warteschlange.")
-        if d.get("mode") == "youth":
-            raise StudioError("'Mehr davon' gibt es im Kinder-/Jugend-Modus nicht (der Workflow ist dafuer nicht freigegeben); starte eine neue Runde.")
+        youth = d.get("mode") == "youth"
         if len(d["rounds"]) >= 12:
             raise StudioError("Hoechstens 12 Runden je Figur; fixiere eine Variante oder lege eine neue Figur an.")
         if not any(path in r.get("results", []) for r in d["rounds"]):
             raise StudioError("Dieses Bild gehoert nicht zu den Runden dieser Figur.")
         src = reviews.resolve(path)
-        content_policy.check_request(scene=cd.MORE_PROMPT, nsfw_flag=False, refs=[], module_policy="adult")
+        more_prompt = cd.more_prompt(d)
+        content_policy.check_request(scene=more_prompt, nsfw_flag=False, refs=[], module_policy="sfw_only" if youth else "adult")
         spec = registry.get("krea2.identity_edit.2")
         seed = int.from_bytes(__import__("os").urandom(3), "big")
         n = len(d["rounds"]) + 1
-        req = GenerationRequest(scene=cd.MORE_PROMPT, refs=[Reference(path=str(src), role="character", name=""), Reference(path=str(src), role="character", name="")],
+        req = GenerationRequest(scene=more_prompt, refs=[Reference(path=str(src), role="character", name=""), Reference(path=str(src), role="character", name="")],
                                 fmt="3:4", quality="hd", engine="krea2", mode="generate", workflow_id=spec.id,
                                 project="charakter_entwurf_" + cd.path_of(s.data_dir, d["id"]).stem, name=f"runde{n}", seed=seed, count=cd.MORE_SIZE,
-                                raw_prompt=True, expert=expert(), module="character")
+                                raw_prompt=True, expert=expert(), module="character_youth" if youth else "character")
         ensure_allowed(spec, req)
         job = jobs.start(req, {"workflow": spec.id, "count": cd.MORE_SIZE, "engine": "krea2", "scene": f"Entwurf {d['name']}, Runde {n} (mehr davon)"[:120],
-                               "format": "3:4", "refs": 2, "name": f"{d['name']}: Runde {n} (mehr davon)", "project": req.project, "module": "character",
+                               "format": "3:4", "refs": 2, "name": f"{d['name']}: Runde {n} (mehr davon)", "project": req.project, "module": req.module,
                                "cards": [], "draft": {"id": d["id"], "round": n}})
-        d["rounds"].append({"n": n, "seed": seed, "strength": d["strength"], "prompt": cd.MORE_PROMPT, "source": path, "status": "running", "job": job["id"],
+        d["rounds"].append({"n": n, "seed": seed, "strength": d["strength"], "prompt": more_prompt, "source": path, "status": "running", "job": job["id"],
                             "results": [], "error": ""})
         cd.save(s.data_dir, d)
         return draft_view(d)
@@ -1795,6 +1806,42 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                            "size_px": round(max(f.bbox[2] - f.bbox[0], f.bbox[3] - f.bbox[1]))}
                           for i, f in enumerate(fl)]}
 
+    def editor_tile(key, cid="closeups:0"):
+        """Zugeschnittenes Gesichts-Close-up (Quadrat) aus dem freigegebenen Referenzpaket des Editors als Datei, oder None."""
+        try:
+            folder = cards.folder(key)
+            st = ce.load(folder)
+            if cid not in {c["id"] for c in r2v.candidates(st)}:
+                return None
+            _n, c, im = r2v.prepare(folder, st, [cid], 1)[0]
+        except (StudioError, OSError, KeyError):
+            return None
+        refdir = cd.folder(s.data_dir) / "video_refs"
+        refdir.mkdir(exist_ok=True)
+        h = hashlib.sha1((str(folder) + c["id"] + c["file"] + str((folder / c["file"]).stat().st_mtime_ns)).encode()).hexdigest()[:16]
+        f = refdir / f"{h}.png"
+        if not f.is_file():
+            im.save(f, "PNG")
+        return f
+
+    def youth_face_fix_gate(card, src_meta, note=None):
+        """Gesichts-Korrektur bei Kinder-/Jugend-Karten: nur erfundene Figur, nur Ergebnisse aus dem Jugend-Bereich (Modul character_youth),
+        nur der freigegebene Workflow, keine Zusatzanweisung. Gibt True zurueck, wenn es eine Kinder-/Jugend-Korrektur ist."""
+        minor = card["fields"]["age_mode"] == "minor"
+        sfw = module_policy(src_meta.get("module", "reference"), internal=True) == "sfw_only"
+        if not (minor or sfw):
+            return False
+        spec = registry.get(face_fix.WORKFLOWS["flux2_9b"])
+        if not spec.data.get("youth_safe", False):
+            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
+        if card["fields"]["origin_effective"] != "fictional":
+            raise StudioError("Kinder-/Jugend-Figuren nur mit ausdruecklich gesetzter Herkunft 'erfundene Figur' (keine Fotos realer Kinder).")
+        if src_meta.get("module") != "character_youth":
+            raise StudioError("Bei Kinder-/Jugend-Karten gibt es die Gesichts-Korrektur nur fuer Ergebnisse aus Charakter > Kinder und Jugend.")
+        if (note or "").strip():
+            raise StudioError("Bei Kinder-/Jugend-Karten gibt es keine Zusatzanweisung bei der Gesichts-Korrektur.")
+        return True
+
     def run_face_fix(req, on_progress, on_result, cancelled):
         """Gesicht ausschneiden, nach Charakter-Referenz neu zeichnen lassen, zurueckblenden, als neues Bild speichern."""
         import io
@@ -1810,26 +1857,43 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         ref_files = [cards.image(req.key, im["name"]) for im in card["images"]][:1]
         if not ref_files:
             raise StudioError("Die Karte hat kein Bild.")
+        youth_fix = youth_face_fix_gate(card, src_meta, req.note)
         content_policy.check_request(
-            scene=req.note or "", nsfw_flag=bool(src_meta.get("nsfw")), module_policy=module_policy(src_meta.get("module", "reference")),
+            scene=req.note or "", nsfw_flag=bool(src_meta.get("nsfw")), module_policy=module_policy(src_meta.get("module", "reference"), internal=youth_fix),
             refs=[{**content_policy.describe_ref(ref_files[0], cards), "role": "character"}], workflow_youth_safe=None)
-        if card["fields"]["age_mode"] == "minor" or module_policy(src_meta.get("module", "reference")) == "sfw_only":
-            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
         with face_lock:
             fe = _face_engine()
             faces = sorted(fe.faces(str(src)), key=lambda f: f.bbox[0])
             if not 0 <= req.index < len(faces):
-                raise StudioError(f"Gesicht {req.index} existiert nicht.")
+                raise StudioError(f"Gesicht {req.index} existiert nicht. (Bei Illustrationen und Zeichnungen erkennt die Gesichtserkennung keine Gesichter: die Gesichts-Korrektur gibt es nur fuer Fotos.)")
             face = faces[req.index]
-            ref_embs = {}
+            ref_embs, ref_paths, portrait = {}, {}, {}
             for im in card["images"]:
-                rf = fe.faces(str(cards.image(req.key, im["name"])))
+                p_ = cards.image(req.key, im["name"])
+                rf = fe.faces(str(p_))
                 if rf:
-                    ref_embs[im["name"]] = rf[0].embedding
+                    ref_embs[im["name"]], ref_paths[im["name"]] = rf[0].embedding, p_
+                    with Image.open(p_) as ri:  # Portraet = ein einzelnes, grosses Gesicht (nicht Bogen, Reihe oder Ganzkoerperfoto)
+                        portrait[im["name"]] = len(rf) == 1 and (rf[0].bbox[2] - rf[0].bbox[0]) / ri.size[0] >= 0.15
+            tile = editor_tile(req.key)
+            if tile:
+                tf = fe.faces(str(tile))
+                if tf:
+                    ref_embs["Close-up vorn (Editor)"], ref_paths["Close-up vorn (Editor)"], portrait["Close-up vorn (Editor)"] = tf[0].embedding, tile, True
         if not ref_embs:
             raise StudioError("In der Karte gibt es kein Bild mit erkennbarem Gesicht.")
         sims_before = {n: cosine(face.embedding, e) for n, e in ref_embs.items()}
-        ref_name = req.ref_file if req.ref_file in ref_embs else max(sims_before, key=sims_before.get)
+        good = {n: v for n, v in sims_before.items() if portrait.get(n)}
+        ref_warn = []
+        if req.ref_file in ref_embs:
+            ref_name = req.ref_file
+            if not portrait.get(ref_name):
+                ref_warn.append("Die gewaehlte Referenz ist kein Portraet (Gesicht klein, mehrere Gesichter oder Ganzkoerperbild): das Ergebnis kann verzerrt sein.")
+        elif good:
+            ref_name = max(good, key=good.get)
+        else:
+            raise StudioError("In der Karte gibt es kein Portraet (ein einzelnes, grosses Gesicht). Erzeuge im Charakter-Editor die Close-ups, lege ein Portraet in die Kartei "
+                              "oder waehle ein Bild ausdruecklich aus; Ganzkoerperfotos, Boegen und Reihen liefern verzerrte Gesichter.")
         orig = Image.open(src).convert("RGB")
         box = face_fix.crop_box(orig.size, face.bbox)
         crop = orig.crop(box)
@@ -1848,7 +1912,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         greq = GenerationRequest(
             scene=face_fix.PROMPTS[req.engine] + (f" Additional instruction: {req.note.strip()[:300]}" if (req.note or "").strip() else ""),
             refs=[Reference(str(crop_path), "style", "crop"),
-                                                       Reference(str(cards.image(req.key, ref_name)), "character", card["fields"]["display_name"])],
+                                                       Reference(str(ref_paths[ref_name]), "character", card["fields"]["display_name"])],
             fmt="1:1", engine=req.engine, workflow_id=wf_id, project=project, name="crop", seed=req.seed, raw_prompt=True,
             width=target, height=target, expert=True)
         try:
@@ -1876,8 +1940,11 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         meta = {"workflow": {"id": "face_fix." + face_fix.WORKFLOWS[req.engine], "version": "1.0.0", "file": "face_fix"},
                 "engine": req.engine, "format": "custom", "quality": "custom", "seed": captured[0]["seed"],
                 "prompt": greq.scene, "scene": f"Gesicht {req.index + 1} korrigiert nach {card['fields']['display_name']}",
-                "references": [{"role": "character", "name": card["fields"]["display_name"], "file": str(cards.image(req.key, ref_name))}],
-                "warnings": [] if not after or after["to_ref"] >= before["to_ref"] - 0.02 else ["Aehnlichkeit nach der Korrektur niedriger als vorher: Ergebnis pruefen, evtl. andere Referenz/Engine/Seed."],
+                "references": [{"role": "character", "name": card["fields"]["display_name"], "file": str(ref_paths[ref_name])}],
+                "warnings": ref_warn + ([] if after and after["to_ref"] >= before["to_ref"] - 0.02 else
+                                         ["Im Ergebnis wurde kein Gesicht mehr erkannt: Ergebnis pruefen, evtl. andere Referenz/Engine/Seed."] if not after else
+                                         ["Aehnlichkeit nach der Korrektur niedriger als vorher: Ergebnis pruefen, evtl. andere Referenz/Engine/Seed."]),
+                "module": src_meta.get("module"),
                 "face_fix": {"source": req.path, "face_index": req.index, "key": req.key, "title": card["fields"]["display_name"],
                              "ref_file": ref_name, "crop_box": list(box), "before": before, "after": after},
                 "status": "unreviewed"}
@@ -1901,9 +1968,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not video:
             raise StudioError("Zu diesem Ergebnis gibt es keinen Clip.")
         card = cards.get(req.key)
-        if card["fields"]["age_mode"] == "minor":
-            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
         src_meta = reviews.item(src, full=True).get("meta", {})
+        youth_face_fix_gate(card, src_meta)
         ref = Path(req.ref_path)
         if not ref.is_file():
             raise StudioError("Bitte ein Portraet der Figur waehlen (ein Gesichts-Close-up, kein Ganzkoerperbild).")
@@ -1918,7 +1984,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 fe = _face_engine()
                 rf = fe.faces(str(ref))
             if not rf:
-                raise StudioError("Im gewaehlten Portraet ist kein Gesicht erkennbar.")
+                raise StudioError("Im gewaehlten Portraet ist kein Gesicht erkennbar. (Bei Illustrationen und Zeichnungen erkennt die Gesichtserkennung keine Gesichter: die Gesichts-Korrektur gibt es nur fuer Fotos.)")
             ref_emb = rf[0].embedding
             seed = req.seed if req.seed is not None else int.from_bytes(__import__("os").urandom(3), "big")
             before, after, done, fixed_frames = [], [], 0, []
@@ -1955,7 +2021,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 fixed_frames.append(res)
                 done += 1
             if not done:
-                raise StudioError("In keinem Bild des Clips wurde ein Gesicht erkannt.")
+                raise StudioError("In keinem Bild des Clips wurde ein Gesicht erkannt. (Bei Illustrationen und Zeichnungen erkennt die Gesichtserkennung keine Gesichter.)")
             for i, im in enumerate(fixed_frames, 1):
                 im.save(work / f"o_{i:04d}.png")
             out_mp4 = work / "out.mp4"
@@ -1964,7 +2030,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             sims = {"before_mean": mean(before), "after_mean": mean(after), "frames_fixed": done, "frames": len(files)}
             meta = {"workflow": {"id": "face_fix.clip", "version": "1.0.0", "file": "face_fix"}, "engine": "flux2_9b", "format": "custom", "quality": "custom", "seed": seed,
                     "prompt": face_fix.PROMPTS["flux2_9b"], "scene": f"Gesicht im Clip korrigiert nach {card['fields']['display_name']}",
-                    "references": [{"role": "character", "name": card["fields"]["display_name"], "file": str(ref)}], "video": True,
+                    "references": [{"role": "character", "name": card["fields"]["display_name"], "file": str(ref)}], "video": True, "module": src_meta.get("module"),
                     "warnings": [] if sims["after_mean"] is None or sims["before_mean"] is None or sims["after_mean"] >= sims["before_mean"] - 0.02
                     else ["Aehnlichkeit nach der Korrektur niedriger als vorher: Ergebnis pruefen."],
                     "face_fix": {"source": req.path, "key": req.key, "title": card["fields"]["display_name"], "ref_file": req.ref_label, "clip": sims}, "status": "unreviewed"}
@@ -1991,8 +2057,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if not reviews.video_of(src):
             raise StudioError("Zu diesem Ergebnis gibt es keinen Clip.")
         card = cards.get(f.key)
-        if card["fields"]["age_mode"] == "minor":
-            raise StudioError("Gesichts-Korrektur ist fuer Kinder-/Jugend-Karten nicht freigegeben (youth_safe fehlt).")
+        youth_face_fix_gate(card, reviews.item(src, full=True).get("meta", {}))
         cff.tool("ffmpeg")
         folder = cards.folder(f.key)
         if f.ref_id.startswith("karte:"):

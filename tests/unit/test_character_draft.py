@@ -102,6 +102,12 @@ class YouthLogicTests(unittest.TestCase):
         with self.assertRaises(StudioError):
             cd.new_draft("Ben", 20, "boy", {}, 0, "youth", "photo")
 
+    def test_more_prompt_per_mode_and_style(self):
+        self.assertEqual(cd.more_prompt({"mode": "adult"}), cd.MORE_PROMPT)
+        self.assertIn("photograph of this same child", cd.more_prompt({"mode": "youth", "style": "photo"}))
+        self.assertIn("fully dressed", cd.more_prompt({"mode": "youth", "style": "photo"}))
+        self.assertIn("watercolor", cd.more_prompt({"mode": "youth", "style": "illustration"}))
+
     def test_adult_mode_unchanged(self):
         with self.assertRaises(StudioError):
             cd.new_draft("A", 12, "man", {}, 0)  # Erwachsenen-Modus bleibt ab 18
@@ -156,7 +162,16 @@ class DraftApiTests(unittest.TestCase):
         r = self.c.post("/api/character/draft/round", params={"id": d["id"]})
         self.assertEqual(r.status_code, 200, r.text)
         paths = self.fake_round(d)
-        self.assertEqual(self.c.post("/api/character/draft/more", params={"id": d["id"], "path": paths[0]}).status_code, 400)
+        r = self.c.post("/api/character/draft/more", params={"id": d["id"], "path": paths[0]})  # Jugend: erlaubt, mit kindgerechter Anweisung
+        self.assertEqual(r.status_code, 200, r.text)
+        rnd = r.json()["rounds"][-1]
+        self.assertIn("same child", rnd["prompt"])
+        self.assertIn("watercolor picture-book illustration style", rnd["prompt"])
+        q = self.c.get("/api/queue").json()["queued"][-1]["summary"]
+        self.assertEqual((q["module"], q["workflow"]), ("character_youth", "krea2.identity_edit.2"))
+        dd = cd.load(self.s.data_dir, d["id"])
+        dd["rounds"][-1].update(status="failed")
+        cd.save(self.s.data_dir, dd)
         self.c.post("/api/character/draft/pick", json={"id": d["id"], "path": paths[0]})
         r = self.c.post("/api/character/draft/fix", params={"id": d["id"]})
         self.assertEqual(r.status_code, 200, r.text)

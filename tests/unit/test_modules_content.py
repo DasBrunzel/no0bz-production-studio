@@ -260,9 +260,11 @@ class ContentRulesTests(unittest.TestCase):
 
     def test_no_workflow_is_youth_safe_until_vetted(self):
         m = json.loads((ROOT / "workflows" / "manifest.json").read_text("utf-8"))
-        vetted = {"krea2.youth_t2i.0", "krea2.youth_photo_t2i.0", "h3.charsheet.1", "h3.charsheet_closeups.2"}  # bewusst geprueft und freigegeben, siehe docs/CHARAKTER_EDITOR.md (Kinder-/Jugend-Modus)
+        vetted = {"krea2.youth_t2i.0", "krea2.youth_photo_t2i.0", "h3.charsheet.1", "h3.charsheet_closeups.2", "h3.ref2video.2", "h3.ref2video.3", "h3.ref2video.4",
+                  "h3.ref2video.5", "seedvr2.upscale.1", "flux2_9b.multiref.2", "krea2.identity_edit.2"}  # bewusst geprueft und freigegeben, siehe docs/CHARAKTER_EDITOR.md (Kinder-/Jugend-Modus)
         self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_safe")}, vetted)  # alles andere: nicht freigegeben (default deny)
-        for wid in vetted - {"h3.charsheet.1", "h3.charsheet_closeups.2"}:  # die H3-Workflows haben Referenzbilder (Foto, Bogen) und feste Vorlagen
+        self.assertEqual({w["id"] for w in m["workflows"] if w.get("youth_only")}, vetted)  # alle freigegebenen nur aus dem Jugend-Bereich nutzbar
+        for wid in ("krea2.youth_t2i.0", "krea2.youth_photo_t2i.0"):  # die H3-Workflows haben Referenzbilder (Foto, Bogen) und feste Vorlagen
             w = next(w for w in m["workflows"] if w["id"] == wid)
             self.assertEqual((w["vars"], w["refs"]), ([], {"min": 0, "max": 0}))  # keine frei waehlbare LoRA, keine Referenzbilder
             self.assertNotIn("{{LORA}}", (ROOT / "workflows" / w["file"]).read_text("utf-8"))

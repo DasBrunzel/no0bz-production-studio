@@ -83,6 +83,9 @@ class ExportTests(unittest.TestCase):
 
     def test_video_prompt(self):
         self.assertIn("<Picture 1> and <Picture 2>", r2v.video_prompt(2, "waves"))
+        self.assertIn("watercolor picture-book animation", r2v.video_prompt(2, "waves", "illustration"))
+        self.assertIn("fully dressed in everyday clothes", r2v.video_prompt(3, "waves", "photo"))
+        self.assertNotIn("The person shown", r2v.video_prompt(3, "waves", "photo"))
         self.assertIn("<Picture 1> to <Picture 5>", r2v.video_prompt(5, "waves"))
 
     def test_video_api_validation_and_start(self):
@@ -153,6 +156,62 @@ class ExportTests(unittest.TestCase):
         Image.new("RGB", (16, 16)).save(self.ref / "Kind-Clip" / "a.png")
         (self.ref / "Kind-Clip" / "card.json").write_text(json.dumps({"display_name": "Kind Clip", "age": "9", "origin": "fictional"}))
         self.assertEqual(c.post("/api/clips/face-fix", json={**body, "key": "0/Kind-Clip", "ref_id": "karte:a.png"}).status_code, 400)
+
+    def youth_client(self):
+        kid = self.ref / "Kind-Paket"
+        kid.mkdir()
+        Image.new("RGB", (768, 1024), "grey").save(kid / "foto.png")
+        Image.new("RGB", (3072, 1536), "white").save(kid / "bogen.png")
+        Image.new("RGB", (3072, 768), "white").save(kid / "closeups.png")
+        (kid / "card.json").write_text(json.dumps({"display_name": "Kind Paket", "age": "9", "origin": "fictional"}))
+        ce.save(kid, {"version": 1, "photo": "foto.png", "style": "photo", "videos": [], "upscales": {}, "steps": self.state["steps"]})
+        s = Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows", reference_dirs=[self.ref], comfy_dir=self.tmp / "nix")
+        c = TestClient(create_app(s, client=FakeClient(), cache_dir=self.tmp / "cache", settings_store=SettingsStore(self.tmp / "st.json")))
+        c.post("/api/queue/pause", json={"paused": True})
+        return c, s
+
+    def test_youth_clip_and_upscale_run_only_in_youth_module(self):
+        c, s = self.youth_client()
+        k = "0/Kind-Paket"
+        body = {"key": k, "ids": ["photo", "sheet"], "action": "waves at the camera"}
+        self.assertEqual(c.post("/api/character/video", json={**body, "action": "in a swimsuit"}).status_code, 400)  # strenge Textpruefung
+        self.assertEqual(c.post("/api/character/video", json={**body, "action": "a real photo of"}).status_code, 400)
+        r = c.post("/api/character/video", json=body)
+        self.assertEqual(r.status_code, 200, r.text)
+        q = c.get("/api/queue").json()["queued"][-1]["summary"]
+        self.assertEqual((q["module"], q["workflow"]), ("character_youth", "h3.ref2video.2"))
+        r = c.post("/api/character/upscale", json={"key": k, "id": "closeups:0"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(c.get("/api/queue").json()["queued"][-1]["summary"]["module"], "character_youth")
+
+    def test_youth_workflows_blocked_outside_youth_module(self):
+        c, s = self.youth_client()
+        kid = "Kind-Paket"
+        for wf, n in (("seedvr2.upscale.1", 1), ("h3.ref2video.2", 2)):
+            body = {"scene": "x", "refs": [{"role": "character", "id": f"0/{kid}/foto.png"}] * n, "fmt": "16:9", "workflow_id": wf, "module": "reference"}
+            r = c.post("/api/preview", json=body)
+            self.assertEqual(r.status_code, 400, wf + r.text)
+            self.assertIn("youth_only", r.json()["detail"], wf)
+
+    def test_youth_face_fix_gate(self):
+        c, s = self.youth_client()
+        res = s.data_dir / "p" / "2026-12-01"
+        res.mkdir(parents=True)
+        for name, module in (("a_v01", "reference"), ("b_v01", "character_youth")):
+            Image.new("RGB", (64, 64)).save(res / f"{name}.png")
+            (res / f"{name}.json").write_text(json.dumps({"module": module}))
+        k = "0/Kind-Paket"
+        r = c.post("/api/faces/fix", json={"path": "p/2026-12-01/a_v01.png", "index": 0, "key": k})
+        self.assertEqual(r.status_code, 200)  # Auftrag wird angelegt; die Pruefung laeuft im Auftrag
+        c.post("/api/queue/pause", json={"paused": False})
+        import time
+        for _ in range(50):
+            h = c.get("/api/queue").json()["history"]
+            if h:
+                break
+            time.sleep(0.2)
+        self.assertEqual(h[0]["state"], "error")
+        self.assertIn("nur fuer Ergebnisse aus Charakter", h[0]["error"])
 
 
 if __name__ == "__main__":
