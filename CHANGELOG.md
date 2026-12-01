@@ -17,6 +17,10 @@
 - `scripts/r2v_test.py`: `--lora`, `--sound`, `--prompt-file`; neu `scripts/ltx_refine_test.py` (LTX-Upscaler auf fertigem Clip). Modellkatalog um 8 Dateien erweitert.
 - Studio-ComfyUI: `latent_upscale_models` der bestehenden Installation lesend in `extra_model_paths.yaml` eingebunden (Neustart mit Freigabe). Zusaetzlich `h3.ref2video_full.2` bis `.5` (plus RIFE x2 und NVIDIA RTX VSR x2: 2560x1408, 48 fps; 209 s); Custom Nodes `comfyui-frame-interpolation`, `comfyui_nvidia_rtx_nodes` (+ `nvidia-vfx`) im Studio-ComfyUI installiert, `scripts/video_post_test.py`. VSR laeuft unter Linux. Neue Umgebung `venv-cu130-t214` (Torch 2.14+cu130), `start_comfyui.sh` bevorzugt sie und startet mit `--lowvram`: 10-s-Clips (243 Bilder) mit Ton, LTX-Upscaler, RIFE und VSR laufen auf 8 GB (volle Kette 480 s). Noch offen: Audio-/Video-Referenzen im Studio.
 
+### Added (2026-12-02, CachyOS, Park-Test und Schutz)
+- Test "5 Personen tanzen im Central Park": 5 Figuren (4 Erwachsene + Jugendlicher 17) als Karten, Ort Central Park und Boombox als Karten; Video mit Tanzvideo + Musik: Basis sauber (397 s), HD mit gelbem Punktraster (LTX-Schritt), Voll mit 294 Bildern liess den Rechner haengen (RAM voll). Jugendlicher im Video-Auftrag wird abgelehnt (youth_safe fehlt, gewollt).
+- **Schutz:** Seite Video erlaubt "Voll" nur bis 10 s (HD bis 12 s); `scripts/linux/ramwatch.sh` bricht ComfyUI-Auftraege bei weniger als 2,5 GB freiem RAM ab; `scripts/park_video_job.py`.
+
 ### Added (2026-12-01, CachyOS, Seite "Video")
 - **Modul Video** mit Seite "Video erzeugen": Referenzbilder, Audio-/Video-Upload, Ablauf Basis/HD/Voll, Laenge 5-15 s, Hoch-/Querformat; neue Workflows `h3.ref2video_base_a.1..9` (ohne LTX, bis 15 s) und `_a.1` fuer HD/Voll; Audio-Referenz jetzt wahlfrei (`"audio": "optional"`). UI-Test im Browser (74 s, Clip mit Ton). `GET /api/video`, `GET /api/audio`.
 

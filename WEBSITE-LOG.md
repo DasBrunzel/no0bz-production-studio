@@ -442,3 +442,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beim Testen merkt man, dass eine geöffnete Seite neu geladen werden muss, damit frisch hochgeladene Dateien in der Auswahl erscheinen; die Auswahl wird beim Öffnen der Seite gelesen.
 - Entscheidungen: Musik ist wahlfrei; ohne Datei entsteht der Ton im Modell. Die Bildauswahl wird mit der Seite „Erzeugen“ geteilt.
 - Bildvorschläge: Screenshot der Video-Seite mit ausgewählten Referenzen.
+
+## 2026-12-02 – Praxistest: fünf Figuren tanzen im Central Park
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Charakter-Editor, MiniMax H3, Flux 2 Klein, ComfyUI
+- Ergebnis: Vier Erwachsene (22, 24, 45, 66 Jahre) und ein Jugendlicher (17) wurden als Karteikarten angelegt, dazu der Ort „Central Park“ und eine Boombox. Daraus entstand ein zwölf Sekunden langer Tanzclip mit Musik, der saubere Ablauf ohne Hochskalierung gelang gut.
+- Schwierigkeiten: Der Jugendliche kann im Video nicht mitspielen, die Video-Workflows sind für Jugendkarten bewusst gesperrt. Die Hochskalierung erzeugte gelbe Punktmuster; die größte Ausbaustufe füllte den Arbeitsspeicher, der Rechner hing und musste neu gestartet werden.
+- Entscheidungen: Die größte Stufe geht jetzt nur bis zehn Sekunden, ein Wächter bricht Aufträge bei knappem Speicher ab.
+- Bildvorschläge: Einzelbilder des sauberen Clips (Personen im Park mit Boombox).

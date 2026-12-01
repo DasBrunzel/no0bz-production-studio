@@ -14,7 +14,7 @@
   const MODES = {
     base: ["Basis", "nur Referenz-zu-Video, 24 Bilder/s, bis 15 s, am schnellsten"],
     hd: ["HD", "dazu LTX-Upscaler (doppelte Größe), bis 12 s"],
-    full: ["Voll", "dazu 48 Bilder/s (RIFE) und nochmal doppelte Größe (NVIDIA VSR, 4-fache Größe insgesamt), bis 12 s"],
+    full: ["Voll", "dazu 48 Bilder/s (RIFE) und nochmal doppelte Größe (NVIDIA VSR, 4-fache Größe insgesamt), bis 10 s"],
   };
   const SIZES = { landscape: [640, 352, "Querformat 640 × 352"], portrait: [352, 640, "Hochformat 352 × 640"] };
 
@@ -34,13 +34,14 @@
 
   const n = $derived(form.refs.length);
   const known = $derived(new Map(store.refs.map((r) => [r.id, r])));
-  const tooLong = $derived(mode !== "base" && frames > 294);
+  const maxFrames = $derived(mode === "full" ? 243 : mode === "hd" ? 294 : 362);
+  const tooLong = $derived(frames > maxFrames);
   const wfId = $derived(`h3.ref2video_${mode}_a.${n}`);
   const workflow = $derived(store.workflows.find((w) => w.id === wfId));
   const running = $derived(store.job.state === "running");
   const problem = $derived(
     n < 1 ? "Mindestens ein Referenzbild wählen." : n > 9 ? "Höchstens 9 Referenzbilder." : !workflow ? `Workflow ${wfId} fehlt (Studio neu starten?).`
-      : !usable(workflow) ? `${wfId}: ${workflow.reason || "nicht verfügbar"}` : tooLong ? "HD und Voll gehen auf 8 GB nur bis 12 s. Länge verkürzen oder „Basis“ wählen."
+      : !usable(workflow) ? `${wfId}: ${workflow.reason || "nicht verfügbar"}` : tooLong ? `„${MODES[mode][0]}“ geht auf 8 GB nur bis ${mode === "full" ? "10" : "12"} s (sonst läuft der Arbeitsspeicher voll). Länge verkürzen oder einen einfacheren Ablauf wählen.`
         : !scene.trim() ? "Beschreibung fehlt." : ""
   );
   // Tags, die der Prompt nutzen sollte (Hinweis)
