@@ -15,7 +15,7 @@ from no0bz_production_studio.comfy_client import ComfyClient  # noqa: E402
 from no0bz_production_studio.config import load_settings  # noqa: E402
 
 
-def build(names, prompt, w, h, length, steps, seed, turbo, refsize, lora=None, sound=False):
+def build(names, prompt, w, h, length, steps, seed, turbo, refsize, lora=None, sound=False, audio_ref=None, audio_secs=0.0):
     g = {"1": {"class_type": "UNETLoader", "inputs": {"unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors", "weight_dtype": "default"}},
          "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "type": "minimax", "device": "default"}},
          "3": {"class_type": "VAELoader", "inputs": {"vae_name": "minimax_h3_video_vae_fp16.safetensors"}}}
@@ -26,6 +26,13 @@ def build(names, prompt, w, h, length, steps, seed, turbo, refsize, lora=None, s
     for i, n in enumerate(names):
         g[str(20 + i)] = {"class_type": "LoadImage", "inputs": {"image": n}}
         node[f"ref_images.ref_image_{i}"] = [str(20 + i), 0]
+    if audio_ref:
+        g["40"] = {"class_type": "LoadAudio", "inputs": {"audio": audio_ref}}
+        src = ["40", 0]
+        if audio_secs:
+            g["41"] = {"class_type": "TrimAudioDuration", "inputs": {"audio": ["40", 0], "start_index": 0.0, "duration": audio_secs}}
+            src = ["41", 0]
+        node["ref_audios.ref_audio_0"] = src
     g["5"] = {"class_type": "MiniMaxH3ReferenceToVideo", "inputs": node}
     model = ["1", 0]
     if turbo:
@@ -59,6 +66,8 @@ def main():
     a.add_argument("--turbo", action="store_true")
     a.add_argument("--lora", default=None, help="LoRA-Datei (Standard: Turbo v0.1), nur mit --turbo")
     a.add_argument("--sound", action="store_true", help="Ton aus dem Audio-VAE dekodieren und in den Clip schreiben")
+    a.add_argument("--audio-ref", default=None, help="Audio-Referenz (<Audio 1>, z. B. Musik) fuer den Ton")
+    a.add_argument("--audio-secs", type=float, default=0.0, help="Audio-Referenz auf diese Laenge kuerzen")
     a.add_argument("--prompt-file", default=None)
     a.add_argument("--refsize", default="match")
     a.add_argument("--name", default="clip")
@@ -67,10 +76,11 @@ def main():
         sys.exit("Laenge muss 17*k+5 sein (5, 22, 39, 56 ...)")
     c = ComfyClient(load_settings().comfy_url)
     names = [c.upload_image(p) for p in o.ref]
+    aname = c.upload_image(o.audio_ref) if o.audio_ref else None
     if o.prompt_file:
         o.prompt = Path(o.prompt_file).read_text("utf-8")
     t0 = time.time()
-    pid = c.queue(build(names, o.prompt, o.w, o.h, o.length, o.steps, o.seed, o.turbo, o.refsize, o.lora, o.sound))
+    pid = c.queue(build(names, o.prompt, o.w, o.h, o.length, o.steps, o.seed, o.turbo, o.refsize, o.lora, o.sound, aname, o.audio_secs))
     files = c.wait(pid, timeout=3600)
     out = Path(o.out)
     out.mkdir(parents=True, exist_ok=True)

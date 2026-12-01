@@ -41,3 +41,6 @@ Aenderung am Studio-ComfyUI: `extra_model_paths.yaml` bindet jetzt zusaetzlich `
 
 ## Im Studio eingebaut
 Workflows `h3.ref2video_hd.2` bis `.5` (HD + Ton) und `h3.ref2video_full.2` bis `.5` (zusaetzlich RIFE x2 und VSR x2; 2560x1408, 48 fps) (Manifest, `scripts/make_test_workflows.py::h3_video_hd`), Variablen `VID_W`, `VID_H`, `FRAMES`; Ausgabe: Clip 2x der Basisgroesse mit Ton + Standbild. Testwerkzeuge: `scripts/r2v_test.py` (--lora, --sound), `scripts/ltx_refine_test.py`. Hinweis: der LTX-Schritt schneidet die Bildzahl auf 8k+1 (56 → 49).
+
+## Einstellungen des Benutzers (10 s, 6 Referenzen, Audio-Referenz) – Stand
+Siehe `docs/knowledge/modelltests.md` (Eintrag "Einstellungen aus dem eigenen Workflow"). Kurz: Ref2VA 10 s + Audio-Referenz laeuft unter `venv-cu130` mit `--lowvram` in 144 s (unter cu128 Speicherfehler). LTX-Upscaler unter cu130 nur mit `--use-split-cross-attention` (cuDNN-Fehler) und dann bis ca. 5 s; 10 s offen (Torch 2.14+cu130 der alten Installation vermutlich die Loesung). `scripts/r2v_test.py` kennt jetzt `--audio-ref` und `--audio-secs`.
