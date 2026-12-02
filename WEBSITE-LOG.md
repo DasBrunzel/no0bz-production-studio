@@ -458,3 +458,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein Fehler in der Dateiauswahl des Testskripts verfälschte die ersten Läufe (es wurde das Referenzvideo statt des Ergebnisses gespeichert) und musste erst gefunden werden.
 - Entscheidungen: Das ältere Zusatzmodell ist jetzt Standard.
 - Bildvorschläge: Vergleich Standard (mit Punkten) gegen das ältere Zusatzmodell (sauber) am selben Zufallswert.
+
+## 2026-12-02 – Website-Entwurf: Video, Vorher-Nachher-Regler und Token-Verbrauch
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ffmpeg, System-Chromium, ccusage, Seitengenerator von brunzel.info
+- Ergebnis: Offline-Entwurf mit Update-Beitrag und Reiter „Video“ (Clips mit Ton, Regler zum Punktraster, Charakter-Editor und neue Seiten). Gemessen: 9 Studio-Sitzungen, 909 Millionen Tokens, theoretisch 174,55 US-Dollar, davon 896 Millionen Cache-Lesen.
+- Schwierigkeiten: Der hohe Verbrauch entsteht durch lange und parallele Sitzungen; das Wochenlimit des Benutzers stand bei 92 Prozent.
+- Entscheidungen: Veroeffentlichung erst nach Freigabe. Laut Benutzer liegt eine Lizenz fuer MiniMax H3 vor; harmlose Videos mit erfundenen Jugendfiguren sind erlaubt.
+- Bildvorschlaege: Punktraster vorher und nachher; Park-Clip.
