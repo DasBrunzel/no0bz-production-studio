@@ -21,7 +21,7 @@
 - **Kinder/Jugendliche in Videos erlaubt, solange kein NSFW** (Entscheidung des Benutzers): die `_a`-Workflows (`h3.ref2video_base_a/hd_a/full_a`) sind `youth_safe`; Sperren fuer Erwachsenen-Inhalt, Bade-/Unterwaesche-Begriffe und Fotos realer Kinder bleiben. Tests ergaenzt. Seite Video: Seed-Feld (bei Punktrastern anderen Seed nehmen).
 
 ### Changed (2026-12-02, CachyOS, Turbo-LoRA v0.1 gegen Punktraster)
-- Die H3-Video-Workflows (`h3.ref2video_base_a/hd_a/full_a/hd/full`) nutzen jetzt das Turbo-LoRA v0.1 (Comfy-Org) statt `ema_ckpt850` (Civitai): Optimierungsreihe (`scripts/h3_optimize.py`, `scripts/dotscore.py`): Punktraster bei Standard in 3 von 4 Seeds, mit v0.1 in 0 von 4 (und 6 Schritten ebenfalls sauber, +45 % Zeit). Qualitaet unveraendert. Zusaetzlich `scripts/nsfw_tests.py` (Schutzregeln 10/10) und Bildtest Alter 17.
+- Die H3-Video-Workflows (`h3.ref2video_base_a/hd_a/full_a/hd/full`) nutzen jetzt das Turbo-LoRA v0.1 (Comfy-Org) statt `ema_ckpt850` (Civitai): Optimierungsreihe (`scripts/h3_optimize.py`, `scripts/dotscore.py`): Punktraster bei Standard in 3 von 4 Seeds, mit v0.1 in 0 von 4 (und 6 Schritten ebenfalls sauber, +45 % Zeit). Qualitaet unveraendert; Reihe 2: 14 von 14 Seeds sauber, 15 s und 12 s (Basis) laufen. Zusaetzlich `scripts/nsfw_tests.py` (Schutzregeln 10/10) und Bildtest Alter 17.
 
 ### Added (2026-12-02, CachyOS, Park-Video mit fuenf Personen)
 - Video "5 Personen tanzen im Central Park" mit Jugendlichem (nach der neuen Regel), Boombox, Tanzvideo und Musik: sauberer Clip mit Seed 11 (Basis 321 s + LTX-HD 127 s, 10 s, 1280x704); Punktraster haengt am Seed im H3-Schritt (nur etwa jeder dritte Seed sauber), nicht an einer einzelnen Referenz. `scripts/park_video_job.py` mit Optionen `--ohne-video/-audio/-boombox`.

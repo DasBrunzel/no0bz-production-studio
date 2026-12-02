@@ -450,3 +450,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Jugendliche kann im Video nicht mitspielen, die Video-Workflows sind für Jugendkarten bewusst gesperrt. Gelbe Punktmuster im Bild stammen aus dem ersten Rechenschritt und hängen am Zufallswert (anderer Wert behebt es); die größte Ausbaustufe füllte den Arbeitsspeicher, der Rechner hing und musste neu gestartet werden.
 - Entscheidungen: Die größte Stufe geht jetzt nur bis zehn Sekunden, ein Wächter bricht Aufträge bei knappem Speicher ab.
 - Bildvorschläge: Einzelbilder des sauberen Clips (Personen im Park mit Boombox).
+
+## 2026-12-02 – Optimierung über Nacht: Videos ohne Punktmuster
+- System: CachyOS Linux, RTX 3060 Ti 8 GB
+- Werkzeuge: Claude Code, ComfyUI (MiniMax H3), eigener Bild-Prüfer (zählt auffällige gelbgrüne Pixel)
+- Ergebnis: Eine automatische Testreihe mit zwanzig Videoläufen hat die Ursache für die Punktmuster gefunden: das neuere der beiden Turbo-Zusatzmodelle. Mit dem älteren blieben alle 14 geprüften Zufallswerte sauber, 12 und 15 Sekunden gehen ebenfalls. Außerdem wurde die Schutzregel für Jugendliche geprüft (10 von 10 Fällen) und ein Modellvergleich mit erfundenen Erwachsenen durchgeführt.
+- Schwierigkeiten: Ein Fehler in der Dateiauswahl des Testskripts verfälschte die ersten Läufe (es wurde das Referenzvideo statt des Ergebnisses gespeichert) und musste erst gefunden werden.
+- Entscheidungen: Das ältere Zusatzmodell ist jetzt Standard.
+- Bildvorschläge: Vergleich Standard (mit Punkten) gegen das ältere Zusatzmodell (sauber) am selben Zufallswert.

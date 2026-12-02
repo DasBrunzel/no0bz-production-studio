@@ -82,6 +82,7 @@ def main():
     a.add_argument("--seeds", nargs="+", type=int, default=[21, 22, 23, 24])
     a.add_argument("--frames", type=int, default=243)
     a.add_argument("--stop-at", default="16:30")
+    a.add_argument("--tag", default="", help="Zusatz fuer Name/Dateien (z. B. 15s), damit Ergebnisse nicht mit anderen Laeufen kollidieren")
     a.add_argument("--configs", nargs="*", default=list(CONFIGS))
     o = a.parse_args()
     out = Path(o.out)
@@ -103,19 +104,20 @@ def main():
         audio = c.upload_image(str(AUDIO))
         vid = c.upload_image(str(prepared))
         for seed in o.seeds:
-            if (name, seed) in done:
+            rname = name + o.tag
+            if (rname, seed) in done:
                 continue
             now = datetime.now()
             if (now.hour, now.minute) >= (stop_h, stop_m):
                 print("Stoppzeit erreicht", flush=True)
                 return
-            rec = {"config": name, "opt": opt, "seed": seed, "ok": False}
+            rec = {"config": rname, "opt": opt, "seed": seed, "ok": False, "frames": o.frames}
             t0 = time.time()
             try:
                 files = c.wait(c.queue(build(name, uploaded, audio, vid, prompt, o.frames, seed, opt)), timeout=3600)
                 vids = [f for f in files if f["filename"].startswith("optimierung") and f["filename"].endswith(".mp4")]  # nicht das LoadVideo-Vorschaubild
                 if vids:
-                    p = out / f"{name}_s{seed}.mp4"
+                    p = out / f"{rname}_s{seed}.mp4"
                     p.write_bytes(c.fetch_image(vids[-1]))
                     rec["ok"] = True
                     rec["mean"], rec["max"] = score(str(p))
