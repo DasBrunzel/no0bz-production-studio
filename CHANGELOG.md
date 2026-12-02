@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-02, CachyOS, Website)
+- brunzel.info: theoretische Bild- und Videokosten des Studios je Modell mit fal.ai-Preisen und Gesamtkosten veroeffentlicht (Website-Commit 55ce650).
+
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.
 

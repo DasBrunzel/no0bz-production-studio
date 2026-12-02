@@ -3,6 +3,8 @@
 Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
 
 ## Aktueller Stand
+**Website (2026-12-02):** Studio-Kosten fuer Bild/Video mit fal.ai-Preisen veroeffentlicht (Website-Commit 55ce650; 621 Bilder, 75 Videos, ca. 54,70 Euro). Online-Pruefung steht noch aus.
+
 Phase 1 (Systemanalyse) und Phase 2 (Multi-Reference Engine) sind abgeschlossen. Vorhanden: Paket `src/no0bz_studio` (Client, Manifest, Rollen, Formate, Ergebnisablage, CLI, 27 Unit-Tests), Engines Qwen-Image-Edit-2511, FLUX.2 Klein 4B/9B, MiniMax H3 Image, SAM3.1, Gesichtsmetrik (InsightFace) und eine Wissensbasis mit 39 Modelltests. **Phase 3 (Oberflaeche) ist vom Benutzer freigegeben (2026-11-30) und startet in einem neuen Chat; zuerst UI-Plan zeigen.** Statusberichte der Chats: `docs/status/`.
 
 ## Phase 3 (CachyOS, 2026-11-30)

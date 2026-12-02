@@ -466,3 +466,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der hohe Verbrauch entsteht durch lange und parallele Sitzungen; das Wochenlimit des Benutzers stand bei 92 Prozent.
 - Entscheidungen: Veroeffentlichung erst nach Freigabe. Laut Benutzer liegt eine Lizenz fuer MiniMax H3 vor; harmlose Videos mit erfundenen Jugendfiguren sind erlaubt.
 - Bildvorschlaege: Punktraster vorher und nachher; Park-Clip.
+
+## 2026-12-02 – Was Bilder und Videos in der Cloud gekostet hätten
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python, ffprobe, Websuche, fal.ai- und Higgsfield-Preisseiten
+- Ergebnis: 621 lokal erzeugte Bilder und 75 MiniMax-H3-Videos (656 s) aus den Erzeugungsdaten gezählt und je Modell mit fal.ai-Listenpreisen gerechnet: theoretisch rund 54,70 Euro. Auf der Website veröffentlicht.
+- Schwierigkeiten: Für MiniMax H3 Image und Qwen Image 2.1 wurde bei fal.ai kein Angebot gefunden (Näherung mit Qwen Image 3).
+- Entscheidungen: Beim Studio fal.ai statt Higgsfield; auf der Statistik-Seite getrennt ausgewiesen.
+- Bildvorschläge: Tabelle „Bild- und Videomodelle, theoretisch“ im Reiter Aufwand.
