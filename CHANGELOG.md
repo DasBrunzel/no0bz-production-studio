@@ -20,6 +20,9 @@
 ### Changed (2026-12-02, CachyOS, Jugendliche in Videos, Seed)
 - **Kinder/Jugendliche in Videos erlaubt, solange kein NSFW** (Entscheidung des Benutzers): die `_a`-Workflows (`h3.ref2video_base_a/hd_a/full_a`) sind `youth_safe`; Sperren fuer Erwachsenen-Inhalt, Bade-/Unterwaesche-Begriffe und Fotos realer Kinder bleiben. Tests ergaenzt. Seite Video: Seed-Feld (bei Punktrastern anderen Seed nehmen).
 
+### Added (2026-12-02, CachyOS, Park-Video mit fuenf Personen)
+- Video "5 Personen tanzen im Central Park" mit Jugendlichem (nach der neuen Regel), Boombox, Tanzvideo und Musik: sauberer Clip mit Seed 11 (Basis 321 s + LTX-HD 127 s, 10 s, 1280x704); Punktraster haengt am Seed im H3-Schritt (nur etwa jeder dritte Seed sauber), nicht an einer einzelnen Referenz. `scripts/park_video_job.py` mit Optionen `--ohne-video/-audio/-boombox`.
+
 ### Added (2026-12-02, CachyOS, Park-Test und Schutz)
 - Test "5 Personen tanzen im Central Park": 5 Figuren (4 Erwachsene + Jugendlicher 17) als Karten, Ort Central Park und Boombox als Karten; Video mit Tanzvideo + Musik: Basis sauber (397 s), HD mit gelbem Punktraster (Ursache: H3-Schritt, seed-abhaengig, nicht LTX), Voll mit 294 Bildern liess den Rechner haengen (RAM voll). Jugendlicher im Video-Auftrag wird abgelehnt (youth_safe fehlt, gewollt).
 - **Schutz:** Seite Video erlaubt "Voll" nur bis 10 s (HD bis 12 s); `scripts/linux/ramwatch.sh` bricht ComfyUI-Auftraege bei weniger als 2,5 GB freiem RAM ab; `scripts/park_video_job.py`.
