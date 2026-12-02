@@ -18,6 +18,7 @@ def post(path, body):
 NOVID = "--ohne-video" in sys.argv
 NOAUD = "--ohne-audio" in sys.argv
 NOBOX = "--ohne-boombox" in sys.argv
+HOCH = "--hochformat" in sys.argv
 wf, frames, name = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 dry = len(sys.argv) > 4 and sys.argv[4] == "dry"
 seed = int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5].isdigit() else None  # optional: fester Seed (Wiederholung)
@@ -53,5 +54,5 @@ overall_soundscape:
 
 AVOID: text, logos, extra people, morphing faces, flickering, changing clothes, distorted hands."""
 body = {"scene": scene, "refs": refs, "fmt": "16:9", "engine": "h3image", "workflow_id": wf, "project": "video", "name": name, "count": 1, "raw_prompt": True,
-        "module": "video", "seed": seed, "vars": {"VID_W": 640, "VID_H": 352, "FRAMES": frames}, "audio": None if NOAUD else "tanzen.mp3", "videos": [] if NOVID else ["tanzen.mp4"], "video_secs": 12}
+        "module": "video", "seed": seed, "vars": {"VID_W": 352 if HOCH else 640, "VID_H": 640 if HOCH else 352, "FRAMES": frames}, "audio": None if NOAUD else "tanzen.mp3", "videos": [] if NOVID else ["tanzen.mp4"], "video_secs": 12}
 print(post("/api/preview" if dry else "/api/generate", body))

@@ -46,6 +46,7 @@ class GenerationRequest:
     nsfw: bool = False            # Erwachsenen-Inhalt (nur Vermerk im Sidecar; Pruefung geschieht in der Oberflaeche/API)
     videos: list[str] = field(default_factory=list)  # Pfade von Video-Referenzen (<Video n>, bis 3) fuer Workflows mit "video_refs"
     video_secs: float = 12.0      # Video-Referenzen auf diese Laenge kuerzen (hoechstens 15 s)
+    source_video: str | None = None  # Pfad eines fertigen Clips (Studio-Ergebnis) fuer Nachbearbeitungs-Workflows ("source_video": true im Manifest)
     audio: str | None = None      # Pfad einer Audio-Referenz (<Audio 1>, z. B. Musik) fuer Workflows mit "audio": true
 
 
@@ -74,6 +75,10 @@ class Engine:
             raise WorkflowError(f"{spec.id} nimmt keine Audio-Referenz (Workflow mit Endung _a verwenden).")
         if req.audio:
             check_audio(req.audio)
+        if bool(spec.data.get("source_video")) != bool(req.source_video):
+            raise WorkflowError(f"{spec.id} " + ("braucht einen fertigen Clip (source_video)." if spec.data.get("source_video") else "nimmt keinen source_video."))
+        if req.source_video:
+            check_video(req.source_video)
         vr = spec.data.get("video_refs")
         if req.videos and not vr:
             raise WorkflowError(f"{spec.id} nimmt keine Video-Referenzen (Workflow mit Endung _a verwenden).")
@@ -95,6 +100,7 @@ class Engine:
             prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
         audio_up = self.client.upload_image(req.audio) if req.audio else None
+        source_up = self.client.upload_image(req.source_video) if req.source_video else None
         video_up = []
         if req.videos:
             area = int(merged_vars.get("VID_W", 640)) * int(merged_vars.get("VID_H", 352))
@@ -110,6 +116,8 @@ class Engine:
                 raise WorkflowError("Abgebrochen.")
             seed = base_seed + i
             values = {"PROMPT": prompt, "SEED": seed, **merged_vars}
+            if source_up:
+                values["VIDEO"] = source_up
             if audio_mode:
                 values["AUDIO"] = audio_up or "-"
                 values["AUDIO_SECS"] = round(int(merged_vars.get("FRAMES", 24)) / 24.0, 2)  # Audio auf Clip-Laenge kuerzen (24 Bilder/s)
@@ -140,6 +148,8 @@ class Engine:
                 "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if req.source_video:
+                meta["source_video"] = {"file": req.source_video, "sha256": sha256_file(req.source_video)}
             if req.videos:
                 meta["videos"] = [{"file": v, "sha256": sha256_file(v)} for v in req.videos]
             if req.audio:

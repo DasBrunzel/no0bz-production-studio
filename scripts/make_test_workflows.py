@@ -240,6 +240,23 @@ def h3_video_hd(n, post=False, audio=False, lite=False):
     return g
 
 
+def video_post():
+    """Nachbearbeitung eines fertigen Clips: RIFE x2 (48 Bilder/s) und NVIDIA RTX VSR x2, Ton bleibt. Eigener Auftrag, damit beim Hochskalieren keine
+    Modelle im RAM liegen (als Teil des Erzeug-Workflows reichte der Arbeitsspeicher bei vielen Referenzen nicht)."""
+    return {
+        "1": {"class_type": "LoadVideo", "inputs": {"file": "{{VIDEO}}"}},
+        "2": {"class_type": "GetVideoComponents", "inputs": {"video": ["1", 0]}},
+        "3": {"class_type": "RIFE VFI", "inputs": {"ckpt_name": "rife49.pth", "frames": ["2", 0], "clear_cache_after_n_frames": 10, "multiplier": 2, "fast_mode": True,
+                                                    "ensemble": True, "scale_factor": 1.0, "dtype": "bfloat16", "torch_compile": False, "batch_size": 1}},
+        "4": {"class_type": "RTXVideoSuperResolution", "inputs": {"images": ["3", 0], "resize_type": "scale by multiplier", "resize_type.scale": 2.0, "quality": "ULTRA",
+                                                                    "strength": 1.0, "image_encoding": "8-bit RGB"}},
+        "5": {"class_type": "ImageFromBatch", "inputs": {"image": ["4", 0], "batch_index": 8, "length": 1}},
+        "6": {"class_type": "SaveImage", "inputs": {"images": ["5", 0], "filename_prefix": "studio/video_post_still"}},
+        "7": {"class_type": "CreateVideo", "inputs": {"images": ["4", 0], "fps": 48, "audio": ["2", 1]}},
+        "8": {"class_type": "SaveVideo", "inputs": {"video": ["7", 0], "filename_prefix": "studio/video_post", "format": "auto", "codec": "auto"}},
+    }
+
+
 def krea_youth_photo():
     """Kinder-/Jugend-Modus, Foto-Stil: Krea 2 Turbo ohne jede LoRA, keine Variablen ausser Prompt/Seed/Groesse."""
     import copy
@@ -263,6 +280,7 @@ def main():
             dump(f"h3/h3_ref2video_full_{k}.json", h3_video_hd(k, post=True))
         dump(f"h3/h3_ref2video_hd_a_{k}.json", h3_video_hd(k, audio=True))
         dump(f"h3/h3_ref2video_full_a_{k}.json", h3_video_hd(k, post=True, audio=True))
+    dump("h3/video_post_1.json", video_post())
     dump("h3/h3_charsheet_1.json", h3_sheet())
     dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
     dump("krea/krea2_lora_t2i.json", krea_lora_t2i())

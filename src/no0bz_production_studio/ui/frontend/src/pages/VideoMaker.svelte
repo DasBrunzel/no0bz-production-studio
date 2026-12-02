@@ -14,7 +14,6 @@
   const MODES = {
     base: ["Basis", "nur Referenz-zu-Video, 24 Bilder/s, bis 15 s, am schnellsten"],
     hd: ["HD", "dazu LTX-Upscaler (doppelte Größe), bis 12 s"],
-    full: ["Voll", "dazu 48 Bilder/s (RIFE) und nochmal doppelte Größe (NVIDIA VSR, 4-fache Größe insgesamt), bis 10 s"],
   };
   const SIZES = { landscape: [640, 352, "Querformat 640 × 352"], portrait: [352, 640, "Hochformat 352 × 640"] };
 
@@ -35,14 +34,14 @@
 
   const n = $derived(form.refs.length);
   const known = $derived(new Map(store.refs.map((r) => [r.id, r])));
-  const maxFrames = $derived(mode === "full" ? 243 : mode === "hd" ? 294 : 362);
+  const maxFrames = $derived(mode === "hd" ? 294 : 362);
   const tooLong = $derived(frames > maxFrames);
   const wfId = $derived(`h3.ref2video_${mode}_a.${n}`);
   const workflow = $derived(store.workflows.find((w) => w.id === wfId));
   const running = $derived(store.job.state === "running");
   const problem = $derived(
     n < 1 ? "Mindestens ein Referenzbild wählen." : n > 9 ? "Höchstens 9 Referenzbilder." : !workflow ? `Workflow ${wfId} fehlt (Studio neu starten?).`
-      : !usable(workflow) ? `${wfId}: ${workflow.reason || "nicht verfügbar"}` : tooLong ? `„${MODES[mode][0]}“ geht auf 8 GB nur bis ${mode === "full" ? "10" : "12"} s (sonst läuft der Arbeitsspeicher voll). Länge verkürzen oder einen einfacheren Ablauf wählen.`
+      : !usable(workflow) ? `${wfId}: ${workflow.reason || "nicht verfügbar"}` : tooLong ? `„${MODES[mode][0]}“ geht auf 8 GB nur bis 12 s (sonst läuft der Arbeitsspeicher voll). Länge verkürzen oder einen einfacheren Ablauf wählen.`
         : !scene.trim() ? "Beschreibung fehlt." : ""
   );
   // Tags, die der Prompt nutzen sollte (Hinweis)
@@ -91,6 +90,29 @@
     const vid = videos.map((_, i) => `<Video ${i + 1}> is the motion reference: its movement is transferred to <Subject 1>.`).join("\n");
     const aud = audio ? "<Audio 1> is the music of the clip." : "";
     scene = `subject_definitions:\n${[pics, vid, aud].filter(Boolean).join("\n")}\n\nsummary:\n[reference generation] \n\ndetailed_description:\n`;
+  }
+  let clips = $state.raw([]);
+  let postClip = $state("");
+  async function loadClips() {
+    try {
+      clips = (await api("/api/results")).filter((r) => r.video && r.project === "video" && !r.workflow.startsWith("video.post"));
+      if (!postClip && clips.length) postClip = clips[0].path;
+    } catch {
+      /* ältere Server kennen die Liste nicht */
+    }
+  }
+  onMount(loadClips);
+  async function startPost() {
+    busy = true;
+    try {
+      const r = await post("/api/generate", { scene: "Nachbearbeitung", refs: [], fmt: "16:9", engine: "h3image", workflow_id: "video.post_full.1", project: "video",
+        name: (clips.find((c) => c.path === postClip)?.name || "clip").replace(/_v\d+\.png$/, "") + "_48fps", count: 1, raw_prompt: true, module: "video", source: postClip });
+      toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Nachbearbeitung gestartet.");
+      await watch();
+    } catch (e) {
+      fail(e);
+    }
+    busy = false;
   }
   async function start() {
     busy = true;
@@ -192,10 +214,21 @@
       <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={seed} /></label>
     </div>
     <p class="muted small">Selten legen sich Muster (z. B. gelbe Punktraster) über das Bild; sie hängen am Seed. Dann mit einem anderen Seed neu erzeugen.</p>
-    <p class="muted small">{MODES[mode][1]}.{mode !== "base" ? ` Ergebnis ${SIZES[orient][0] * (mode === "full" ? 4 : 2)} × ${SIZES[orient][1] * (mode === "full" ? 4 : 2)} Pixel.` : ""} Gemessene Laufzeiten auf 8 GB: 10 s Basis ca. 2,5 min, 12 s Voll ca. 10 bis 14 min.</p>
+    <p class="muted small">{MODES[mode][1]}.{mode !== "base" ? ` Ergebnis ${SIZES[orient][0] * 2} × ${SIZES[orient][1] * 2} Pixel.` : ""} Gemessene Laufzeiten auf 8 GB: 10 s Basis ca. 4,5 min, 12 s HD ca. 9 min; 48 Bilder/s und noch einmal doppelte Größe gibt es danach über „Clip nachbearbeiten“ (ca. 1 min).</p>
     {#if problem && (n || scene)}<Note tone="warn">{problem}</Note>{/if}
     <div>
       <button type="button" class="btn primary" disabled={!!problem || busy} onclick={start}>{running ? "In Warteschlange legen" : "Video erzeugen"}</button>
+    </div>
+  </section>
+  <section class="stack">
+    <h2>Clip nachbearbeiten (48 Bilder/s, doppelte Größe)</h2>
+    <p class="muted small">Nimmt einen fertigen Clip aus der Galerie (Projekt „video“), verdoppelt die Bildrate (RIFE) und die Größe (NVIDIA RTX VSR), Ton bleibt. Dauert etwa 1 Minute, läuft als eigener Auftrag (die Modelle werden vorher entladen, sonst reicht der Arbeitsspeicher nicht). Das Original bleibt unverändert.</p>
+    <div class="row">
+      <select bind:value={postClip} aria-label="Clip zum Nachbearbeiten" onfocus={loadClips}>
+        {#each clips as c (c.path)}<option value={c.path}>{c.name.replace(".png", "")}{c.status === "approved" ? " ✓" : ""}</option>{/each}
+        {#if !clips.length}<option value="">Noch kein Clip im Projekt „video“</option>{/if}
+      </select>
+      <button type="button" class="btn" disabled={!postClip || busy} onclick={startPost}>{running ? "In Warteschlange legen" : "Nachbearbeiten"}</button>
     </div>
   </section>
   {#if store.job.state !== "idle"}<JobPanel />{/if}

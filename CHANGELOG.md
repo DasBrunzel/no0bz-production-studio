@@ -20,6 +20,10 @@
 ### Changed (2026-12-02, CachyOS, Jugendliche in Videos, Seed)
 - **Kinder/Jugendliche in Videos erlaubt, solange kein NSFW** (Entscheidung des Benutzers): die `_a`-Workflows (`h3.ref2video_base_a/hd_a/full_a`) sind `youth_safe`; Sperren fuer Erwachsenen-Inhalt, Bade-/Unterwaesche-Begriffe und Fotos realer Kinder bleiben. Tests ergaenzt. Seite Video: Seed-Feld (bei Punktrastern anderen Seed nehmen).
 
+### Added (2026-12-02, CachyOS, Clip nachbearbeiten statt "Voll")
+- **Nachbearbeitung als eigener Auftrag**: Workflow `video.post_full.1` (RIFE x2 = 48 Bilder/s + NVIDIA RTX VSR x2, Ton bleibt) auf einem fertigen Studio-Clip (`source_video` in Engine, `source` in `/api/generate`), Modelle werden vorher entladen (`free_before`). Grund: "Voll" als Teil des Erzeug-Workflows scheiterte bei 7 Referenzen + Video selbst bei 5 s am Arbeitsspeicher (RAM-Schutz bzw. Rechner hing); die `h3.ref2video_full*`-Workflows sind als veraltet markiert. Seite Video: Abschnitt "Clip nachbearbeiten", Ablauf nur noch Basis oder HD. Gemessen: 12-s-HD-Clip (1280x704, 289 Bilder) in 51 s auf 2560x1408, 577 Bilder, 48 fps; ueber die Oberflaeche ein Basis-Clip in 21 s.
+- Obergrenzen bestaetigt: HD 12 s mit 7 Referenzen + Video laeuft (560 s, sauber); HD 15 s scheitert im LTX-Sampler (VRAM); Basis 15 s laeuft.
+
 ### Changed (2026-12-02, CachyOS, Turbo-LoRA v0.1 gegen Punktraster)
 - Die H3-Video-Workflows (`h3.ref2video_base_a/hd_a/full_a/hd/full`) nutzen jetzt das Turbo-LoRA v0.1 (Comfy-Org) statt `ema_ckpt850` (Civitai): Optimierungsreihe (`scripts/h3_optimize.py`, `scripts/dotscore.py`): Punktraster bei Standard in 3 von 4 Seeds, mit v0.1 in 0 von 4 (und 6 Schritten ebenfalls sauber, +45 % Zeit). Qualitaet unveraendert; Reihe 2: 14 von 14 Seeds sauber, 15 s und 12 s (Basis) laufen. Zusaetzlich `scripts/nsfw_tests.py` (Schutzregeln 10/10) und Bildtest Alter 17.
 

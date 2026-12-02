@@ -41,6 +41,13 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-02 – "Voll" (RIFE + VSR) scheitert im Erzeug-Workflow; Nachbearbeitung als eigener Auftrag funktioniert
+- System: CachyOS; `venv-cu130-t214`, `--lowvram`, ramwatch aktiv; Studio-Batch (`scripts/studio_batch.py`) mit 5 Personen + Ort + Boombox (7 Referenzen) + Tanzvideo + Musik, LoRA v0.1, ComfyUI vor jedem Lauf neu gestartet.
+- Ergebnis Voll im Erzeug-Workflow (`h3.ref2video_full_a.7`): **Abbruch durch RAM-Schutz bei 12 s, 10 s, 10 s Hochformat, 8 s, 6 s und 5 s** (im VSR- bzw. CreateVideo-Knoten); der ComfyUI-Prozess haelt dann fast den gesamten Arbeitsspeicher (62 GB) durch die zwischengespeicherten Modelle (Qwen-Encoder, H3, LTX, Gemma), fuer die Bildstapel bleibt zu wenig. **HD 12 s** (7 Referenzen + Video, `h3.ref2video_hd_a.7`, Seed 12) laeuft dagegen: 560 s, sauber (Punkt-Anteil 0,0000). **HD 15 s** scheitert im LTX-Sampler (Grafikspeicher).
+- Loesung: `video.post_full.1` als eigener Auftrag (Modelle vorher entladen): 12-s-HD-Clip → 2560x1408, 577 Bilder, 48 fps, Ton, 51 s; ueber die Oberflaeche ein Basis-Clip → 21 s.
+- Empfehlung: 48 fps + 2x immer als zweiten Schritt ("Clip nachbearbeiten"), nicht im Erzeug-Workflow.
+- Belege: `Bilder/Data/h3_civitai_tests/optimierung/` (`studio_batch.jsonl`, `post_hd12s_frames.png`), Galerie Projekt `video`.
+
 ### 2026-12-02 – Turbo-LoRA v0.1: weitere Seeds, 15 s und 12 s (Reihe 2, unbeaufsichtigt)
 - System: CachyOS; wie die Optimierungsreihe (Basis ohne LTX, 640x352, 5 Personen + Ort + Boombox + Tanzvideo + Musik), LoRA v0.1, 4 Schritte; ComfyUI zwischen den Konfigurationen neu gestartet.
 - Ergebnis: **8 weitere Seeds (30-37) alle sauber** (Punkt-Anteil 0,0000-0,0001), zusammen mit der ersten Reihe **14 von 14 Seeds sauber** (Standard mit ema_ckpt850: 3 von 4 der bekannten Problem-Seeds mit Punkten). **15 s (362 Bilder)**: Seeds 11 und 12 laufen, sauber, 503 s bzw. 402 s. **12 s (294 Bilder)**: laeuft, sauber, 405 s bzw. 336 s. Kein Speicherfehler, kein RAM-Schutz-Eingriff.

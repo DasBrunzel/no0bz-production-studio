@@ -81,6 +81,16 @@ class AudioWorkflows(unittest.TestCase):
             self.assertEqual(wf["14"]["inputs"]["audio"], ["31", 0])
             self.assertEqual(wf["15"]["class_type"], "SaveVideo")
 
+    def test_post_workflow_and_source_video_rules(self):
+        reg = WorkflowRegistry(ROOT / "workflows")
+        spec = reg.get("video.post_full.1")
+        self.assertTrue(spec.data["source_video"] and spec.data["free_before"])
+        wf = spec.render({"VIDEO": "clip.mp4"})
+        self.assertEqual(wf["1"]["inputs"]["file"], "clip.mp4")
+        self.assertEqual(wf["7"]["inputs"]["fps"], 48)
+        self.assertEqual(wf["7"]["inputs"]["audio"], ["2", 1])  # Ton des Quellclips bleibt
+        self.assertEqual(wf["4"]["inputs"]["images"], ["3", 0])  # erst RIFE, dann VSR
+
     def test_engine_audio_rules(self):
         import tempfile
         from no0bz_production_studio.engine import check_audio

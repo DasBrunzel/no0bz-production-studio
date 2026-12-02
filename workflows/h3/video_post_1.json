@@ -1,0 +1,96 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "{{VIDEO}}"
+  }
+ },
+ "2": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "1",
+    0
+   ]
+  }
+ },
+ "3": {
+  "class_type": "RIFE VFI",
+  "inputs": {
+   "ckpt_name": "rife49.pth",
+   "frames": [
+    "2",
+    0
+   ],
+   "clear_cache_after_n_frames": 10,
+   "multiplier": 2,
+   "fast_mode": true,
+   "ensemble": true,
+   "scale_factor": 1.0,
+   "dtype": "bfloat16",
+   "torch_compile": false,
+   "batch_size": 1
+  }
+ },
+ "4": {
+  "class_type": "RTXVideoSuperResolution",
+  "inputs": {
+   "images": [
+    "3",
+    0
+   ],
+   "resize_type": "scale by multiplier",
+   "resize_type.scale": 2.0,
+   "quality": "ULTRA",
+   "strength": 1.0,
+   "image_encoding": "8-bit RGB"
+  }
+ },
+ "5": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "4",
+    0
+   ],
+   "batch_index": 8,
+   "length": 1
+  }
+ },
+ "6": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "5",
+    0
+   ],
+   "filename_prefix": "studio/video_post_still"
+  }
+ },
+ "7": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "4",
+    0
+   ],
+   "fps": 48,
+   "audio": [
+    "2",
+    1
+   ]
+  }
+ },
+ "8": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "7",
+    0
+   ],
+   "filename_prefix": "studio/video_post",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

@@ -74,6 +74,7 @@ class GenIn(BaseModel):
     height: int | None = None
     nsfw: bool = False         # Erwachsenen-Inhalt (NSFW); gesperrt zusammen mit Foto-Referenzen realer Personen, wenn der Schalter aus ist
     module: str = "reference"  # Modul des Auftrags (bestimmt die Inhaltsrichtlinie)
+    source: str | None = None  # Ergebnis-Pfad eines fertigen Clips fuer Nachbearbeitung (Workflow video.post_full.1)
     videos: list[str] = []     # Namen hochgeladener Video-Referenzen (/api/video/upload, bis 3), nur Workflows mit "video_refs"
     video_secs: float = 12.0   # Video-Referenzen kuerzen (hoechstens 15 s)
     audio: str | None = None   # Name einer hochgeladenen Audio-Referenz (/api/audio/upload) fuer Workflows mit "audio": true
@@ -644,6 +645,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError(f"Audio-Referenz '{name}' nicht gefunden (zuerst hochladen).")
         return str(p)
 
+    def source_path(rel: str | None):
+        if not rel:
+            return None
+        v = reviews.video_of(reviews.resolve(rel))
+        if not v:
+            raise StudioError("Zu diesem Ergebnis gibt es keinen Clip.")
+        return str(v)
+
     def video_path(name: str):
         p = video_dir() / Path(name).name
         if not p.is_file():
@@ -678,7 +687,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module,
-            audio=audio_path(g.audio), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs)
+            audio=audio_path(g.audio), source_video=source_path(g.source), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs)
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""

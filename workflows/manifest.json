@@ -3104,7 +3104,7 @@
    "id": "h3.ref2video_full.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_2.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 2,
     "max": 2
@@ -3197,7 +3197,7 @@
    "id": "h3.ref2video_full.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_3.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 3,
     "max": 3
@@ -3291,7 +3291,7 @@
    "id": "h3.ref2video_full.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_4.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 4,
     "max": 4
@@ -3386,7 +3386,7 @@
    "id": "h3.ref2video_full.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_5.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 5,
     "max": 5
@@ -3888,7 +3888,7 @@
    "id": "h3.ref2video_full_a.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_2.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 2,
     "max": 2
@@ -3991,7 +3991,7 @@
    "id": "h3.ref2video_full_a.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_3.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 3,
     "max": 3
@@ -4095,7 +4095,7 @@
    "id": "h3.ref2video_full_a.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_4.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 4,
     "max": 4
@@ -4200,7 +4200,7 @@
    "id": "h3.ref2video_full_a.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_5.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 5,
     "max": 5
@@ -4728,7 +4728,7 @@
    "id": "h3.ref2video_full_a.6",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_6.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 6 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 6 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 6,
     "max": 6
@@ -4835,7 +4835,7 @@
    "id": "h3.ref2video_full_a.7",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_7.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 7 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 7 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 7,
     "max": 7
@@ -4943,7 +4943,7 @@
    "id": "h3.ref2video_full_a.8",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_8.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 8 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 8 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 8,
     "max": 8
@@ -5052,7 +5052,7 @@
    "id": "h3.ref2video_full_a.9",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_9.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 9 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 9 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 9,
     "max": 9
@@ -5261,7 +5261,7 @@
    "id": "h3.ref2video_full_a.1",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_1.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 1 Referenzbild (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "VERALTET (Arbeitsspeicher reicht bei vielen Referenzen nicht): besser HD erzeugen und danach \"video.post_full.1\" auf den Clip anwenden. MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 1 Referenzbild (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 1,
     "max": 1
@@ -6077,6 +6077,49 @@
     "node": "5"
    },
    "youth_safe": true
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-02",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext",
+   "id": "video.post_full.1",
+   "engine": "h3image",
+   "file": "h3/video_post_1.json",
+   "description": "Clip nachbearbeiten: RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (z. B. 1280x704 auf 2560x1408), Ton bleibt. Eigener Auftrag auf einem fertigen Studio-Clip (source_video), vorher werden alle Modelle aus dem Speicher entladen (free_before).",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "workflow",
+   "vars": [],
+   "defaults": {},
+   "ref_label": "<Picture {n}>",
+   "free_before": true,
+   "source_video": true,
+   "models": [
+    "rife49.pth"
+   ],
+   "nodes": [
+    "LoadVideo",
+    "GetVideoComponents",
+    "RIFE VFI",
+    "RTXVideoSuperResolution",
+    "ImageFromBatch",
+    "SaveImage",
+    "CreateVideo",
+    "SaveVideo"
+   ],
+   "inputs": [
+    "VIDEO"
+   ],
+   "license_note": "RIFE (MIT), NVIDIA RTX Video SDK (Lizenz des Pakets nvidia-vfx pruefen)"
   }
  ]
 }
