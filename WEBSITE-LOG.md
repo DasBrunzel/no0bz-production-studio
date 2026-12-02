@@ -474,3 +474,27 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Für MiniMax H3 Image und Qwen Image 2.1 wurde bei fal.ai kein Angebot gefunden (Näherung mit Qwen Image 3).
 - Entscheidungen: Beim Studio fal.ai statt Higgsfield; auf der Statistik-Seite getrennt ausgewiesen.
 - Bildvorschläge: Tabelle „Bild- und Videomodelle, theoretisch“ im Reiter Aufwand.
+
+## 2026-12-02 – Studio-Oberfläche unter Windows eingerichtet
+- System: Windows 11
+- Werkzeuge: Claude Code, PowerShell, Python 3.14 (venv), pip, unittest, curl
+- Ergebnis: Oberfläche startet lokal, 201 Tests laufen (1 übersprungen). Modelle vorhanden; 16 von 85 Workflows brauchen noch drei Custom Nodes.
+- Schwierigkeiten: Startskript brach bei fehlenden Paketen mit PowerShell-Fehler ab; einige Tests setzten Linux voraus. Beides behoben.
+- Entscheidungen: ComfyUI weder verändert noch gestartet; Custom Nodes erst nach Freigabe.
+- Bildvorschläge: Screenshot der Systemseite der Oberfläche unter Windows.
+
+## 2026-12-02 – Custom Nodes und erste Erzeugung unter Windows
+- System: Windows 11
+- Werkzeuge: Claude Code, Git, pip, ComfyUI 0.46.0, FLUX.2 Klein 4B, RIFE, NVIDIA RTX Video Super Resolution
+- Ergebnis: Drei Custom Nodes installiert, alle 85 Workflows finden ihre Modelle, erstes Testbild und Hochskalierung laufen.
+- Schwierigkeiten: Modelle in Unterordnern wurden wegen der Windows-Pfadschreibweise nicht gefunden; behoben.
+- Entscheidungen: PyTorch unveraendert gelassen.
+- Bildvorschläge: Testbild (roter Stuhl) aus dem ersten Windows-Lauf, neu zu erzeugen.
+
+## 2026-12-02 – Zusatzfunktionen unter Windows
+- System: Windows 11
+- Werkzeuge: Claude Code, pip, ONNX Runtime, CLIP, Opus-MT, InsightFace
+- Ergebnis: Gesichtsmetrik, Bilderkennung und Übersetzer eingerichtet und mit kurzer Probe geprüft.
+- Schwierigkeiten: keine.
+- Entscheidungen: Windows startet ohne Referenzordner; Praxistests macht der Benutzer selbst.
+- Bildvorschläge: Systemseite der Oberfläche mit den drei Funktionen als bereit.

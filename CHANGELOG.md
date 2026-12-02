@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-02, Windows 11)
+- `scripts/windows/start.ps1` zeigt bei fehlenden Paketen wieder den Hinweis statt mit `NativeCommandError` abzubrechen.
+- `setup.ps1` nennt die vorhandenen Requirements-Dateien; Meldung bei nicht erreichbarem ComfyUI verweist nicht mehr nur auf ein Linux-Skript.
+- Unit-Tests laufen unter Windows (venv-Pfad, Pfadschreibweise, POSIX-Rechte): 203 Tests ok, 1 uebersprungen.
+- Modelle in Unterordnern (`LTX2.3/...`, `krea2/...`) werden unter Windows erkannt und mit der Schreibweise des Servers an ComfyUI gesendet (vorher 28 Workflows als fehlend gemeldet).
+
+### Added (2026-12-02, Windows 11)
+- Studio-ComfyUI (mit Freigabe): `comfyui-krea2edit`, `comfyui-frame-interpolation` mit `rife49.pth`, `comfyui_nvidia_rtx_nodes`, `nvidia-vfx`, `opencv-contrib-python`.
+- Projekt-venv: Pakete aus `requirements-classify.txt` und `requirements-qc.txt`; Modelle fuer Bilderkennung, Uebersetzer und Gesichtsmetrik.
+
 ### Changed (2026-12-02, CachyOS, Website)
 - brunzel.info: theoretische Bild- und Videokosten des Studios je Modell mit fal.ai-Preisen und Gesamtkosten veroeffentlicht (Website-Commit 55ce650).
 

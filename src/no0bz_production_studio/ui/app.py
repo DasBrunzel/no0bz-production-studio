@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from ..cards import CardStore, safe_folder
 from ..classify import Classifier, download_models, models_ready
-from ..comfy_client import ComfyClient
+from ..comfy_client import ComfyClient, combo_options
 from .. import config
 from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
@@ -1780,12 +1780,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         for node in info.values():
             for grp in ("required", "optional"):
                 for v in (node.get("input", {}).get(grp) or {}).values():
-                    if not (isinstance(v, list) and v):
-                        continue
-                    if isinstance(v[0], list):  # altes Format: [[opt, ...], {...}]
-                        names.update(x for x in v[0] if isinstance(x, str))
-                    elif v[0] == "COMBO" and len(v) > 1 and isinstance(v[1], dict):  # neues Format (V3-Nodes): ["COMBO", {"options": [...]}]
-                        names.update(x for x in v[1].get("options", []) if isinstance(x, str))
+                    names.update(x.replace("\\", "/") for x in combo_options(v))  # Windows meldet Unterordner mit "\\"
         out, missing_all = [], set()
         for w in registry.specs:
             miss = [m for m in w.models if m not in names]

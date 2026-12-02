@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-02 – Windows-Funktionstest: FLUX.2 Klein 4B, RIFE + RTX VSR
+- System: Windows 11
+- Setup: Studio-ComfyUI 0.46.0 (Torch 2.11.0+cu128), RTX 3060 Ti 8 GB. (1) `flux2.text_to_image` 768x432, Seed 1, "a red wooden chair in an empty white studio". (2) 5 gleiche Bilder -> RIFE VFI (rife49, x2) -> RTXVideoSuperResolution (x2, ULTRA).
+- Ergebnis: (1) gut, sauberes Bild. (2) laeuft, 9 Bilder in 1536x864.
+- Stärken / Schwächen: nur Funktionsnachweis; (2) mit Standbild, Bewegungsqualitaet nicht beurteilt.
+- Laufzeit / VRAM: (1) 152 s inkl. erstem Laden vom NAS; (2) 4 s. VRAM nicht gemessen.
+- Empfehlung: Nodes unter Windows nutzbar; Video-Workflows noch einzeln testen.
+- Belege: nur temporaer, nicht im Repo.
+
 ### 2026-12-01 – Kinder-/Jugend-Modus: alle Editor-Schritte live (Illustration und Foto-Stil)
 - System: CachyOS
 - Setup: Erfundene Testfiguren im Studio (Scratch-Server): Lena (Maedchen 9, Aquarell-Illustration), Ben (Junge 8, Foto-Stil), Mia (Maedchen 7, Foto-Stil). Schritte ueber die Studio-API wie in der Oberflaeche: Ausdruecke (`h3.charsheet_closeups.2`), Close-ups, Hochskalieren (`seedvr2.upscale.1`), Ref2Video-Clip (`h3.ref2video.3`, Turbo, 22 Bilder, Prompt je Stil, Handlung "waves at the camera and smiles"), "Mehr davon" (`krea2.identity_edit.2`, kindgerechte Anweisung), Gesichts-Korrektur am Einzelbild und am Clip (`flux2_9b.multiref.2`), Export. Alle Workflows `youth_safe` und `youth_only`.

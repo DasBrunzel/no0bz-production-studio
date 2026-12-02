@@ -3,7 +3,8 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $py = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { Write-Host "Keine .venv: zuerst scripts\windows\setup.ps1 ausfuehren." -ForegroundColor Red; exit 1 }
-& $py -c "import fastapi, uvicorn, PIL" 2>$null
+# Ohne stderr-Umleitung pruefen: PowerShell 5.1 bricht sonst mit NativeCommandError ab, bevor der Hinweis erscheint.
+& $py -c "import importlib.util as u, sys; sys.exit(any(u.find_spec(m) is None for m in ('fastapi', 'uvicorn', 'PIL')))"
 if ($LASTEXITCODE -ne 0) { Write-Host "Fehlende Pakete: $py -m pip install -r requirements-ui.txt" -ForegroundColor Red; exit 1 }
 $env:PYTHONPATH = Join-Path $root "src"
 Set-Location $root

@@ -27,7 +27,7 @@ class ConfigEditTests(unittest.TestCase):
         refs = self.tmp / "refs"
         refs.mkdir()
         out = config_edit.update({"ui_port": 9000, "reference_dirs": [str(refs)], "comfy_port": "8199"}, self.f)
-        self.assertEqual((out["ui_port"], out["comfy_port"], out["reference_dirs"]), (9000, 8199, [str(refs)]))
+        self.assertEqual((out["ui_port"], out["comfy_port"], out["reference_dirs"]), (9000, 8199, [refs.as_posix()]))  # gespeichert wird immer mit /
         data = tomllib.loads(self.f.read_text())
         self.assertEqual(data["python"]["interpreter"], "")  # unbekannte Abschnitte bleiben
         self.assertTrue((self.tmp / "local.toml.bak").is_file())

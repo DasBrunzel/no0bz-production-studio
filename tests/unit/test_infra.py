@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import time
@@ -21,8 +22,10 @@ class ComfyProcessTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         (self.tmp / "ComfyUI").mkdir()
         (self.tmp / "ComfyUI" / "main.py").write_text("print('hi')")
-        (self.tmp / "venv" / "bin").mkdir(parents=True)
-        (self.tmp / "venv" / "bin" / "python").write_text("")
+        sub = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
+        self.venv_py = (self.tmp / "venv").joinpath(*sub)
+        self.venv_py.parent.mkdir(parents=True)
+        self.venv_py.write_text("")
         self.s = Settings(comfy_dir=self.tmp / "ComfyUI", comfy_port=59999)
 
     def make(self):
@@ -31,7 +34,7 @@ class ComfyProcessTests(unittest.TestCase):
     def test_missing_install_and_venv(self):
         with self.assertRaises(StudioError):
             ComfyProcess(Settings(comfy_dir=self.tmp / "nix"), log_file=self.tmp / "l", pid_file=self.tmp / "p").start()
-        (self.tmp / "venv" / "bin" / "python").unlink()
+        self.venv_py.unlink()
         with self.assertRaises(StudioError):
             self.make().start()
 

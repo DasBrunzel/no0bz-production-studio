@@ -1,5 +1,6 @@
 """Netzzugriff mit Anmeldung, Ollama im eigenen Netz, Sammel-Abbrechen, Testmodus, Startseite, Requisiten/Orte."""
 import json
+import os
 import sys
 import tempfile
 import time
@@ -75,7 +76,8 @@ class AuthTests(unittest.TestCase):
     def test_store(self):
         a = netsec.AuthStore(self.auth_file, rounds=1000)
         self.assertTrue(a.configured())
-        self.assertTrue(oct(self.auth_file.stat().st_mode & 0o777) in ("0o600",))
+        if os.name != "nt":  # Windows kennt keine POSIX-Rechte, dort gelten die ACLs des Ordners
+            self.assertEqual(oct(self.auth_file.stat().st_mode & 0o777), "0o600")
         self.assertNotIn("passwort", self.auth_file.read_text())
         with self.assertRaises(StudioError):
             a.set_password("kurz")

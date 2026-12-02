@@ -30,5 +30,6 @@ if (-not (Test-Path $local)) {
   Copy-Item (Join-Path $Root "config\local.example.toml") $local
   Write-Host "config\local.toml aus Vorlage erstellt - bitte Pfade eintragen."
 }
-Write-Host "Hinweis: Projekt-Abhaengigkeiten sind noch nicht definiert (spaetere Phase)."
+Write-Host "Oberflaeche: $venvPy -m pip install -r requirements-ui.txt (danach scripts\windows\start.ps1)"
+Write-Host "Optional: requirements-classify.txt (Bilderkennung), requirements-qc.txt (Gesichtsmetrik)."
 exit 0

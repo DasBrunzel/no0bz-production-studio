@@ -11,6 +11,22 @@ from pathlib import Path
 from .errors import ComfyConnectionError, ComfyError
 
 
+MODEL_SUFFIXES = (".safetensors", ".gguf", ".pth", ".pt", ".ckpt", ".bin", ".onnx")
+
+
+def combo_options(spec) -> list[str]:
+    """Auswahlwerte eines Eingangs aus /object_info (altes und V3-Format)."""
+    if not (isinstance(spec, list) and spec):
+        return []
+    if isinstance(spec[0], list):  # altes Format: [[opt, ...], {...}]
+        values = spec[0]
+    elif spec[0] == "COMBO" and len(spec) > 1 and isinstance(spec[1], dict):  # V3: ["COMBO", {"options": [...]}]
+        values = spec[1].get("options", [])
+    else:
+        return []
+    return [x for x in values if isinstance(x, str)]
+
+
 def _default_http(method, url, data=None, headers=None, timeout=60):
     req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
     try:
@@ -21,7 +37,7 @@ def _default_http(method, url, data=None, headers=None, timeout=60):
     except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as e:
         raise ComfyConnectionError(
             f"ComfyUI ist unter {url.split('/', 3)[0]}//{url.split('/', 3)[2]} nicht erreichbar ({e}). "
-            "Bitte ComfyUI starten (scripts/linux/start_comfyui.sh) und die Adresse in config/local.toml pruefen."
+            "Bitte ComfyUI starten (Oberflaeche: Seite System, Linux auch scripts/linux/start_comfyui.sh) und die Adresse in config/local.toml pruefen."
         ) from e
 
 
@@ -85,7 +101,25 @@ class ComfyClient:
         """Bittet ComfyUI, geladene Modelle und Zwischenspeicher freizugeben (gegen Speicherfehler nach Modellwechseln auf 8 GB)."""
         self._json("POST", "/free", {"unload_models": True, "free_memory": True})
 
+    def _native_names(self, workflow: dict) -> dict:
+        """Modelle in Unterordnern: Workflows nutzen "/", ComfyUI unter Windows listet und erwartet "\\".
+        Ersetzt solche Werte durch die Schreibweise des Servers; ohne Treffer bleibt der Wert unveraendert."""
+        todo = [(nid, key, val) for nid, node in workflow.items() for key, val in node.get("inputs", {}).items()
+                if isinstance(val, str) and "/" in val and val.lower().endswith(MODEL_SUFFIXES)]
+        if not todo:
+            return workflow
+        info = self.object_info()
+        out = {nid: {**node, "inputs": dict(node.get("inputs", {}))} for nid, node in workflow.items()}
+        for nid, key, val in todo:
+            inputs = info.get(out[nid].get("class_type"), {}).get("input", {})
+            spec = {**inputs.get("required", {}), **inputs.get("optional", {})}.get(key)
+            for option in combo_options(spec):
+                if option.replace("\\", "/") == val:
+                    out[nid]["inputs"][key] = option
+        return out
+
     def queue(self, workflow: dict) -> str:
+        workflow = self._native_names(workflow)
         code, d = self._json("POST", "/prompt", {"prompt": workflow, "client_id": self.client_id})
         if code != 200:
             raise ComfyError("ComfyUI hat den Workflow abgelehnt: " + self._explain(d))

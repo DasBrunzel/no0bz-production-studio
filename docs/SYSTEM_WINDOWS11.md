@@ -52,3 +52,6 @@ Für die Zielmodelle des Projekts vorhanden und in ComfyUI sichtbar:
 | Zusätzlich | `flux1-dev-kontext_fp8_scaled`, `flux1-fill-dev` (Inpainting), `flux1-redux-dev` (style_models), `sam_vit_b_01ec64.pth` (sams) |
 
 Offen: Die Passung der Text-Encoder zu den Modellen ist noch nicht per Workflow getestet. Weitere Custom Nodes nur nach Freigabe.
+
+## Nachtrag 2026-12-02
+Mit Freigabe zusaetzlich installiert: `comfyui-krea2edit` (lbouaraba, 13ef60f), `comfyui-frame-interpolation` (Fannovel16, 26545cc; `rife49.pth` aus dessen GitHub-Release), `comfyui_nvidia_rtx_nodes` (Comfy-Org, 38d790d), Pakete `nvidia-vfx` 0.2.0.0 und `opencv-contrib-python` 5.1.0.95. `install.py` der Nodes wurde nicht ausgefuehrt.

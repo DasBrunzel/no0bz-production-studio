@@ -2,6 +2,9 @@
 
 Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
 
+## Windows-Einrichtung (2026-12-02, Windows 11)
+Projekt-venv (Python 3.14.3) mit `requirements-ui.txt` und numpy; 203 Tests ok (1 uebersprungen). Mit Freigabe des Benutzers installiert: Custom Nodes `comfyui-krea2edit` (13ef60f), `comfyui-frame-interpolation` (26545cc, `rife49.pth`), `comfyui_nvidia_rtx_nodes` (38d790d); in der ComfyUI-venv `nvidia-vfx` 0.2 und `opencv-contrib-python` (Torch unveraendert). Modellpruefung am laufenden ComfyUI: alle 85 Workflows ohne fehlende Modelle (nach Fix der Unterordner-Namen unter Windows). Testlaeufe: FLUX.2 4B und RIFE + RTX VSR ok; ComfyUI ueber das Studio gestartet und beendet. **Danach eingerichtet:** Gesichtsmetrik (InsightFace buffalo_l), Bilderkennung (CLIP), Uebersetzer (Opus-MT), je mit Funktionsprobe; 203 Tests ok, keiner uebersprungen. **Entscheidung Benutzer:** Unter Windows bei null anfangen, `reference_dirs` bleibt leer; der Benutzer testet selbst (auch die Browser-Anzeige) und dokumentiert Fehler selbst. Modelle nur an Orten suchen, die der Benutzer nennt. **Offen:** Erzeugung ueber die Oberflaeche, Video- und Krea-Workflows nicht einzeln getestet; `stop.ps1`/`update.ps1` Platzhalter; Passwortdatei im Netzbetrieb haengt unter Windows an den Ordnerrechten; Git-Remote mit altem Repository-Namen; ccusage Windows.
+
 ## Aktueller Stand
 **Website (2026-12-02):** Studio-Kosten fuer Bild/Video mit fal.ai-Preisen veroeffentlicht (Website-Commit 55ce650; 621 Bilder, 75 Videos, ca. 54,70 Euro). Online-Pruefung steht noch aus.
 
