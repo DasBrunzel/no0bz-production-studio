@@ -20,6 +20,9 @@
 ### Changed (2026-12-02, CachyOS, Jugendliche in Videos, Seed)
 - **Kinder/Jugendliche in Videos erlaubt, solange kein NSFW** (Entscheidung des Benutzers): die `_a`-Workflows (`h3.ref2video_base_a/hd_a/full_a`) sind `youth_safe`; Sperren fuer Erwachsenen-Inhalt, Bade-/Unterwaesche-Begriffe und Fotos realer Kinder bleiben. Tests ergaenzt. Seite Video: Seed-Feld (bei Punktrastern anderen Seed nehmen).
 
+### Added (2026-12-02, CachyOS, Outfit-Tests)
+- `scripts/outfit_tests.py`, `scripts/outfit_video_job.py`: andere Kleidung aus erstellten Outfit-Referenzen, Bild (Qwen 2.1 + Outfit-Swap-LoRA am besten: Gesicht 0,97, Schuhe/Details) und Video (Outfit direkt als Referenz oder getauschter Look): beides funktioniert. Neue Kartei-Eintraege: vier Outfits (Kategorie Requisit, Gruppe Outfit), drei Looks in den Personenkarten (Gruppen "Look ...").
+
 ### Added (2026-12-02, CachyOS, Bildtests)
 - `scripts/image_tests.py`: Bildtests unbeaufsichtigt (4 neue Orte, 4 Requisiten, Mehrpersonen-Szenen Qwen/Flux 9B/H3 mit Gesichts-QC, Charakterboegen fuer fuenf Figuren). Ergebnis: H3 Image und Flux 9B fuer Mehrpersonen-Szenen, Qwen vermischt Personen; Gesichtsmass allein taeuscht bei Zusatzpersonen.
 
