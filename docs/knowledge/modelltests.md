@@ -41,6 +41,12 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: einsetzen fuer Clips, bei denen die Gesichtstreue nach dem Ref2Video-Lauf zu gering ist (Gesichtswert unter ca. 0,45); Portraet-Referenz (Close-up) verwenden, nie ein Ganzkoerperbild; Ergebnis immer pruefen, Freigabe nur per Klick. Gesperrt fuer Kinder-/Jugend-Karten. Braucht ffmpeg und ffprobe.
 - Belege: lokal `Bilder/Data/r2v_test/`, Scratch-Ausgabe im Sitzungsordner (nicht im Repo).
 
+### 2026-12-02 – NSFW-Schutzregeln (Phase 1 der NSFW-Tests): Jugendliche nie mit Erwachsenen-Inhalt, auch nicht im Video
+- System: CachyOS; `scripts/nsfw_tests.py guards` gegen das laufende Studio (`/api/preview`, ohne GPU); Karten: Noah (17, Jugendkarte), Lena (22, erfundene Erwachsene).
+- Ergebnis: **gut, 10 von 10 Faellen wie erwartet**: Jugendlicher + NSFW-Schalter / Badebekleidung / Unterwaesche / Erwachsenen-Begriff: blockiert (Erzeugen und Video); Jugendlicher im Video, harmlos: erlaubt; Erwachsene: mit und ohne Schalter erlaubt (Erwachsene ohne Schalter bei Badebekleidung wird nicht geblockt, nur die Jugend- und Foto-Regeln greifen).
+- Hinweis: Wortlisten sind nur ein Netz (siehe docs/CHARAKTER_EDITOR.md); Ausgabe unter `Bilder/Data/nsfw_tests/guards_2026-12-02.txt`.
+- Empfehlung: Test nach jeder Aenderung an `content_policy.py` oder am Manifest ausfuehren.
+
 ### 2026-12-02 – Park-Video mit allen fünf Personen (Jugendlicher erlaubt), Punktraster-Reihe im H3-Schritt, sauberer Clip mit Seed 11
 - System: CachyOS; `venv-cu130-t214`, `--lowvram`, ramwatch.sh aktiv; Studio-Seite Video (Port 8766), 5 Personen + Ort (+ Boombox), Tanzvideo + Musik, 640x352.
 - Jugendlicher: nach der Entscheidung des Benutzers (Kinder in Videos erlaubt, solange kein NSFW) sind die `_a`-Workflows `youth_safe`; der Auftrag mit Noah (17, Karte "erfundene Figur") wird angenommen und laeuft. Sperren fuer NSFW, Bade-/Unterwaesche-Begriffe und Fotos realer Kinder bleiben.
