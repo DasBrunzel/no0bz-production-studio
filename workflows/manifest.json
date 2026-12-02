@@ -2738,7 +2738,7 @@
    "id": "h3.ref2video_hd.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_2.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 2 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 2,
     "max": 2
@@ -2759,7 +2759,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -2828,7 +2828,7 @@
    "id": "h3.ref2video_hd.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_3.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 3 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 3,
     "max": 3
@@ -2849,7 +2849,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -2919,7 +2919,7 @@
    "id": "h3.ref2video_hd.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_4.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 4 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 4,
     "max": 4
@@ -2940,7 +2940,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3011,7 +3011,7 @@
    "id": "h3.ref2video_hd.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_5.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 5 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 5,
     "max": 5
@@ -3032,7 +3032,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3104,7 +3104,7 @@
    "id": "h3.ref2video_full.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_2.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 2,
     "max": 2
@@ -3125,7 +3125,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3197,7 +3197,7 @@
    "id": "h3.ref2video_full.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_3.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 3,
     "max": 3
@@ -3218,7 +3218,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3291,7 +3291,7 @@
    "id": "h3.ref2video_full.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_4.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 4,
     "max": 4
@@ -3312,7 +3312,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3386,7 +3386,7 @@
    "id": "h3.ref2video_full.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_5.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig.",
    "refs": {
     "min": 5,
     "max": 5
@@ -3407,7 +3407,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3482,7 +3482,7 @@
    "id": "h3.ref2video_hd_a.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_2.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 2 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 2,
     "max": 2
@@ -3503,7 +3503,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3582,7 +3582,7 @@
    "id": "h3.ref2video_hd_a.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_3.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 3 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 3,
     "max": 3
@@ -3603,7 +3603,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3683,7 +3683,7 @@
    "id": "h3.ref2video_hd_a.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_4.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 4 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 4,
     "max": 4
@@ -3704,7 +3704,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3785,7 +3785,7 @@
    "id": "h3.ref2video_hd_a.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_5.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 5 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 5,
     "max": 5
@@ -3806,7 +3806,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3888,7 +3888,7 @@
    "id": "h3.ref2video_full_a.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_2.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 2 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 2,
     "max": 2
@@ -3909,7 +3909,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -3991,7 +3991,7 @@
    "id": "h3.ref2video_full_a.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_3.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 3 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 3,
     "max": 3
@@ -4012,7 +4012,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4095,7 +4095,7 @@
    "id": "h3.ref2video_full_a.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_4.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 4 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 4,
     "max": 4
@@ -4116,7 +4116,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4200,7 +4200,7 @@
    "id": "h3.ref2video_full_a.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_5.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 5 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 5,
     "max": 5
@@ -4221,7 +4221,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4306,7 +4306,7 @@
    "id": "h3.ref2video_hd_a.6",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_6.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 6 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 6 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 6,
     "max": 6
@@ -4327,7 +4327,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4410,7 +4410,7 @@
    "id": "h3.ref2video_hd_a.7",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_7.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 7 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 7 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 7,
     "max": 7
@@ -4431,7 +4431,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4515,7 +4515,7 @@
    "id": "h3.ref2video_hd_a.8",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_8.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 8 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 8 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 8,
     "max": 8
@@ -4536,7 +4536,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4621,7 +4621,7 @@
    "id": "h3.ref2video_hd_a.9",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_9.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 9 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 9 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 9,
     "max": 9
@@ -4642,7 +4642,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4728,7 +4728,7 @@
    "id": "h3.ref2video_full_a.6",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_6.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 6 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 6 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 6,
     "max": 6
@@ -4749,7 +4749,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4835,7 +4835,7 @@
    "id": "h3.ref2video_full_a.7",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_7.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 7 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 7 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 7,
     "max": 7
@@ -4856,7 +4856,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -4943,7 +4943,7 @@
    "id": "h3.ref2video_full_a.8",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_8.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 8 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 8 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 8,
     "max": 8
@@ -4964,7 +4964,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -5052,7 +5052,7 @@
    "id": "h3.ref2video_full_a.9",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_9.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 9 Referenzbildern (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 9 Referenzbildern (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 9,
     "max": 9
@@ -5073,7 +5073,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -5162,7 +5162,7 @@
    "id": "h3.ref2video_hd_a.1",
    "engine": "h3image",
    "file": "h3/h3_ref2video_hd_a_1.json",
-   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 1 Referenzbild (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video HD mit Ton: Clip aus 1 Referenzbild (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt. Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 1,
     "max": 1
@@ -5183,7 +5183,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -5261,7 +5261,7 @@
    "id": "h3.ref2video_full_a.1",
    "engine": "h3image",
    "file": "h3/h3_ref2video_full_a_1.json",
-   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 1 Referenzbild (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
+   "description": "MiniMax H3 Ref2Video FULL (HD + Interpolation + RTX-Hochskalierung): Clip aus 1 Referenzbild (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), danach LTX-2.3-Distilled: latent 2x hochskaliert (aus 640x352 wird 1280x704), 3 Schritte, Ton bleibt; danach RIFE x2 (24 auf 48 Bilder/s) und NVIDIA RTX Video Super Resolution x2 (1280x704 auf 2560x1408). Braucht die Custom Nodes comfyui-frame-interpolation und comfyui_nvidia_rtx_nodes (+ nvidia-vfx). Nach dem Civitai-Workflow von LatentHeart. Laenge FRAMES = 17*k+5 Bilder (24 je Sekunde; der LTX-Schritt schneidet auf 8*k+1 Bilder). Prompt im H3-Format (<Picture n>), gilt auch fuer den LTX-Schritt. Experimentell; zwei 21-GB-Modelle nacheinander: viel RAM noetig. Optional bis 3 Video-Referenzen (<Video n>, Bewegung/Ton; auf 24 fps und 12 s aufbereitet). Optional mit Audio-Referenz (<Audio 1> im Prompt, z. B. Musik): Datei wird hochgeladen und auf die Clip-Laenge gekuerzt; ohne Audio-Referenz kommt der Ton aus dem Audio-VAE.",
    "refs": {
     "min": 1,
     "max": 1
@@ -5282,7 +5282,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors",
     "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
     "gemma_3_12B_it_fp8_scaled.safetensors",
@@ -5363,7 +5363,7 @@
    "id": "h3.ref2video_base_a.1",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_1.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 1 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 1 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 1,
     "max": 1
@@ -5384,7 +5384,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5440,7 +5440,7 @@
    "id": "h3.ref2video_base_a.2",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_2.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 2 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 2 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 2,
     "max": 2
@@ -5461,7 +5461,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5518,7 +5518,7 @@
    "id": "h3.ref2video_base_a.3",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_3.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 3 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 3 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 3,
     "max": 3
@@ -5539,7 +5539,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5597,7 +5597,7 @@
    "id": "h3.ref2video_base_a.4",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_4.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 4 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 4 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 4,
     "max": 4
@@ -5618,7 +5618,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5677,7 +5677,7 @@
    "id": "h3.ref2video_base_a.5",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_5.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 5 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 5 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 5,
     "max": 5
@@ -5698,7 +5698,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5758,7 +5758,7 @@
    "id": "h3.ref2video_base_a.6",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_6.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 6 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 6 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 6,
     "max": 6
@@ -5779,7 +5779,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5840,7 +5840,7 @@
    "id": "h3.ref2video_base_a.7",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_7.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 7 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 7 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 7,
     "max": 7
@@ -5861,7 +5861,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -5923,7 +5923,7 @@
    "id": "h3.ref2video_base_a.8",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_8.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 8 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 8 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 8,
     "max": 8
@@ -5944,7 +5944,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [
@@ -6007,7 +6007,7 @@
    "id": "h3.ref2video_base_a.9",
    "engine": "h3image",
    "file": "h3/h3_ref2video_base_a_9.json",
-   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 9 Referenzbild(ern) (Turbo-LoRA ema_ckpt850, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
+   "description": "MiniMax H3 Ref2Video BASIS mit Ton ohne Hochskalierung: Clip aus 9 Referenzbild(ern) (Turbo-LoRA v0.1, 4 Schritte, Ton aus dem Audio-VAE), 24 Bilder/s in der gewaehlten Groesse. Laenge FRAMES = 17*k+5 Bilder; auf 8 GB bis 15 s (362 Bilder) getestet. Optional Audio-Referenz (<Audio 1>) und bis 3 Video-Referenzen (<Video n>). Prompt im H3-Format (<Picture n>). Experimentell.",
    "refs": {
     "min": 9,
     "max": 9
@@ -6028,7 +6028,7 @@
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_fp16.safetensors",
-    "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
     "minimax_h3_audio_vae_fp32.safetensors"
    ],
    "nodes": [

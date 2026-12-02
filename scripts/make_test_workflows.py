@@ -185,7 +185,8 @@ def h3_video_hd(n, post=False, audio=False, lite=False):
     """Ref2Video HD (nach dem Civitai-Workflow "MiniMax H3 Ref2VA ... LTX 2.3 Upscaler", LatentHeart): H3 Ref2VA mit Turbo-LoRA
     (ema_ckpt850, 4 Schritte) erzeugt Clip + Ton, danach LTX-2.3-Distilled: latent 2x hochskaliert, 3 Schritte Denoise 0,3, Ton bleibt."""
     g = h3_video(n)
-    g["4"]["inputs"]["lora_name"] = "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors"
+    # Turbo-LoRA v0.1 (Comfy-Org): mit ema_ckpt850 trat in 3 von 4 getesteten Seeds ein gelbes Punktraster auf, mit v0.1 in 0 von 6 (docs/knowledge/modelltests.md)
+    g["4"]["inputs"]["lora_name"] = "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
     g["30"] = {"class_type": "VAELoader", "inputs": {"vae_name": "minimax_h3_audio_vae_fp32.safetensors"}}
     g["5"]["inputs"]["audio_vae"] = ["30", 0]
     if audio:  # Audio-Referenz (<Audio 1>), auf Clip-Laenge gekuerzt
