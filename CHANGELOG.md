@@ -13,7 +13,7 @@
 - Projekt-venv: Pakete aus `requirements-classify.txt` und `requirements-qc.txt`; Modelle fuer Bilderkennung, Uebersetzer und Gesichtsmetrik.
 
 ### Changed (2026-12-02, CachyOS, Website)
-- brunzel.info: theoretische Bild- und Videokosten des Studios je Modell mit fal.ai-Preisen und Gesamtkosten veroeffentlicht (Website-Commit 55ce650).
+- brunzel.info: theoretische Bild- und Videokosten des Studios je Modell mit fal.ai-Preisen und Gesamtkosten veroeffentlicht (Website-Commits 55ce650, a29a973: Build unter Python 3.11 repariert).
 
 ### Fixed (2026-11-30, CachyOS)
 - Ungueltige `config/local.toml` (z. B. `allowed_hosts` mit Adressen ohne Anfuehrungszeichen) bricht den Start nicht mehr mit Python-Traceback ab, sondern mit verstaendlicher deutscher Meldung und Beispiel.

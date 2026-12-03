@@ -498,3 +498,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: keine.
 - Entscheidungen: Windows startet ohne Referenzordner; Praxistests macht der Benutzer selbst.
 - Bildvorschläge: Systemseite der Oberfläche mit den drei Funktionen als bereit.
+
+## 2026-12-03 – Website-Update kam nicht an
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python 3.11 und 3.14, curl
+- Ergebnis: Die Kostentabelle ist seit dem 3.12. online.
+- Schwierigkeiten: Eine neue Zeile im Website-Generator lief lokal (Python 3.14), aber nicht unter Python 3.11; die alte Fassung blieb dadurch online.
+- Entscheidungen: Website vor dem Veröffentlichen auch mit Python 3.11 bauen und danach die Live-Seite prüfen.
+- Bildvorschläge: keine.
