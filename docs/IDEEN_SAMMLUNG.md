@@ -279,3 +279,18 @@ Quelle: Civitai-/Hugging-Face-Listen (nur lesend), ComfyUI-Doku. Ergebnisse geme
 - **Weitere Bildmodelle ohne Test:** MOSS Image (ComfyUI hat Edit-Nodes), Z-Image Turbo, Qwen-Image 2.x (laut Berichten ein Modell für Erzeugen und Bearbeiten in 2K),
   Flux.3 (in unserer ComfyUI nur als API-/Cloud-Node). Zu Flux.3, Qwen-Image 2.1 und MOSS Image fand die Suche keine brauchbaren Vergleiche.
 - **Ähnliche Pipelines (Doku-Funde):** RunComfy „Create Coherent Scenes“ (Qwen-Edit-Szenenfolge + Wan 2.2), ComfyUI-vidflows; Gesichtsvergleich per InsightFace/ArcFace (umgesetzt, siehe `docs/QC_FACE.md`).
+
+## Notizzettel „Modell- und LoRA-Recherche“ (NAS, 2026-12-05)
+Quelle: `KI_Projekte/no0bz Production Studio.md` auf dem NAS (nur gelesen, nicht verändert). Status: nur Recherche, nichts geladen oder getestet. Die Notiz verlangt: erst Architektur prüfen, keine parallelen Systeme, erst recherchieren, dann testen, dann integrieren.
+
+**Schon abgedeckt (kein neuer Auftrag):** Kamera-, Stil- und Identity-LoRAs für Qwen 2511/2.1, Klein 4B/9B, H3 Image und Krea 2 (Tests in `docs/knowledge/modelltests.md`); H3 Ref2VA mit Turbo-LoRA v0.1; LTX-2.3-Upscaler; Gesichtsmetrik als Prüfung nach Stil-LoRAs.
+
+**Neu oder offen:**
+- **LoRA-Verwaltung (Notiz Abschnitt 7):** Felder pro LoRA (Basismodell, Modellversion, Quantisierung, Typ, Trigger, Empfehlung und getestete Stärke, Kompatibilität, Lizenz, Quelle, Konflikte); automatische Erkennung; mehrere LoRAs mit Ein/Aus und Stärke-Regler; Kompatibilitätsprüfung zum Basismodell. Stand heute: Workflows sind fest verdrahtet, `src/no0bz_production_studio/cards.py` erkennt LoRAs nur grob am Modellnamen, eine Verwaltung gibt es nicht. Bleibt offen: ComfyUI-Lora-Manager als Option prüfen, Entscheidung erst nach Architekturprüfung.
+- **Protokoll pro Generierung (Notiz Abschnitt 9):** Stärken, Trigger, Modellversion/Quantisierung, Ollama-Modell und Prompt-Engine-Version. Teilweise in den Karten-Infos (`INFO_FIELDS`); fehlt: LoRA-Stärken, Trigger, Node-Versionen.
+- **Video-LoRAs (Abschnitt 3, 6.5–6.7):** LTX-2.3-IC-LoRAs (Ingredients, Colorization, Deblur), H3-Video-LoRAs (Orbit, Style Transfer, Realism People, Character Swap, Beschleunigung), Wan 2.2 (I2V/T2V, Distill-LoRAs). Alles ungetestet. Achtung: „Realism People“ und „Character Swap“ nur nach Inhaltsregeln (`docs/CONTENT_POLICY.md`), nie mit realen Personen für Erwachsenen-Inhalt.
+- **Weitere Bildmodelle (Abschnitt 4):** FLUX.1, Z-Image, HiDream-I1, SDXL, Juggernaut XL, RealVisXL, Illustrious XL, Pony V6 XL, Chroma. Ungetestet; jeweils nur, wenn ein konkreter Mehrwert gegenüber den vorhandenen Engines erkennbar ist.
+- **Klein-Reference-Pose/Depth-LoRAs (6.2):** ungetestet, zuerst prüfen, welche Quantisierung genutzt wird (4B FP8, 9B GGUF Q8).
+- **Lizenzen:** Qwen-Research-Lizenz und Krea-Community-Lizenz nicht kommerziell; in der Verwaltung als Feld führen.
+
+**Vorgehen aus der Notiz (Reihenfolge):** 1. vorhandene LoRAs im ComfyUI-Ordner erfassen (nur lesen); 2. Kandidaten auf Existenz, Lizenz und Basismodell prüfen; 3. Downloads nur mit Freigabe; 4. kleine Test-Workflows mit Gesichtsmetrik; 5. Einzel- und Multi-LoRA-Verhalten vergleichen; 6. Kompatibilitätsübersicht in `docs/knowledge/modelltests.md`; 7. erst danach Integration in die Verwaltung.
