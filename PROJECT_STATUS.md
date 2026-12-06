@@ -116,7 +116,7 @@ Erwachsenen-Inhalt nur fuer erfundene Erwachsene (Karte: Alter ab 18, Herkunft e
 
 ## Erledigt
 - System erfasst (siehe `docs/SYSTEM_CACHYOS.md`)
-- Lokales Repo `~/code/no0bz-reference-studio`, Branch `main`, lokale Git-Konfiguration ohne Zeilenenden-Konvertierung
+- Lokales Repo `~/code/no0bz-production-studio` (bis 2026-12-06 `~/code/no0bz-reference-studio`, siehe Abschnitt Umbenennung), Branch `main`, lokale Git-Konfiguration ohne Zeilenenden-Konvertierung
 - Linux-Diagnose getestet (läuft)
 - Windows 11 (2026-11-29): Klon unter `D:\no0bz-reference-studio\code\no0bz-reference-studio`, `git pull --ff-only` ok, `setup.ps1` und `diagnose.ps1` getestet (laufen); Skripte gehärtet, Exit-Codes korrekt
 - Windows-Systemdaten und ComfyUI-Bestandsaufnahme (nur lesend) in `docs/SYSTEM_WINDOWS11.md`
@@ -127,7 +127,7 @@ Erwachsenen-Inhalt nur fuer erfundene Erwachsene (Karte: Alter ab 18, Herkunft e
 
 ## Offen
 - Phase 1–6 gemäß Übergabedokument
-- Umbenennung in **no0bz Production Studio** (Dach mit Modulen Reference, Character, spaeter Video): in Texten, Oberflaeche und Doku umgesetzt (2026-11-30, freigegeben). **Umgesetzt 2026-11-30:** GitHub-Repository `no0bz-production-studio`, Python-Paket `no0bz_production_studio`. **Noch offen (nur nach Freigabe):** lokaler Ordner `~/code/no0bz-reference-studio` (Config-Pfade, Sitzungsverlauf), Website brunzel.info (Projektseite, Tagebuch; eigenes Repo)
+- Umbenennung in **no0bz Production Studio** (Dach mit Modulen Reference, Character, spaeter Video): in Texten, Oberflaeche und Doku umgesetzt (2026-11-30, freigegeben). **Umgesetzt 2026-11-30:** GitHub-Repository `no0bz-production-studio`, Python-Paket `no0bz_production_studio`. **Lokaler Ordner umbenannt (2026-12-06, Freigabe des Benutzers):** `~/code/no0bz-production-studio`; der alte Name `~/code/no0bz-reference-studio` bleibt als Link darauf (141 Bildprotokolle in `Bilder/Data/` enthalten absolute Altpfade, `.venv`-Skripte und Git-Worktree zeigen ebenfalls auf den alten Namen). `config/local.toml` auf den neuen Pfad umgestellt (Sicherung `config/local.toml.bak-umbenennung-2026-12-06`, nicht versioniert), `git worktree repair` ausgefuehrt, 298 Tests und Start von `start.sh` vom neuen Pfad geprueft. **Nicht umbenannt:** ComfyUI-Ordner `~/no0bz-reference-studio-comfyui` (Installation, nur mit Freigabe), Windows-Klon (eigener Ordner, Remote steht schon auf dem neuen Repository-Namen). **Website brunzel.info:** siehe Abschnitt Website-Umbenennung
 - Phase 3 bis 6
 - Offene Schwaechen: Text auf Requisiten, Beschriftungsreste, H3 Image mit 5 Referenzen auf 8 GB, Qwen vermischt Figuren ab 3 Referenzen
 - ccusage-Auswertung Windows 11 (CachyOS erledigt: `reports/ccusage/cachyos/`)

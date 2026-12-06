@@ -24,7 +24,7 @@ from no0bz_production_studio import ref_video  # noqa: E402
 from no0bz_production_studio.comfy_client import ComfyClient  # noqa: E402
 from no0bz_production_studio.config import load_settings  # noqa: E402
 
-BILDER = Path.home() / "code/no0bz-reference-studio/Bilder"
+BILDER = ROOT / "Bilder"
 REFS = [BILDER / "ref/Lena-Berger/Lena-Berger_ganzkoerper.png", BILDER / "ref/Carmen-Delgado/Carmen-Delgado_ganzkoerper.png",
         BILDER / "ref/Marcus-Osei/Marcus-Osei_ganzkoerper.png", BILDER / "ref/Walter-Brandt/Walter-Brandt_ganzkoerper.png",
         BILDER / "ref/Noah-Becker/Noah-Becker_ganzkoerper.png", BILDER / "orte/Central-Park-NY/orte_central-park_v02.png",

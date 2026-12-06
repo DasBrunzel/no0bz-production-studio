@@ -14,7 +14,7 @@
 | Speicher | /home: 1,9 TB, ca. 712 GB frei |
 | ComfyUI (Bestand) | `~/ComfyUI_MiniMaxH3/ComfyUI` (unverändert, nur Modellquelle); Conda-Env `comfyui` unberührt |
 | ComfyUI (neu) | `~/no0bz-reference-studio-comfyui/ComfyUI`, siehe unten |
-| Projektordner | `~/code/no0bz-reference-studio` |
+| Projektordner | `~/code/no0bz-production-studio` (bis 2026-12-06 `~/code/no0bz-reference-studio`; der alte Name bleibt als Link darauf, weil Bildprotokolle in `Bilder/Data/` absolute Altpfade enthalten) |
 
 CUDA-/PyTorch-Version, ComfyUI-Version, Modelle und Custom Nodes wurden **noch nicht** untersucht (Phase 1).
 

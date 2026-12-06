@@ -5,6 +5,7 @@ env/
 
 # Lokale Konfiguration und Zugangsdaten (Vorlagen: *.example.*)
 config/local.toml
+config/local.toml.bak*
 config/production_projects.json
 config/*.local.*
 .env
