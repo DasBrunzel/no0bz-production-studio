@@ -1,8 +1,9 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-06 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
+Zuletzt aktualisiert: 2026-12-06 (CachyOS, Phase 3 vom Benutzer abgenommen)
 
 ## Phase-3-Abnahmetest ueber die Oberflaeche (2026-12-06, CachyOS)
+**Phase 3 vom Benutzer abgenommen (2026-12-06).** Offen bleiben die unten genannten Grenzen (5+ Referenzen auf 8 GB, Segment-Swap-Neutest, Windows-Start). Naechster Schritt: LoRA-Verwaltung (Phase 6, Punkt 5 der naechsten Schritte).
 **Oberflaeche mit 3 Referenzen (2026-12-06):** Auswahldialog, Nummerierung, Rollen, Prompt-Vorschau mit Warnung und Lauf (78 s, Aehnlichkeit 0,67) geprueft. **Hinweis:** Die meisten uebrigen Workflows (3-4 Refs, Kamerawinkel, Refine, SeedVR2, Person-Swap, Krea 2) waren schon am 2026-12-01 per API getestet (`docs/knowledge/modelltests.md`); 5 Referenzen auf 8 GB bleiben grenzwertig, 6 bis 9 brauchen 16 bis 24 GB (nicht testbar), Segment-Swap-Test vom 2026-12-01 war falsch aufgesetzt und ist offen.
 **Engine-Durchlauf (2026-12-06):** 10 Workflows ueber die Studio-API mit Jessy Fraser als Referenz, alle ohne Fehler (Qwen 1/2 Refs, Klein 9B Text + 1/2 Refs, Klein 4B 2 Refs, H3 1/2 Refs, Krea 2 Identity Edit, Qwen 2.1 edit_lora); Zeiten und Gesichtsaehnlichkeit in `docs/knowledge/modelltests.md`. **Nicht getestet:** 3 bis 9 Referenzen, Outfit-/Objekt-Workflows, SeedVR2, Person-Swap, Windows; ein Bild je Workflow, keine Statistik. Bilder in `Bilder/Data/enginetest/`.
 Mit echtem ComfyUI im Browser-Pane geprueft: ComfyUI ueber die Oberflaeche gestartet (ca. 14 s) und beendet, Erzeugung FLUX.2 Klein 4B (18 s, Live-Vorschau, Fortschritt, Ergebnis ungeprueft in der Galerie), Abbrechen eines 3-Bilder-Auftrags mit Klein 9B (ComfyUI-Queue danach leer, Konsole zeigt den Abbruch). Details: `docs/knowledge/modelltests.md`. **Weiter offen fuer die Abnahme:** Engines 9B/H3 mit Ergebnis, Mehrfachreferenzen, Outfit-/Objekt-Workflows, Windows-Start. Das Testbild wurde nicht freigegeben oder abgelehnt (Entscheidung des Benutzers). Die Abnahme von Phase 3 selbst liegt beim Benutzer.
@@ -120,7 +121,7 @@ Erwachsenen-Inhalt nur fuer erfundene Erwachsene (Karte: Alter ab 18, Herkunft e
 **Eingerichtet.** Privates Repo `DasBrunzel/no0bz-production-studio` (https://github.com/DasBrunzel/no0bz-production-studio; bis 2026-11-30 `no0bz-reference-studio`, GitHub leitet alte Adresse weiter), Remote `origin` auf CachyOS umgestellt, `main` gepusht. **Windows-Klon:** `git remote set-url origin https://github.com/DasBrunzel/no0bz-production-studio.git`, danach `git pull --ff-only`; Paket heisst jetzt `no0bz_production_studio`.
 
 ## Nächste Schritte
-0. Phase 3 abschliessen: `reference_dirs`/`kade_dirs` in `config/local.toml` eintragen, Benutzer-Abnahme der UI.
+0. (Erledigt 2026-12-06) Phase 3 vom Benutzer abgenommen.
 1. (Erledigt 2026-11-29) Projektseite, Blogbeitrag, Tagebuch und Testarchiv auf brunzel.info veroeffentlicht (Commit f67b453 im Website-Repo). Online-Pruefung steht noch aus.
 2. Phase 3 (Oberflaeche) freigegeben (2026-11-30), Start in neuem Chat: zuerst UI-Plan (Technik, Seiten, Ablauf) zeigen. Rahmen: lokal, Freigabe jedes Bildes durch den Benutzer (keine Auto-Freigabe), Formate 16:9/9:16, Anzeige der Gesichtsmetrik, Referenzrollen waehlbar. Umbenennung noch offen
 3. Standardisierte Testmatrix (mehrere Seeds, gleicher Bildausschnitt), danach offene Schwaechen gezielt beheben
