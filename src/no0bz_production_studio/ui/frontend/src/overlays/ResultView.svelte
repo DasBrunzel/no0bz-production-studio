@@ -10,6 +10,7 @@
   import FaceFixInfo from "../components/FaceFixInfo.svelte";
   import FaceMarks from "../components/FaceMarks.svelte";
   import FacePanel from "../components/FacePanel.svelte";
+  import QcCheck from "../components/QcCheck.svelte";
   import Icon from "../components/Icon.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
@@ -237,6 +238,8 @@
     </section>
 
     <FacePanel {path} saved={current.review} bind:faces bind:assign bind:active={activeFace} onsaved={reloadResult} />
+
+    <QcCheck {path} saved={current.review} onsaved={reloadResult} />
 
     <section>
       <h2>Prompt</h2>

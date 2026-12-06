@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added (2026-12-06, CachyOS, QC ueber das Gesicht hinaus)
-- `qc/checks.py`: Ausgabeformat, Schaerfe, Belichtung, Referenzvergleich Ort (CLIP, Urteil), Objekt/Kleidung (CLIP, nur Wert), Licht/Stil (Farbwerte, grob) mit Korrekturvorschlaegen als Text; `Classifier.embed()` fuer Bildvektoren; CLI `qc-check`, API `POST /api/qc/check` (Ergebnis in `.review.json` unter `qc_check`, Status unveraendert); 8 neue Tests (273 gesamt); Doku `docs/QC_ERWEITERT.md`. Noch keine Oberflaeche.
+- `qc/checks.py`: Ausgabeformat, Schaerfe, Belichtung, Referenzvergleich Ort (CLIP, Urteil), Objekt/Kleidung (CLIP, nur Wert), Licht/Stil (Farbwerte, grob) mit Korrekturvorschlaegen als Text; `Classifier.embed()` fuer Bildvektoren; CLI `qc-check`, API `POST /api/qc/check` (Ergebnis in `.review.json` unter `qc_check`, Status unveraendert); 8 neue Tests (273 gesamt); Doku `docs/QC_ERWEITERT.md`. Oberflaeche: Block "Qualitaetspruefung" im Ergebnis-Dialog (`QcCheck.svelte`, `ui/static` neu gebaut).
 
 ### Added (2026-12-06, CachyOS, Testmatrix core-v2)
 - `workflows/testmatrix_v2.json`: zusaetzliche Szene "Kopf gedreht", Gesichtsmetrik gegen das Maximum ueber alle drei Jessy-Referenzen (`testmatrix.score_faces`, Felder `sim_by_ref`/`sim_ref`); `scripts/testmatrix.py rescore [--from ALT]` bewertet vorhandene Bilder ohne ComfyUI neu, Standard-Konfiguration ist jetzt v2. 265 Tests.

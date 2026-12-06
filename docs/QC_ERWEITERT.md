@@ -7,6 +7,9 @@ Modul `src/no0bz_production_studio/qc/checks.py`. Alles sind **Hinweise**: keine
 - API: `POST /api/qc/check {"path": "<Ergebnis-Pfad>"}`; liest Format und Referenzen aus dem Sidecar, speichert das Ergebnis in `.review.json` unter `qc_check` (der Freigabestatus bleibt unverändert). Ohne CLIP-Modelle werden Referenzvergleiche als „nicht geprüft“ gemeldet.
 - Statuswerte: `ok`, `unsicher`, `abweichung`, `nicht_geprueft`; dazu ein Gesamtwert und Korrekturvorschläge als Text.
 
+## Oberfläche
+Ergebnis-Dialog, Block „Qualitätsprüfung“ unter der Gesichtsmetrik (`components/QcCheck.svelte`): Knopf „Prüfen“/„Neu prüfen“, Gesamtstatus, je Prüfung Wert und Status als Symbol plus Text, Hinweise und Vorschläge, dazu die Grenzen. Gespeicherte Ergebnisse erscheinen beim nächsten Öffnen. Im Browser-Pane an einer isolierten Datenkopie geprüft (Ergebnis „passt“ mit Ort und Objekt; Pixel-Art als „unsicher“; 375 px ohne seitliches Scrollen). **Nicht geprüft:** Fall „weicht ab“ in der Oberfläche, fehlende CLIP-Modelle in der Oberfläche, helle Darstellung, Windows.
+
 ## Prüfungen und Zuverlässigkeit
 | Bereich | Verfahren | Stand |
 |---|---|---|
@@ -23,6 +26,6 @@ Modul `src/no0bz_production_studio/qc/checks.py`. Alles sind **Hinweise**: keine
 Nur Text, der auf vorhandene Workflows verweist (Ort/Objekt: Segment-Swap, Kleidung: Klein-9B-Edit, Licht/Stil: Neuerzeugung/Refine). Nichts wird ausgeführt; ein Korrekturlauf braucht weiter die Bestätigung des Benutzers.
 
 ## Offen
-- Oberfläche (Block „Qualitätsprüfung“ im Ergebnis-Dialog, Knopf, Anzeige der Vorschläge, Starten des Korrekturworkflows nach Bestätigung).
+- Starten eines Korrekturworkflows aus dem Vorschlag heraus (nach Bestätigung); bisher nur Text.
 - Schwellen mit mehr Orten und echten Fehlerbildern nachschärfen; Objekt-/Kleidungsvergleich bräuchte Segmentierung (SAM3.1) statt Ausschnitten.
 - Frisur und Bildkomposition.
