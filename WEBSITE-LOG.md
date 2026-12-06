@@ -586,3 +586,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beim ersten Lauf fehlte der Pose-Baustein, weil das Studio ComfyUI mit der aelteren Python-Umgebung gestartet hatte; es nutzt jetzt dieselbe Umgebung wie das Startskript.
 - Entscheidungen: Die Pose-Map wird nie verworfen, auch nicht die leere; Personen-LoRAs bleiben nur ueber feste Workflows.
 - Bildvorschlaege: Foto, Skelett und Ergebnis nebeneinander; Screenshot des Blocks Pose-Quelle.
+
+## 2026-12-06 – Nachprüfung Klein 9B (Anatomie, Schuh)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (Pillow) zum Vergrößern
+- Ergebnis: Das beim Engine-Durchlauf vermerkte Schuh- und Anatomie-Detail bei 2 Referenzen ist in der Vergrößerung nicht zu finden; Schuh, Hände und Tattoos sind stimmig.
+- Schwierigkeiten: Nur ein Bild je Variante, keine Aussage über Streuung.
+- Entscheidungen: Klein 9B bleibt nutzbar; weitere Seeds nur bei Bedarf.
+- Bildvorschläge: Ausschnitt des Schuhs neben der Referenz.

@@ -23,6 +23,14 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B mit 1 und 2 Referenzen: Sichtprüfung auf Anatomie und Schuh (Nachprüfung zum Engine-Durchlauf)
+- System: CachyOS
+- Setup: Keine neue Erzeugung. Die zwei Bilder `flux2_9b-multiref-1_v01.png` und `flux2_9b-multiref-2_v01.png` aus `Bilder/Data/enginetest/2026-12-06/` (Seed 4242, Jessy Fraser, Parkbank) in voller Größe angesehen, bei 2 Referenzen Beine, Schuh und Hände vergrößert (Ausschnitt 920x280).
+- Ergebnis: kein Fehler gefunden. Schuh sauber (Schnürung, Zunge, Logo-Plakette, Sohle), Hände mit Ringen und Buch stimmig, Tattoos an Arm und Brust durchgehend, Haare und Kleidung wie die Referenz, Pose (übergeschlagenes Bein) plausibel. Auffällig nur: Bei 2 Referenzen ist das Bein sehr lang im Bild und der Bankrahmen links wirkt wie eine zweite Bank im Hintergrund; bei 1 Referenz wird das Buchcover mit einer kleinen Frauenillustration gerendert. Beides kein Anatomiefehler.
+- Stärken / Schwächen: Der Verdacht aus dem Engine-Durchlauf bestätigt sich nicht. Aussage nur für ein Bild je Variante, Seed 4242; Streuung über Seeds nicht geprüft.
+- Empfehlung: Klein 9B bleibt ohne Einschränkung nutzbar. Bei Bedarf 3 bis 4 weitere Seeds mit 2 Referenzen erzeugen (je ca. 45 s), um die Fehlerrate zu schätzen.
+- Belege: `Bilder/Data/enginetest/2026-12-06/flux2_9b-multiref-2_v01.png`.
+
 ### 2026-12-06 – Verkettung Foto -> Pose-Map -> flux2_9b.pose_ref.2 ueber die Oberflaeche
 - System: CachyOS, Studio-ComfyUI (venv-cu130-t214, `--preview-method auto`, ueber die Studio-API gestartet), RTX 3060 Ti 8 GB
 - Setup: Pose-Quelle JESSY_ganzkoerper (Foto), Referenz JESSY_portrait (Bild 2), Szene "a woman standing in a sunny park, natural photo", 9:16 (720x1280), Seed zufaellig, 1 Bild
