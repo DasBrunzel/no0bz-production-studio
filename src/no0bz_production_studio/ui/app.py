@@ -20,7 +20,7 @@ from .. import config
 from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
-from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest, fixed_loras, pose_map_warnings
+from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest, fixed_loras, pose_map_is_empty, pose_map_warnings
 from ..loras import norm as lora_norm
 from .. import content_policy, face_fix, model_catalog, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
@@ -754,6 +754,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         picked, lora_warnings = engine.check_loras(spec, req)
         warnings = warnings + lora_warnings
         if "pose_map" in (spec.data.get("needs") or []):
+            if pose_map_is_empty(req.refs[0].path if req.refs else None):
+                warnings.append("Bild 1 ist eine leere Pose-Map (kein Skelett erkannt). Die Erzeugung wird abgelehnt.")
             warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
         w, h = resolve_size(req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert) \
             if spec.size_from == "format" else (None, None)

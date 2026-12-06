@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-06, CachyOS, Pose-Map-Pruefung)
+- Pose-Workflows lehnen eine leere Pose-Map (Foto ohne Person, praktisch schwarz) mit klarer Fehlermeldung ab (`engine.pose_map_is_empty`); die Vorschau warnt vorher. Hinweistext nennt `pose.extract.1`. Test in `test_pose.py` (243 Tests).
+
 ### Added (2026-12-06, CachyOS, Pose-Map und Klein-Base)
 - Workflow `pose.extract.1` (Engine `pose`, DWPose-TorchScript, nur Koerper) und `flux2_9b_base.pose_ref.2` (Klein-Base-9B Q8, 28 Schritte, CFG 4); Katalogeintraege fuer `flux-2-klein-base-9b-Q8_0.gguf`, `yolox_l.torchscript.pt`, `dw-ll_ucoco_384_bs5.torchscript.pt`; `scripts/pose_base_test.py`; `tests/unit/test_pose.py` (242 Tests).
 - Modellkatalog: Ordner `(Custom Node) <Pfad>` wird fuer Pruefung und Zielordner unter `custom_nodes/` aufgeloest.

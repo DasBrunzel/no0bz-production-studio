@@ -134,6 +134,8 @@ class Engine:
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
         warnings += lora_warnings
         if "pose_map" in (spec.data.get("needs") or []):
+            if pose_map_is_empty(req.refs[0].path if req.refs else None):
+                raise WorkflowError("Bild 1 ist eine leere Pose-Map (kein Skelett erkannt). Foto ohne Person? Mit einem Foto, auf dem eine Person zu sehen ist, neu erzeugen.")
             warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
@@ -208,9 +210,21 @@ class Engine:
         return out
 
 
+def pose_map_is_empty(path) -> bool:
+    """True, wenn das Bild praktisch einfarbig dunkel ist (DWPose hat auf einem Foto ohne Person nichts gezeichnet)."""
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            im = im.convert("L")
+            im.thumbnail((256, 256))
+            return im.getextrema()[1] < 24
+    except Exception:  # nicht lesbar: nicht blockieren
+        return False
+
+
 def pose_map_warnings(path) -> list[str]:
     """Bild 1 muss eine Pose-Map sein (Skelett auf dunklem Grund). Nur ein Hinweis, geprueft wird die mittlere Helligkeit."""
-    msg = ["Experimentell: Bild 1 muss eine Pose-Map (Skelett, z. B. OpenPose) sein; das Studio erzeugt keine."]
+    msg = ["Experimentell: Bild 1 muss eine Pose-Map (Skelett, z. B. OpenPose) sein; Erzeugen kannst du sie mit dem Workflow \"Pose-Map aus Foto\" (pose.extract.1)."]
     try:
         from PIL import Image, ImageStat
         with Image.open(path) as im:

@@ -64,3 +64,22 @@ class TestPoseWorkflows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEmptyPoseMap(unittest.TestCase):
+    def _img(self, d, name, draw):
+        from PIL import Image, ImageDraw
+        im = Image.new("RGB", (256, 256), (0, 0, 0))
+        if draw:
+            ImageDraw.Draw(im).line((20, 20, 200, 220), fill=(255, 80, 80), width=4)
+        p = Path(d) / name
+        im.save(p)
+        return p
+
+    def test_empty_and_skeleton(self):
+        from no0bz_production_studio.engine import pose_map_is_empty
+        with tempfile.TemporaryDirectory() as t:
+            self.assertTrue(pose_map_is_empty(self._img(t, "leer.png", False)))
+            self.assertFalse(pose_map_is_empty(self._img(t, "skelett.png", True)))
+        self.assertFalse(pose_map_is_empty(Path("/gibt/es/nicht.png")))
+        self.assertFalse(pose_map_is_empty(None))

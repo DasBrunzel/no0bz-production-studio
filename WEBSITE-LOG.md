@@ -570,3 +570,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Download der 10-GB-Base-Datei dauerte rund 15 Minuten; ein Foto ohne Person ergibt eine leere Pose-Map; das Studio verkettet beide Schritte in der Oberflaeche noch nicht.
 - Entscheidungen: Die schnelle Variante bleibt Standard, Base nur bei Bedarf; DWPose als TorchScript, damit kein zusaetzliches onnxruntime noetig ist; Torch und bestehende Umgebungen blieben unveraendert.
 - Bildvorschlaege: Kontaktbogen Pose-Map -> Ergebnis (oben schnell, unten Base), Foto neben seinem Skelett.
+
+## 2026-12-06 – Pose-Map-Pruefung und Entscheidung zu Personen-LoRAs
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (unittest), Git
+- Ergebnis: Pose-Workflows lehnen eine leere Pose-Map (Foto ohne Person) jetzt mit klarer Meldung ab, die Vorschau warnt vorher; 243 Tests ok.
+- Schwierigkeiten: Ein bestehender Test nutzte ein komplett schwarzes Bild als Pose-Map und musste auf ein Skelett umgestellt werden.
+- Entscheidungen: Personen-LoRAs bleiben nur ueber feste Workflows (Inhaltsregel bleibt technisch durchgesetzt).
+- Bildvorschläge: Keine.

@@ -339,10 +339,17 @@ class TestPoseWorkflow(unittest.TestCase):
         http = FakeHttp({n for s in self.reg.specs for n in s.nodes})
         eng = Engine(ComfyClient("http://x:8188", http=http, sleep=lambda s: None), self.reg, ResultStore(Path(self.tmp.name) / "d"))
         pose, ref = Path(self.tmp.name) / "pose.png", Path(self.tmp.name) / "ref.png"
+        from PIL import ImageDraw
         Image.new("RGB", (64, 64), (0, 0, 0)).save(pose)
         Image.new("RGB", (64, 64), (200, 200, 200)).save(ref)
         mk = lambda a: GenerationRequest(scene="a woman dancing", refs=[Reference(str(a), "object", ""), Reference(str(ref), "character", "")],
                                          fmt="3:4", seed=1, project="p", name="n", workflow_id="flux2_9b.pose_ref.2")
+        from no0bz_production_studio.errors import WorkflowError
+        with self.assertRaises(WorkflowError):   # leere Pose-Map wird abgelehnt
+            eng.generate(mk(pose))
+        im = Image.new("RGB", (64, 64), (0, 0, 0))
+        ImageDraw.Draw(im).line((5, 5, 60, 60), fill=(255, 0, 0), width=2)
+        im.save(pose)
         out = eng.generate(mk(pose))
         meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
         self.assertEqual(meta["prompt"], "a woman dancing")  # kein Rollen-Prefix: Trigger steht in der Vorlage
