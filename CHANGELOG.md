@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added (2026-12-06, CachyOS)
+- `scripts/lora_consistency_test.py`; LoRAs `dx8152_flux2_klein9b_consistency_v2`, `refcontrol_klein9b_pose_v2`, `qie2511_anylight` (mit Freigabe geladen, nur Konsistenz getestet).
 - `scripts/lora_inventory.py` (nur lesend), `docs/LORA_INVENTAR.md`, `docs/LORA_INTEGRATION.md` (Entwurf), `docs/LORA_KANDIDATEN.md` (Recherche, keine Downloads).
 
 ### Tested (2026-12-06, CachyOS)

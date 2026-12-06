@@ -39,3 +39,9 @@ Der Benutzer waehlte 5, 1, 6. Metadaten laut Modellkarte (Lizenzfeld; Volltext d
 | 6 | `QIE-2511-AnyLight_.safetensors` | 295 MB | Apache-2.0 | Qwen-Image-Edit-2511 | `qie2511_anylight.safetensors` |
 
 Gesamt ca. 792 MB. Hinweis: Apache-2.0 der LoRA hebt die Basismodell-Lizenz nicht auf (Klein 9B bleibt nicht kommerziell). Beilagen-Workflows (`.json`) werden nur gelesen, nicht eingebunden.
+
+## Ergebnis Download und Test (2026-12-06)
+Mit Freigabe des Benutzers geladen (Groessen stimmen: 331.379.608 / 165.704.416 / 295.146.232 Byte) nach `<install_dir>/models/loras/` als `dx8152_flux2_klein9b_consistency_v2`, `refcontrol_klein9b_pose_v2`, `qie2511_anylight`.
+- **5 Konsistenz V2:** getestet, kein messbarer Gewinn beim Szenenwechsel (Gesicht 0,49 ohne gegen 0,47 mit LoRA). Details: `docs/knowledge/modelltests.md`.
+- **1 Pose:** nicht getestet, braucht Pose-Map und Klein-Base.
+- **6 AnyLight:** nicht getestet, braucht Material-Preview-Bild und Blender-Rendering.

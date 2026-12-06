@@ -23,6 +23,21 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B + Konsistenz-LoRA V2 (dx8152) – Szene aus Ganzkoerper-Referenz, mit und ohne LoRA
+- System: CachyOS
+- Setup: Workflow-Vorlage `flux2_9b.style_pulpkhor.1` mit getauschter LoRA (`scripts/lora_consistency_test.py`), Klein 9B Q8, 4 Schritte, 768x1152, Staerke 0 gegen 1,0, Seeds 1 und 2, Referenz `JESSY_ganzkoerper`, Prompt "The woman sits on a wooden bench in an autumn park and reads a book. Keep her face, hair, tattoos and clothing." LoRA `Flux2-Klein-9B-consistency-V2` (331 MB, Apache-2.0 laut Karte), Download mit Freigabe des Benutzers.
+- Ergebnis: brauchbar, aber kein Gewinn messbar. Gesichtsaehnlichkeit ohne/mit LoRA: Seed 1 0,447 / 0,466, Seed 2 0,531 / 0,477 (Mittel 0,49 / 0,47). Sichtprobe: alle vier Bilder sauber (Haare, Tattoos, Kleidung, Szene richtig); kein sichtbarer Unterschied. Das Gesicht blickt in allen Bildern zum Buch (Metrik dadurch niedriger).
+- Stärken / Schwächen: Klein 9B haelt die Person auch ohne LoRA gut; die LoRA zielt laut Autor auf Edit ohne Prompt (Bildbearbeitung am Original), nicht auf Szenenwechsel. Nur 1 Person, 2 Seeds. Nicht getestet: Edit-Aufgaben am Bildrahmen (Farbstich, Details), Kombination mit HighDetail/RealSkin.
+- Laufzeit / VRAM: 16-34 s je Bild (erstes mit Modellladen), 8 GB ok.
+- Empfehlung: nicht als Standard; im Katalog als "getestet, kein Nutzen bei Szenenwechsel" fuehren. Fuer Bildrahmen-Edits eigener Test noetig.
+- Belege: `Bilder/Data/lora_tests_2026-12-06/consistency/` (Bilder, Kontaktbogen, JSON; nicht in Git).
+
+### 2026-12-06 – Klein 9B Reference-Pose-LoRA (thedeoxen) und Qwen 2511 AnyLight – nicht getestet (Voraussetzungen fehlen)
+- System: CachyOS
+- Setup: LoRAs geladen (`refcontrol_v2_poses` 166 MB, `QIE-2511-AnyLight_` 295 MB, beide Apache-2.0 laut Karte), nur Modellkarten gelesen.
+- Ergebnis: nicht getestet. **Pose:** braucht eine Pose-Skelett-Map als Bild 1 (Trigger "apply pose from image 1 with reference from image 2") und ist auf Klein-**Base**-9B trainiert; Studio hat keinen Pose-Vorverarbeiter und nur Klein 9B distilled Q8. **AnyLight:** braucht (1) ein mit der Material-Preview-LoRA vorbereitetes Bild und (2) ein Blender-Rendering eines 3D-Modells (Trellis2/Hunyuan) mit dem gewuenschten Licht; Autor: andere Bildstile nicht unterstuetzt, Pinup-Kompositionen, empfohlen 8-Schritt-Lightning und 1080p.
+- Empfehlung: zurueckstellen. AnyLight passt nicht zum Studio-Ablauf (3D-Zwischenschritt); Pose erst, wenn ein Pose-Map-Schritt (z. B. OpenPose-Node, Freigabe noetig) und Klein Base gewuenscht sind. Dateien liegen ungenutzt in `loras/`.
+
 ### 2026-12-06 – Oberflaechen-Test mit 3 Referenzen: Qwen (qwen.multiref.3), Referenzauswahl, Rollen, Prompt-Vorschau
 - System: CachyOS
 - Setup: Browser-Pane, Seite Erzeugen; Referenzen ueber den Auswahldialog (JESSY_ganzkoerper, JESSY_portrait, JESSY_profil, alle Rolle Charakter), Workflow automatisch, 16:9 1280x720, 1 Bild, Seed zufaellig. Szene "woman stands on a rooftop terrace at dusk, city lights behind her, looking over her shoulder, photo".

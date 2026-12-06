@@ -546,3 +546,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Wichtige Workflow-LoRAs (Lightning, Turbo) liegen nur in der alten Installation; Lizenzen vieler Kandidaten waren per Suche nicht ermittelbar.
 - Entscheidungen: Nichts geladen oder installiert; ComfyUI-Lora-Manager nicht empfohlen (zweites System). Auswahl der Kandidaten liegt beim Benutzer.
 - Bildvorschlaege: Tabelle des LoRA-Inventars (Screenshot).
+
+## 2026-12-06 – Drei LoRA-Kandidaten geladen, Konsistenz-LoRA getestet
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (Studio-Installation), InsightFace-Gesichtsmetrik
+- Ergebnis: Klein-9B-Konsistenz-LoRA V2 gegen Staerke 0 (2 Seeds): Gesichtsaehnlichkeit 0,49 ohne, 0,47 mit LoRA, kein sichtbarer Vorteil beim Szenenwechsel. Pose- und Licht-LoRA nicht testbar ohne Zusatzschritte.
+- Schwierigkeiten: Beide anderen LoRAs brauchen Vorverarbeitung (Pose-Map bzw. 3D-Rendering), die das Studio nicht hat.
+- Entscheidungen: Nicht als Standard; zurueckgestellt, bis Pose-Map-Schritt gewuenscht ist.
+- Bildvorschlaege: Kontaktbogen Referenz / ohne LoRA / mit LoRA.
