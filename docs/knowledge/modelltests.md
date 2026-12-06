@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Testmatrix core-v1: Klein 4B, Klein 9B, Qwen 2511, H3 Image mit 2 Referenzen (3 Szenen x 4 Seeds)
+- System: CachyOS
+- Setup: `scripts/testmatrix.py`, Konfiguration `workflows/testmatrix.json` (Referenzen `JESSY_portrait` + `JESSY_ganzkoerper`, Szenen Halbtotale 3:4, Ganzkörper 3:4, Bank + Buch 16:9, Seeds 11/22/33/44, Manifest-Standardwerte, kein `--realism`), Workflows `flux2.multiref.2`, `flux2_9b.multiref.2`, `qwen.multiref.2`, `h3image.multiref.2`. 48 Bilder. Gesichtsähnlichkeit gegen `JESSY_portrait`. Methode und Wiederholung: `docs/knowledge/testmatrix.md`.
+- Ergebnis: gut, 48 von 48 ohne Fehler, keine Anatomiefehler. Gesichtsähnlichkeit Mittel (n=12): Qwen 0,78 (0,69-0,88), Klein 4B 0,61 (0,49-0,70), H3 Image 0,61 (0,50-0,72), Klein 9B 0,56 (0,38-0,68). Je Szene Halbtotale / Ganzkörper / Bank: 4B 0,70 / 0,61 / 0,54; 9B 0,61 / 0,63 / 0,44; Qwen 0,87 / 0,78 / 0,70; H3 0,69 / 0,62 / 0,52.
+- Stärken / Schwächen: Qwen am höchsten und am stabilsten (SD höchstens 0,01), übernimmt aber Pose und Ausdruck der Referenz, übersättigte Farben; die Metrik belohnt dieses Kopieren. Klein 4B liefert in der Halbtotale praktisch dasselbe Gesicht bei allen 4 Seeds (0,70). Klein 9B und H3 fotografischer und vielfältiger; 9B Bankszene nur 0,38-0,57, weil der Kopf gesenkt ist (Metrik winkelabhängig), H3 Ganzkörper streut 0,52-0,67. Nur eine Person, 2 Referenzen, ein Prompt je Szene, Gesichtsmetrik nur zum Portrait.
+- Laufzeit / VRAM: Mittel je Bild 4B 14 s, 9B 38 s, H3 45 s, Qwen 55 s (erstes Bild je Modell länger durch Laden); gesamt ca. 30 min, 8 GB ok.
+- Empfehlung: Für Referenztreue Qwen, für fotografische Szenen 9B oder H3, für schnelle Entwürfe 4B (wie bisher). Keine Änderung von Standardwerten. Vorschlag: `core-v2` mit Profil-Szene und Metrik gegen alle Referenzen.
+- Belege: `Bilder/Data/testmatrix_2026-12-06/` (`results.json`, `report.md`, `kontaktbogen_{halbtotale,ganzkoerper,bank_buch}.jpg`, nicht in Git).
+
 ### 2026-12-06 – Klein 9B + Konsistenz-LoRA V2 – Edit ohne Prompt (so wie vom Autor beschrieben), Stärke 0 / 0,5 / 1,0
 - System: CachyOS
 - Setup: Laut Modellkarte verbessert die LoRA die Konsistenz "ohne Hinweiswörter". Deshalb `flux2_9b.multiref.1` mit leerem Prompt (raw_prompt, die Oberfläche/API akzeptiert den leeren Text), Quelle `JESSY_ganzkoerper`, 1088x1456, Stärke 0, 0,5 und 1,0, Seeds 1 und 2. Gemessen gegen die verkleinerte Quelle: mittlere Pixelabweichung über das ganze Bild, Verschiebung der RGB-Mittelwerte (Helligkeit/Farbstich), mittlere Sättigung (Quelle 9,1) und Gesichtsähnlichkeit; Sichtprobe am Kontaktbogen.

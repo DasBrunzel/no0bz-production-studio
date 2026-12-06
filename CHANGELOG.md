@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Testmatrix)
+- Standardisierte Testmatrix: `workflows/testmatrix.json` (Version `core-v1`: 4 Workflows x 3 Szenen x 4 Seeds, feste Jessy-Referenzen), Logik `src/no0bz_production_studio/testmatrix.py`, Skript `scripts/testmatrix.py` (`run` fortsetzbar, `report` mit Markdown-Tabellen und Kontaktboegen, nichts wird ueberschrieben). `tests/unit/test_testmatrix.py` (263 Tests). Ergebnisse und Wiederholung: `docs/knowledge/testmatrix.md`.
+
 ### Added (2026-12-06, CachyOS, Anzeige Umgebung und Modelle)
 - Ergebnis-Dialog: neuer Block „Technik“ (eingeklappt) mit ComfyUI-/PyTorch-/Python-Version, benutzten Custom Nodes (Kurz-Commit) und Modellen mit Groesse und SHA-256 (gekuerzt, voller Hash als Tooltip, Herkunft „Katalog, Groesse passt“ / „berechnet“); bei aelteren Bildern ein Hinweis, dass keine Angaben gespeichert wurden. Frontend neu gebaut.
 

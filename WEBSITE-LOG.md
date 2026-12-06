@@ -690,3 +690,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein möglicher Nutzen bei mehrfach hintereinander angewendeten Edits (Farbdrift) ist damit nicht ausgeschlossen, aber nicht getestet.
 - Entscheidungen: Die LoRA wird im Studio nicht verwendet; Katalogeintrag bleibt „getestet, kein Nutzen“.
 - Bildvorschläge: Kontaktbogen Quelle, ohne LoRA, 0,5, 1,0.
+
+## 2026-12-06 – Standardisierte Testmatrix
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow
+- Ergebnis: Feste Matrix aus 4 Engines, 3 Szenen und 4 Seeds mit denselben Referenzen und Prompts, 48 Bilder ohne einen Fehler. Gesichtsähnlichkeit im Mittel: Qwen 0,78, Klein 4B und H3 Image je 0,61, Klein 9B 0,56. Zeit je Bild 14 s (4B) bis 55 s (Qwen).
+- Schwierigkeiten: Die Gesichtsmetrik belohnt das Kopieren der Referenzpose und fällt bei gesenktem Kopf ab; sie ersetzt die Sichtprobe nicht.
+- Entscheidungen: Matrix ist versioniert und wiederholbar; Standardwerte bleiben unverändert. Vorschlag für Version 2: Profil-Szene und Vergleich gegen alle Referenzen.
+- Bildvorschläge: Kontaktbogen der Szene Bank und Buch (Zeilen Engines, Spalten Seeds).
