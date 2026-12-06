@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-06, CachyOS, 375-px-Test)
+- LoRA-Liste auf der Seite Erzeugen verbreiterte die Seite bei 375 px auf 467 px (lange Dateinamen und Notizen); jetzt Umbruch in `LoraPicker.svelte`, Frontend neu gebaut.
+
 ### Added (2026-12-06, CachyOS, Verkettung Foto -> Pose-Map -> Pose-Workflow)
 - Pose-Quelle: Bei Workflows mit `needs: pose_map` waehlt man auf Erzeugen ein normales Foto; das Studio erzeugt die Pose-Map automatisch (`Engine.extract_pose`, `pose.extract.1`), speichert sie als Zwischenergebnis und nutzt sie als Bild 1. Protokoll `meta["pose_chain"]`; leere Pose-Map -> klare Fehlermeldung. API `pose_source`, `needs`, `pose_map` im Auftrag; Oberflaeche: Block Pose-Quelle, Zwischenbild im Auftrag. 4 neue Tests (247 ok).
 

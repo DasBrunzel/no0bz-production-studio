@@ -610,3 +610,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Alle vier Posen sind fast identisch (steife Frontalstellung).
 - Entscheidungen: Klein 9B bleibt für Ganzkörper nutzbar; Schuhdetails nicht als exakt annehmen.
 - Bildvorschläge: Kontaktbogen der vier Seeds mit Stiefel-Ausschnitt.
+
+## 2026-12-06 – Handy-Breite (375 px) der Seite Erzeugen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Browser-Pane mit Handy-Viewport, Svelte/Vite
+- Ergebnis: Die Seite Erzeugen mit Pose-Quelle-Block und LoRA-Auswahl ist bei 375 px bedienbar. Gefunden und behoben: Die LoRA-Liste verbreiterte die Seite wegen langer Dateinamen auf 467 px.
+- Schwierigkeiten: Das Pane stellt die Handy-Größe nach Seitenwechseln zurück und muss neu gesetzt werden.
+- Entscheidungen: Umbruch statt Abkürzung der Dateinamen; die feste Leiste mit „Bild erzeugen“ bleibt unverändert.
+- Bildvorschläge: Screenshot der LoRA-Liste bei 375 px.

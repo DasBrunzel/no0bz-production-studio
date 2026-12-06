@@ -99,4 +99,6 @@
   .lora { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); }
   .lora.on { border-color: var(--select); }
   .marks { flex-wrap: wrap; gap: 6px; }
+  /* lange Dateinamen und Notizen umbrechen statt die Seite zu verbreitern (375 px) */
+  .lora span, .lora b, .lora small { min-width: 0; overflow-wrap: anywhere; }
 </style>
