@@ -123,6 +123,8 @@ class LoraCatalog:
             if f in seen:
                 raise WorkflowError(f"LoRA '{f}' doppelt gewaehlt.")
             seen.add(f)
+            if f in {norm(x) for x in fixed}:
+                raise WorkflowError(f"LoRA '{f}' ist im Workflow schon fest eingebaut.")
             if e.base != base:
                 raise WorkflowError(f"LoRA '{f}' ist fuer {e.base}, der Workflow nutzt {base}.")
             if e.test_status == "nicht_geeignet":

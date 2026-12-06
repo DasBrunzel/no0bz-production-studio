@@ -61,6 +61,8 @@ export const form = $state({
   project: "default",
   name: "scene",
   vars: {},
+  loras: [], // { file, enabled, strength } frei waehlbare LoRAs (nur Workflows mit lora_slot)
+  commercial: false,
 });
 
 export async function boot() {
@@ -201,6 +203,8 @@ export function requestBody() {
     realism: form.realism,
     nsfw: form.nsfw,
     raw_prompt: form.raw,
+    loras: form.loras.filter((l) => l.enabled).map((l) => ({ file: l.file, strength: Number(l.strength), enabled: true })),
+    commercial: form.commercial,
     test_workflows: form.test ? [...form.testPick] : [],
   };
 }

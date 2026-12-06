@@ -109,3 +109,12 @@ Ergebnisse: `<data_dir>/<projekt>/<datum>/<name>_vNN.png` + `.json` (Engine) + `
 - Groessere Vorschaubilder (z. B. `size=720`): 360 px wirken auf hochaufloesenden Bildschirmen weich.
 - Notiz speichern, ohne einen Status zu setzen (`/api/review` schreibt immer auch einen Statuseintrag).
 - `card-image-rename`: War das Bild als Hauptbild gesetzt, sollte `main_image` mitgeaendert werden; `upload` sollte die neue Referenz-ID zurueckgeben.
+
+## LoRA-Auswahl auf der Seite Erzeugen (2026-12-06)
+Bei Workflows mit `lora_slot` (`GET /api/workflows` liefert das Feld) erscheint in den Einstellungen der ausklappbare Block "LoRAs" (`components/LoraPicker.svelte`):
+- Liste aus `GET /api/loras?workflow=<id>`: nur Katalogeintraege der passenden Basis, `selectable`, `neutral` (keine Personen-LoRAs), nicht `nicht_geeignet`. Je Zeile: Haken (Ein/Aus, hoechstens 3), Staerke-Regler (min/max aus dem Katalog, Anzeige "getestet: x"), Abzeichen fuer Teststatus, Lizenz ("kommerziell erlaubt", "nicht kommerziell", "Lizenz unbekannt") und "Datei fehlt in ComfyUI".
+- Trigger-Hinweis mit Knopf "in Prompt einfuegen": haengt das Trigger-Wort nur auf Klick an die Szene an (nie stillschweigend), meldet es per Hinweis.
+- Haken "Kommerzielles Projekt" sperrt LoRAs ohne `commercial: true`. Konflikte (Katalogfeld `conflicts`) und eine Staerkesumme ueber 2,0 erscheinen als Hinweis; der Server prueft die Auswahl bei Vorschau und Auftrag erneut (`/api/preview` liefert `warnings` und `loras`, `/api/generate` lehnt unzulaessige Auswahl mit Klartext ab).
+- Auftragsdaten: `loras: [{file, strength, enabled}]`, `commercial: bool` in `GenIn`. Wechsel des Workflows leert die Auswahl.
+- Karte/Bildinfo: "LoRA(s)" kommt jetzt aus `meta["loras"]` (Datei und Staerke), nicht mehr aus Namensraterei.
+- Workflow `flux2_9b.pose_ref.2` (Modus `pose`) erscheint in der Workflow-Liste mit "experimentell"; Warnung in der Vorschau, dass Bild 1 eine Pose-Map sein muss.

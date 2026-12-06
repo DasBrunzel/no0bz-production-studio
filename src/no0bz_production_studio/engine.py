@@ -82,6 +82,9 @@ class Engine:
         if len(picks) > min(int(slot.get("max", 3)), MAX_USER_LORAS):
             raise WorkflowError(f"{spec.id}: hoechstens {min(int(slot.get('max', 3)), MAX_USER_LORAS)} LoRAs.")
         fixed = fixed_loras(spec.path.read_text(encoding="utf-8"))
+        v = {**spec.defaults, **(req.vars or {})}
+        if v.get("LORA") and float(v.get("STRENGTH", 1) or 0) != 0:
+            fixed.append(v["LORA"])  # die ueber die Variable LORA gewaehlte Stil-LoRA gilt als fest
         return self.catalog.validate_selection(slot["base"], picks, fixed=fixed, commercial=req.commercial, available=self.available_loras())
 
     def preflight(self, spec) -> None:
@@ -125,9 +128,11 @@ class Engine:
         if spec.data.get("free_before") and hasattr(self.client, "free_memory"):
             self.client.free_memory()  # grosse Modelle (H3 mit vielen Referenzen): vorher Speicher frei raeumen
 
-        prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
+        prompt = req.scene if req.raw_prompt or spec.data.get("force_raw_prompt") or not req.refs else build_prompt(req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
         warnings += lora_warnings
+        if "pose_map" in (spec.data.get("needs") or []):
+            warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
@@ -199,6 +204,21 @@ class Engine:
             if on_result:
                 on_result(out[-1])
         return out
+
+
+def pose_map_warnings(path) -> list[str]:
+    """Bild 1 muss eine Pose-Map sein (Skelett auf dunklem Grund). Nur ein Hinweis, geprueft wird die mittlere Helligkeit."""
+    msg = ["Experimentell: Bild 1 muss eine Pose-Map (Skelett, z. B. OpenPose) sein; das Studio erzeugt keine."]
+    try:
+        from PIL import Image, ImageStat
+        with Image.open(path) as im:
+            im = im.convert("L")
+            im.thumbnail((128, 128))
+            if ImageStat.Stat(im).mean[0] > 70:
+                msg.append("Bild 1 ist hell und sieht nicht wie eine Pose-Map aus (erwartet: Skelett auf dunklem Hintergrund).")
+    except Exception:  # Pillow fehlt oder Datei nicht lesbar: nur der Grundhinweis
+        pass
+    return msg
 
 
 LORA_CLASSES = ("LoraLoaderModelOnly", "LoraLoader")

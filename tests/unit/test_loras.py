@@ -110,6 +110,11 @@ class TestSelection(unittest.TestCase):
         with self.assertRaises(WorkflowError):
             self.v([{"file": "PULPKHOR.safetensors", "strength": 2.5}])
 
+    def test_fixed_workflow_lora_not_selectable_again(self):
+        with self.assertRaises(WorkflowError) as cm:
+            self.v([{"file": "CIV_RealSkin__RealSkin.safetensors", "strength": 0.5}], fixed=["CIV_RealSkin__RealSkin.safetensors"])
+        self.assertIn("fest eingebaut", str(cm.exception))
+
     def test_max_three_and_duplicates(self):
         four = [{"file": f, "strength": 0.5} for f in ("PULPKHOR.safetensors", "dever_arcane_f2k_9b.safetensors",
                                                        "dever_devil_may_cry_f2k_9b.safetensors", "gmsspritesheet1.safetensors")]
@@ -255,12 +260,74 @@ class TestEngineLoras(unittest.TestCase):
         def with_loras(method, url, data=None, headers=None, timeout=60):
             if url.endswith("/object_info"):
                 info = {n: {} for n in self.http.nodes}
-                info["LoraLoaderModelOnly"] = {"input": {"required": {"lora_name": [["PULPKHOR.safetensors"], {}]}}}
+                info["LoraLoaderModelOnly"] = {"input": {"required": {"lora_name": [["dever_arcane_f2k_9b.safetensors"], {}]}}}
                 return 200, json.dumps(info).encode()
             return orig(method, url, data, headers, timeout)
         from no0bz_production_studio.comfy_client import ComfyClient
         self.engine.client = ComfyClient("http://x:8188", http=with_loras, sleep=lambda s: None)
-        self.run_wf("flux2_9b.lora_t2i.0", [{"file": "PULPKHOR.safetensors", "strength": 1}])  # vorhanden: ok
+        self.run_wf("flux2_9b.lora_t2i.0", [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 1}])  # vorhanden: ok
         with self.assertRaises(WE) as cm:
-            self.run_wf("flux2_9b.lora_t2i.0", [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 1}])
+            self.run_wf("flux2_9b.lora_t2i.0", [{"file": "gmsspritesheet1.safetensors", "strength": 1}])
         self.assertIn("fehlt in ComfyUI", str(cm.exception))
+
+
+class TestPoseWorkflow(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from no0bz_production_studio.workflows import WorkflowRegistry
+        self.tmp = tempfile.TemporaryDirectory()
+        self.reg = WorkflowRegistry(ROOT / "workflows")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_registered_experimental_and_not_auto_selected(self):
+        s = self.reg.get("flux2_9b.pose_ref.2")
+        self.assertTrue(s.data["experimental"])
+        self.assertFalse(s.data["tested"])
+        self.assertEqual((s.engine, s.n_refs, s.mode), ("flux2_9b", 2, "pose"))
+        self.assertEqual(self.reg.select("flux2_9b", "generate", 2).id, "flux2_9b.multiref.2")
+        self.assertIn("refcontrol_klein9b_pose_v2.safetensors", s.models)
+
+    def test_trigger_in_prompt_and_wiring(self):
+        s = self.reg.get("flux2_9b.pose_ref.2")
+        wf = s.render({"PROMPT": "a woman dancing", "SEED": 1, "WIDTH": 768, "HEIGHT": 1024, "REF1": "pose.png", "REF2": "ref.png", **s.defaults})
+        self.assertEqual(wf["4"]["inputs"]["text"], "apply pose from image 1 with reference from image 2. a woman dancing")
+        self.assertEqual(wf["10"]["inputs"]["image"], "pose.png")   # Bild 1 = Pose-Map
+        self.assertEqual(wf["120"]["inputs"]["image"], "ref.png")   # Bild 2 = Referenz
+        self.assertEqual(wf["24"]["inputs"]["model"], ["300", 0])
+        self.assertEqual(wf["300"]["inputs"]["lora_name"], "refcontrol_klein9b_pose_v2.safetensors")
+        cat = LoraCatalogHelper.cat()
+        self.assertEqual(cat.unknown([wf["300"]["inputs"]["lora_name"]]), [])
+
+    def test_engine_run_forces_raw_prompt_and_warns(self):
+        from no0bz_production_studio.comfy_client import ComfyClient
+        from no0bz_production_studio.engine import Engine, GenerationRequest
+        from no0bz_production_studio.results import ResultStore
+        from no0bz_production_studio.roles import Reference
+        from PIL import Image
+        sys.path.insert(0, str(ROOT / "tests" / "unit"))
+        from test_studio import FakeHttp
+        http = FakeHttp({n for s in self.reg.specs for n in s.nodes})
+        eng = Engine(ComfyClient("http://x:8188", http=http, sleep=lambda s: None), self.reg, ResultStore(Path(self.tmp.name) / "d"))
+        pose, ref = Path(self.tmp.name) / "pose.png", Path(self.tmp.name) / "ref.png"
+        Image.new("RGB", (64, 64), (0, 0, 0)).save(pose)
+        Image.new("RGB", (64, 64), (200, 200, 200)).save(ref)
+        mk = lambda a: GenerationRequest(scene="a woman dancing", refs=[Reference(str(a), "object", ""), Reference(str(ref), "character", "")],
+                                         fmt="3:4", seed=1, project="p", name="n", workflow_id="flux2_9b.pose_ref.2")
+        out = eng.generate(mk(pose))
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+        self.assertEqual(meta["prompt"], "a woman dancing")  # kein Rollen-Prefix: Trigger steht in der Vorlage
+        self.assertTrue(any("Pose-Map" in w for w in meta["warnings"]))
+        self.assertEqual([r["file"] for r in meta["loras"]], ["refcontrol_klein9b_pose_v2.safetensors"])
+        self.assertEqual(meta["loras"][0]["source"], "workflow")
+        self.assertFalse(any("hell" in w for w in meta["warnings"]))
+        out = eng.generate(mk(ref))  # helles Bild als "Pose-Map": Zusatzwarnung
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+        self.assertTrue(any("hell" in w for w in meta["warnings"]))
+
+
+class LoraCatalogHelper:
+    @staticmethod
+    def cat():
+        return loras.LoraCatalog.load(ROOT / "workflows")

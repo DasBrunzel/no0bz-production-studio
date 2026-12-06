@@ -1022,6 +1022,20 @@
    "sha256": "84a1208827550224f9001323ec530312831c9679fa2b9d4eedc286b3fccb2826"
   },
   {
+   "file": "refcontrol_klein9b_pose_v2.safetensors",
+   "folder": "loras",
+   "kind": "hf",
+   "license": "Apache-2.0 (LoRA, laut Modellkarte); Basis Klein 9B nur privat/nicht kommerziell",
+   "note": "",
+   "workflows": [
+    "flux2_9b.pose_ref.2"
+   ],
+   "url": "https://huggingface.co/thedeoxen/refcontrol-FLUX.2-klein-9B-reference-pose-lora/resolve/main/refcontrol_v2_poses.safetensors",
+   "page": "https://huggingface.co/thedeoxen/refcontrol-FLUX.2-klein-9B-reference-pose-lora",
+   "size": 165704416,
+   "sha256": "a22ec6a5406ccdb7a247684a40f96b52a83520efa00ebe56528cf54d0e5d473b"
+  },
+  {
    "file": "seedvr2_3b_int8_convrot.safetensors",
    "folder": "diffusion_models",
    "kind": "hf",

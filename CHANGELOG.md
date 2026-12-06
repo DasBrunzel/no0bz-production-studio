@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, LoRA-Verwaltung)
+- `workflows/lora_catalog.json` (32 LoRAs des Studio-Ordners mit Basis, Trigger, Staerke, Lizenz, SHA-256, Teststatus; neu: `dx8152_flux2_klein9b_consistency_v2`, `refcontrol_klein9b_pose_v2`, `qie2511_anylight`) und Loader `loras.py` (`LoraCatalog`, Auswahlpruefung, Header-/Hash-Abgleich); `scripts/lora_catalog_tool.py` (`check`, `hash`).
+- Protokoll `meta["loras"]` (file, sha256, strength, trigger, base, license, order, source) und `lora_catalog_version`; `cards.py` liest die Liste (aeltere Protokolle bleiben lesbar).
+- LoRA-Slot (`lora_slot` im Manifest, Kette `LoraLoaderModelOnly`, hoechstens 3) fuer `flux2_9b.lora_t2i.0`, `krea2.lora_t2i.0`, `flux2_9b.multiref.1`; Preflight (Datei in ComfyUI, Basis, Teststatus, Lizenz/Inhalt, Konflikte); API `GET /api/loras`, `loras`/`commercial` in `/api/generate` und `/api/preview`.
+- Oberflaeche: Block "LoRAs" auf Erzeugen (Ein/Aus, Staerke, Trigger-Knopf, Lizenz-/Konfliktanzeige).
+- Workflow `flux2_9b.pose_ref.2` (Modus `pose`, experimentell, ungetestet) mit Katalogeintrag und `models_catalog.json`; `scripts/lora_pilot_test.py`.
+- 31 neue Tests (235 gesamt).
+
 ### Added (2026-12-06, CachyOS)
 - `scripts/lora_consistency_test.py`; LoRAs `dx8152_flux2_klein9b_consistency_v2`, `refcontrol_klein9b_pose_v2`, `qie2511_anylight` (mit Freigabe geladen, nur Konsistenz getestet).
 - `scripts/lora_inventory.py` (nur lesend), `docs/LORA_INVENTAR.md`, `docs/LORA_INTEGRATION.md` (Entwurf), `docs/LORA_KANDIDATEN.md` (Recherche, keine Downloads).

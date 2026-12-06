@@ -243,10 +243,19 @@ class LoraUiTests(unittest.TestCase):
         self.assertNotIn("krea2_style_acid_horror_manga.safetensors", files)  # falsche Basis
         self.assertNotIn("refcontrol_klein9b_pose_v2.safetensors", files)     # braucht Pose-Map
         self.assertTrue(all(x["content"] == "neutral" and x["base"] == "flux2_klein_9b" for x in d["loras"]))
+        self.assertNotIn("CIV_HighDetail__HighDetail.safetensors", files)  # fest im Workflow (Staerke 0)
         self.assertEqual(d["max"], 3)
         self.assertEqual(self.c.get("/api/loras", params={"workflow": "flux2_9b.text_to_image"}).json()["loras"], [])
         k = {x["file"] for x in self.c.get("/api/loras", params={"workflow": "krea2.lora_t2i.0"}).json()["loras"]}
         self.assertNotIn("krea2/krea2_identity_edit_v2.safetensors", k)  # Personen-LoRA
+
+    def test_var_lora_counts_as_fixed(self):
+        base = {"scene": "a cat", "engine": "flux2_9b", "workflow_id": "flux2_9b.lora_t2i.0", "raw_prompt": True}
+        r = self.c.post("/api/preview", json={**base, "loras": [{"file": "PULPKHOR.safetensors", "strength": 1.0}]})  # LORA-Standard = PULPKHOR
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("fest eingebaut", r.json()["detail"])
+        ok = self.c.post("/api/preview", json={**base, "vars": {"STRENGTH": 0}, "loras": [{"file": "PULPKHOR.safetensors", "strength": 1.0}]})
+        self.assertEqual(ok.status_code, 200)
 
     def test_preview_validates_loras(self):
         base = {"scene": "a cat", "engine": "flux2_9b", "workflow_id": "flux2_9b.lora_t2i.0", "raw_prompt": True}

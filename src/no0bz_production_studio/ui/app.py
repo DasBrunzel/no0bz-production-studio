@@ -20,7 +20,8 @@ from .. import config
 from ..config import ROOT, Settings, load_settings
 from .. import formats, gpu
 from ..comfy_process import ComfyProcess
-from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest
+from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest, fixed_loras, pose_map_warnings
+from ..loras import norm as lora_norm
 from .. import content_policy, face_fix, model_catalog, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
@@ -387,7 +388,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             have = engine.available_loras()
         except StudioError:
             pass
-        rows = [{**e.public(), "installed": None if have is None else e.file in have} for e in engine.catalog.selectable_for(slot["base"])]
+        fixed = {lora_norm(f) for f in fixed_loras(spec.path.read_text(encoding="utf-8"))}  # fest im Workflow: nicht doppelt anbieten
+        rows = [{**e.public(), "installed": None if have is None else e.file in have}
+                for e in engine.catalog.selectable_for(slot["base"]) if e.file not in fixed]
         return {"slot": slot, "loras": rows, "catalog_version": engine.catalog.version, "max": slot.get("max", 3)}
 
     @app.get("/api/nodes")
@@ -732,7 +735,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         req = build_request(g)
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
         ensure_allowed(spec, req)
-        prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(
+        prompt = req.scene if req.raw_prompt or spec.data.get("force_raw_prompt") or not req.refs else build_prompt(
             req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}'" for w in filter_words(prompt)]
         if req.realism:
@@ -749,6 +752,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             tips.append("Fuer stilisierte Figuren (Puppen, Illustration) den Realismus-Modus NICHT verwenden.")
         picked, lora_warnings = engine.check_loras(spec, req)
         warnings = warnings + lora_warnings
+        if "pose_map" in (spec.data.get("needs") or []):
+            warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
         w, h = resolve_size(req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert) \
             if spec.size_from == "format" else (None, None)
         return {"workflow": spec.id, "n_refs_needed": spec.n_refs, "prompt": prompt, "warnings": warnings,

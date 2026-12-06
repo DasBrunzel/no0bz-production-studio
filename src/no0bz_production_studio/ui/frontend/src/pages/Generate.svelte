@@ -12,6 +12,7 @@
   import Note from "../components/Note.svelte";
   import Segmented from "../components/Segmented.svelte";
   import SceneTools from "../components/SceneTools.svelte";
+  import LoraPicker from "../components/LoraPicker.svelte";
   import RefPicker from "../overlays/RefPicker.svelte";
 
   let picking = $state(false);
@@ -67,6 +68,7 @@
   }
   function setWorkflow(id) {
     form.workflow = id;
+    form.loras = [];
     const w = store.workflows.find((x) => x.id === id);
     if (w && w.engine in store.info.engines) form.engine = w.engine;
     form.vars = w ? { ...Object.fromEntries(w.vars.map((v) => [v, w.defaults?.[v] ?? ""])), ...w.defaults } : {};
@@ -248,6 +250,7 @@
       {#each extraVars as v (v)}
         <label class="field"><span><span class="mono">{v}</span> (Standard {workflow.defaults[v]})</span><input class="input" bind:value={form.vars[v]} /></label>
       {/each}
+      {#if workflow.lora_slot}<LoraPicker workflowId={workflow.id} />{/if}
     {/if}
     <label class="check"><input type="checkbox" bind:checked={form.test} /><span>Testmodus: mehrere Modelle<small>Derselbe Auftrag mit allen gewählten Modellen, gleicher Seed, ein Bild je Modell. Zählt als ein Auftrag, mehrere Testaufträge werden nach Modell sortiert.</small></span></label>
     {#if form.test}

@@ -671,7 +671,12 @@
    "license_note": "Klein 9B: FLUX Non-Commercial License; LoRAs von Civitai, nur privat nutzen",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": false,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "lora_slot": {
+    "base": "flux2_klein_9b",
+    "after_node": "301",
+    "max": 3
+   }
   },
   {
    "id": "flux2_9b.multiref.2",
@@ -730,6 +735,72 @@
    "min_vram_gb": 8,
    "youth_safe": true,
    "youth_only": true
+  },
+  {
+   "id": "flux2_9b.pose_ref.2",
+   "engine": "flux2_9b",
+   "mode": "pose",
+   "version": "0.1.0",
+   "file": "flux2/9b_pose_ref_2.json",
+   "description": "EXPERIMENTELL, UNGETESTET: Klein 9B + Reference-Pose-LoRA (refcontrol, thedeoxen). Bild 1 = Pose-Map (Skelett, z. B. OpenPose), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt, der eigene Text folgt danach. Die LoRA ist auf Klein-Base-9B trainiert, hier laeuft distilled Q8 (Autor: etwas schlechtere Qualitaet). Eine Pose-Map muss vorliegen, das Studio erzeugt keine.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [
+    "STRENGTH"
+   ],
+   "models": [
+    "flux-2-klein-9b-Q8_0.gguf",
+    "flux2-vae.safetensors",
+    "qwen_3_8b_fp8mixed.safetensors",
+    "refcontrol_klein9b_pose_v2.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "ImageScaleToTotalPixels",
+    "KSamplerSelect",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "RandomNoise",
+    "ReferenceLatent",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UnetLoaderGGUF",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "STRENGTH"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Klein 9B: FLUX Non-Commercial License; Pose-LoRA Apache-2.0 laut Karte, nur privat nutzen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "STRENGTH": 1.0
+   },
+   "force_raw_prompt": true,
+   "needs": [
+    "pose_map"
+   ],
+   "free_before": true
   },
   {
    "id": "flux2_9b.multiref.3",
