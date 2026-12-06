@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 from .comfy_client import ComfyClient
 from .comfy_env import ComfyEnv
+from .model_info import ModelInfo
 from .comfy_client import combo_options
 from .errors import StudioError, WorkflowError
 from .formats import resolve_size
@@ -60,8 +61,9 @@ class GenerationRequest:
 
 class Engine:
     def __init__(self, client: ComfyClient, registry: WorkflowRegistry, store: ResultStore, catalog: LoraCatalog | None = None,
-                 comfy_dir: Path | None = None):
+                 comfy_dir: Path | None = None, hash_cache: Path | None = None):
         self.client, self.registry, self.store = client, registry, store
+        self.model_info = ModelInfo(comfy_dir, hash_cache)
         self.env = ComfyEnv(client, comfy_dir)   # Umgebungsangaben fuers Protokoll (lesend, nie fehlerhaft fuer den Auftrag)
         self.catalog = catalog if catalog is not None else LoraCatalog.load(registry.dir)
 
@@ -224,7 +226,7 @@ class Engine:
                 "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
                                for r in req.refs],
                 "warnings": warnings, "realism": req.realism, "nsfw": req.nsfw, "module": req.module,
-                "models": list(spec.models), "loras": collect_loras(wf, self.catalog, slot_ids, merged_vars.get("LORA")),
+                "models": list(spec.models), "model_files": self.model_info.describe(list(spec.models)), "loras": collect_loras(wf, self.catalog, slot_ids, merged_vars.get("LORA")),
                 "lora_catalog_version": self.catalog.version, "duration_s": round(time.time() - t0, 1),
                 "environment": self.env.snapshot({n.get("class_type") for n in wf.values() if isinstance(n, dict) and n.get("class_type")}),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer

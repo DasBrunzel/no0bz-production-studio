@@ -204,7 +204,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     store = ResultStore(s.data_dir)
     reviews = ReviewStore(s.data_dir)
     s.data_dir.mkdir(parents=True, exist_ok=True)
-    engine = Engine(client, registry, store, comfy_dir=s.comfy_dir)
+    engine = Engine(client, registry, store, comfy_dir=s.comfy_dir, hash_cache=ROOT / ".cache" / "model_hashes.json")
     thumb_dir = ROOT / ".cache" / "thumbs"
     face_lock, face_holder = threading.Lock(), {}
 

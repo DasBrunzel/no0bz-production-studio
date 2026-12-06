@@ -642,3 +642,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Git-Stand der Custom Nodes wird direkt aus den Git-Dateien gelesen, damit kein externer Aufruf nötig ist; bei Ordnern ohne Git bleibt er unbekannt.
 - Entscheidungen: Fehlende Angaben bleiben leer statt geraten; alte Protokolle werden nicht nachträglich verändert.
 - Bildvorschläge: Ausschnitt eines Protokolls mit dem Block „environment“.
+
+## 2026-12-06 – Modell-Hashes im Protokoll
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (unittest), ComfyUI-API
+- Ergebnis: Jedes neue Bild speichert zu jeder Modelldatei Größe und SHA-256 (aus dem Katalog, wenn die Größe passt, sonst berechnet). Mit echtem ComfyUI an Klein 4B und der Pose-Extraktion geprüft; 256 Tests ok.
+- Schwierigkeiten: Große Modelle (bis 21 GB) sollen vor einem Auftrag nicht gehasht werden; deshalb gilt der Katalog-Hash bei passender Größe, Dateien über 3 GB ohne Treffer bleiben ohne Hash.
+- Entscheidungen: Ehrlich kennzeichnen, woher der Hash stammt; nichts raten.
+- Bildvorschläge: Ausschnitt des Protokolls mit „model_files“.

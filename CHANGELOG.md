@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Modell-Hashes im Protokoll)
+- Protokoll `meta["model_files"]` (`model_info.py`): je Modelldatei des Workflows Groesse auf der Platte, SHA-256 und `hash_source`. Passt die Groesse zum Katalogeintrag, gilt dessen Hash (`catalog+size`, kein Hashen vor dem Auftrag); sonst wird bis 3 GB gehasht (`computed`, Zwischenspeicher `.cache/model_hashes.json` nach Pfad/Groesse/Zeit), groessere Dateien ohne passenden Katalog-Hash bleiben ohne Hash mit Hinweis. `meta["models"]` (Namensliste) bleibt unveraendert. `tests/unit/test_model_info.py` (256 Tests).
+
 ### Added (2026-12-06, CachyOS, Protokoll-Umgebung)
 - Protokoll `meta["environment"]` (`comfy_env.py`): ComfyUI-Version, PyTorch, Python und die vom Workflow benutzten Custom Nodes mit vollem Git-Commit (aus `.git` gelesen, ohne `git`-Aufruf); eingebaute Nodes gehoeren zur ComfyUI-Version. Fehlt ein Wert, steht `null` statt einer Annahme; ein Fehler dabei bricht nie einen Auftrag ab. `Engine(..., comfy_dir=)` wird von Oberflaeche und CLI gesetzt. `tests/unit/test_comfy_env.py` (251 Tests).
 
