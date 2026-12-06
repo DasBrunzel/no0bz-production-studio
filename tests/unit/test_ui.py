@@ -225,6 +225,42 @@ class UploadTests(unittest.TestCase):
         self.assertTrue(Path(r.json()["saved"]).resolve().is_relative_to((self.tmp / "ref").resolve()))
 
 
+class LoraUiTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.c = TestClient(create_app(Settings(comfy_url="http://x", data_dir=self.tmp / "d", workflows_dir=ROOT / "workflows",
+                                                reference_dirs=[]), client=FakeClient()))
+
+    def test_workflow_listing_has_slot(self):
+        wfs = {w["id"]: w for w in self.c.get("/api/workflows").json()}
+        self.assertEqual(wfs["krea2.lora_t2i.0"]["lora_slot"]["base"], "krea2")
+        self.assertIsNone(wfs["flux2_9b.text_to_image"]["lora_slot"])
+
+    def test_selectable_loras_are_compatible_and_safe(self):
+        d = self.c.get("/api/loras", params={"workflow": "flux2_9b.lora_t2i.0"}).json()
+        files = {x["file"] for x in d["loras"]}
+        self.assertIn("PULPKHOR.safetensors", files)
+        self.assertNotIn("krea2_style_acid_horror_manga.safetensors", files)  # falsche Basis
+        self.assertNotIn("refcontrol_klein9b_pose_v2.safetensors", files)     # braucht Pose-Map
+        self.assertTrue(all(x["content"] == "neutral" and x["base"] == "flux2_klein_9b" for x in d["loras"]))
+        self.assertEqual(d["max"], 3)
+        self.assertEqual(self.c.get("/api/loras", params={"workflow": "flux2_9b.text_to_image"}).json()["loras"], [])
+        k = {x["file"] for x in self.c.get("/api/loras", params={"workflow": "krea2.lora_t2i.0"}).json()["loras"]}
+        self.assertNotIn("krea2/krea2_identity_edit_v2.safetensors", k)  # Personen-LoRA
+
+    def test_preview_validates_loras(self):
+        base = {"scene": "a cat", "engine": "flux2_9b", "workflow_id": "flux2_9b.lora_t2i.0", "raw_prompt": True}
+        ok = self.c.post("/api/preview", json={**base, "loras": [{"file": "gmsspritesheet1.safetensors", "strength": 1.0}]})
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(any("ungetestet" in w for w in ok.json()["warnings"]))
+        self.assertEqual(ok.json()["loras"], [{"file": "gmsspritesheet1.safetensors", "strength": 1.0}])
+        bad = self.c.post("/api/preview", json={**base, "loras": [{"file": "unbekannt.safetensors", "strength": 1.0}]})
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("nicht freigegeben", bad.json()["detail"] if "detail" in bad.json() else str(bad.json()))
+        off = self.c.post("/api/preview", json={**base, "loras": [{"file": "unbekannt.safetensors", "strength": 1.0, "enabled": False}]})
+        self.assertEqual(off.status_code, 200)
+
+
 class CardTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

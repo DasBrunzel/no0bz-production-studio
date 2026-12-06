@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from .comfy_client import ComfyClient
 from .comfy_client import combo_options
-from .errors import ComfyError, WorkflowError
+from .errors import StudioError, WorkflowError
 from .formats import resolve_size
 from .loras import MAX_USER_LORAS, LoraCatalog, norm as lora_norm
 from .ref_video import add_to_workflow as add_video_refs, check_video, prepare as prepare_video
@@ -62,9 +62,11 @@ class Engine:
 
     def available_loras(self) -> set[str] | None:
         """LoRA-Dateien, die ComfyUI kennt (inkl. extra_model_paths); None = nicht ermittelbar."""
+        if not hasattr(self.client, "object_info"):
+            return None
         try:
             spec = self.client.object_info().get("LoraLoaderModelOnly", {}).get("input", {}).get("required", {}).get("lora_name")
-        except ComfyError:
+        except StudioError:
             return None
         names = combo_options(spec)
         return {lora_norm(n) for n in names} if names else None

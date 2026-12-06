@@ -78,6 +78,8 @@ class GenIn(BaseModel):
     videos: list[str] = []     # Namen hochgeladener Video-Referenzen (/api/video/upload, bis 3), nur Workflows mit "video_refs"
     video_secs: float = 12.0   # Video-Referenzen kuerzen (hoechstens 15 s)
     audio: str | None = None   # Name einer hochgeladenen Audio-Referenz (/api/audio/upload) fuer Workflows mit "audio": true
+    loras: list[dict] = []     # frei gewaehlte LoRAs [{"file", "strength", "enabled"}] fuer Workflows mit "lora_slot" (hoechstens 3)
+    commercial: bool = False   # True = nur LoRAs mit kommerziell erlaubter Lizenz
     test_workflows: list[str] = []  # Testmodus: derselbe Auftrag mit diesen Workflows (zaehlt als ein Auftrag)
 
 
@@ -368,10 +370,25 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             ok = ex or vram + 0.5 >= need
             out.append({"id": w.id, "engine": w.engine, "mode": w.mode, "refs": w.data["refs"], "vars": w.vars,
                         "defaults": w.defaults, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
-                        "size_from": w.size_from, "min_vram_gb": need, "experimental": bool(w.data.get("experimental")),
+                        "size_from": w.size_from, "min_vram_gb": need, "lora_slot": w.data.get("lora_slot"), "experimental": bool(w.data.get("experimental")),
                         "available": ok,
                         "reason": None if ok else f"Braucht ca. {need:g} GB VRAM (erkannt: {vram:g} GB). Experten-Modus schaltet alles frei."})
         return out
+
+    @app.get("/api/loras")
+    def loras_for(workflow: str):
+        """Frei waehlbare LoRAs fuer einen Workflow mit `lora_slot` (nur Katalogeintraege der passenden Basis, freigegeben, ohne Personen-LoRAs)."""
+        spec = registry.get(workflow)
+        slot = spec.data.get("lora_slot")
+        if not slot:
+            return {"slot": None, "loras": [], "catalog_version": engine.catalog.version}
+        have = None
+        try:
+            have = engine.available_loras()
+        except StudioError:
+            pass
+        rows = [{**e.public(), "installed": None if have is None else e.file in have} for e in engine.catalog.selectable_for(slot["base"])]
+        return {"slot": slot, "loras": rows, "catalog_version": engine.catalog.version, "max": slot.get("max", 3)}
 
     @app.get("/api/nodes")
     def nodes():
@@ -687,7 +704,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             workflow_id=g.workflow_id, project=g.project or "default", name=g.name or "scene", seed=g.seed,
             count=g.count, vars=g.vars or None, single_subject=g.single_subject, realism=g.realism,
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module,
-            audio=audio_path(g.audio), source_video=source_path(g.source), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs)
+            audio=audio_path(g.audio), source_video=source_path(g.source), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs,
+            loras=[{"file": str(x.get("file", "")), "strength": x.get("strength"), "enabled": bool(x.get("enabled", True))} for x in g.loras][:16],
+            commercial=g.commercial)
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
@@ -698,6 +717,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                     raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
                 if spec.data.get("youth_only", False) and req.module != "character_youth":
                     raise StudioError(f"{spec.id} ist fuer Kinder-/Jugend-Karten nur unter Charakter > Kinder und Jugend nutzbar (youth_only).")
+            if any(x.get("enabled", True) for x in req.loras) and (module_policy(req.module, internal=True) == "sfw_only" or minors):
+                raise StudioError("Im Kinder-/Jugend-Modus sind keine frei gewaehlten LoRAs erlaubt.")
         if expert():
             return
         need = spec.data.get("min_vram_gb", 8)
@@ -726,10 +747,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             tips.append("MiniMax H3 schafft auf 8 GB hoechstens 4 Referenzen (Experten-Modus: ungetestet).")
         if req.realism and req.engine == "qwen":
             tips.append("Fuer stilisierte Figuren (Puppen, Illustration) den Realismus-Modus NICHT verwenden.")
+        picked, lora_warnings = engine.check_loras(spec, req)
+        warnings = warnings + lora_warnings
         w, h = resolve_size(req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert) \
             if spec.size_from == "format" else (None, None)
         return {"workflow": spec.id, "n_refs_needed": spec.n_refs, "prompt": prompt, "warnings": warnings,
-                "tips": tips, "size": [w, h]}
+                "tips": tips, "size": [w, h], "loras": picked}
 
     def card_keys(req) -> list[str]:
         out = []
