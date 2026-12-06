@@ -594,3 +594,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Nur ein Bild je Variante, keine Aussage über Streuung.
 - Entscheidungen: Klein 9B bleibt nutzbar; weitere Seeds nur bei Bedarf.
 - Bildvorschläge: Ausschnitt des Schuhs neben der Referenz.
+
+## 2026-12-06 – Klein 9B: Streuung über vier weitere Seeds
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace
+- Ergebnis: Vier weitere Bilder mit zwei Referenzen (je 36 s) zeigen keine Anatomie- oder Schuhfehler; Gesichtsähnlichkeit 0,45 bis 0,59, Mittel 0,52. Brust- und Halstattoos schwanken zwischen den Seeds.
+- Schwierigkeiten: Füße sind in den Bildern meist nicht oder nur klein zu sehen, das Schuh-Detail ist daher nur eingeschränkt prüfbar.
+- Entscheidungen: Klein 9B bleibt nutzbar; Ganzkörper-Prompt als nächster Schuhtest.
+- Bildvorschläge: Kontaktbogen der vier Seeds.

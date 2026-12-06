@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B mit 2 Referenzen: Streuung über 4 weitere Seeds (Anatomie, Schuh, Gesichtsähnlichkeit)
+- System: CachyOS
+- Setup: Studio-API, Workflow `flux2_9b.multiref.2`, Referenzen `JESSY_portrait` und `JESSY_ganzkoerper` (Jessy Fraser), 16:9 1280x720, Szene wie im Engine-Durchlauf (Parkbank, Buch, Herbst), Seeds 11, 22, 33, 44. Gesichtsähnlichkeit gegen `JESSY_portrait` (InsightFace). Sichtprüfung am Kontaktbogen.
+- Ergebnis: gut. Gesichtsähnlichkeit 0,45 / 0,59 / 0,50 / 0,56 (Mittel 0,52; Seed 4242 aus dem Durchlauf: 0,56). Sichtprobe: in allen vier Bildern Haare, Kleidung (schwarzes Shirt, Cargohose), Arm-Tattoos und Buch stimmig, keine Anatomiefehler an Händen, Beinen oder Armen, Sitzhaltung plausibel (zweimal übergeschlagenes Bein). Das Schuh-Detail lässt sich nur eingeschränkt prüfen: in Seed 22 und 33 sind die Füße nicht im Bild, in Seed 11 und 44 sind sie klein oder angeschnitten; nichts Auffälliges. Brust- und Halstattoo schwanken zwischen den Seeds (deutlich in 22, kaum sichtbar in 33). Seed 11 hat mit 0,45 die niedrigste Ähnlichkeit (Kopf stark geneigt, Gesicht von der Seite).
+- Stärken / Schwächen: Der Verdacht aus dem Engine-Durchlauf (Schuh/Anatomie) bestätigt sich über 5 Seeds nicht. Brust-/Halstattoos werden nicht zuverlässig übernommen. Nur ein Prompt, nur Jessy.
+- Laufzeit / VRAM: 36 s je Bild (erstes 48 s mit Modellladen), 8 GB ok.
+- Empfehlung: Klein 9B mit 2 Referenzen ohne Einschränkung nutzbar; bei Bedarf an Tattoo-Treue Seeds vergleichen oder Qwen nehmen. Ein Ganzkörper-Prompt mit sichtbaren Füßen wäre der nächste Test für den Schuh.
+- Belege: `Bilder/Data/enginetest/2026-12-06/seed9b-{11,22,33,44}_v01.png`, `seeds9b_kontaktbogen.jpg` (nicht in Git).
+
 ### 2026-12-06 – Klein 9B mit 1 und 2 Referenzen: Sichtprüfung auf Anatomie und Schuh (Nachprüfung zum Engine-Durchlauf)
 - System: CachyOS
 - Setup: Keine neue Erzeugung. Die zwei Bilder `flux2_9b-multiref-1_v01.png` und `flux2_9b-multiref-2_v01.png` aus `Bilder/Data/enginetest/2026-12-06/` (Seed 4242, Jessy Fraser, Parkbank) in voller Größe angesehen, bei 2 Referenzen Beine, Schuh und Hände vergrößert (Ausschnitt 920x280).
