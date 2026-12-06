@@ -6,6 +6,7 @@
   import { store, chosen, galleryFilter as f, loadResults } from "../lib/store.svelte.js";
   import { isFix } from "../lib/facefix.svelte.js";
   import ExportDialog from "../overlays/ExportDialog.svelte";
+  import ProductionDialog from "../overlays/ProductionDialog.svelte";
   import { trashResults } from "../lib/trash.js";
   import { fail, ui } from "../lib/ui.svelte.js";
   import Filter from "../components/Filter.svelte";
@@ -16,6 +17,7 @@
   let limit = $state(120);
   let loading = $state(false);
   let trashing = $state(false);
+  let providing = $state.raw(null); // Ergebnisse fuer die Bereitstellung im Produktionsprojekt, null = zu
   let exporting = $state.raw(null); // Ergebnisse fuer den Export, null = zu
   const list = $derived(
     store.results.filter((r) => (!f.status || r.status === f.status) && (!f.project || r.project === f.project) && (!f.engine || r.engine === f.engine))
@@ -68,6 +70,7 @@
   <Filter label="Projekt" bind:value={f.project} options={uniq(store.results.map((r) => r.project))} />
   <Filter label="Engine" bind:value={f.engine} options={uniq(store.results.map((r) => r.engine))} />
   <button type="button" class="btn" disabled={!approved.length} title="Alle freigegebenen Bilder dieser Ansicht" onclick={() => (exporting = approved)}><Icon name="upload" />Freigegebene exportieren ({approved.length})</button>
+  <button type="button" class="btn" disabled={!approved.length} title="Alle freigegebenen Bilder dieser Ansicht in ein Produktionsprojekt kopieren" onclick={() => (providing = approved)}><Icon name="upload" />Bereitstellen ({approved.length})</button>
   <button type="button" class="btn" onclick={load} disabled={loading}><Icon name="reload" />Neu laden</button>
 </header>
 
@@ -85,6 +88,7 @@
             <b title={r.name}>{r.name}</b>
             <span class="line muted">{r.engine || "Engine unbekannt"}{r.format ? ", " + r.format : ""}</span>
             {#if isFix(r.workflow)}<span class="tags"><span class="tag group">Gesicht korrigiert</span></span>{/if}
+            {#if r.production?.length}<span class="tags"><span class="tag group" title="In ein Produktionsprojekt kopiert">in Produktion</span>{#if r.status !== "approved"}<span class="tag" title="Im Studio nicht mehr freigegeben; die Kopie im Projekt bleibt, bitte von Hand prüfen">nicht mehr freigegeben</span>{/if}</span>{/if}
             {#if r.qc_similarity != null}
               {@const q = similarity(r.qc_similarity)}
               <Mark {...q} label={"Gesicht " + q.label} />
@@ -113,6 +117,7 @@
   <div class="bulk">
     <b>{selected.length} ausgewählt{hidden ? `, davon ${hidden} ausgeblendet` : ""}</b>
     <button type="button" class="btn" class:primary={selected.length === 2} disabled={selected.length !== 2} onclick={compare}><Icon name="compare" size={16} />{selected.length === 2 ? "Vergleichen" : "Vergleichen (genau 2 wählen)"}</button>
+    <button type="button" class="btn" onclick={() => (providing = selected)}><Icon name="upload" size={16} />Bereitstellen</button>
     <button type="button" class="btn" onclick={() => (exporting = selected)}><Icon name="upload" size={16} />Freigegebene exportieren</button>
     <button type="button" class="btn danger" disabled={trashing} onclick={trash}><Icon name="trash" size={16} />In den Papierkorb</button>
     <button type="button" class="btn quiet" onclick={() => chosen.clear()}>Auswahl aufheben</button>
@@ -120,6 +125,7 @@
 {/if}
 
 {#if exporting}<ExportDialog items={exporting} onclose={() => (exporting = null)} />{/if}
+{#if providing}<ProductionDialog items={providing} onclose={() => (providing = null)} />{/if}
 
 <style>
   .pick { position: absolute; top: 0; right: 0; padding: 10px 10px 14px 14px; cursor: pointer; }

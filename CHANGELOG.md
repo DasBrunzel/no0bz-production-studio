@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Produktionsintegration Phase 5)
+- `production.py`: Produktionsprojekte registrieren (`config/production_projects.json`), verbinden (nur `reference_studio/`), Trockenlauf und Kopieren freigegebener Bilder mit SHA-256, Konfliktregel (nie ueberschreiben, Zaehler im Namen), `manifest.json`, Begleitdaten ohne lokale Pfade, Referenzen (Fotos realer Personen nur mit Haken), Szenenbeschreibung, Archiv-ZIP mit Liste; API `/api/production/*`; `production`-Vermerk in `.review.json` und Ergebnisliste; Oberflaeche: Einstellungen/Produktion, Dialog "Bereitstellen" mit Vorschau, Etikett "in Produktion", Warnung bei spaeter abgelehnten Bildern, Block im Ergebnis-Dialog; 20 neue Tests (298 gesamt). Doku `docs/PRODUKTION.md`.
+
 ### Added (2026-12-06, CachyOS, QC abgerundet)
 - QC: Pruefung "Komposition" (Gesicht am Bildrand abgeschnitten, braucht InsightFace, sonst "nicht beurteilt"), Hinweistexte mit Umlauten und deutschem Dezimalkomma, Schaerfe-Schwellen an kuenstlich verschlechterten Bildern bestaetigt (`docs/QC_ERWEITERT.md`), Oberflaeche bei Abweichung, 375 px, hell und Korrekturdialog bei 375 px geprueft; 278 Tests. Frisur bewusst nicht umgesetzt.
 

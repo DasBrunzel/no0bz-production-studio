@@ -1,6 +1,6 @@
 # Abgleich Phasen 4 bis 6 mit dem Übergabedokument (2026-12-06, CachyOS)
 
-**Nachtrag 2026-12-06:** QC um Format, Schärfe, Belichtung und Referenzvergleiche (Ort, Objekt/Kleidung nur Wert, Licht/Stil) erweitert, Backend und CLI/API, noch ohne Oberfläche; Details und Grenzen `docs/QC_ERWEITERT.md`. Die Tabelle unten zeigt den Stand vor dieser Erweiterung. Danach abgerundet: Komposition (abgeschnittenes Gesicht), Korrekturlauf per Segment-Swap nach Bestätigung (echt getestet für ein Objekt); Frisur bewusst nicht umgesetzt.
+**Nachtrag 2026-12-06:** QC um Format, Schärfe, Belichtung und Referenzvergleiche (Ort, Objekt/Kleidung nur Wert, Licht/Stil) erweitert, Backend und CLI/API, noch ohne Oberfläche; Details und Grenzen `docs/QC_ERWEITERT.md`. Die Tabelle unten zeigt den Stand vor dieser Erweiterung. Phase 5 danach umgesetzt (Registrierung, Vorschau, Kopieren mit Hash und Manifest, Archiv, Etikett in der Galerie; `docs/PRODUKTION.md`), noch nicht an einem echten Projekt. Danach abgerundet: Komposition (abgeschnittenes Gesicht), Korrekturlauf per Segment-Swap nach Bestätigung (echt getestet für ein Objekt); Frisur bewusst nicht umgesetzt.
 
 Grundlage: Übergabedokument Abschnitte 14, 16, 19 und 21. Methode: Statusdatei, `docs/UI.md`, `docs/QC_FACE.md` und Stichproben im Code (`qc/face.py`, `ui/app.py`, `modules/`); **keine vollständige Code-Prüfung, nichts ausgeführt**. Einträge „fehlt“ heißen: nicht gefunden.
 

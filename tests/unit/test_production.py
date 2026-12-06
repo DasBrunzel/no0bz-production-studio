@@ -144,6 +144,15 @@ class SyncTests(Base):
         self.assertEqual(plan["counts"], {"copy": 0, "skip": len(plan["actions"]), "conflict": 0})
         self.assertEqual((res["copied"], res["skipped"]), (0, len(plan["actions"])))
 
+    def test_review_timestamp_change_is_not_a_conflict(self):
+        it = self.item()
+        self.run_plan([it])
+        it["review"] = {**it["review"], "updated_at": "spaeter", "production": [{"id": "halo-07"}], "qc_check": {"x": 1}}   # nur Zeitstempel/Vermerke aendern sich
+        plan, _ = self.run_plan([it])
+        self.assertEqual(plan["counts"]["copy"] + plan["counts"]["conflict"], 0)
+        rev = json.loads((self.sd / "approved/16x9/proj_2026-12-06_scene_v01.review.json").read_text())
+        self.assertEqual(sorted(rev), ["note", "status"])
+
     def test_conflict_never_overwrites(self):
         it = self.item()
         dest = self.sd / "approved" / "16x9" / "proj_2026-12-06_scene_v01.png"
@@ -243,6 +252,7 @@ class SyncTests(Base):
         self.assertEqual(f.read_bytes(), b"manipuliert")             # das Archiv aendert nichts im Ziel
         mf = json.loads((self.sd / "manifest.json").read_text())
         self.assertEqual(sum(1 for e in mf["entries"] if e["kind"] == "archive"), 3)
+        self.assertEqual(pr.status(self.pp)["files"], sum(1 for e in mf["entries"] if e["kind"] != "archive"))   # Archive zaehlen nicht als bereitgestellt
 
     def test_helpers(self):
         self.assertEqual((pr.format_dir("16:9"), pr.format_dir("9:16"), pr.format_dir("21:9"), pr.format_dir(None), pr.format_dir("../x")),

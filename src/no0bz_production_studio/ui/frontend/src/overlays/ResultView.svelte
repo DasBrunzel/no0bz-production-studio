@@ -298,6 +298,17 @@
       {/if}
     </section>
 
+    {#if current.review?.production?.length}
+      <section>
+        <h2>Produktion</h2>
+        {#each current.review.production as pr}
+          <div class="qcref"><span>{pr.name}</span><span class="muted small">{(pr.at || "").replace("T", " ").slice(0, 16)}, {pr.files.length} Datei(en)</span></div>
+        {/each}
+        {#if current.status !== "approved"}<Note tone="warn">Dieses Bild ist im Studio nicht mehr freigegeben. Die Kopie im Produktionsprojekt bleibt bestehen; bitte dort von Hand prüfen.</Note>{/if}
+        <p class="muted small">Zugeordnet über die Datei manifest.json im Projekt (Pfad und Prüfsumme je Datei).</p>
+      </section>
+    {/if}
+
     <section>
       <h2>Als Referenz ablegen</h2>
       {#if store.info.ref_dir_names.length}

@@ -140,7 +140,7 @@ def status(pp: dict) -> dict:
         sd = root / out["studio_dir"]
         out["connected"] = sd.is_dir() and (sd / MANIFEST).is_file()
         if out["connected"]:
-            out["files"] = len(_read_manifest(sd).get("entries", []))
+            out["files"] = sum(1 for e in _read_manifest(sd).get("entries", []) if e.get("kind") != "archive")
     return out
 
 
@@ -290,7 +290,7 @@ def build_plan(pp: dict, items: list[dict], *, include_meta: bool = True, includ
         if include_meta:
             meta = sanitize_meta(it.get("meta") or {})
             add("meta", Path(it["sidecar"]), fdir / (stem + ".json"), source, content=json.dumps(meta, indent=1, ensure_ascii=False).encode("utf-8"))
-            rev = {k: (it.get("review") or {}).get(k) for k in ("status", "note", "updated_at") if (it.get("review") or {}).get(k) is not None}
+            rev = {k: (it.get("review") or {}).get(k) for k in ("status", "note") if (it.get("review") or {}).get(k) is not None}
             add("meta", Path(it["sidecar"]), fdir / (stem + ".review.json"), source, content=json.dumps(rev, indent=1, ensure_ascii=False).encode("utf-8"))
             add("scene", p, Path("scenes") / (stem + ".txt"), source, content=scene_text(it.get("meta") or {}, source).encode("utf-8"))
         if include_references:

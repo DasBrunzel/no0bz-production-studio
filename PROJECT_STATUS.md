@@ -2,7 +2,8 @@
 
 Zuletzt aktualisiert: 2026-12-06 (CachyOS, Pose-Map und Klein-Base)
 
-## Phase 5 Entwurf (2026-12-06)
+## Phase 5 umgesetzt (2026-12-06, CachyOS)
+Nach `docs/PHASE5_ENTWURF.md` (Empfehlungen F1 bis F7 freigegeben) umgesetzt, Doku `docs/PRODUKTION.md`: Registrierung, Verbinden nach Bestaetigung, Vorschau und Kopieren (nur kopieren, SHA-256, Konflikte mit Zaehler, Manifest), Referenzen/Szenen, Archiv-ZIP, Oberflaeche (Einstellungen, Galerie-Dialog, Etikett, Warnung), 298 Tests ok. Im Browser-Pane mit Wegwerf-Ordner und isolierter Datenkopie durchgespielt (eintragen, verbinden, Vorschau, kopieren, zweiter Lauf, Ablehnung nachtraeglich, Archiv, 375 px); dabei einen Fehler gefunden und behoben (Zeitstempel in der kopierten Freigabedatei erzeugte Scheinkonflikte). **Offen:** echtes Produktionsprojekt (Pfad vom Benutzer, erst nach Freigabe), Windows/NAS ungetestet, Videoclip-Kopie nicht im Browser geprueft.
 Entwurf der Produktionsintegration in `docs/PHASE5_ENTWURF.md` (Zielordner-Registrierung, einseitiges Kopieren mit SHA-256, Trockenlauf, Manifest, Etikett in der Galerie, sechs Umsetzungsschritte). **Nichts umgesetzt; wartet auf die Entscheidungen F1 bis F7** (Ort der Projekte lokal oder NAS, Kopieren statt Verknuepfen, manuell statt automatisch, Struktur, Referenzen, Generierungen, Archiv).
 
 ## QC ueber das Gesicht hinaus (2026-12-06, CachyOS)

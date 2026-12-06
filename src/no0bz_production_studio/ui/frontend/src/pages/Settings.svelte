@@ -12,6 +12,7 @@
   import ModelsCheck from "../components/ModelsCheck.svelte";
   import LlmSettings from "../components/LlmSettings.svelte";
   import ModelSetup from "../components/ModelSetup.svelte";
+  import ProductionSettings from "../components/ProductionSettings.svelte";
   import Mark from "../components/Mark.svelte";
   import Note from "../components/Note.svelte";
   import ThemeSwitch from "../components/ThemeSwitch.svelte";
@@ -20,6 +21,7 @@
     ["allgemein", "Allgemein"],
     ["schutz", "Schutz"],
     ["pfade", "Pfade und Ports"],
+    ["produktion", "Produktion"],
     ["modelle", "Modelle"],
     ["helfer", "Sprache und Erkennung"],
     ["darstellung", "Darstellung"],
@@ -212,6 +214,14 @@
       <p class="muted small">Beim Speichern gehen eigene Kommentare in der Datei verloren. Die letzten zehn Fassungen bleiben daneben als local.toml.bak-Datum erhalten.</p>
     </div>
     <ConfigSettings />
+  </section>
+
+  <section id="abschnitt-produktion">
+    <div class="stack about">
+      <h2>Produktionsprojekte</h2>
+      <p class="muted">Verbindet einen Projektordner, in den freigegebene Bilder kopiert werden können (Galerie, „Bereitstellen“). Das Studio kopiert nur, löscht nichts und überschreibt nichts.</p>
+    </div>
+    <ProductionSettings />
   </section>
 
   <section id="abschnitt-modelle">

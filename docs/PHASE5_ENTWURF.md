@@ -1,6 +1,6 @@
 # Phase 5 – Produktionsintegration: Entwurf (2026-12-06, zur Freigabe)
 
-**Status: Entwurf, nichts umgesetzt.** Grundlage: Übergabedokument Abschnitte 16 und 21, Autonomie-Dokument (Änderungen an bestehenden Produktionsprojekten brauchen Freigabe) und der Ist-Stand im Code. Zu den markierten Fragen (**F1** bis **F7**) steht jeweils meine Empfehlung; Abschnitt „Entscheidungen“ unten.
+**Status: freigegeben (Empfehlungen F1 bis F7 übernommen) und umgesetzt, siehe `docs/PRODUKTION.md`.** Abweichung: Registrierung in `config/production_projects.json` statt `local.toml`. Grundlage: Übergabedokument Abschnitte 16 und 21, Autonomie-Dokument (Änderungen an bestehenden Produktionsprojekten brauchen Freigabe) und der Ist-Stand im Code. Zu den markierten Fragen (**F1** bis **F7**) steht jeweils meine Empfehlung; Abschnitt „Entscheidungen“ unten.
 
 ## Ziele laut Übergabedokument
 Verbindung mit Produktionsprojekten, zentrale Referenzverwaltung, Synchronisation, Freigabeordner, 16:9 und 9:16, Export und Archivierung. Abnahme: Produktionsprojekte können verbunden werden; Ergebnisse werden **beiden** Speicherorten zugeordnet; bestehende Produktionsdateien werden nicht überschrieben.

@@ -683,6 +683,14 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Katalogeintrag und Status entsprechend angepasst.
 - Bildvorschläge: Kontaktbogen oben ohne, unten mit LoRA.
 
+## 2026-12-06 – Produktionsintegration (Phase 5)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (hashlib, zipfile), Svelte, Browser-Pane
+- Ergebnis: Freigegebene Bilder lassen sich in einen Produktionsprojekt-Ordner kopieren: erst eine Vorschau, dann ein Klick. Das Studio schreibt nur in einen eigenen Unterordner, kopiert nur, prüft jede Datei per SHA-256 und überschreibt oder löscht nie etwas. Ein Manifest im Projekt und ein Vermerk im Studio ordnen jedes Bild beiden Orten zu; dazu ein Archiv als ZIP mit Liste.
+- Schwierigkeiten: Der erste Durchlauf im Browser zeigte Scheinkonflikte, weil die kopierte Freigabedatei einen Zeitstempel enthielt, der sich nach dem Kopieren änderte. Behoben, mit eigenem Test.
+- Entscheidungen: Registrierung in einer eigenen Datei, weil der Konfigurationseditor keine Tabellen-Arrays schreibt; Fotos realer Personen nur mit eigenem Häkchen.
+- Bildvorschläge: Vorschau-Dialog „Bereitstellen“ mit Liste der Dateien.
+
 ## 2026-12-06 – Quality Control über das Gesicht hinaus
 - System: CachyOS Linux
 - Werkzeuge: Claude Code, CLIP (ONNX, CPU), Pillow, numpy
