@@ -3,6 +3,7 @@
 Zuletzt aktualisiert: 2026-12-06 (CachyOS, Pose-Map und Klein-Base)
 
 ## Phase 5 umgesetzt (2026-12-06, CachyOS)
+**Bericht fuer die Abnahme der Phasen 4 und 5: `docs/PHASE4_5_BERICHT.md`** (Abnahme liegt beim Benutzer).
 Nach `docs/PHASE5_ENTWURF.md` (Empfehlungen F1 bis F7 freigegeben) umgesetzt, Doku `docs/PRODUKTION.md`: Registrierung, Verbinden nach Bestaetigung, Vorschau und Kopieren (nur kopieren, SHA-256, Konflikte mit Zaehler, Manifest), Referenzen/Szenen, Archiv-ZIP, Oberflaeche (Einstellungen, Galerie-Dialog, Etikett, Warnung), 298 Tests ok. Im Browser-Pane mit Wegwerf-Ordner und isolierter Datenkopie durchgespielt (eintragen, verbinden, Vorschau, kopieren, zweiter Lauf, Ablehnung nachtraeglich, Archiv, 375 px); dabei einen Fehler gefunden und behoben (Zeitstempel in der kopierten Freigabedatei erzeugte Scheinkonflikte). **Echter Lauf (2026-12-06, Freigabe des Benutzers):** neuer lokaler Ordner `~/Produktion/static-halo-07` als Produktionsprojekt `static-halo-07` eingetragen und verbunden; 3 freigegebene Jessy-Fraser-Charakterboegen (16:9) mit Begleitdaten, Szenen und 3 Referenzen kopiert (15 Dateien, keine Konflikte, Hash-Abweichungen 0, keine lokalen Pfade in den Begleitdaten, zweiter Lauf 15 schon vorhanden, Vermerk `production` in den 3 Freigabedateien). **Offen:** Windows/NAS ungetestet, Videoclip-Kopie nicht im Browser geprueft.
 
 ## QC ueber das Gesicht hinaus (2026-12-06, CachyOS)
