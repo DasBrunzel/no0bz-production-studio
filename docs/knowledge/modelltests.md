@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B + Konsistenz-LoRA V2 (dx8152) – Edit-Aufgaben am Original (T-Shirt rot, Sonnenbrille), mit und ohne LoRA
+- System: CachyOS
+- Setup: Studio-API, `flux2_9b.multiref.1` mit LoRA-Slot (`dx8152_flux2_klein9b_consistency_v2`, Stärke 1,0 gegen ohne), Quelle `JESSY_ganzkoerper` (1792x2400, stehend, graue Wand), Ausgabe 768x1024, raw_prompt, Seeds 1 und 2. Prompts: "Change the t-shirt color to red. Keep everything else exactly the same." und "Add black sunglasses to her face. Keep everything else exactly the same." Gemessen: mittlere Pixelabweichung zur auf 768x1024 verkleinerten Quelle in einem Bereich, der nicht bearbeitet werden soll (unter 62 % bzw. 28 % der Bildhöhe), und Gesichtsähnlichkeit (InsightFace). Sichtprobe am Kontaktbogen.
+- Ergebnis: nicht empfehlenswert für Bildrahmen-Edits in dieser Form. **Ohne LoRA** bleibt der Bildrahmen erhalten (Abweichung 6,2–7,2 von 255, Stiefel im Bild), Edits sind sauber (rotes Shirt, Sonnenbrille). **Mit LoRA** wird das Bild in allen vier Läufen vergrößert/verschoben (Figur größer, Stiefel abgeschnitten); die Abweichung 45–50 spiegelt diese Verschiebung, nicht den Inhalt, und ist deshalb kein Qualitätsmaß. Gesichtsähnlichkeit ohne / mit LoRA: Shirt 0,85 / 0,83 (Seed 1) und 0,85 / 0,87 (Seed 2); Sonnenbrille 0,54 / 0,49 und 0,57 / 0,43 (die Brille verdeckt die Augen, Werte streuen). Ein Vorteil mit LoRA: Die Stoffwaschung des Originalshirts bleibt erhalten (verwaschenes Rot statt flächiges Rot).
+- Stärken / Schwächen: Der erhoffte Nutzen (Bildrahmen treu halten) zeigt sich nicht, im Gegenteil; Textur des Stoffes wird besser übernommen. Nur eine Quelle, zwei Edits, zwei Seeds. Nicht getestet: andere Auflösung als 768x1024 (Verschiebung könnte mit der Auflösung zusammenhängen), Edit ohne Prompt (so nutzt es der Autor laut Karte), andere Quellbilder, Stärke unter 1,0.
+- Laufzeit / VRAM: 27–33 s je Bild (erstes 54 s), 8 GB ok.
+- Empfehlung: Konsistenz V2 nicht als Standard und nicht für Bildrahmen-Edits einsetzen; bei Bedarf mit Stärke 0,5 und Ausgabe in Quellauflösung nachtesten. Für Edits `flux2_9b.multiref.1` ohne LoRA oder `qwen.segment_swap`/`qwen21.edit_lora` nutzen.
+- Belege: `Bilder/Data/enginetest/2026-12-06/cons-{shirt,glasses}-s{1,2}-L{0,1}_v01.png`, `cons_kontaktbogen.jpg` (Spalten: Quelle, Seed 1 ohne/mit, Seed 2 ohne/mit; nicht in Git).
+
 ### 2026-12-06 – Klein-Base-9B Pose-Workflow mit weniger Schritten (8, 14, 20 gegen 28)
 - System: CachyOS
 - Setup: `flux2_9b_base.pose_ref.2` (Pose-LoRA 1,0, CFG 4) mit `STEPS` 8, 14 und 20, verglichen mit dem 28-Schritte-Lauf vom selben Tag (Seed 2). Pose-Maps `JESSY_ganzkoerper` (stehend) und `pose_arme_hoch_v01` (Arme hoch, Beine gespreizt), Referenz `JESSY_ganzkoerper`, 3:4 (768x1024), Prompt "a woman in a sunny park, photo", ComfyUI mit `--lowvram`, `scripts/pose_base_test.py run --steps N`. Gesichtsähnlichkeit gegen die Referenz (InsightFace).

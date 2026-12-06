@@ -658,3 +658,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein fehlendes Leerzeichen vor der Hash-Angabe fiel erst im Screenshot auf und wurde behoben.
 - Entscheidungen: Hash gekürzt anzeigen, den vollen Wert als Tooltip.
 - Bildvorschläge: Screenshot des aufgeklappten Blocks „Technik“.
+
+## 2026-12-06 – Konsistenz-LoRA bei Bildbearbeitung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow
+- Ergebnis: Die Konsistenz-LoRA für Klein 9B hält den Bildrahmen bei Edits (T-Shirt rot, Sonnenbrille) nicht, sondern zoomt das Bild; ohne LoRA bleibt der Rahmen erhalten. Vorteil nur: Die Stoffwaschung des Shirts bleibt erhalten. Acht Bilder, zwei Seeds.
+- Schwierigkeiten: Die Pixelabweichung als Maß taugt nicht, wenn das Bild verschoben wird; die Sichtprobe war entscheidend.
+- Entscheidungen: LoRA nicht als Standard und nicht für Bildrahmen-Edits; Nachtest mit anderer Auflösung und Stärke 0,5 möglich.
+- Bildvorschläge: Kontaktbogen Quelle, ohne LoRA, mit LoRA.
