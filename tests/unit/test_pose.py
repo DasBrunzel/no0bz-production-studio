@@ -83,3 +83,118 @@ class TestEmptyPoseMap(unittest.TestCase):
             self.assertFalse(pose_map_is_empty(self._img(t, "skelett.png", True)))
         self.assertFalse(pose_map_is_empty(Path("/gibt/es/nicht.png")))
         self.assertFalse(pose_map_is_empty(None))
+
+
+class FakeComfy:
+    """Minimaler ComfyUI-Ersatz: pose.extract.1 (DWPreprocessor) liefert eine Pose-Map, der Pose-Workflow ein Bild."""
+    def __init__(self, skeleton=True):
+        self.skeleton, self.sent, self.uploads = skeleton, [], []
+
+    def available_nodes(self):
+        return set(self.all_nodes)
+
+    def upload_image(self, path):
+        self.uploads.append(Path(path).name)
+        return f"up_{Path(path).name}"
+
+    def queue(self, wf):
+        self.sent.append(wf)
+        return len(self.sent)
+
+    def wait(self, pid, on_progress=None):
+        return [{"filename": "o.png", "subfolder": "", "type": "output"}]
+
+    def fetch_image(self, im):
+        import io
+        from PIL import Image, ImageDraw
+        pose_step = any(n.get("class_type") == "DWPreprocessor" for n in self.sent[-1].values())
+        img = Image.new("RGB", (64, 64), (0, 0, 0) if pose_step else (120, 90, 60))
+        if pose_step and self.skeleton:
+            ImageDraw.Draw(img).line((5, 5, 60, 60), fill=(255, 80, 80), width=3)
+        b = io.BytesIO()
+        img.save(b, "PNG")
+        return b.getvalue()
+
+
+class TestPoseChain(unittest.TestCase):
+    def setUp(self):
+        from no0bz_production_studio.engine import Engine
+        from no0bz_production_studio.results import ResultStore
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.reg = WorkflowRegistry(ROOT / "workflows")
+        self.store = ResultStore(Path(self.tmp.name) / "data")
+        self.make = lambda skeleton=True: (FakeComfy(skeleton), Engine(self._client(skeleton), self.reg, self.store))
+        for n in ("foto.png", "person.png"):
+            (Path(self.tmp.name) / n).write_bytes(b"x")
+
+    def _client(self, skeleton):
+        c = FakeComfy(skeleton)
+        c.all_nodes = {n for s in self.reg.specs for n in s.nodes}
+        self.client = c
+        return c
+
+    def req(self, **kw):
+        from no0bz_production_studio.engine import GenerationRequest
+        from no0bz_production_studio.roles import Reference
+        d = Path(self.tmp.name)
+        base = dict(scene="a woman in a park", refs=[Reference(str(d / "person.png"), "character", "Person")],
+                    workflow_id="flux2_9b.pose_ref.2", engine="flux2_9b", mode="pose", pose_source=str(d / "foto.png"),
+                    name="chain", seed=5)
+        base.update(kw)
+        return GenerationRequest(**base)
+
+    def test_chain_makes_pose_map_bild1(self):
+        _, eng = self.make()
+        out = eng.generate(self.req())
+        c = self.client
+        self.assertEqual(len(c.sent), 2)                                   # 1. pose.extract.1, 2. Pose-Workflow
+        self.assertEqual(c.uploads[0], "foto.png")
+        self.assertTrue(c.uploads[1].startswith("chain_posemap"))           # Bild 1 = erzeugte Pose-Map
+        self.assertEqual(c.uploads[2], "person.png")                        # Bild 2 = Person
+        pose = Path(out[0]["pose_map"])
+        self.assertTrue(pose.is_file())                                     # Zwischenergebnis bleibt erhalten
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text(encoding="utf-8"))
+        ch = meta["pose_chain"]
+        self.assertEqual(ch["pose_map"]["workflow"], "pose.extract.1")
+        self.assertTrue(ch["source"]["file"].endswith("foto.png"))
+        self.assertEqual(len(ch["source"]["sha256"]), 64)
+        self.assertEqual([r["name"] for r in meta["references"]], ["Pose-Map", "Person"])
+        pmeta = json.loads(pose.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(pmeta["workflow"]["id"], "pose.extract.1")
+        self.assertEqual(pmeta["status"], "unreviewed")
+
+    def test_no_person_gives_clear_error_and_keeps_map(self):
+        _, eng = self.make(skeleton=False)
+        from no0bz_production_studio.errors import WorkflowError
+        with self.assertRaises(WorkflowError) as cm:
+            eng.generate(self.req())
+        self.assertIn("keine Person erkannt", str(cm.exception))
+        self.assertEqual(len(self.client.sent), 1)                          # Pose-Workflow lief nicht
+        self.assertEqual(len(list((Path(self.tmp.name) / "data").rglob("*posemap*.png"))), 1)
+
+    def test_rejects_pose_source_elsewhere_and_wrong_count(self):
+        from no0bz_production_studio.errors import WorkflowError
+        _, eng = self.make()
+        with self.assertRaises(WorkflowError):
+            eng.generate(self.req(workflow_id="flux2_9b.multiref.2", mode="generate"))
+        with self.assertRaises(WorkflowError):
+            eng.generate(self.req(refs=[]))                                 # nur 1 von 2 Referenzen
+        self.assertEqual(self.client.sent, [])
+
+
+class TestComfyVenvChoice(unittest.TestCase):
+    def test_t214_venv_preferred(self):
+        from no0bz_production_studio.comfy_process import ComfyProcess
+        sub = ("Scripts", "python.exe") if __import__("os").name == "nt" else ("bin", "python")
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            d = root / "ComfyUI"
+            d.mkdir()
+            for name in ("venv", "venv-cu130-t214"):
+                p = root.joinpath(name, *sub)
+                p.parent.mkdir(parents=True)
+                p.write_text("")
+            self.assertEqual(ComfyProcess.venv_python(d), root / "venv-cu130-t214" / Path(*sub))
+            (root / "venv-cu130-t214" / sub[0] / sub[1]).unlink()
+            self.assertEqual(ComfyProcess.venv_python(d), root / "venv" / Path(*sub))

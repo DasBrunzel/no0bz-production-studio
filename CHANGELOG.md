@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Verkettung Foto -> Pose-Map -> Pose-Workflow)
+- Pose-Quelle: Bei Workflows mit `needs: pose_map` waehlt man auf Erzeugen ein normales Foto; das Studio erzeugt die Pose-Map automatisch (`Engine.extract_pose`, `pose.extract.1`), speichert sie als Zwischenergebnis und nutzt sie als Bild 1. Protokoll `meta["pose_chain"]`; leere Pose-Map -> klare Fehlermeldung. API `pose_source`, `needs`, `pose_map` im Auftrag; Oberflaeche: Block Pose-Quelle, Zwischenbild im Auftrag. 4 neue Tests (247 ok).
+
+### Fixed (2026-12-06, CachyOS)
+- `ComfyProcess.venv_python` bevorzugt `venv-cu130-t214` wie `start_comfyui.sh`; vorher fehlte nach dem Start ueber die Oberflaeche der Pose-Node (matplotlib fehlte in `venv`).
+
 ### Changed (2026-12-06, CachyOS, Pose-Map-Pruefung)
 - Pose-Workflows lehnen eine leere Pose-Map (Foto ohne Person, praktisch schwarz) mit klarer Fehlermeldung ab (`engine.pose_map_is_empty`); die Vorschau warnt vorher. Hinweistext nennt `pose.extract.1`. Test in `test_pose.py` (243 Tests).
 

@@ -742,7 +742,7 @@
    "mode": "pose",
    "version": "0.1.0",
    "file": "flux2/9b_pose_ref_2.json",
-   "description": "EXPERIMENTELL (technisch getestet 2026-12-06, nur selbstgezeichnetes Skelett): Klein 9B + Reference-Pose-LoRA (refcontrol, thedeoxen). Bild 1 = Pose-Map (Skelett, z. B. OpenPose), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt, der eigene Text folgt danach. Die LoRA ist auf Klein-Base-9B trainiert, hier laeuft distilled Q8 (Autor: etwas schlechtere Qualitaet). Eine Pose-Map muss vorliegen, das Studio erzeugt keine.",
+   "description": "EXPERIMENTELL (technisch getestet 2026-12-06, nur selbstgezeichnetes Skelett): Klein 9B + Reference-Pose-LoRA (refcontrol, thedeoxen). Bild 1 = Pose-Map (Skelett, z. B. OpenPose), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt, der eigene Text folgt danach. Die LoRA ist auf Klein-Base-9B trainiert, hier laeuft distilled Q8 (Autor: etwas schlechtere Qualitaet). In der Oberflaeche genuegt ein normales Foto als Pose-Quelle: das Studio erzeugt die Pose-Map selbst (pose.extract.1) und nutzt sie als Bild 1; alternativ eine fertige Pose-Map als Bild 1 waehlen.",
    "refs": {
     "min": 2,
     "max": 2
@@ -808,7 +808,7 @@
    "mode": "pose",
    "version": "0.1.0",
    "file": "flux2/9b_base_pose_ref_2.json",
-   "description": "EXPERIMENTELL: Klein-BASE-9B (nicht distilled, Q8) + Reference-Pose-LoRA (refcontrol, thedeoxen) - die Basis, auf der die LoRA trainiert wurde. Bild 1 = Pose-Map (Workflow pose.extract.1 erzeugt sie aus einem Foto), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt. Base braucht viele Schritte und CFG (Standard 28 Schritte, CFG 4), ist deutlich langsamer als distilled.",
+   "description": "EXPERIMENTELL: Klein-BASE-9B (nicht distilled, Q8) + Reference-Pose-LoRA (refcontrol, thedeoxen) - die Basis, auf der die LoRA trainiert wurde. Bild 1 = Pose-Map (in der Oberflaeche aus einem Foto der Pose-Quelle automatisch erzeugt, sonst selbst waehlen), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt. Base braucht viele Schritte und CFG (Standard 28 Schritte, CFG 4), ist deutlich langsamer als distilled.",
    "refs": {
     "min": 2,
     "max": 2

@@ -85,6 +85,12 @@
         <button type="button" aria-label="{baseName(r.path)} prüfen" onclick={() => open(r.path)}><img src={resultImage(r.path, true)} alt="" /></button>
       {/each}
     </div>
+    {#each job.results.filter((r) => r.pose_map) as r (r.path)}
+      <div class="row pose">
+        <button type="button" aria-label="Pose-Map prüfen" onclick={() => open(r.pose_map)}><img src={resultImage(r.pose_map)} alt="" /></button>
+        <span class="muted small">Zwischenergebnis: Pose-Map aus dem Foto der Pose-Quelle (als Bild 1 verwendet). Sie liegt ungeprüft in der Galerie und lässt sich dort als Referenz ablegen.</span>
+      </div>
+    {/each}
     {#each job.results.filter((r) => r.face_fix) as r (r.path)}
       <div class="stack fix"><h3>Gesicht {r.face_fix.face_index + 1} nach {r.face_fix.title}</h3><FixValues path={r.path} fix={r.face_fix} warnings={r.warnings} /></div>
     {/each}
@@ -94,6 +100,9 @@
 
 <style>
   .fix { max-width: 560px; }
+  .pose { align-items: center; gap: 12px; }
+  .pose button { flex: none; padding: 0; border: 0; border-radius: var(--r-img); background: var(--mat); cursor: pointer; }
+  .pose img { display: block; height: 96px; width: auto; border-radius: var(--r-img); }
   .job { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
   .job.flush { margin-top: 0; padding-top: 0; border-top: 0; }
   .head { gap: 6px 14px; }

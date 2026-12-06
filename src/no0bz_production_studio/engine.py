@@ -3,6 +3,7 @@
 Keine automatischen Schleifen: ein Aufruf erzeugt hoechstens `count` Bilder (max. 4),
 jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
 """
+import dataclasses
 import random
 import re
 import tempfile
@@ -53,6 +54,7 @@ class GenerationRequest:
     audio: str | None = None      # Pfad einer Audio-Referenz (<Audio 1>, z. B. Musik) fuer Workflows mit "audio": true
     loras: list = field(default_factory=list)  # frei gewaehlte LoRAs [{"file", "strength", "enabled"}] fuer Workflows mit "lora_slot"
     commercial: bool = False      # True = nur LoRAs mit kommerziell erlaubter Lizenz
+    pose_source: str | None = None  # Pfad eines Fotos: das Studio erzeugt daraus die Pose-Map (pose.extract.1) und nutzt sie als Bild 1 (Workflows mit needs: pose_map)
 
 
 class Engine:
@@ -89,6 +91,29 @@ class Engine:
             fixed.append(v["LORA"])  # die ueber die Variable LORA gewaehlte Stil-LoRA gilt als fest
         return self.catalog.validate_selection(slot["base"], picks, fixed=fixed, commercial=req.commercial, available=self.available_loras())
 
+    def extract_pose(self, req: GenerationRequest, on_progress=None, cancelled=None) -> tuple[GenerationRequest, dict]:
+        """Schritt 1 der Verkettung: erzeugt aus `req.pose_source` mit pose.extract.1 die Pose-Map und setzt sie als Bild 1 vor `req.refs`.
+
+        Die Pose-Map wird wie jedes Ergebnis gespeichert (Galerie, ungeprueft); bei leerer Pose-Map bricht der Auftrag klar ab."""
+        src = req.pose_source
+        if not Path(src).is_file():
+            raise WorkflowError("Pose-Quelle nicht gefunden.")
+        sub = GenerationRequest(
+            scene="pose map", refs=[Reference(path=src, role="character", name="Pose-Quelle")], workflow_id="pose.extract.1",
+            engine="pose", mode="generate", project=req.project, name=f"{req.name}_posemap", seed=req.seed, count=1,
+            raw_prompt=True, expert=req.expert, module=req.module, nsfw=req.nsfw)
+        pose_spec = self.registry.get("pose.extract.1")
+        out = self.generate(sub, on_progress=on_progress, cancelled=cancelled)
+        pose_path = out[0]["path"]
+        if pose_map_is_empty(pose_path):
+            raise WorkflowError(f"Auf dem Foto der Pose-Quelle wurde keine Person erkannt (Pose-Map leer, gespeichert als {Path(pose_path).name}). "
+                                "Bitte ein Foto mit einer gut sichtbaren Person waehlen.")
+        # Rolle "style": die Pose-Map ist keine Person; die Pose-Workflows nutzen ohnehin einen festen Prompt (force_raw_prompt)
+        pose_ref = Reference(path=pose_path, role="style", name="Pose-Map")
+        chain = {"source": {"file": src, "sha256": sha256_file(src)},
+                 "pose_map": {"file": pose_path, "sha256": sha256_file(pose_path), "workflow": pose_spec.id, "version": pose_spec.version}}
+        return dataclasses.replace(req, refs=[pose_ref, *req.refs], pose_source=None), chain
+
     def preflight(self, spec) -> None:
         """Prueft vor dem Senden, ob ComfyUI alle benoetigten Nodes kennt."""
         missing = sorted(set(spec.nodes) - self.client.available_nodes())
@@ -101,8 +126,13 @@ class Engine:
             raise WorkflowError(f"count muss zwischen 1 und {limit} liegen (keine unbegrenzten Schleifen).")
         spec = (self.registry.get(req.workflow_id) if req.workflow_id
                 else self.registry.select(req.engine, req.mode, len(req.refs)))
-        if len(req.refs) != spec.n_refs:
-            raise WorkflowError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), erhalten: {len(req.refs)}.")
+        needs_pose = "pose_map" in (spec.data.get("needs") or [])
+        if req.pose_source and not needs_pose:
+            raise WorkflowError(f"{spec.id} nimmt keine Pose-Quelle (nur Pose-Workflows mit needs: pose_map).")
+        n_given = len(req.refs) + (1 if req.pose_source else 0)
+        if n_given != spec.n_refs:
+            raise WorkflowError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), erhalten: {n_given}"
+                                + (" (inkl. Pose-Quelle)." if req.pose_source else "."))
         audio_mode = spec.data.get("audio")  # True = Pflicht, "optional" = wahlfrei, sonst keine Audio-Referenz
         if audio_mode is True and not req.audio:
             raise WorkflowError(f"{spec.id} braucht eine Audio-Referenz.")
@@ -127,16 +157,20 @@ class Engine:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
         self.preflight(spec)
         user_loras, lora_warnings = self.check_loras(spec, req)
+        chain = None
+        if req.pose_source:  # Verkettung: Foto -> Pose-Map (Zwischenergebnis wird gespeichert, nie verworfen) -> Bild 1
+            req, chain = self.extract_pose(req, on_progress, cancelled)
         if spec.data.get("free_before") and hasattr(self.client, "free_memory"):
             self.client.free_memory()  # grosse Modelle (H3 mit vielen Referenzen): vorher Speicher frei raeumen
 
         prompt = req.scene if req.raw_prompt or spec.data.get("force_raw_prompt") or not req.refs else build_prompt(req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
         warnings += lora_warnings
-        if "pose_map" in (spec.data.get("needs") or []):
+        if needs_pose:
             if pose_map_is_empty(req.refs[0].path if req.refs else None):
                 raise WorkflowError("Bild 1 ist eine leere Pose-Map (kein Skelett erkannt). Foto ohne Person? Mit einem Foto, auf dem eine Person zu sehen ist, neu erzeugen.")
-            warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
+            if not chain:
+                warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
@@ -191,6 +225,8 @@ class Engine:
                 "lora_catalog_version": self.catalog.version, "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if chain:
+                meta["pose_chain"] = chain
             if req.source_video:
                 meta["source_video"] = {"file": req.source_video, "sha256": sha256_file(req.source_video)}
             if req.videos:
@@ -205,6 +241,8 @@ class Engine:
                 with open(vp, "xb") as f:
                     f.write(self.client.fetch_image(videos[-1]))
             out.append({"path": str(path), "seed": seed, "workflow": spec.id, "warnings": warnings})
+            if chain:
+                out[-1]["pose_map"] = chain["pose_map"]["file"]
             if on_result:
                 on_result(out[-1])
         return out

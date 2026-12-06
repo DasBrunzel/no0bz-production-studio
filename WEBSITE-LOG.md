@@ -578,3 +578,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein bestehender Test nutzte ein komplett schwarzes Bild als Pose-Map und musste auf ein Skelett umgestellt werden.
 - Entscheidungen: Personen-LoRAs bleiben nur ueber feste Workflows (Inhaltsregel bleibt technisch durchgesetzt).
 - Bildvorschläge: Keine.
+
+## 2026-12-06 – Foto zu Pose in einem Schritt
+- System: CachyOS Linux, RTX 3060 Ti 8 GB
+- Werkzeuge: Claude Code, Python (unittest, FastAPI), Svelte/Vite, ComfyUI mit DWPose, Browser-Pane, Git
+- Ergebnis: Auf der Seite Erzeugen genuegt jetzt ein normales Foto als Pose-Quelle. Das Studio macht daraus selbst das Strichskelett, zeigt es als Zwischenergebnis, legt es in der Galerie ab und erzeugt damit das neue Bild (46 s gesamt). Ein Foto ohne Person wird nach 5 s mit klarer Meldung abgelehnt. Quellfoto und Skelett stehen im Protokoll des Bildes.
+- Schwierigkeiten: Beim ersten Lauf fehlte der Pose-Baustein, weil das Studio ComfyUI mit der aelteren Python-Umgebung gestartet hatte; es nutzt jetzt dieselbe Umgebung wie das Startskript.
+- Entscheidungen: Die Pose-Map wird nie verworfen, auch nicht die leere; Personen-LoRAs bleiben nur ueber feste Workflows.
+- Bildvorschlaege: Foto, Skelett und Ergebnis nebeneinander; Screenshot des Blocks Pose-Quelle.

@@ -8,7 +8,7 @@
   import Icon from "../components/Icon.svelte";
   import More from "../components/More.svelte";
 
-  let { onclose } = $props();
+  let { onclose, pose = false } = $props();
   let term = $state("");
   let category = $state("");
   let group = $state("");
@@ -18,18 +18,23 @@
     store.refs.filter((r) => (!category || r.category === category) && (!group || r.group === group) &&
       `${r.name} ${r.file} ${r.label} ${r.group}`.toLowerCase().includes(term.toLowerCase()))
   );
-  const position = (id) => form.refs.findIndex((x) => x.id === id);
+  const position = (id) => (pose ? (form.poseSource?.id === id ? 0 : -1) : form.refs.findIndex((x) => x.id === id));
   function toggle(r) {
+    if (pose) {
+      form.poseSource = { id: r.id, name: r.name };
+      onclose();
+      return;
+    }
     const i = position(r.id);
     if (i >= 0) form.refs.splice(i, 1);
     else addRef(r);
   }
 </script>
 
-<Dialog wide label="Referenzen auswählen" {onclose}>
+<Dialog wide label={pose ? "Pose-Quelle auswählen" : "Referenzen auswählen"} {onclose}>
   <div class="head">
-    <h2>Referenzen auswählen</h2>
-    <button type="button" class="btn primary" onclick={onclose}>Fertig ({form.refs.length})</button>
+    <h2>{pose ? "Pose-Quelle auswählen (Foto mit sichtbarer Person)" : "Referenzen auswählen"}</h2>
+    <button type="button" class="btn primary" onclick={onclose}>{pose ? "Abbrechen" : `Fertig (${form.refs.length})`}</button>
   </div>
   <div class="row end filters">
     <Filter label="Kategorie" bind:value={category} options={uniq(store.refs.map((r) => r.category))} />

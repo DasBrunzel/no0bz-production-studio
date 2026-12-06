@@ -51,7 +51,8 @@ class ComfyProcess:
     @staticmethod
     def venv_python(d: Path) -> Path:
         sub = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
-        for base in (d.parent / "venv", d / "venv", d.parent / ".venv", d / ".venv"):
+        # Wie scripts/linux/start_comfyui.sh: die Torch-2.14-Umgebung (Pose-Node, 10-s-Clips) hat Vorrang, sonst gaebe es nach dem Start ueber die Oberflaeche fehlende Nodes.
+        for base in (d.parent / "venv-cu130-t214", d.parent / "venv", d / "venv", d.parent / ".venv", d / ".venv"):
             p = base.joinpath(*sub)
             if p.is_file():
                 return p

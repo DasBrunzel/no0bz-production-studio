@@ -23,6 +23,14 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Verkettung Foto -> Pose-Map -> flux2_9b.pose_ref.2 ueber die Oberflaeche
+- System: CachyOS, Studio-ComfyUI (venv-cu130-t214, `--preview-method auto`, ueber die Studio-API gestartet), RTX 3060 Ti 8 GB
+- Setup: Pose-Quelle JESSY_ganzkoerper (Foto), Referenz JESSY_portrait (Bild 2), Szene "a woman standing in a sunny park, natural photo", 9:16 (720x1280), Seed zufaellig, 1 Bild
+- Ergebnis: gut, funktional. Pose-Map entsteht automatisch (`pose.extract.1`), das Bild folgt der Stehpose, Person erkennbar; Gesamtzeit 46 s (Pose-Schritt plus 4-Schritt-Erzeugung, 42 s laut Protokoll). Foto ohne Person (synthetische Wiese): Abbruch nach 5 s mit klarer Meldung, leere Pose-Map bleibt gespeichert. Gesichtsmetrik nicht gemessen.
+- Schwaechen / Fund: Beim ersten Versuch fehlte `DWPreprocessor`, weil `ComfyProcess` die alte `venv` startete (ohne matplotlib); behoben, Start bevorzugt jetzt `venv-cu130-t214`. Nur 1 Lauf je Fall, nur Stehpose.
+- Empfehlung: Verkettung fuer Pose-Workflows nutzen; weiter nur distilled als Standard.
+- Belege: `Bilder/Data/default/2026-12-06/scene_v04.png`, `scene_posemap_v01.png`, `scene_posemap_v02.png` (leer)
+
 ### 2026-12-06 – Pose-Map aus Foto (DWPose) + Pose-LoRA: distilled Q8 gegen Klein-Base-9B Q8 – 3 Posen x 2 Seeds
 - System: CachyOS, Studio-ComfyUI (`--lowvram`, venv-cu130-t214, Torch 2.14), RTX 3060 Ti 8 GB
 - Setup: neu installiert (Freigabe des Benutzers 2026-12-06): Custom Node `comfyui_controlnet_aux` (Commit c2655d2, Apache-2.0), DWPose-TorchScript `yolox_l.torchscript.pt` (218 MB) + `dw-ll_ucoco_384_bs5.torchscript.pt` (135 MB), SHA-256 geprueft, kein onnxruntime; Klein-Base-9B `flux-2-klein-base-9b-Q8_0.gguf` (unsloth, 9,98 GB, SHA-256 geprueft, FLUX Non-Commercial). Neue Workflows `pose.extract.1` (nur Koerper, 1024 px), `flux2_9b_base.pose_ref.2` (28 Schritte, CFG 4, Pose-LoRA 1,0) neben `flux2_9b.pose_ref.2` (4 Schritte, CFG 1). Pose-Maps aus Fotos: JESSY_ganzkoerper (stehend), Bank-Bild (sitzend), Arme-hoch-Bild (beide aus frueheren Tests); Referenz JESSY_ganzkoerper, 3:4, Prompt "a woman in a sunny park, photo", Seeds 1/2, `scripts/pose_base_test.py`.

@@ -16,6 +16,7 @@
   import RefPicker from "../overlays/RefPicker.svelte";
 
   let picking = $state(false);
+  let pickingPose = $state(false);
   let preview = $state.raw(null);
   let previewError = $state("");
   let previewFor = $state("");
@@ -42,6 +43,8 @@
     const hits = workflow ? [workflow] : store.workflows.filter((w) => w.engine === form.engine && w.mode === "generate" && w.refs.min <= n && n <= w.refs.max);
     return hits.length && !hits.some(usable) ? `${hits[0].id}: ${hits[0].reason || "nicht verfügbar"}` : "";
   });
+  const needsPose = $derived(!!workflow?.needs?.includes("pose_map"));
+  const poseSource = $derived(needsPose && !form.test ? form.poseSource : null);
   const sizeIgnored = $derived(!!workflow && workflow.size_from !== "format");
   const sizeProblem = $derived(form.quality === "custom" && !sizeIgnored ? checkSize(form.width, form.height, store.formats.limits, expert) : null);
   const blocked = $derived(sizeProblem?.tone === "bad" || !!lockedReason);
@@ -69,6 +72,7 @@
   function setWorkflow(id) {
     form.workflow = id;
     form.loras = [];
+    form.poseSource = null;
     const w = store.workflows.find((x) => x.id === id);
     if (w && w.engine in store.info.engines) form.engine = w.engine;
     form.vars = w ? { ...Object.fromEntries(w.vars.map((v) => [v, w.defaults?.[v] ?? ""])), ...w.defaults } : {};
@@ -169,6 +173,31 @@
       </div>
     </section>
 
+    {#if needsPose && !form.test}
+      <section class="stack" aria-labelledby="pose-h">
+        <h2 id="pose-h">Pose-Quelle</h2>
+        {#if poseSource}
+          <article class="ref posebox">
+            <div class="thumb"><img src={refImage(poseSource.id)} alt="" /><span class="num">1</span></div>
+            <div class="stack body">
+              <b title={poseSource.name}>{poseSource.name}</b>
+              <p class="muted small">Foto mit einer sichtbaren Person. Das Studio erzeugt daraus beim Start die Pose-Map (Workflow pose.extract.1) und nutzt sie als Bild 1. Die Referenz oben ist Bild 2.</p>
+              <div class="row">
+                <button type="button" class="btn" onclick={() => (pickingPose = true)}>Anderes Foto</button>
+                <button type="button" class="btn quiet" onclick={() => (form.poseSource = null)}>Entfernen</button>
+              </div>
+            </div>
+          </article>
+        {:else}
+          <button type="button" class="add" onclick={() => (pickingPose = true)}>
+            <Icon name="plus" size={22} />
+            <b>Foto als Pose-Quelle wählen</b>
+            <span class="muted small">Alternativ: fertige Pose-Map als Bild 1 und Person als Bild 2 oben auswählen.</span>
+          </button>
+        {/if}
+      </section>
+    {/if}
+
     <section class="stack">
       <h2><label for="scene">Szene</label></h2>
       <textarea id="scene" rows="7" bind:value={form.scene} placeholder="Beschreibe die Szene. Englisch funktioniert am besten."></textarea>
@@ -204,8 +233,8 @@
             Workflow <span class="mono">{preview.workflow}</span>, {preview.n_refs_needed} Referenz(en),
             {preview.size[0] ? `${preview.size[0]} × ${preview.size[1]} px` : "Größe folgt der ersten Referenz"}
           </p>
-          {#if !stale && preview.n_refs_needed !== form.refs.length}
-            <Note tone="warn">Dieser Workflow braucht genau {preview.n_refs_needed} Referenz(en), ausgewählt: {form.refs.length}.</Note>
+          {#if !stale && preview.n_refs_needed !== form.refs.length + (poseSource ? 1 : 0)}
+            <Note tone="warn">Dieser Workflow braucht genau {preview.n_refs_needed} Referenz(en), ausgewählt: {form.refs.length + (poseSource ? 1 : 0)}{poseSource ? " (inkl. Pose-Quelle)" : ""}.</Note>
           {/if}
           {#each preview.warnings as w}<Note tone="warn">{w}</Note>{/each}
           {#each preview.tips as t}<Note>{t}</Note>{/each}
@@ -316,6 +345,7 @@
 {#if job.state !== "idle"}<div class="jobbox" bind:this={jobBox}><JobPanel /></div>{/if}
 
 {#if picking}<RefPicker onclose={() => (picking = false)} />{/if}
+{#if pickingPose}<RefPicker pose onclose={() => (pickingPose = false)} />{/if}
 
 <style>
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 40px; align-items: start; }
@@ -330,6 +360,7 @@
   .title { display: flex; align-items: center; }
   .title b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .title .btn.icon { width: 32px; min-height: 32px; }
+  .posebox { max-width: 360px; }
   .add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 148px; padding: 16px; border: 1px dashed var(--field); border-radius: var(--r); background: none; cursor: pointer; text-align: center; transition: background var(--ease); }
   .add:hover { background: var(--surface); }
   .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; }

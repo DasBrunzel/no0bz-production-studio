@@ -82,6 +82,7 @@ class GenIn(BaseModel):
     audio: str | None = None   # Name einer hochgeladenen Audio-Referenz (/api/audio/upload) fuer Workflows mit "audio": true
     loras: list[dict] = []     # frei gewaehlte LoRAs [{"file", "strength", "enabled"}] fuer Workflows mit "lora_slot" (hoechstens 3)
     commercial: bool = False   # True = nur LoRAs mit kommerziell erlaubter Lizenz
+    pose_source: str | None = None  # Referenz-ID eines normalen Fotos: daraus entsteht die Pose-Map (Bild 1) automatisch (nur Pose-Workflows)
     test_workflows: list[str] = []  # Testmodus: derselbe Auftrag mit diesen Workflows (zaehlt als ein Auftrag)
 
 
@@ -372,7 +373,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             ok = ex or vram + 0.5 >= need
             out.append({"id": w.id, "engine": w.engine, "mode": w.mode, "refs": w.data["refs"], "vars": w.vars,
                         "defaults": w.defaults, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
-                        "size_from": w.size_from, "min_vram_gb": need, "lora_slot": w.data.get("lora_slot"), "experimental": bool(w.data.get("experimental")),
+                        "size_from": w.size_from, "min_vram_gb": need, "lora_slot": w.data.get("lora_slot"), "needs": w.data.get("needs") or [], "experimental": bool(w.data.get("experimental")),
                         "available": ok,
                         "reason": None if ok else f"Braucht ca. {need:g} GB VRAM (erkannt: {vram:g} GB). Experten-Modus schaltet alles frei."})
         return out
@@ -692,7 +693,15 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         for r in g.refs:
             p = ref_path(r.id)
             refs.append(Reference(path=str(p), role=r.role, name=r.name))
-        ensure_content_rules(refs, g.scene, g.nsfw, g.module)
+        pose_src = None
+        if g.pose_source:
+            if not g.workflow_id or "pose_map" not in (registry.get(g.workflow_id).data.get("needs") or []):
+                raise StudioError("Eine Pose-Quelle gibt es nur bei einem Pose-Workflow (bitte den Workflow waehlen).")
+            if g.test_workflows:
+                raise StudioError("Der Testmodus nimmt keine Pose-Quelle.")
+            pose_src = str(ref_path(g.pose_source))
+        # die Pose-Quelle ist ein Foto einer Person: dieselben Inhaltsregeln wie fuer eine Personen-Referenz
+        ensure_content_rules(refs + ([Reference(path=pose_src, role="character", name="Pose-Quelle")] if pose_src else []), g.scene, g.nsfw, g.module)
         scene = g.scene
         mod = next((x for x in mods if x["id"] == g.module), {})
         if mod.get("no_persons"):
@@ -710,12 +719,13 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module,
             audio=audio_path(g.audio), source_video=source_path(g.source), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs,
             loras=[{"file": str(x.get("file", "")), "strength": x.get("strength"), "enabled": bool(x.get("enabled", True))} for x in g.loras][:16],
-            commercial=g.commercial)
+            commercial=g.commercial, pose_source=pose_src)
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
         if req is not None:
-            minors = any(r.role == "character" and cards.age_mode_of(Path(r.path)) == "minor" for r in req.refs)
+            minors = any(r.role == "character" and cards.age_mode_of(Path(r.path)) == "minor" for r in req.refs) \
+                or bool(req.pose_source and cards.age_mode_of(Path(req.pose_source)) == "minor")
             if module_policy(req.module, internal=True) == "sfw_only" or minors:
                 if not spec.data.get("youth_safe", False):
                     raise StudioError(f"{spec.id} ist fuer den Kinder-/Jugend-Modus nicht freigegeben (youth_safe fehlt im Manifest).")
@@ -753,7 +763,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             tips.append("Fuer stilisierte Figuren (Puppen, Illustration) den Realismus-Modus NICHT verwenden.")
         picked, lora_warnings = engine.check_loras(spec, req)
         warnings = warnings + lora_warnings
-        if "pose_map" in (spec.data.get("needs") or []):
+        if req.pose_source:
+            tips.append("Bild 1 entsteht beim Erzeugen: das Studio macht aus dem Foto der Pose-Quelle mit pose.extract.1 eine Pose-Map (wird als Zwischenergebnis gespeichert).")
+        elif "pose_map" in (spec.data.get("needs") or []):
             if pose_map_is_empty(req.refs[0].path if req.refs else None):
                 warnings.append("Bild 1 ist eine leere Pose-Map (kein Skelett erkannt). Die Erzeugung wird abgelehnt.")
             warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
@@ -801,7 +813,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def generate(g: GenIn):
         req = build_request(g)
         summary_base = {"scene": req.scene[:120], "format": req.fmt, "refs": len(req.refs), "name": req.name,
-                        "project": req.project, "module": req.module, "cards": card_keys(req)}
+                        "project": req.project, "module": req.module, "cards": card_keys(req), **({"pose_source": Path(req.pose_source).name} if req.pose_source else {})}
         if g.test_workflows:
             if len(set(g.test_workflows)) != len(g.test_workflows):
                 raise StudioError("Ein Modell wurde mehrfach ausgewaehlt.")
@@ -828,8 +840,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                     "merged": bool(job.get("merged")), "models": len(items)}
         spec = registry.get(req.workflow_id) if req.workflow_id else registry.select(req.engine, req.mode, len(req.refs))
         ensure_allowed(spec, req)
-        if len(req.refs) != spec.n_refs:
-            raise StudioError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), gewaehlt: {len(req.refs)}.")
+        n_given = len(req.refs) + (1 if req.pose_source else 0)
+        if n_given != spec.n_refs:
+            raise StudioError(f"{spec.id} braucht genau {spec.n_refs} Referenz(en), gewaehlt: {n_given}" + (" (inkl. Pose-Quelle)." if req.pose_source else "."))
         job = jobs.start(req, {**summary_base, "workflow": spec.id, "count": req.count, "engine": req.engine})
         return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
 
@@ -886,7 +899,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             return {"state": "idle"}
         return {k: j[k] for k in ("id", "state", "elapsed", "summary", "results", "error", "phase", "step",
                                   "max_steps", "eta_s", "index")} | {
-            "results": [{**r, "path": reviews.rel(Path(r["path"]))} for r in j["results"]],
+            "results": [{**r, "path": reviews.rel(Path(r["path"])), **({"pose_map": reviews.rel(Path(r["pose_map"]))} if r.get("pose_map") else {})} for r in j["results"]],
             "has_preview": j["preview"] is not None, "preview_url": f"/api/job/preview?v={j['preview_v']}"}
 
     @app.get("/api/job/preview")
