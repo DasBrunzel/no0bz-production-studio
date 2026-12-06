@@ -530,3 +530,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Pro Workflow nur ein Bild, die Werte sind Einzelbeobachtungen; Qwen 2.1 meldete 0,91, weil es die Referenz fast nachbaute.
 - Entscheidungen: Ergebnisse als Eindruck eintragen, keine Rangliste behaupten.
 - Bildvorschläge: Kontaktbogen der zehn Ergebnisse nebeneinander.
+
+## 2026-12-06 – Mehrfachreferenzen in der Oberfläche
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Browser-Pane, ComfyUI 0.46.0, Qwen-Image-Edit-2511
+- Ergebnis: Drei Referenzbilder einer erfundenen Figur ließen sich im Auswahldialog wählen, die Prompt-Vorschau zeigte den passenden Workflow samt Warnung, das Bild entstand in 78 s (Gesichtsähnlichkeit 0,67).
+- Schwierigkeiten: Beim Planen übersehen, dass die meisten Workflows schon am 2026-12-01 getestet waren; die Wissensbasis hätte vorher gelesen werden müssen.
+- Entscheidungen: Keine Wiederholung bereits getesteter Workflows; offen bleiben Segment-Swap und Fünf-Referenzen-Läufe.
+- Bildvorschläge: Screenshot des Auswahldialogs mit nummerierten Referenzen.

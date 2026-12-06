@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Tested (2026-12-06, CachyOS)
+- Oberflaeche mit 3 Referenzen (qwen.multiref.3): Auswahl, Rollen, Prompt-Vorschau, Lauf ok.
 - Engine-Durchlauf: 10 Workflows (Qwen, Klein 4B/9B, H3, Krea 2, Qwen 2.1) mit Referenz, alle fehlerfrei.
 - Oberflaeche mit echtem ComfyUI: Start/Stopp, Erzeugung mit Live-Vorschau, Abbrechen (siehe `docs/knowledge/modelltests.md`).
 

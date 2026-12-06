@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Oberflaechen-Test mit 3 Referenzen: Qwen (qwen.multiref.3), Referenzauswahl, Rollen, Prompt-Vorschau
+- System: CachyOS
+- Setup: Browser-Pane, Seite Erzeugen; Referenzen ueber den Auswahldialog (JESSY_ganzkoerper, JESSY_portrait, JESSY_profil, alle Rolle Charakter), Workflow automatisch, 16:9 1280x720, 1 Bild, Seed zufaellig. Szene "woman stands on a rooftop terrace at dusk, city lights behind her, looking over her shoulder, photo".
+- Ergebnis: gut. Auswahl mit Nummerierung (Bild 1 bis 3), Prompt-Vorschau zeigt `qwen.multiref.3` und warnt ("Ab 3 Figuren vermischt Qwen Merkmale"), Lauf 78 s, Gesichtsaehnlichkeit 0,67 zu `JESSY_portrait`. Sichtprobe: Figur und Szene stimmen, Brust-Tattoos nur ungefaehr getroffen.
+- Stärken / Schwächen: Ein Bild, ein Seed, Eindruck. Mehrere Rollen (Outfit, Ort, Objekt) und andere Engines ueber die Oberflaeche nicht einzeln geklickt; per API am 2026-12-01 (Nachttest, siehe unten) getestet.
+- Laufzeit / VRAM: 78 s auf RTX 3060 Ti 8 GB (inkl. Modellladen).
+- Empfehlung: Mehrfachreferenz-Weg der Oberflaeche ist einsatzfaehig.
+- Belege: `Bilder/Data/default/2026-12-06/scene_v02.png`
+
 ### 2026-12-06 – Engine-Durchlauf ueber die Studio-API: Qwen, Klein 4B/9B, H3 Image, Krea 2, Qwen 2.1 (Phase-3-Abnahme)
 - System: CachyOS
 - Setup: Studio-API (`/api/generate`, derselbe Weg wie die Oberflaeche), ComfyUI ueber die API gestartet; Seed 4242, 16:9 Standard (1280x720), Szene "sits on a bench in a park in autumn, reading a book, soft daylight, photo". Referenzen: erfundene Figur Jessy Fraser (`JESSY_portrait`, `JESSY_ganzkoerper`, `JESSY_profil`), Rolle character. Gesichtsaehnlichkeit gegen `JESSY_portrait` (InsightFace, Kosinus). Skript im Sitzungs-Scratchpad, nicht im Repo.
