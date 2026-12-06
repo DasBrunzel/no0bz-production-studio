@@ -40,6 +40,7 @@ class FormatTests(unittest.TestCase):
             _noise(p, (1280, 720))
             self.assertEqual(c.check_format(p, fmt="16:9")["status"], c.OK)
             self.assertEqual(c.check_format(p, fmt="9:16")["status"], c.DEVIATION)
+            self.assertEqual(c.check_format(p, fmt="9:16")["hint"], "Seitenverhältnis 1,778 statt 0,562.")
             self.assertEqual(c.check_format(p, width=1280, height=720)["status"], c.OK)
             self.assertEqual(c.check_format(p, fmt="frei")["status"], c.SKIPPED)
             self.assertEqual(c.check_format(p)["status"], c.SKIPPED)
@@ -60,6 +61,46 @@ class DefectTests(unittest.TestCase):
             self.assertEqual(c.check_defects(blur)[0]["status"], c.DEVIATION)
             self.assertEqual(c.check_defects(flat)[1]["status"], c.DEVIATION)
             self.assertEqual(c.check_defects(white)[1]["status"], c.UNSURE)
+
+
+class FakeFace:
+    def __init__(self, bbox):
+        self.bbox = bbox
+
+
+class FakeFaceEngine:
+    def __init__(self, boxes):
+        self.boxes = boxes
+
+    def faces(self, path):
+        return [FakeFace(b) for b in self.boxes]
+
+
+class CompositionTests(unittest.TestCase):
+    def test_cut_face(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "a.png"
+            _noise(p, (640, 360))
+            ok = c.check_composition(p, FakeFaceEngine([(200, 50, 300, 170)]))
+            self.assertEqual((ok["status"], ok["faces"]), (c.OK, 1))
+            right = c.check_composition(p, FakeFaceEngine([(560, 50, 700, 190)]))   # ragt 60 px ueber den Rand
+            self.assertEqual((right["status"], right["cut"]), (c.UNSURE, [1]))
+            top = c.check_composition(p, FakeFaceEngine([(200, -40, 300, 80)]))
+            self.assertEqual(top["status"], c.UNSURE)
+            touch = c.check_composition(p, FakeFaceEngine([(540, 50, 640, 170)]))    # genau am Rand, nicht darueber
+            self.assertEqual(touch["status"], c.OK)
+            mixed = c.check_composition(p, FakeFaceEngine([(200, 50, 300, 170), (600, 50, 700, 170)]))
+            self.assertEqual((mixed["status"], mixed["cut"]), (c.UNSURE, [2]))
+
+    def test_skipped(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "a.png"
+            _noise(p)
+            self.assertEqual(c.check_composition(p, None)["status"], c.SKIPPED)
+            self.assertEqual(c.check_composition(p, FakeFaceEngine([]))["status"], c.SKIPPED)
+            self.assertEqual(c.check_composition(p, FakeFaceEngine([(1, 1, 20, 20)]))["status"], c.SKIPPED)  # zu klein
+            r = c.quality_check(p, [], None, fmt="16:9", face_engine=FakeFaceEngine([(600, 10, 700, 130)]))
+            self.assertEqual(r["overall"], c.UNSURE)
 
 
 class ReferenceTests(unittest.TestCase):

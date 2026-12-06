@@ -2273,7 +2273,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 for r in meta.get("references", []) if r.get("file") and Path(r["file"]).is_file()]
         import importlib.util as iu
         emb = classifier if models_ready() and all(iu.find_spec(m) for m in ("onnxruntime", "tokenizers", "numpy")) else None
-        res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"))
+        from ..qc.face import models_present
+        fe_ok = bool(iu.find_spec("insightface")) and models_present()
+        with face_lock:
+            res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"), face_engine=_face_engine() if fe_ok else None)
         res["missing_references"] = len([r for r in meta.get("references", []) if r.get("file") and not Path(r["file"]).is_file()])
         reviews.set_extra(rel, "qc_check", res)
         return res

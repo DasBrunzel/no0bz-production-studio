@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – QC-Bildfehler: Schärfe-Schwellen an künstlich verschlechterten Bildern, Komposition (abgeschnittenes Gesicht)
+- System: CachyOS
+- Setup: Laplace-Varianz (Grau, lange Seite 1024) an 40 zufällig gewählten echten Ergebnisbildern, jeweils unverändert, weichgezeichnet (Gauß r=1,2,3,5,8), aus 1/2 und 1/4 Größe hochskaliert und als JPEG Qualität 8; Komposition mit InsightFace-Gesichtsrechteck an einem Bild und vier künstlich beschnittenen Varianten.
+- Ergebnis: Schärfe: Originale Median 583 (39 von 40 „passt“), Weichzeichnen ab r=2 praktisch immer „weicht ab“, r=1 meist „unsicher“, Hochskalieren aus 1/2 zu 85 % markiert, aus 1/4 zu 98 %, JPEG-Artefakte nicht erkannt (Median 343, wie erwartet, die Prüfung misst nur Weichheit). Schwellen 40/100 bleiben. Komposition: Gesicht rechts und oben abgeschnitten erkannt; links und stark beschnitten findet der Detektor kein Gesicht mehr und meldet „nicht beurteilt“.
+- Stärken / Schwächen: Echte Fehlerbilder (Anatomie, Textreste) fehlen weiterhin; nur künstliche Verschlechterung. Flache Produktbilder auf Weiß werden zu hart bewertet (Tasse Schärfe 25).
+- Laufzeit / VRAM: CPU, unter einer Sekunde je Bild (Schärfe), InsightFace-Erkennung wenige Sekunden.
+- Empfehlung: Schärfe/Belichtung als Hinweis einsetzen; Komposition nur als Warnung bei abgeschnittenen Gesichtern.
+- Belege: `tests/unit/test_qc_checks.py`, `docs/QC_ERWEITERT.md`.
+
 ### 2026-12-06 – QC-Korrekturlauf (Segment-Swap aus dem Ergebnisbild heraus): Buch durch Tasse
 - System: CachyOS
 - Setup: `POST /api/qc/fix` (Studio-Oberfläche, isolierte Datenkopie, ComfyUI über das Studio gestartet und danach beendet), `qwen.segment_swap`, Bild 1 = fertiges Ergebnis (Szene „Bank mit Buch“), Bild 2 = rote Tasse, `SEGMENT` = "book", Prompt "Replace the book with the matching item from image 2. Keep everything else unchanged." (raw_prompt), Seed 7, 16:9. Zweiter Lauf auf dem schon korrigierten Bild (Tasse statt Buch) mit demselben Stichwort "book".

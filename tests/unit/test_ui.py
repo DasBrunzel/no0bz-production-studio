@@ -183,7 +183,7 @@ class ApiTests(unittest.TestCase):
         path = "p/2026-12-06/s_v01.png"
         d = self.c.post("/api/qc/check", json={"path": path}).json()
         self.assertEqual(d["missing_references"], 1)
-        self.assertEqual({c["area"] for c in d["checks"]}, {"Ausgabeformat", "Schaerfe", "Belichtung"})
+        self.assertEqual({c["area"] for c in d["checks"]}, {"Ausgabeformat", "Schaerfe", "Belichtung", "Komposition"})
         self.assertEqual(self.c.post("/api/qc/check", json={"path": "../x.png"}).status_code, 400)
         # Ergebnis wird in der Freigabedatei vermerkt, ohne den Status zu aendern
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")

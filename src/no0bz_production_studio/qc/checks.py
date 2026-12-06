@@ -51,7 +51,7 @@ def check_format(path, width: int | None = None, height: int | None = None, fmt:
     got = w / h
     dev = abs(got - want) / want
     if dev > ASPECT_TOL:
-        return _row("Ausgabeformat", DEVIATION, f"Seitenverhaeltnis {got:.3f} statt {want:.3f}.", size=[w, h], deviation=round(dev, 4))
+        return _row("Ausgabeformat", DEVIATION, "Seitenverhältnis " + f"{got:.3f}".replace(".", ",") + " statt " + f"{want:.3f}".replace(".", ",") + ".", size=[w, h], deviation=round(dev, 4))
     return _row("Ausgabeformat", OK, "", size=[w, h], deviation=round(dev, 4))
 
 
@@ -64,7 +64,7 @@ def check_defects(path) -> list[dict]:
     if sharp < SHARP_LOW:
         s1 = _row("Schaerfe", DEVIATION, "Das Bild wirkt sehr weich oder verwaschen.", value=round(sharp, 1))
     elif sharp < SHARP_UNSURE:
-        s1 = _row("Schaerfe", UNSURE, "Das Bild ist eher weich (kann Absicht sein, z. B. Nebel oder Tiefenunschaerfe).", value=round(sharp, 1))
+        s1 = _row("Schaerfe", UNSURE, "Das Bild ist eher weich (kann Absicht sein, z. B. Nebel oder Tiefenunschärfe).", value=round(sharp, 1))
     else:
         s1 = _row("Schaerfe", OK, "", value=round(sharp, 1))
     clipped = float(((g <= 5) | (g >= 250)).mean())
@@ -72,10 +72,36 @@ def check_defects(path) -> list[dict]:
     if std < MIN_STD:
         s2 = _row("Belichtung", DEVIATION, "Das Bild ist fast einfarbig (kaum Kontrast).", clipped=round(clipped, 3), contrast=round(std, 1))
     elif clipped > CLIP_FRACTION:
-        s2 = _row("Belichtung", UNSURE, f"{clipped:.0%} der Pixel sind rein schwarz oder weiss (bei Stilen mit weissem Hintergrund Absicht).", clipped=round(clipped, 3), contrast=round(std, 1))
+        s2 = _row("Belichtung", UNSURE, f"{clipped:.0%} der Pixel sind rein schwarz oder weiß (bei Stilen mit weißem Hintergrund Absicht).", clipped=round(clipped, 3), contrast=round(std, 1))
     else:
         s2 = _row("Belichtung", OK, "", clipped=round(clipped, 3), contrast=round(std, 1))
     return [s1, s2]
+
+
+def check_composition(path, face_engine=None) -> dict:
+    """Bildkomposition, soweit sich das zuverlaessig messen laesst: ist ein Gesicht am Bildrand abgeschnitten?
+
+    Braucht die Gesichtserkennung (`FaceEngine`); ohne sie oder ohne erkanntes Gesicht "nicht geprueft".
+    Gesichter unter 40 px werden nicht gewertet. Freie Komposition (Drittelregel o. Ae.) wird nicht bewertet.
+    """
+    if face_engine is None:
+        return _row("Komposition", SKIPPED, "Gesichtserkennung nicht eingerichtet.")
+    from PIL import Image
+    with Image.open(path) as im:
+        w, h = im.size
+    faces = [f for f in face_engine.faces(str(path)) if min(f.bbox[2] - f.bbox[0], f.bbox[3] - f.bbox[1]) >= 40]
+    if not faces:
+        return _row("Komposition", SKIPPED, "Kein Gesicht erkannt; geprüft werden nur abgeschnittene Gesichter.")
+    cut = []
+    for i, f in enumerate(faces, 1):
+        x0, y0, x1, y1 = f.bbox
+        size = max(x1 - x0, y1 - y0)
+        out = max(-x0, -y0, x1 - w, y1 - h)   # wie weit das Gesichtsrechteck ueber den Bildrand ragt
+        if out > 0.08 * size:
+            cut.append(i)
+    if cut:
+        return _row("Komposition", UNSURE, f"{len(cut)} von {len(faces)} Gesicht(ern) ragen über den Bildrand (abgeschnitten).", faces=len(faces), cut=cut)
+    return _row("Komposition", OK, "", faces=len(faces), cut=[])
 
 
 # Referenzvergleich per CLIP (Kosinus der Bildvektoren). Nur der Ortsvergleich ist kalibriert: gleiche Szene 0,89-0,99,
@@ -85,11 +111,11 @@ CLIP_THRESHOLDS = {"location": (0.80, 0.88)}
 CLIP_VALUE_ONLY = {"object", "outfit"}
 TILE_ROLES = {"object", "outfit"}   # kleine Teile im Bild: bester Ausschnitt statt Gesamtbild
 SUGGESTION = {
-    "location": "Location durch gezieltes Inpainting korrigieren (Workflow Segment-Swap mit der Ort-Referenz), Charakterbereich unveraendert lassen.",
-    "object": "Objekt gezielt ersetzen (Workflow Segment-Swap, Segment = Objektname).",
-    "outfit": "Kleidung per Edit mit der Outfit-Referenz neu setzen (Klein 9B Edit) oder Segment-Swap auf die Kleidung.",
-    "lighting": "Licht ueber eine neue Erzeugung mit Licht-Referenz oder Prompt angleichen.",
-    "style": "Stil ueber Refine oder neue Erzeugung mit Stil-Referenz angleichen.",
+    "location": "Den Ort gezielt per Inpainting korrigieren (Segment-Swap mit der Ort-Referenz); der Charakterbereich bleibt unverändert.",
+    "object": "Das Objekt gezielt ersetzen (Segment-Swap, Stichwort = Objektname).",
+    "outfit": "Die Kleidung per Edit mit der Outfit-Referenz neu setzen (Klein 9B) oder per Segment-Swap ersetzen.",
+    "lighting": "Das Licht über eine neue Erzeugung mit Licht-Referenz oder Prompt angleichen.",
+    "style": "Den Stil über Refine oder eine neue Erzeugung mit Stil-Referenz angleichen.",
 }
 
 
@@ -156,7 +182,7 @@ def check_reference(embedder, generated, references: list[dict]) -> list[dict]:
             sim = float(sims[1:].max() if role in TILE_ROLES else sims[0])
             method = "clip" + ("-tiles" if role in TILE_ROLES else "")
             if role in CLIP_VALUE_ONLY:
-                rows.append(_row("Referenz", SKIPPED, "Der Bildvergleich ist fuer kleine Objekte/Kleidung nicht belastbar; Wert nur zur Information, bitte per Sicht pruefen.",
+                rows.append(_row("Referenz", SKIPPED, "Der Bildvergleich ist für kleine Objekte und Kleidung nicht belastbar; der Wert dient nur zur Information, bitte selbst prüfen.",
                                  similarity=round(sim, 4), method=method, **base))
                 continue
             low, high = CLIP_THRESHOLDS[role]
@@ -170,13 +196,13 @@ def check_reference(embedder, generated, references: list[dict]) -> list[dict]:
             hint = "" if status == OK else SUGGESTION[role]
             rows.append(_row("Referenz", status, hint, distance=round(dist, 4), method="color", **base))
         else:
-            rows.append(_row("Referenz", SKIPPED, f"Rolle {role} wird nicht verglichen.", **base))
+            rows.append(_row("Referenz", SKIPPED, f"Die Rolle {role} wird nicht verglichen.", **base))
     return rows
 
 
-def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None) -> dict:
+def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None, face_engine=None) -> dict:
     """Gesamtbericht ohne Gesichtsmetrik: Format, Bildfehler, Referenzvergleiche. Kein Eingriff, keine Freigabe."""
-    checks = [check_format(generated, width, height, fmt), *check_defects(generated)]
+    checks = [check_format(generated, width, height, fmt), *check_defects(generated), check_composition(generated, face_engine)]
     refs = [r for r in (references or []) if r.get("role") != "character"]
     if refs and embedder is None:
         checks += [_row("Referenz", SKIPPED, "Bilderkennung (CLIP) nicht eingerichtet.", role=r.get("role"), name=r.get("name") or Path(r["path"]).stem) for r in refs]

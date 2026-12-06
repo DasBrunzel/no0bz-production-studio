@@ -26,6 +26,7 @@
     if (c.distance != null) return "Farbabstand " + num(c.distance);
     if (c.area === "Ausgabeformat" && c.size) return c.size.join(" × ") + " px";
     if (c.area === "Schaerfe" && c.value != null) return "Wert " + num(c.value, 0);
+    if (c.area === "Komposition" && c.faces != null) return c.faces + (c.faces === 1 ? " Gesicht geprüft" : " Gesichter geprüft");
     if (c.area === "Belichtung" && c.clipped != null) return "Schwarz/Weiß " + num(c.clipped * 100, 0) + " %";
     return "";
   }

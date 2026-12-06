@@ -691,6 +691,7 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Hinweise statt Urteile, wo die Messung nicht trennt; keine automatische Freigabe oder Korrektur.
 - Oberfläche: Im Ergebnis-Dialog gibt es jetzt den Block „Qualitätsprüfung“ mit Knopf, Status je Prüfung und Vorschlägen; im Browser geprüft, auch bei Handybreite. Ein Fehler beim ersten Bauen (Name verdeckte eine Svelte-Funktion) fiel erst im Browser auf.
 - Korrekturlauf: Aus der Qualitätsprüfung lässt sich nach zwei Klicks (Auswahl, Bestätigung) ein Segment-Swap einreihen; es entsteht immer ein neues, ungeprüftes Bild, das Original bleibt. Echt getestet: Buch durch rote Tasse in 74 s, Rest des Bildes auf Sicht unverändert; ein falsches Stichwort wird dagegen ohne Warnung auf ein ähnliches Objekt angewendet.
+- Abrundung: Neue Prüfung „Komposition“ (abgeschnittenes Gesicht). Die Schärfe-Schwellen wurden an künstlich verschlechterten Bildern bestätigt (starkes Weichzeichnen und Hochskalieren werden fast immer erkannt, JPEG-Artefakte nicht). Ein Fehler beim Zahlenformat (Komma statt Punkt am Satzende) fiel erst in der Oberfläche auf. Frisur bewusst nicht umgesetzt, weil eine belastbare Messung fehlt.
 - Bildvorschläge: Qualitätsbericht zum Segment-Swap-Ergebnis (Buch gegen Tasse).
 
 ## 2026-12-06 – Konsistenz-LoRA: Edit ohne Prompt

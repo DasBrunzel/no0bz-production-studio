@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, QC abgerundet)
+- QC: Pruefung "Komposition" (Gesicht am Bildrand abgeschnitten, braucht InsightFace, sonst "nicht beurteilt"), Hinweistexte mit Umlauten und deutschem Dezimalkomma, Schaerfe-Schwellen an kuenstlich verschlechterten Bildern bestaetigt (`docs/QC_ERWEITERT.md`), Oberflaeche bei Abweichung, 375 px, hell und Korrekturdialog bei 375 px geprueft; 278 Tests. Frisur bewusst nicht umgesetzt.
+
 ### Added (2026-12-06, CachyOS, QC ueber das Gesicht hinaus)
 - `qc/checks.py`: Ausgabeformat, Schaerfe, Belichtung, Referenzvergleich Ort (CLIP, Urteil), Objekt/Kleidung (CLIP, nur Wert), Licht/Stil (Farbwerte, grob) mit Korrekturvorschlaegen als Text; `Classifier.embed()` fuer Bildvektoren; CLI `qc-check`, API `POST /api/qc/check` (Ergebnis in `.review.json` unter `qc_check`, Status unveraendert); 8 neue Tests (273 gesamt); Doku `docs/QC_ERWEITERT.md`. Oberflaeche: Block "Qualitaetspruefung" im Ergebnis-Dialog (`QcCheck.svelte`, `ui/static` neu gebaut). Korrekturlauf nach Bestaetigung: `POST /api/qc/fix` (Segment-Swap, neues ungeprueftes Bild, Original unveraendert), 4 neue API-Tests; mit echtem ComfyUI getestet (Buch durch Tasse, 74 s).
 

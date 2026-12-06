@@ -8,7 +8,7 @@ Modul `src/no0bz_production_studio/qc/checks.py`. Alles sind **Hinweise**: keine
 - Statuswerte: `ok`, `unsicher`, `abweichung`, `nicht_geprueft`; dazu ein Gesamtwert und Korrekturvorschläge als Text.
 
 ## Oberfläche
-Ergebnis-Dialog, Block „Qualitätsprüfung“ unter der Gesichtsmetrik (`components/QcCheck.svelte`): Knopf „Prüfen“/„Neu prüfen“, Gesamtstatus, je Prüfung Wert und Status als Symbol plus Text, Hinweise und Vorschläge, dazu die Grenzen. Gespeicherte Ergebnisse erscheinen beim nächsten Öffnen. Im Browser-Pane an einer isolierten Datenkopie geprüft (Ergebnis „passt“ mit Ort und Objekt; Pixel-Art als „unsicher“; 375 px ohne seitliches Scrollen). **Nicht geprüft:** Fall „weicht ab“ in der Oberfläche, fehlende CLIP-Modelle in der Oberfläche, helle Darstellung, Windows.
+Ergebnis-Dialog, Block „Qualitätsprüfung“ unter der Gesichtsmetrik (`components/QcCheck.svelte`): Knopf „Prüfen“/„Neu prüfen“, Gesamtstatus, je Prüfung Wert und Status als Symbol plus Text, Hinweise und Vorschläge, dazu die Grenzen. Gespeicherte Ergebnisse erscheinen beim nächsten Öffnen. Im Browser-Pane an einer isolierten Datenkopie geprüft (Ergebnis „passt“ mit Ort und Objekt; Pixel-Art als „unsicher“; 375 px ohne seitliches Scrollen). Auch „weicht ab“, „unsicher“, 375 px, helle Darstellung und der Korrekturdialog bei 375 px geprüft. **Nicht geprüft:** fehlende CLIP-Modelle in der Oberfläche (nur Unit-Test der Backend-Antwort), andere Browser, Windows.
 
 ## Korrekturlauf (nach Bestätigung)
 Im Block „Qualitätsprüfung“ unter „Korrektur vorbereiten“: Referenz (Ort, Objekt oder Kleidung dieses Bildes) wählen, englisches Stichwort für den zu ersetzenden Bereich eingeben, „Weiter“, dann ausdrücklich „Ja, Korrektur starten“. API `POST /api/qc/fix {path, ref_index, segment, seed?}` reiht `qwen.segment_swap` ein (Bild 1 = dieses Ergebnis, Bild 2 = Referenz, `SEGMENT`, eigener Prompt). Es entsteht immer ein **neues, ungeprüftes Bild** `<Name>_korrektur`; das Original und sein Sidecar bleiben unverändert, im `.review.json` steht nur der Vermerk `qc_fix`. Es gibt keine Schleife: ein Klick, ein Auftrag. Echter Test 2026-12-06: Buch durch rote Tasse in 74 s, Rest des Bildes auf Sicht unverändert (`docs/knowledge/modelltests.md`). Inhaltsregeln und VRAM-Prüfung gelten wie bei jedem Auftrag; Ergebnisse aus Kinder-/Jugend-Karten werden abgelehnt (Segment-Swap ist nicht `youth_safe`).
@@ -23,13 +23,30 @@ Im Block „Qualitätsprüfung“ unter „Korrektur vorbereiten“: Referenz (O
 | Objekt, Kleidung | CLIP, bester Ausschnitt | **trennt nicht** (passend 0,59, unpassend 0,49–0,64): nur Wert, kein Urteil |
 | Licht, Stil | Helligkeit, Kontrast, Sättigung, Mittelfarbe, Abstand ≤0,10 passt, ≤0,20 unsicher | erkennt nur grobe Abweichungen (Pixel-Art gegen Foto 0,3); ähnliche Stimmung fremder Szenen nicht unterscheidbar |
 | Charakter | Gesichtsmetrik (`qc/face.py`) | unverändert |
-| Frisur, Komposition | nicht umgesetzt | offen |
+| Komposition | Gesicht am Bildrand abgeschnitten (Gesichtsrechteck ragt >8 % seiner Größe über den Rand; Gesichter <40 px zählen nicht), braucht InsightFace | an einem Bild mit künstlich beschnittenen Varianten geprüft (2 von 4 erkannt, bei den anderen 2 findet der Detektor gar kein Gesicht mehr: „nicht beurteilt“); freie Komposition (Drittelregel, Bildaufteilung) wird **nicht** bewertet |
+| Frisur | **bewusst nicht umgesetzt** | bräuchte eine Haar-Segmentierung (SAM3.1 über ComfyUI) und eine belastbare Vergleichsmetrik; der Bildvergleich trennt schon bei Objekten nicht, deshalb wäre ein Urteil geraten |
+
+## Kalibrierung der Bildfehler an künstlich verschlechterten Bildern (2026-12-06)
+40 echte Ergebnisbilder, je verändert (Schärfe-Prüfung, Schwelle 40/100):
+| Veränderung | Median | passt | unsicher | weicht ab |
+|---|---|---|---|---|
+| Original | 583 | 39 | 1 | 0 |
+| Weichzeichnen r=1 | 67 | 11 | 20 | 9 |
+| Weichzeichnen r=2 | 11 | 1 | 0 | 39 |
+| Weichzeichnen r=3 | 5 | 0 | 1 | 39 |
+| Weichzeichnen r=5 und 8 | 2 | 0 | 0 | 40 |
+| aus halber Größe hochskaliert | 40 | 6 | 14 | 20 |
+| aus Viertelgröße hochskaliert | 12 | 1 | 0 | 39 |
+| JPEG Qualität 8 | 343 | 39 | 0 | 1 |
+Starke Unschärfe und Hochskalieren werden zuverlässig erkannt, leichte Unschärfe (r=1) meist als „unsicher“. **Nicht erkannt:** JPEG-Blockartefakte (die Prüfung misst nur Weichheit), Rauschen, Verzerrungen, Anatomiefehler (z. B. Finger), Textreste.
 
 ## Korrekturvorschläge
 Nur Text, der auf vorhandene Workflows verweist (Ort/Objekt: Segment-Swap, Kleidung: Klein-9B-Edit, Licht/Stil: Neuerzeugung/Refine). Nichts wird ausgeführt; ein Korrekturlauf braucht weiter die Bestätigung des Benutzers.
 
 ## Offen
 - Korrekturlauf mit echtem ComfyUI nur für ein Objekt (Buch durch Tasse) getestet, nicht für Ort oder Kleidung; ein falsches Stichwort wird ohne Warnung auf ein ähnliches Objekt angewendet.
+- Anatomiefehler, Text- und Beschriftungsreste, Rauschen und Kompressionsartefakte werden nicht erkannt.
+- Frisur und freie Komposition sind bewusst nicht umgesetzt (siehe Tabelle).
 - Korrektur nur per Segment-Swap (Ort/Objekt/Kleidung); Licht und Stil haben keinen Korrekturlauf, Personen die Gesichts-Korrektur.
 - Schwellen mit mehr Orten und echten Fehlerbildern nachschärfen; Objekt-/Kleidungsvergleich bräuchte Segmentierung (SAM3.1) statt Ausschnitten.
 - Frisur und Bildkomposition.
