@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Video-LoRA-Recherche)
+- `docs/VIDEO_LORA_KANDIDATEN.md`: Recherche zu LTX-2.3-IC-LoRAs, MiniMax-H3-Video-LoRAs und Wan 2.2 (Größe, Lizenzfeld, Nodes, Machbarkeit, Inhaltsregeln) mit Empfehlung für höchstens drei spätere Tests; nur gelesen, nichts geladen oder getestet. Verweis in `docs/IDEEN_SAMMLUNG.md`.
+
 ### Added (2026-12-06, CachyOS, SDXL-Engine)
 - Engine `sdxl` mit Workflow `sdxl.noobai.t2i.1` (NoobAI-XL v1.1, 7,1 GB, mit Freigabe geladen, Hash geprüft), Katalogeintrag, `scripts/sdxl_test.py`; getestet (10 s je Bild), siehe `docs/knowledge/modelltests.md`.
 

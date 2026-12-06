@@ -1,9 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-06 (CachyOS, Pose-Map und Klein-Base)
+Zuletzt aktualisiert: 2026-12-06 (CachyOS, Video-LoRA-Recherche)
+
+## Video-LoRA-Recherche (2026-12-06, CachyOS)
+Nur gelesen (Hugging-Face-API, Modellkarten, Lightricks-Beispiel-Workflow, ComfyUI-Quellcode); nichts geladen, getestet oder geändert. `docs/VIDEO_LORA_KANDIDATEN.md`: LTX-2.3-IC-LoRAs (Ingredients 1,3 GB, Deblur/Colorization 0,9 GB u. a.), H3-Video-LoRAs (Turbo/Acc, Style Transfer, Realism People, Character Swap, Orbit, CrossView) und Wan 2.2 (Distill-LoRAs, Basis ca. 35 GB fehlt). **Befund:** ComfyUI 0.46.0 hat die IC-LoRA-Knoten `LTXAddVideoICLoRAGuide`/`LTXICLoRALoaderModelOnly` nicht (Custom Node `ComfyUI-LTXVideo` nötig); LTX-IC-LoRAs sind bei Hugging Face gesperrt (Zustimmung nötig); Orbit braucht die nicht installierte FL2VA-Basis. **Empfehlung für spätere Tests (höchstens drei):** H3 Ref2VA Turbo v1.1 (1,96 GB, klein), LTX Ingredients (1,3 GB, Custom Node), H3 Style Transfer (155 MB). Lizenztexte, Qualität und RAM/VRAM ungeprüft. **Entscheidung des Benutzers nötig:** welche Kandidaten geladen/getestet werden, HF-Zustimmung, Custom-Node-Installation.
 
 ## Ideen-Sammlung durchgegangen (2026-12-06, CachyOS)
-Mit dem Benutzer gewählt: Protokoll, SDXL-Familie, H3-Pose-Transfer/6–8 Referenzen, Video-LoRAs. **Erledigt:** `meta["prompt_assist"]` (LoRA-Trigger standen schon im Protokoll); H3-Pose-Transfer-LoRA geladen und getestet (`h3image.pose_transfer.1`: Stehposen gut, sitzende nicht). **SDXL erledigt:** NoobAI-XL v1.1 geladen (Freigabe, Hash ok), Engine `sdxl`/`sdxl.noobai.t2i.1`, getestet (10 s/Bild; Illustrious-LoRAs offen). **Offen:** Fast-LoRA mit 6–8 Referenzen (8 GB wohl zu wenig), Video-LoRAs (LTX-IC, Wan 2.2; noch nicht recherchiert). Statusmarken in `docs/IDEEN_SAMMLUNG.md` noch nicht nachgetragen.
+Mit dem Benutzer gewählt: Protokoll, SDXL-Familie, H3-Pose-Transfer/6–8 Referenzen, Video-LoRAs. **Erledigt:** `meta["prompt_assist"]` (LoRA-Trigger standen schon im Protokoll); H3-Pose-Transfer-LoRA geladen und getestet (`h3image.pose_transfer.1`: Stehposen gut, sitzende nicht). **SDXL erledigt:** NoobAI-XL v1.1 geladen (Freigabe, Hash ok), Engine `sdxl`/`sdxl.noobai.t2i.1`, getestet (10 s/Bild; Illustrious-LoRAs offen). **Offen:** Fast-LoRA mit 6–8 Referenzen (8 GB wohl zu wenig), Video-LoRAs (recherchiert, siehe Abschnitt Video-LoRA-Recherche; noch nicht getestet). Statusmarken in `docs/IDEEN_SAMMLUNG.md` noch nicht nachgetragen.
 
 ## Phase 5 umgesetzt (2026-12-06, CachyOS)
 **Bericht fuer die Abnahme der Phasen 4 und 5: `docs/PHASE4_5_BERICHT.md`** (Abnahme liegt beim Benutzer).

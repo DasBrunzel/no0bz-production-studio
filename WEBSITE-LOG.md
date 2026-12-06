@@ -507,6 +507,14 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Website vor dem Veröffentlichen auch mit Python 3.11 bauen und danach die Live-Seite prüfen.
 - Bildvorschläge: keine.
 
+## 2026-12-06 – Recherche: Video-LoRAs für Charakterkonsistenz und Clip-Nachbearbeitung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Hugging-Face-API (lesend), Modellkarten, ComfyUI-Quellcode (nur gelesen)
+- Ergebnis: Rund 30 Video-LoRAs für LTX-2.3, MiniMax H3 und Wan 2.2 verglichen (Größe, Lizenzfeld, nötige Nodes, Machbarkeit auf 8 GB VRAM). Drei Kandidaten für spätere Tests: neueres Turbo-LoRA für H3 (2 GB), LTX-Ingredients für Referenzbögen als Video (1,3 GB), H3-Stiltransfer (155 MB).
+- Schwierigkeiten: Die LTX-Dateien sind bei Hugging Face gesperrt (Zustimmung nötig); die benötigten IC-LoRA-Knoten fehlen in ComfyUI 0.46.0 und brauchen ein Zusatzpaket. Nichts wurde getestet.
+- Entscheidungen: Nur Recherche, keine Downloads; Wan 2.2 vorerst nicht (ca. 35 GB neue Basis ohne erkennbaren Mehrwert).
+- Bildvorschläge: Keine (reine Recherche); ggf. Tabelle aus `docs/VIDEO_LORA_KANDIDATEN.md`.
+
 ## 2026-12-06 – Backend-Risiken geprüft
 - System: CachyOS Linux
 - Werkzeuge: Claude Code, Python (unittest), Git
