@@ -507,6 +507,14 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Website vor dem Veröffentlichen auch mit Python 3.11 bauen und danach die Live-Seite prüfen.
 - Bildvorschläge: keine.
 
+## 2026-12-06 – Test: neuere Video-Beschleunigungs-LoRA und Stiltransfer für H3
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, ffmpeg, eigene Skripte (Punktraster-Prüfung, Bewegungsmaß)
+- Ergebnis: Die neuere Turbo-LoRA v1.1 (8 Schritte) liefert saubere Clips, braucht aber das 1,75-fache an Zeit (ca. 9–10 statt 5,5 Minuten für 10 s) und bewegt die Figur rund 30 % weniger; die bisherige v0.1 bleibt Standard. Die Stiltransfer-LoRA bringt Anime-Optik von einem Referenzbild in den Clip (72 bis 179 s), bringt aber gegenüber der Bildreferenz allein keinen klaren Gewinn.
+- Schwierigkeiten: Die früheren Testfiguren sind nicht mehr vorhanden, daher ein verkleinerter Aufbau; Punktraster trat in keinem der Läufe auf, der Test kann es also nicht widerlegen. Bei Stiltransfer „leckt“ Bildinhalt aus der Referenz (ein Buch) in den Clip.
+- Entscheidungen: Keine Änderung am Studio-Standard; weitere Tests (anderer Stil, LTX-Ingredients) offen.
+- Bildvorschläge: Kontaktbogen Stilreferenz mit drei Clip-Bildern; v0.1 gegen v1.1 nebeneinander.
+
 ## 2026-12-06 – Recherche: Video-LoRAs für Charakterkonsistenz und Clip-Nachbearbeitung
 - System: CachyOS Linux
 - Werkzeuge: Claude Code, Hugging-Face-API (lesend), Modellkarten, ComfyUI-Quellcode (nur gelesen)

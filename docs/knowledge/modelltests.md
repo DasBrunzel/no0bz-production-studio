@@ -23,6 +23,24 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – H3 Style Transfer LoRA (Ashmotv, DS-1080) – Stil aus Referenzbild auf Ref2VA-Clip
+- System: CachyOS
+- Setup: `scripts/h3_style_test.py`, H3 Ref2VA pruned int8, LoRA `h3_style_transfer_DS_step1080` (155 MB, Stärke 1,0), Stilreferenz = NoobAI-Anime-Bild (Bild 1), 672x384, 73 Bilder, Prompt im Format der Modellkarte (`Styl3_transf3r, Use <Picture 1> as the exact style reference. …` plus Stil-Stichworte), Seeds 1 und 2. Drei Konfigurationen: **S_a** nur Style-LoRA, 28 Schritte, res_multistep/beta (Werte der Modellkarte); **S_b** Style-LoRA + Turbo v0.1, 8 Schritte, er_sde/beta; **S_c** nur Turbo v0.1, 4 Schritte, gleiche Referenz, Prompt ohne Trigger (Vergleich).
+- Ergebnis: **brauchbar, Wirkung der LoRA nicht eindeutig belegt.** S_a und S_b liefern Anime-Optik wie die Referenz, ohne Punktraster. Aber auch S_c (ohne Style-LoRA, Bild trotzdem als Referenz) übernimmt viel von der Referenz (Farben, Stil); der Unterschied der LoRA ist auf Sicht klein. In S_a/S_b erscheint teils das Buch aus dem Referenzbild (Inhalt „leckt“), obwohl der Prompt nur Stil verlangt; der Prompt beschrieb bewusst eine ähnliche Figur (blond, schwarzes Shirt), das verfälscht den Vergleich. Nur 2 Seeds, nur 1 Stilreferenz, Sichtprüfung an je einem Bild pro Clip, keine Stilmetrik.
+- Stärken / Schwächen: läuft mit nativen Knoten (`LoraLoaderModelOnly`, `MiniMaxH3ReferenceToVideo`), keine Custom Nodes; die Karte warnt, dass 8 Schritte den Stil schwächen. Nicht getestet: Videoreferenz als Stil, Stärke 0,75/1,25, Kombination mit der zweiten LoRA der Autoren, andere Stile (Foto, Linolschnitt).
+- Laufzeit / VRAM: S_a 178-179 s, S_b 93 s, S_c 68-69 s (je mit Neustart/Modellladen), 8 GB ok.
+- Empfehlung: Stufe „Referenzbild reicht oft schon“ prüfen, bevor die LoRA ins Studio kommt; Nutzen der LoRA erst mit einem Vergleich an einem Stil, der nicht schon über das Referenzbild kippt (z. B. Foto-Szene mit Linolschnitt-Referenz). Noch nicht in einen Workflow aufgenommen, nicht in `lora_catalog.json`.
+- Belege: `Bilder/Data/h3_civitai_tests/styletest/` (6 Clips, `styletest.jsonl`, `kontakt_ref_a_b_c.png`, Stilreferenz; lokal, nicht im Repo)
+
+### 2026-12-06 – H3 Ref2VA Turbo-LoRA v1.1 (8 Schritte, 768p) gegen v0.1 (4 Schritte) – Punktraster, Zeit, Bewegung
+- System: CachyOS
+- Setup: `scripts/h3_turbo_compare.py`, H3 Ref2VA pruned int8 (nur Basis, ohne LTX), 640x352, 243 Bilder (10 s), verkleinerter Aufbau: 3 Bilder (Jessy Ganzkörper, Portrait, Ort `TEST_szene_buch`) + Tanzvideo + Musik, Seeds 11, 12, 13, 7; ComfyUI vor jedem Lauf neu gestartet. A = `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (Standard), 4 Schritte; B = `minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16` (1956 MB, SHA-256 gegen HF geprüft), 8 Schritte, sonst gleich (er_sde, beta). Die 5-Personen-Referenzen der früheren Reihe gibt es nicht mehr (`Bilder/` am 2026-12-05 geleert), die Werte sind deshalb nicht direkt mit den alten vergleichbar.
+- Ergebnis: **kein Gewinn für den Standard.** Punktraster: A 3 von 4 Seeds exakt 0, Seed 7 mit 0,000002 (sauber); B 4 von 4 exakt 0. Mit nur 3 Bildern und ohne die bekannten Problem-Aufbauten trat das Raster aber auch mit A nie auf, der Test kann es nicht unterscheiden. Zeit: A 327-347 s, B 547-603 s (ca. 1,75-fach). Bewegung (mittlere Bilddifferenz bei 4 Bildern/s): A 5,5-5,9, B 3,7-4,1 (**ca. 30 % weniger Bewegung**, an allen 4 Seeds); Sichtprüfung eines Bildes je Clip: beide Figuren stimmen, Kleidung/Tattoos/Stiefel ok, B steht ruhiger (Tanz weniger ausgeprägt).
+- Stärken / Schwächen: v1.1 sauber, aber langsamer und ruhiger; Tanzvideo wird schwächer übernommen. Offen: Test mit dem früheren 5-Personen-Aufbau, 4-Schritt-Variante v1.0 (`ref2v_turbo_4step_v1.0_768p`, nicht geladen), höhere Auflösung 768p.
+- Laufzeit / VRAM: siehe oben, 8 GB ok, kein RAM-Abbruch bei 10 s.
+- Empfehlung: **v0.1 bleibt Standard.** v1.1 nur als Option, wenn ruhigere Bewegung gewünscht ist; nicht im Workflow ergänzt.
+- Belege: `Bilder/Data/h3_civitai_tests/turbocompare/` (8 Clips, `turbocompare.jsonl`, `kontakt_v01_links_v11_rechts.png`; lokal, nicht im Repo)
+
 ### 2026-12-06 – NoobAI-XL v1.1 (SDXL/Illustrious-Familie) – Anime/Comic als eigene Engine `sdxl`
 - System: CachyOS
 - Setup: `sdxl.noobai.t2i.1` (Checkpoint `NoobAI-XL-v1.1.safetensors`, 7,1 GB, SHA-256 gegen Hugging Face geprüft; euler_ancestral, 28 Schritte, CFG 5, 3:4 Standard), Tag-Prompts mit Qualitäts-Tags, 3 Prompts (Anime-Szene, Comic-Action, Flachfarb-Portrait) x 2 Seeds, `scripts/sdxl_test.py`

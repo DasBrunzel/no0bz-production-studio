@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Video-LoRA-Tests)
+- `scripts/h3_turbo_compare.py` (Turbo v0.1 gegen v1.1) und `scripts/h3_style_test.py` (H3 Style Transfer); Testergebnisse in `docs/knowledge/modelltests.md`. Geladen (Freigabe, Hash geprüft): `minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16`, `h3_style_transfer_DS_step1080` (nur in `models/loras`, nicht im Katalog).
+
 ### Added (2026-12-06, CachyOS, Video-LoRA-Recherche)
 - `docs/VIDEO_LORA_KANDIDATEN.md`: Recherche zu LTX-2.3-IC-LoRAs, MiniMax-H3-Video-LoRAs und Wan 2.2 (Größe, Lizenzfeld, Nodes, Machbarkeit, Inhaltsregeln) mit Empfehlung für höchstens drei spätere Tests; nur gelesen, nichts geladen oder getestet. Verweis in `docs/IDEEN_SAMMLUNG.md`.
 
