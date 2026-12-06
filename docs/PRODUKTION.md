@@ -29,6 +29,6 @@ Kurzanleitung und Regeln. Entwurf und Begründungen: `docs/PHASE5_ENTWURF.md`. C
 - Szenenbeschreibung und Begleitdaten gehören zusammen (eine Option „Begleitdaten“).
 
 ## Grenzen / nicht geprüft
-- Ein echtes Produktionsprojekt wurde noch nicht angebunden, nur ein Wegwerf-Ordner (Oberfläche, API, 20 Tests). Windows-Pfade und SMB-/NAS-Ziele sind nicht getestet (Entscheidung F1: lokal).
+- Echter Lauf am 2026-12-06 mit dem lokalen Ordner `~/Produktion/static-halo-07` (3 freigegebene Bilder, 15 Dateien, Hashes geprüft); zuvor Wegwerf-Ordner in der Oberfläche (20 Tests). Windows-Pfade und SMB-/NAS-Ziele sind nicht getestet (Entscheidung F1: lokal).
 - Videoclips (`.mp4` neben dem Vorschaubild) werden mitkopiert, der Pfad ist nicht im Browser geprüft.
 - Kein automatisches Aufräumen, kein Rückkanal, keine Zusammenführung mehrerer Rechner.

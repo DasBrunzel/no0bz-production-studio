@@ -689,6 +689,7 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Ergebnis: Freigegebene Bilder lassen sich in einen Produktionsprojekt-Ordner kopieren: erst eine Vorschau, dann ein Klick. Das Studio schreibt nur in einen eigenen Unterordner, kopiert nur, prüft jede Datei per SHA-256 und überschreibt oder löscht nie etwas. Ein Manifest im Projekt und ein Vermerk im Studio ordnen jedes Bild beiden Orten zu; dazu ein Archiv als ZIP mit Liste.
 - Schwierigkeiten: Der erste Durchlauf im Browser zeigte Scheinkonflikte, weil die kopierte Freigabedatei einen Zeitstempel enthielt, der sich nach dem Kopieren änderte. Behoben, mit eigenem Test.
 - Entscheidungen: Registrierung in einer eigenen Datei, weil der Konfigurationseditor keine Tabellen-Arrays schreibt; Fotos realer Personen nur mit eigenem Häkchen.
+- Echter Lauf: Ein neuer lokaler Projektordner wurde verbunden und drei freigegebene Charakterbögen mit Begleitdaten, Szenen und Referenzen kopiert (15 Dateien, alle Prüfsummen stimmen, ein zweiter Lauf kopiert nichts mehr).
 - Bildvorschläge: Vorschau-Dialog „Bereitstellen“ mit Liste der Dateien.
 
 ## 2026-12-06 – Quality Control über das Gesicht hinaus
