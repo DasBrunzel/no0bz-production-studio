@@ -2,6 +2,9 @@
 
 Zuletzt aktualisiert: 2026-12-06 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
 
+## Phase-3-Abnahmetest ueber die Oberflaeche (2026-12-06, CachyOS)
+Mit echtem ComfyUI im Browser-Pane geprueft: ComfyUI ueber die Oberflaeche gestartet (ca. 14 s) und beendet, Erzeugung FLUX.2 Klein 4B (18 s, Live-Vorschau, Fortschritt, Ergebnis ungeprueft in der Galerie), Abbrechen eines 3-Bilder-Auftrags mit Klein 9B (ComfyUI-Queue danach leer, Konsole zeigt den Abbruch). Details: `docs/knowledge/modelltests.md`. **Weiter offen fuer die Abnahme:** Engines 9B/H3 mit Ergebnis, Mehrfachreferenzen, Outfit-/Objekt-Workflows, Windows-Start. Das Testbild wurde nicht freigegeben oder abgelehnt (Entscheidung des Benutzers). Die Abnahme von Phase 3 selbst liegt beim Benutzer.
+
 ## Backend-Risiken geprueft (2026-12-06, CachyOS)
 Die in den Frontend-Berichten vom 2026-11-30 als offen/dringend genannten Backend-Punkte wurden im Code nachgeprueft. **Bereits behoben:** Ollama-Adresse nur im eigenen Netz (`netsec.check_ollama_url`), Papierkorb ueberschreibt keine Begleitdateien mehr (`trash._unique`, Abbruch bei Konflikt), Warteschlange pausiert bei ComfyUI-Ausfall (`jobs.py`), InsightFace laedt ohne Bestaetigung nichts (`qc/face.py`, `allow_download=False`), VRAM-Sperre im Normalmodus (`ensure_allowed`). **Neu behoben:** `/api/restart` lehnt bei laufendem Modell-Download ab (+ Test; 204 Tests ok). **Bewusst unveraendert:** Die Sperre fuer Erwachsenen-Inhalt folgt der Benutzerentscheidung "mittlere Variante" (nur erfundene Erwachsene; Foto-Referenzen realer Personen und Minderjaehrige immer gesperrt, `docs/CONTENT_POLICY.md`); die Forderung der Frontend-Sitzung, sexuelle Auftraege ganz abzulehnen, ist damit eine Entscheidung des Benutzers, nicht des Codes. **Nicht geprueft:** `_papierkorb`-Schluessel (500), Schluessel-Details der Format-/Download-Katalog-Wuensche in `docs/UI.md`.
 

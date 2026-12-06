@@ -514,3 +514,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Statusberichte der Oberfläche waren veraltet und nannten behobene Punkte weiter als offen.
 - Entscheidungen: Die Regel für Erwachsenen-Inhalt bleibt bei der Benutzerentscheidung „mittlere Variante“ (nur erfundene Erwachsene).
 - Bildvorschläge: keine.
+
+## 2026-12-06 – Abnahmetest der Oberfläche mit echtem ComfyUI
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Browser-Pane, ComfyUI 0.46.0, FLUX.2 Klein 4B und 9B
+- Ergebnis: ComfyUI lässt sich über die Oberfläche starten (ca. 14 s) und beenden. Ein 16:9-Bild entstand in 18 s mit Live-Vorschau; das Abbrechen eines Drei-Bilder-Auftrags leerte die ComfyUI-Warteschlange sofort.
+- Schwierigkeiten: Native Auswahllisten sind im Browser-Pane nicht sichtbar, Bedienung per Tastatur nötig.
+- Entscheidungen: Das Testbild bleibt „ungeprüft“; Freigabe oder Ablehnung macht der Benutzer.
+- Bildvorschläge: Screenshot der Live-Vorschau bei Schritt 3 von 4, Screenshot der Konsole mit „Processing interrupted“.

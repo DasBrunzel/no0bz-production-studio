@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Phase-3-Abnahmetest ueber die Oberflaeche: FLUX.2 Klein 4B/9B, Abbrechen, ComfyUI Start/Stopp
+- System: CachyOS
+- Setup: Studio ueber `scripts/linux/start.sh`, ComfyUI 0.46.0 (Studio-Installation) ueber den Knopf "ComfyUI starten" gestartet und ueber "ComfyUI beenden" beendet; Browser-Pane, Seite Erzeugen. (1) `flux2.text_to_image`, 1 Bild, 16:9 1280x720, ohne Referenz, Szene "wooden fishing boat on a calm lake at sunrise, mist". (2) `flux2_9b.text_to_image`, 3 Bilder, nach ca. 10 s ueber "Auftrag abbrechen" abgebrochen.
+- Ergebnis: gut. (1) Bild nach 18 s, sauberes Foto, als "ungeprueft" in Galerie/Detail; Live-Vorschau mit Schritt 3 von 4 sichtbar. (2) Abbruch mit Rueckfrage, ComfyUI-Queue danach leer (0 laufend, 0 wartend), Konsole zeigt "Processing interrupted", Oberflaeche meldet "abgebrochen". ComfyUI-Start dauerte ca. 14 s bis zur Antwort, Beenden gab den Port 8188 frei.
+- Stärken / Schwächen: Fortschritt, Live-Vorschau, Abbrechen, Konsole, Start/Stopp funktionieren mit echtem ComfyUI. Nicht geprueft: 9B-Ergebnisbild (abgebrochen), Mehrfachreferenzen, H3, Outfit-/Objekt-Workflows, Windows.
+- Laufzeit / VRAM: Klein 4B 18 s fuer ein 1280x720-Bild inkl. Modellladen.
+- Empfehlung: Oberflaeche fuer Erzeugen, Abbrechen und ComfyUI-Steuerung ist einsatzfaehig.
+- Belege: `Bilder/Data/default/2026-12-06/scene_v01.png`
+
 ### 2026-12-02 – Windows-Funktionstest: FLUX.2 Klein 4B, RIFE + RTX VSR
 - System: Windows 11
 - Setup: Studio-ComfyUI 0.46.0 (Torch 2.11.0+cu128), RTX 3060 Ti 8 GB. (1) `flux2.text_to_image` 768x432, Seed 1, "a red wooden chair in an empty white studio". (2) 5 gleiche Bilder -> RIFE VFI (rife49, x2) -> RTXVideoSuperResolution (x2, ULTRA).

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Tested (2026-12-06, CachyOS)
+- Oberflaeche mit echtem ComfyUI: Start/Stopp, Erzeugung mit Live-Vorschau, Abbrechen (siehe `docs/knowledge/modelltests.md`).
+
 ### Fixed (2026-12-06, CachyOS)
 - `/api/restart` lehnt den Neustart ab, solange ein Modell-Download laeuft (sonst bleibt eine halbe Datei zurueck); Test ergaenzt, 204 Tests ok.
 
