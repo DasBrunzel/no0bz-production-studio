@@ -538,3 +538,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beim Planen übersehen, dass die meisten Workflows schon am 2026-12-01 getestet waren; die Wissensbasis hätte vorher gelesen werden müssen.
 - Entscheidungen: Keine Wiederholung bereits getesteter Workflows; offen bleiben Segment-Swap und Fünf-Referenzen-Läufe.
 - Bildvorschläge: Screenshot des Auswahldialogs mit nummerierten Referenzen.
+
+## 2026-12-06 – LoRA-Inventar und Integrationsvorschlag
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (Safetensors-Header lesen), Websuche
+- Ergebnis: 25 LoRAs im Studio-Ordner und weitere der eingebundenen alten Installation lesend erfasst (Basismodell, Rang, Nutzung in Workflows); Entwurf fuer Katalogfelder, Mehrfach-LoRA mit Staerke und Protokoll pro Bild; zehn Kandidaten recherchiert.
+- Schwierigkeiten: Wichtige Workflow-LoRAs (Lightning, Turbo) liegen nur in der alten Installation; Lizenzen vieler Kandidaten waren per Suche nicht ermittelbar.
+- Entscheidungen: Nichts geladen oder installiert; ComfyUI-Lora-Manager nicht empfohlen (zweites System). Auswahl der Kandidaten liegt beim Benutzer.
+- Bildvorschlaege: Tabelle des LoRA-Inventars (Screenshot).

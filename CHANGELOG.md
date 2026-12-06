@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS)
+- `scripts/lora_inventory.py` (nur lesend), `docs/LORA_INVENTAR.md`, `docs/LORA_INTEGRATION.md` (Entwurf), `docs/LORA_KANDIDATEN.md` (Recherche, keine Downloads).
+
 ### Tested (2026-12-06, CachyOS)
 - Oberflaeche mit 3 Referenzen (qwen.multiref.3): Auswahl, Rollen, Prompt-Vorschau, Lauf ok.
 - Engine-Durchlauf: 10 Workflows (Qwen, Klein 4B/9B, H3, Krea 2, Qwen 2.1) mit Referenz, alle fehlerfrei.
