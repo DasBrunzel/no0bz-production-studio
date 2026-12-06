@@ -82,6 +82,7 @@ class GenIn(BaseModel):
     audio: str | None = None   # Name einer hochgeladenen Audio-Referenz (/api/audio/upload) fuer Workflows mit "audio": true
     loras: list[dict] = []     # frei gewaehlte LoRAs [{"file", "strength", "enabled"}] fuer Workflows mit "lora_slot" (hoechstens 3)
     commercial: bool = False   # True = nur LoRAs mit kommerziell erlaubter Lizenz
+    prompt_assist: dict | None = None  # vom Frontend: uebernommener Vorschlag des Prompt-Helfers (nur Vermerk im Protokoll, wenn der Text noch stimmt)
     pose_source: str | None = None  # Referenz-ID eines normalen Fotos: daraus entsteht die Pose-Map (Bild 1) automatisch (nur Pose-Workflows)
     test_workflows: list[str] = []  # Testmodus: derselbe Auftrag mit diesen Workflows (zaehlt als ein Auftrag)
 
@@ -747,7 +748,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raw_prompt=g.raw_prompt, width=g.width, height=g.height, expert=expert(), nsfw=g.nsfw, module=g.module,
             audio=audio_path(g.audio), source_video=source_path(g.source), videos=[video_path(v) for v in g.videos], video_secs=g.video_secs,
             loras=[{"file": str(x.get("file", "")), "strength": x.get("strength"), "enabled": bool(x.get("enabled", True))} for x in g.loras][:16],
-            commercial=g.commercial, pose_source=pose_src)
+            commercial=g.commercial, pose_source=pose_src, prompt_assist=prompt_assistant.protocol_note(g.prompt_assist, g.scene))
 
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
@@ -1996,7 +1997,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         cfg = settings_store.load()
         used_llm = cfg["llm_provider"] == "ollama" and bool(cfg["ollama_model"])
         out = prompt_assistant.fix_translation(text, _translator()(text))
-        return {"text": out, "provider": "ollama" if used_llm else "opus-mt"}
+        return {"text": out, "provider": "ollama" if used_llm else "opus-mt", "llm_model": cfg["ollama_model"] if used_llm else None,
+                "version": prompt_assistant.ASSIST_VERSION}
 
     @app.get("/api/llm/status")
     def llm_status():
@@ -2018,9 +2020,14 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         llm = None
         if a.use_llm and cfg["llm_provider"] == "ollama" and cfg["ollama_model"]:
             llm = lambda sysmsg, user: tr.ollama_chat(ollama_url(cfg), cfg["ollama_model"], sysmsg, user)
-        translate = opus.translate if tr.models_ready() and _libs_ok() else (
+        opus_ready = tr.models_ready() and _libs_ok()
+        translate = opus.translate if opus_ready else (
             _translator() if cfg["llm_provider"] == "ollama" and cfg["ollama_model"] else None)
-        return prompt_assistant.assist(a.scene, a.engine, a.refs, a.realism, translate=translate, llm=llm)
+        out = prompt_assistant.assist(a.scene, a.engine, a.refs, a.realism, translate=translate, llm=llm)
+        ollama_on = cfg["llm_provider"] == "ollama" and bool(cfg["ollama_model"])
+        out["llm_model"] = cfg["ollama_model"] if out.get("provider") == "llm" else None
+        out["translator"] = None if not out.get("translated") else ("opus-mt" if opus_ready else ("ollama" if ollama_on else None))
+        return out
 
     # --- Gesichter markieren, benennen und pruefen ---
     def _face_engine():

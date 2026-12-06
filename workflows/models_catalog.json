@@ -1152,6 +1152,20 @@
     "flux2_9b.multiref.4",
     "flux2_9b.text_to_image"
    ]
+  },
+  {
+   "file": "minimax-h3-image_pose-transfer_v2.safetensors",
+   "folder": "loras",
+   "kind": "hf",
+   "license": "Apache-2.0 (laut Modellseite)",
+   "note": "",
+   "workflows": [
+    "h3image.pose_transfer.1"
+   ],
+   "url": "https://huggingface.co/supermansundies/Minimax-H3-Image-Pose-Transfer-Lora/resolve/main/minimax-h3-image_pose-transfer_v2.safetensors",
+   "page": "https://huggingface.co/supermansundies/Minimax-H3-Image-Pose-Transfer-Lora",
+   "size": 298292984,
+   "sha256": "0bb3f6ffbe31acbf6f7ace31d3f6afac80df67a4f6ca1abdd322e433578a61de"
   }
  ]
 }

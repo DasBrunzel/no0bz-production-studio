@@ -205,7 +205,7 @@ Quellen sind Community-Seiten mit selbst berichteten Ergebnissen; vor Einsatz Mo
     Bis zu 8 Referenzbilder (Bild 2–8, im Prompt benannt), Edit Lock (hält Unverändertes fest), Upscale auf 16 MP. **Low-VRAM-Modell `minimax_h3_image_pruned_w4a8` (12,5 GB)** statt 21 GB;
     laut Autor auf einer 8-GB-RTX-3070 ca. 3 min für ein neues 16-MP-Bild. **Fast-LoRA `minimax_h3_pdmd_2nfe_comfyui` (1,96 GB)**: 2 statt 6 Schritte (aber Schrift schlechter, Bild enger).
     Optionale `ostris_h3_image_vae_fp16` für „bessere kleine Gesichter“. Wir haben das 5-Referenzen-OOM auf 8 GB (Text-Encoder 32B); ob Low-VRAM/w4a8 oder anderer Encoder das löst, ist ungetestet.
-  - Hugging Face, weitere Treffer zu H3 (nur Titel gesehen, nicht gelesen): `supermansundies/Minimax-H3-Image-Pose-Transfer-Lora` (Pose-Transfer, relevant für mehr Winkel), `Alissonerdx/Minimax-H3-ComfyUI`,
+  - Hugging Face, weitere Treffer zu H3 (nur Titel gesehen, nicht gelesen): `supermansundies/Minimax-H3-Image-Pose-Transfer-Lora` (Pose-Transfer, relevant für mehr Winkel; **getestet 2026-12-06**, Workflow `h3image.pose_transfer.1`: Stehposen gut, sitzende nicht), `Alissonerdx/Minimax-H3-ComfyUI`,
     `Alissonerdx/TE-PK-Minimax-H3`, `Wuli-art/Gemma4-for-MiniMax-H3-Prompt-Extend` (Prompt-Verbesserung), `LBH-123-AI/Minimax_h3_latent_Upscaler`.
   - Noch nicht gelesen: civitai.com, civitai.red.
 - Noch ungelesen auf civarchive: „MiniMax H3 Image Generate, Edit + Upscale | 8 Pictures“ (8 Referenzbilder, relevant für das 5-Referenzen-OOM-Problem auf 8 GB), „MiniMax H3 Image Character Sheet | 16 MP“,
@@ -287,7 +287,7 @@ Quelle: `KI_Projekte/no0bz Production Studio.md` auf dem NAS (nur gelesen, nicht
 
 **Neu oder offen:**
 - **LoRA-Verwaltung (Notiz Abschnitt 7):** Felder pro LoRA (Basismodell, Modellversion, Quantisierung, Typ, Trigger, Empfehlung und getestete Stärke, Kompatibilität, Lizenz, Quelle, Konflikte); automatische Erkennung; mehrere LoRAs mit Ein/Aus und Stärke-Regler; Kompatibilitätsprüfung zum Basismodell. Stand heute: Workflows sind fest verdrahtet, `src/no0bz_production_studio/cards.py` erkennt LoRAs nur grob am Modellnamen, eine Verwaltung gibt es nicht. Bleibt offen: ComfyUI-Lora-Manager als Option prüfen, Entscheidung erst nach Architekturprüfung.
-- **Protokoll pro Generierung (Notiz Abschnitt 9):** Stärken, Trigger, Modellversion/Quantisierung, Ollama-Modell und Prompt-Engine-Version. Teilweise in den Karten-Infos (`INFO_FIELDS`); fehlt: LoRA-Stärken, Trigger, Node-Versionen.
+- **Protokoll pro Generierung (Notiz Abschnitt 9):** **Status: umgesetzt (2026-12-06):** LoRA-Stärken/Trigger (`meta["loras"]`), Modell-Hashes, ComfyUI-/Node-Versionen (`meta["environment"]`) und Prompt-Helfer mit Ollama-Modell (`meta["prompt_assist"]`).
 - **Video-LoRAs (Abschnitt 3, 6.5–6.7):** LTX-2.3-IC-LoRAs (Ingredients, Colorization, Deblur), H3-Video-LoRAs (Orbit, Style Transfer, Realism People, Character Swap, Beschleunigung), Wan 2.2 (I2V/T2V, Distill-LoRAs). Alles ungetestet. Achtung: „Realism People“ und „Character Swap“ nur nach Inhaltsregeln (`docs/CONTENT_POLICY.md`), nie mit realen Personen für Erwachsenen-Inhalt.
 - **Weitere Bildmodelle (Abschnitt 4):** FLUX.1, Z-Image, HiDream-I1, SDXL, Juggernaut XL, RealVisXL, Illustrious XL, Pony V6 XL, Chroma. Ungetestet; jeweils nur, wenn ein konkreter Mehrwert gegenüber den vorhandenen Engines erkennbar ist.
 - **Klein-Reference-Pose/Depth-LoRAs (6.2):** ungetestet, zuerst prüfen, welche Quantisierung genutzt wird (4B FP8, 9B GGUF Q8).

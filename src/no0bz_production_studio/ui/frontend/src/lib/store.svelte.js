@@ -63,6 +63,7 @@ export const form = $state({
   vars: {},
   loras: [], // { file, enabled, strength } frei waehlbare LoRAs (nur Workflows mit lora_slot)
   commercial: false,
+  promptAssist: null, // zuletzt uebernommener Vorschlag des Prompt-Helfers (fuers Protokoll; der Server prueft, ob der Text noch stimmt)
   poseSource: null, // { id, name } Foto, aus dem das Studio die Pose-Map fuer Pose-Workflows (needs: pose_map) erzeugt
 });
 
@@ -206,6 +207,7 @@ export function requestBody() {
     raw_prompt: form.raw,
     loras: form.loras.filter((l) => l.enabled).map((l) => ({ file: l.file, strength: Number(l.strength), enabled: true })),
     commercial: form.commercial,
+    prompt_assist: form.promptAssist,
     ...(form.poseSource && !form.test && store.workflows.find((w) => w.id === form.workflow)?.needs?.includes("pose_map") ? { pose_source: form.poseSource.id } : {}),
     test_workflows: form.test ? [...form.testPick] : [],
   };

@@ -67,6 +67,8 @@ export function discard() {
 }
 
 export function accept() {
+  const r = helper.result;
+  form.promptAssist = r ? { text: helper.draft, kind: r.kind, original: r.original, provider: r.provider || "rules", translator: r.translator ?? (r.kind === "translate" ? r.provider : null), llm_model: r.llm_model ?? null, version: r.version ?? null } : null;
   helper.undo = { before: form.scene, after: helper.draft };
   form.scene = helper.draft;
   helper.result = null;

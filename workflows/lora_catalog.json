@@ -787,6 +787,30 @@
    "content": "neutral",
    "selectable": false,
    "needs": []
+  },
+  {
+   "file": "minimax-h3-image_pose-transfer_v2.safetensors",
+   "base": "h3_image",
+   "base_quant": "int8 convrot",
+   "type": "pose",
+   "trigger": "",
+   "strength": {
+    "default": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "tested": 1.0
+   },
+   "license": "Apache-2.0 (laut Modellseite); Basismodell MiniMax-H3-Image Community License",
+   "commercial": null,
+   "source": "huggingface supermansundies/Minimax-H3-Image-Pose-Transfer-Lora",
+   "sha256": "0bb3f6ffbe31acbf6f7ace31d3f6afac80df67a4f6ca1abdd322e433578a61de",
+   "conflicts": [],
+   "notes": "Pose-Transfer (Bild 1 = Pose, Bild 2 = Figur), fest in h3image.pose_transfer.1. Stehposen gut, sitzende Posen werden nicht uebernommen.",
+   "test_status": "getestet",
+   "test_date": "2026-12-06",
+   "content": "person",
+   "selectable": false,
+   "needs": []
   }
  ]
 }

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Ideen-Sammlung: Protokoll und Pose-Transfer)
+- Protokoll `meta["prompt_assist"]` (Anbieter, Übersetzer, Ollama-Modell, Regelversion, Originaltext) für übernommene Vorschläge des Prompt-Helfers; der Server vermerkt es nur, wenn der Text unverändert im Szenenfeld steht (`prompt_assistant.protocol_note`, Test).
+- Workflow `h3image.pose_transfer.1` mit LoRA `minimax-h3-image_pose-transfer_v2` (298 MB, Apache-2.0, mit Freigabe geladen), Katalogeinträge, `scripts/pose_transfer_test.py`; Testergebnis in `docs/knowledge/modelltests.md` (Stehposen gut, sitzende nicht).
+
 ### Added (2026-12-06, CachyOS, Produktionsintegration Phase 5)
 - `production.py`: Produktionsprojekte registrieren (`config/production_projects.json`), verbinden (nur `reference_studio/`), Trockenlauf und Kopieren freigegebener Bilder mit SHA-256, Konfliktregel (nie ueberschreiben, Zaehler im Namen), `manifest.json`, Begleitdaten ohne lokale Pfade, Referenzen (Fotos realer Personen nur mit Haken), Szenenbeschreibung, Archiv-ZIP mit Liste; API `/api/production/*`; `production`-Vermerk in `.review.json` und Ergebnisliste; Oberflaeche: Einstellungen/Produktion, Dialog "Bereitstellen" mit Vorschau, Etikett "in Produktion", Warnung bei spaeter abgelehnten Bildern, Block im Ergebnis-Dialog; 20 neue Tests (298 gesamt). Doku `docs/PRODUKTION.md`.
 

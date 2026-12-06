@@ -84,9 +84,21 @@ def strip_filter_words(text: str) -> tuple[str, list[str]]:
     return re.sub(r"\s{2,}", " ", text).strip(), removed
 
 
+ASSIST_VERSION = 1   # erhoehen, wenn sich Regeln/Systemtext aendern (steht im Protokoll)
+
+
+def protocol_note(pa, scene: str) -> dict | None:
+    """Vermerk fuers Protokoll (`meta["prompt_assist"]`): nur, wenn der uebernommene Vorschlag unveraendert im Szenenfeld steht (sonst waere er falsch)."""
+    if not isinstance(pa, dict) or str(pa.get("text", "")).strip() != scene.strip():
+        return None
+    out = {k: pa.get(k) for k in ("kind", "provider", "translator", "llm_model", "version") if isinstance(pa.get(k), (str, int, type(None)))}
+    out["original"] = str(pa.get("original", ""))[:4000]
+    return out
+
+
 def assist(scene: str, engine: str, refs: list[dict], realism: bool, translate=None, llm=None) -> dict:
     """translate(text)->text (Deutsch->Englisch) und llm(system, user)->text sind optional."""
-    out = {"original": scene, "translated": None, "improved": None, "notes": [], "changes": [], "provider": "rules"}
+    out = {"original": scene, "translated": None, "improved": None, "notes": [], "changes": [], "provider": "rules", "version": ASSIST_VERSION}
     text = scene.strip()
     if translate and looks_german(text):
         try:

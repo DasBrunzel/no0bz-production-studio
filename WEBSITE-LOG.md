@@ -726,3 +726,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Zahlen steigen durch die zusätzlichen Referenzen nur um 0,01 bis 0,03; bei gesenktem Kopf fällt Klein 9B weiterhin ab, obwohl die Person gleich bleibt.
 - Entscheidungen: Standardwerte unverändert; Version 2 ist die Standard-Matrix für künftige Vergleiche.
 - Bildvorschläge: Kontaktbogen der Szene „Kopf gedreht“.
+
+## 2026-12-06 – Ideen-Sammlung: Prompt-Protokoll und Pose-Transfer für H3 Image
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, InsightFace, Pillow
+- Ergebnis: Das Protokoll hält fest, welcher Prompt-Helfer und welches Ollama-Modell einen Text erzeugt haben. Eine kleine Pose-Transfer-LoRA (298 MB) bringt eine Figur in die Pose eines Fotos: stehende Posen klappen (30 bis 73 s je Bild), sitzende werden nicht übernommen.
+- Schwierigkeiten: Gesichtsähnlichkeit bei Ganzkörperbildern nur 0,34 bis 0,51; die Metrik taugt dort wenig.
+- Entscheidungen: Die LoRA bleibt wie andere Personen-LoRAs nur über einen festen Workflow nutzbar.
+- Bildvorschläge: Kontaktbogen Pose-Vorlage und zwei Ergebnisse (Arme hoch, Bank-Pose).
+

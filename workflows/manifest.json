@@ -1235,6 +1235,57 @@
    "min_vram_gb": 8
   },
   {
+   "id": "h3image.pose_transfer.1",
+   "engine": "h3image",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "h3/h3image_pose_transfer_1.json",
+   "description": "MiniMax H3 Image mit Pose-Transfer-LoRA (supermansundies v2, Staerke 1.0): Bild 1 = Pose-Vorlage, Bild 2 = Figur; die Figur aus Bild 2 nimmt die Pose aus Bild 1 an, Hintergrund von Bild 2 bleibt. Prompt im Wortlaut des LoRA-Autors (<Picture 1>/<Picture 2>). Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "minimax_h3_image_vae_fp16.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax-h3-image_pose-transfer_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ConditioningZeroOut",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "MiniMaxH3ImageConditioning",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Apache-2.0 (LoRA); Basismodell MiniMax H3 Image Community License",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,

@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – H3 Image + Pose-Transfer-LoRA (supermansundies v2) – Figur in eine Vorlagen-Pose bringen
+- System: CachyOS
+- Setup: `h3image.pose_transfer.1` (H3 Image int8, LoRA `minimax-h3-image_pose-transfer_v2` 1.0, 6 Schritte, 3:4), Bild 1 = Pose-Foto, Bild 2 = Jessy Fraser (Ganzkörper); Prompt im Wortlaut des Autors; 3 Posen x 2 Seeds, `scripts/pose_transfer_test.py`
+- Ergebnis: **brauchbar für stehende Posen, nicht für sitzende.** Arme-hoch/Beine-gespreizt wird beide Seeds genau übernommen, Hintergrund und Outfit von Bild 2 bleiben; die sitzende Pose auf der Bank (Buch, zwei Vorlagen) wird nicht übernommen, stattdessen entstehen stehende Posen (Hand an der Stirn, Hände in Taschen).
+- Stärken / Schwächen: Gesichtsähnlichkeit zur Figur 0,34 bis 0,51 (Mittel 0,41; Ganzkörper, kleines Gesicht; Vorlagen zeigen selbst Jessy, Wert daher nicht überzubewerten). Tätowierungen und Kleidung bleiben stabil; Make-up und Gesicht schwanken je Seed.
+- Laufzeit / VRAM: 30 s bis 73 s je Bild (erster Lauf mit Modellladen), 8 GB reichen.
+- Empfehlung: für zusätzliche Stehposen im Referenzpaket einsetzen; sitzende/verdrehte Posen und Gesichtstreue anderweitig lösen. Katalogstatus „getestet (eingeschränkt)“, nur über den festen Workflow.
+- Belege: `Bilder/Data/pose_transfer_2026-12-06/` (Kontaktbogen `kontaktbogen.jpg`, `results.json`); LoRA SHA-256 0bb3f6ff…, Quelle Hugging Face supermansundies/Minimax-H3-Image-Pose-Transfer-Lora (Apache-2.0).
+
 ### 2026-12-06 – QC-Bildfehler: Schärfe-Schwellen an künstlich verschlechterten Bildern, Komposition (abgeschnittenes Gesicht)
 - System: CachyOS
 - Setup: Laplace-Varianz (Grau, lange Seite 1024) an 40 zufällig gewählten echten Ergebnisbildern, jeweils unverändert, weichgezeichnet (Gauß r=1,2,3,5,8), aus 1/2 und 1/4 Größe hochskaliert und als JPEG Qualität 8; Komposition mit InsightFace-Gesichtsrechteck an einem Bild und vier künstlich beschnittenen Varianten.

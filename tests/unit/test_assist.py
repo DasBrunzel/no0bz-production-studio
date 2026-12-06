@@ -13,6 +13,17 @@ from no0bz_production_studio.translate import ollama_chat  # noqa: E402
 
 
 class AssistTests(unittest.TestCase):
+    def test_protocol_note_only_when_text_unchanged(self):
+        applied = {"text": "a red cup", "kind": "assist", "original": "eine rote Tasse", "provider": "llm", "translator": "opus-mt",
+                   "llm_model": "qwen3:8b", "version": pa.ASSIST_VERSION, "evil": {"x": 1}}
+        note = pa.protocol_note(applied, " a red cup ")
+        self.assertEqual(note["llm_model"], "qwen3:8b")
+        self.assertEqual(note["original"], "eine rote Tasse")
+        self.assertNotIn("evil", note)
+        self.assertIsNone(pa.protocol_note(applied, "a red cup, edited"))   # Text danach geaendert -> kein Vermerk
+        self.assertIsNone(pa.protocol_note(None, "a red cup"))
+        self.assertEqual(pa.assist("a cup", "qwen", [], False)["version"], pa.ASSIST_VERSION)
+
     def test_german_detection_and_label_normalising(self):
         self.assertTrue(pa.looks_german("Die Puppe steht in der Küche"))
         self.assertFalse(pa.looks_german("The person stands in a kitchen"))

@@ -51,6 +51,7 @@ class GenerationRequest:
     module: str = "reference"      # Modul, aus dem der Auftrag kommt (Inhaltsrichtlinie des Moduls)
     nsfw: bool = False            # Erwachsenen-Inhalt (nur Vermerk im Sidecar; Pruefung geschieht in der Oberflaeche/API)
     videos: list[str] = field(default_factory=list)  # Pfade von Video-Referenzen (<Video n>, bis 3) fuer Workflows mit "video_refs"
+    prompt_assist: dict | None = None  # Vermerk des Prompt-Helfers (Anbieter, Ollama-Modell, Version) fuers Protokoll
     video_secs: float = 12.0      # Video-Referenzen auf diese Laenge kuerzen (hoechstens 15 s)
     source_video: str | None = None  # Pfad eines fertigen Clips (Studio-Ergebnis) fuer Nachbearbeitungs-Workflows ("source_video": true im Manifest)
     audio: str | None = None      # Pfad einer Audio-Referenz (<Audio 1>, z. B. Musik) fuer Workflows mit "audio": true
@@ -231,6 +232,8 @@ class Engine:
                 "environment": self.env.snapshot({n.get("class_type") for n in wf.values() if isinstance(n, dict) and n.get("class_type")}),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if req.prompt_assist:
+                meta["prompt_assist"] = req.prompt_assist
             if chain:
                 meta["pose_chain"] = chain
             if req.source_video:
