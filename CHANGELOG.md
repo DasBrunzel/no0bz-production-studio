@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, SDXL-Engine)
+- Engine `sdxl` mit Workflow `sdxl.noobai.t2i.1` (NoobAI-XL v1.1, 7,1 GB, mit Freigabe geladen, Hash geprüft), Katalogeintrag, `scripts/sdxl_test.py`; getestet (10 s je Bild), siehe `docs/knowledge/modelltests.md`.
+
 ### Added (2026-12-06, CachyOS, Ideen-Sammlung: Protokoll und Pose-Transfer)
 - Protokoll `meta["prompt_assist"]` (Anbieter, Übersetzer, Ollama-Modell, Regelversion, Originaltext) für übernommene Vorschläge des Prompt-Helfers; der Server vermerkt es nur, wenn der Text unverändert im Szenenfeld steht (`prompt_assistant.protocol_note`, Test).
 - Workflow `h3image.pose_transfer.1` mit LoRA `minimax-h3-image_pose-transfer_v2` (298 MB, Apache-2.0, mit Freigabe geladen), Katalogeinträge, `scripts/pose_transfer_test.py`; Testergebnis in `docs/knowledge/modelltests.md` (Stehposen gut, sitzende nicht).

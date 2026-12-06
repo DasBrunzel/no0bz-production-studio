@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – NoobAI-XL v1.1 (SDXL/Illustrious-Familie) – Anime/Comic als eigene Engine `sdxl`
+- System: CachyOS
+- Setup: `sdxl.noobai.t2i.1` (Checkpoint `NoobAI-XL-v1.1.safetensors`, 7,1 GB, SHA-256 gegen Hugging Face geprüft; euler_ancestral, 28 Schritte, CFG 5, 3:4 Standard), Tag-Prompts mit Qualitäts-Tags, 3 Prompts (Anime-Szene, Comic-Action, Flachfarb-Portrait) x 2 Seeds, `scripts/sdxl_test.py`
+- Ergebnis: **gut.** Alle 6 Bilder ohne Fehler, Stile sauber (Anime-Parkbank mit Buch, Comic mit Rasterpunkten und Speedlines, Flachfarb-Portrait).
+- Stärken / Schwächen: sehr schnell; Prompt-Treue bei Haar, Kleidung und Szene gut, Seeds schwanken in Details (Pose, Kleidungsfarbe). Gelegentlich Pseudo-Schrift/Logo im Bild (einmal „SODINK“); Hände nicht gezielt geprüft; keine Referenztreue (nur Text-zu-Bild), Gesichtsmetrik nicht anwendbar. Die Studio-Warnung „Filter-Wort masterpiece“ ist für SDXL-Tags unpassend (nur Hinweis).
+- Laufzeit / VRAM: 10 s je Bild (erstes 14 s), 8 GB reichen.
+- Empfehlung: einsetzen für Anime-/Comic-Stile und Entwürfe; für Figurentreue weiter Referenz-Engines nutzen. Illustrious-LoRAs offen (nur passende Basis, Pony-LoRAs laufen nicht).
+- Belege: `Bilder/Data/sdxl_2026-12-06/` (Kontaktbogen, results.json). Lizenz: fair-ai-public-license-1.0-sd mit Zusatzbedingungen (Modellseite prüfen).
+
 ### 2026-12-06 – H3 Image + Pose-Transfer-LoRA (supermansundies v2) – Figur in eine Vorlagen-Pose bringen
 - System: CachyOS
 - Setup: `h3image.pose_transfer.1` (H3 Image int8, LoRA `minimax-h3-image_pose-transfer_v2` 1.0, 6 Schritte, 3:4), Bild 1 = Pose-Foto, Bild 2 = Jessy Fraser (Ganzkörper); Prompt im Wortlaut des Autors; 3 Posen x 2 Seeds, `scripts/pose_transfer_test.py`

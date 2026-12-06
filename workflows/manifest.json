@@ -1529,6 +1529,54 @@
    "license_note": "Krea-2-Lizenz pruefen"
   },
   {
+   "id": "sdxl.noobai.t2i.1",
+   "engine": "sdxl",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "sdxl/sdxl_noobai_t2i_1.json",
+   "description": "NoobAI-XL v1.1 (SDXL/Illustrious-Familie, Anime/Comic) Text-zu-Bild, euler_ancestral. Prompt als Tag-Liste (z. B. '1girl, blonde hair, ..., masterpiece, best quality, newest'); Qualitaets-Tags selbst ergaenzen. Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [
+    "STEPS",
+    "CFG"
+   ],
+   "defaults": {
+    "STEPS": 28,
+    "CFG": 5.0
+   },
+   "models": [
+    "NoobAI-XL-v1.1.safetensors"
+   ],
+   "nodes": [
+    "CheckpointLoaderSimple",
+    "CLIPTextEncode",
+    "EmptyLatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "tested": "2026-12-06",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "STEPS",
+    "CFG"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "fair-ai-public-license-1.0-sd mit Zusatzbedingungen (Nutzungsbeschraenkungen auf der Modellseite pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8
+  },
+  {
    "version": "1.1.0",
    "mode": "generate",
    "experimental": true,

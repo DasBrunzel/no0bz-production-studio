@@ -42,6 +42,7 @@ ENGINES = {
     "h3image": "MiniMax H3 Image (Ort + mehrere Figuren, langsam)",
     "flux2": "FLUX.2 Klein 4B (schnelle Entwuerfe)",
     "krea2": "Krea 2 Turbo (Identity Edit, experimentell)",
+    "sdxl": "SDXL / NoobAI (Anime, Comic, experimentell)",
     "qwen21": "Qwen Image 2.1 (Person-Swap, experimentell)",
     "seedvr2": "SeedVR2 (Upscale 2x, experimentell)",
     "pose": "Pose-Map aus Foto (DWPose, experimentell)",

@@ -3,7 +3,7 @@
 Zuletzt aktualisiert: 2026-12-06 (CachyOS, Pose-Map und Klein-Base)
 
 ## Ideen-Sammlung durchgegangen (2026-12-06, CachyOS)
-Mit dem Benutzer gewählt: Protokoll, SDXL-Familie, H3-Pose-Transfer/6–8 Referenzen, Video-LoRAs. **Erledigt:** `meta["prompt_assist"]` (LoRA-Trigger standen schon im Protokoll); H3-Pose-Transfer-LoRA geladen und getestet (`h3image.pose_transfer.1`: Stehposen gut, sitzende nicht). **Offen:** SDXL/Illustrious (Kandidat NoobAI-XL v1.1, 7,1 GB, wartet auf Download-Freigabe), Fast-LoRA mit 6–8 Referenzen (8 GB wohl zu wenig), Video-LoRAs (LTX-IC, Wan 2.2; noch nicht recherchiert). Statusmarken in `docs/IDEEN_SAMMLUNG.md` noch nicht nachgetragen.
+Mit dem Benutzer gewählt: Protokoll, SDXL-Familie, H3-Pose-Transfer/6–8 Referenzen, Video-LoRAs. **Erledigt:** `meta["prompt_assist"]` (LoRA-Trigger standen schon im Protokoll); H3-Pose-Transfer-LoRA geladen und getestet (`h3image.pose_transfer.1`: Stehposen gut, sitzende nicht). **SDXL erledigt:** NoobAI-XL v1.1 geladen (Freigabe, Hash ok), Engine `sdxl`/`sdxl.noobai.t2i.1`, getestet (10 s/Bild; Illustrious-LoRAs offen). **Offen:** Fast-LoRA mit 6–8 Referenzen (8 GB wohl zu wenig), Video-LoRAs (LTX-IC, Wan 2.2; noch nicht recherchiert). Statusmarken in `docs/IDEEN_SAMMLUNG.md` noch nicht nachgetragen.
 
 ## Phase 5 umgesetzt (2026-12-06, CachyOS)
 **Bericht fuer die Abnahme der Phasen 4 und 5: `docs/PHASE4_5_BERICHT.md`** (Abnahme liegt beim Benutzer).

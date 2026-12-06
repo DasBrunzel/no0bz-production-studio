@@ -735,3 +735,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Die LoRA bleibt wie andere Personen-LoRAs nur über einen festen Workflow nutzbar.
 - Bildvorschläge: Kontaktbogen Pose-Vorlage und zwei Ergebnisse (Arme hoch, Bank-Pose).
 
+## 2026-12-06 – SDXL-Engine mit NoobAI-XL für Anime und Comic
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, Pillow
+- Ergebnis: Neues Modell NoobAI-XL v1.1 (7,1 GB) als eigene Engine; Anime-, Comic- und Flachfarb-Bilder in etwa 10 s je Bild auf 8 GB VRAM, alle 6 Testbilder fehlerfrei.
+- Schwierigkeiten: Gelegentlich erscheinen Pseudo-Schriftzüge im Bild; keine Referenztreue, nur Text-zu-Bild.
+- Entscheidungen: Download mit Freigabe des Benutzers, Hash gegen Hugging Face geprüft; Lizenz (FAIPL mit Zusatzbedingungen) vor kommerzieller Nutzung prüfen.
+- Bildvorschläge: Kontaktbogen Anime-Park, Comic-Action, Flachfarb-Portrait.
+

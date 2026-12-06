@@ -1166,6 +1166,20 @@
    "page": "https://huggingface.co/supermansundies/Minimax-H3-Image-Pose-Transfer-Lora",
    "size": 298292984,
    "sha256": "0bb3f6ffbe31acbf6f7ace31d3f6afac80df67a4f6ca1abdd322e433578a61de"
+  },
+  {
+   "file": "NoobAI-XL-v1.1.safetensors",
+   "folder": "checkpoints",
+   "kind": "hf",
+   "license": "fair-ai-public-license-1.0-sd mit Zusatzbedingungen (laut Modellseite)",
+   "note": "",
+   "workflows": [
+    "sdxl.noobai.t2i.1"
+   ],
+   "url": "https://huggingface.co/Laxhar/noobai-XL-1.1/resolve/main/NoobAI-XL-v1.1.safetensors",
+   "page": "https://huggingface.co/Laxhar/noobai-XL-1.1",
+   "size": 7105349958,
+   "sha256": "6681e8e4b134c81f16533acedb0d406d7e5e366e1624b4105178c64d00b05d51"
   }
  ]
 }
