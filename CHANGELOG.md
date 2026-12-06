@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Protokoll-Umgebung)
+- Protokoll `meta["environment"]` (`comfy_env.py`): ComfyUI-Version, PyTorch, Python und die vom Workflow benutzten Custom Nodes mit vollem Git-Commit (aus `.git` gelesen, ohne `git`-Aufruf); eingebaute Nodes gehoeren zur ComfyUI-Version. Fehlt ein Wert, steht `null` statt einer Annahme; ein Fehler dabei bricht nie einen Auftrag ab. `Engine(..., comfy_dir=)` wird von Oberflaeche und CLI gesetzt. `tests/unit/test_comfy_env.py` (251 Tests).
+
 ### Changed (2026-12-06, CachyOS, Klein Base)
 - `flux2_9b_base.pose_ref.2`: Standardwert `STEPS` von 28 auf 14 (Test: kein sichtbarer Qualitaetsunterschied, ca. 190 s statt 372 s je Bild); Test und `docs/architecture.md` angepasst.
 

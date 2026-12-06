@@ -634,3 +634,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Nur zwei Posen und ein Seed, die Gesichtsähnlichkeit streut ohne erkennbaren Trend.
 - Entscheidungen: 14 Schritte als Kompromiss empfohlen, Standardwert und Standardmodell (distilled) unverändert.
 - Bildvorschläge: Kontaktbogen 8/14/20/28 Schritte.
+
+## 2026-12-06 – ComfyUI-Versionen im Protokoll
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (unittest), ComfyUI-API
+- Ergebnis: Jedes neue Bild speichert jetzt, mit welcher ComfyUI-Version (0.46.0), PyTorch, Python und welchen Custom Nodes (mit Git-Commit) es entstand. Mit echtem ComfyUI an einem Klein-Bild und einer Pose-Extraktion geprüft; 251 Tests ok.
+- Schwierigkeiten: Der Git-Stand der Custom Nodes wird direkt aus den Git-Dateien gelesen, damit kein externer Aufruf nötig ist; bei Ordnern ohne Git bleibt er unbekannt.
+- Entscheidungen: Fehlende Angaben bleiben leer statt geraten; alte Protokolle werden nicht nachträglich verändert.
+- Bildvorschläge: Ausschnitt eines Protokolls mit dem Block „environment“.

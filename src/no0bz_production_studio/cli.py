@@ -87,7 +87,7 @@ def main(argv=None) -> int:
             engine=a.engine, mode=a.mode, workflow_id=a.workflow, project=a.project, name=a.name,
             seed=a.seed, count=a.count, vars=dict(v.split("=", 1) for v in a.var), audio=a.audio, videos=a.video, video_secs=a.video_secs,
             single_subject=a.single_subject, raw_prompt=a.raw_prompt, realism=a.realism)
-        for r in Engine(client, reg, ResultStore(s.data_dir)).generate(req):
+        for r in Engine(client, reg, ResultStore(s.data_dir), comfy_dir=s.comfy_dir).generate(req):
             print(f"OK {r['path']} (Seed {r['seed']}, {r['workflow']})")
             for w in r["warnings"]:
                 print(f"HINWEIS: {w}")
