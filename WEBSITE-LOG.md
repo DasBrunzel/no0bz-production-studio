@@ -506,3 +506,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Eine neue Zeile im Website-Generator lief lokal (Python 3.14), aber nicht unter Python 3.11; die alte Fassung blieb dadurch online.
 - Entscheidungen: Website vor dem Veröffentlichen auch mit Python 3.11 bauen und danach die Live-Seite prüfen.
 - Bildvorschläge: keine.
+
+## 2026-12-06 – Backend-Risiken geprüft
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (unittest), Git
+- Ergebnis: Fünf als offen gemeldete Backend-Risiken (Ollama-Adressprüfung, Papierkorb-Überschreiben, Warteschlange bei ComfyUI-Ausfall, InsightFace-Download, VRAM-Sperre) im Code nachgeprüft: alle bereits behoben. Neu: Neustart wird bei laufendem Modell-Download abgelehnt. 204 Tests grün.
+- Schwierigkeiten: Die Statusberichte der Oberfläche waren veraltet und nannten behobene Punkte weiter als offen.
+- Entscheidungen: Die Regel für Erwachsenen-Inhalt bleibt bei der Benutzerentscheidung „mittlere Variante“ (nur erfundene Erwachsene).
+- Bildvorschläge: keine.

@@ -1,6 +1,9 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-11-30 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
+Zuletzt aktualisiert: 2026-12-06 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
+
+## Backend-Risiken geprueft (2026-12-06, CachyOS)
+Die in den Frontend-Berichten vom 2026-11-30 als offen/dringend genannten Backend-Punkte wurden im Code nachgeprueft. **Bereits behoben:** Ollama-Adresse nur im eigenen Netz (`netsec.check_ollama_url`), Papierkorb ueberschreibt keine Begleitdateien mehr (`trash._unique`, Abbruch bei Konflikt), Warteschlange pausiert bei ComfyUI-Ausfall (`jobs.py`), InsightFace laedt ohne Bestaetigung nichts (`qc/face.py`, `allow_download=False`), VRAM-Sperre im Normalmodus (`ensure_allowed`). **Neu behoben:** `/api/restart` lehnt bei laufendem Modell-Download ab (+ Test; 204 Tests ok). **Bewusst unveraendert:** Die Sperre fuer Erwachsenen-Inhalt folgt der Benutzerentscheidung "mittlere Variante" (nur erfundene Erwachsene; Foto-Referenzen realer Personen und Minderjaehrige immer gesperrt, `docs/CONTENT_POLICY.md`); die Forderung der Frontend-Sitzung, sexuelle Auftraege ganz abzulehnen, ist damit eine Entscheidung des Benutzers, nicht des Codes. **Nicht geprueft:** `_papierkorb`-Schluessel (500), Schluessel-Details der Format-/Download-Katalog-Wuensche in `docs/UI.md`.
 
 ## Aufraeumen Bilder (2026-12-05, CachyOS)
 Auf Wunsch des Benutzers ("wie frisch installiert") wurde der Inhalt von `Bilder/` vollstaendig geloescht (Data/ mit Testergebnissen, Downloads/, ref/ mit Kade-Bildern). Die Ordner `Bilder/Data`, `Bilder/Downloads`, `Bilder/ref`, `Bilder/orte`, `Bilder/requsiten` bleiben leer erhalten. Nicht geloescht: `config/`, `.venv/`, `.cache/`, `models/`, `reports/`, ComfyUI. Nicht wiederherstellbar.

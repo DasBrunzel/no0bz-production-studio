@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-06, CachyOS)
+- `/api/restart` lehnt den Neustart ab, solange ein Modell-Download laeuft (sonst bleibt eine halbe Datei zurueck); Test ergaenzt, 204 Tests ok.
+
 ### Fixed (2026-12-02, Windows 11)
 - `scripts/windows/start.ps1` zeigt bei fehlenden Paketen wieder den Hinweis statt mit `NativeCommandError` abzubrechen.
 - `setup.ps1` nennt die vorhandenen Requirements-Dateien; Meldung bei nicht erreichbarem ComfyUI verweist nicht mehr nur auf ein Linux-Skript.

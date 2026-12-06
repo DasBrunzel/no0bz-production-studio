@@ -66,6 +66,15 @@ class ConfigApiTests(unittest.TestCase):
         self.assertEqual(self.c.put("/api/config", json={"ui_port": 1}).status_code, 400)
         self.assertEqual(self.c.post("/api/restart", json={}).status_code, 400)  # ohne Bestaetigung nie neu starten
 
+    def test_restart_refused_during_model_download(self):
+        from unittest import mock
+        from no0bz_production_studio.model_catalog import DownloadManager
+        with mock.patch.object(DownloadManager, "busy", return_value=True), mock.patch("os.execv") as ex:
+            r = self.c.post("/api/restart", json={"confirm": True})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Download", r.json()["detail"] if "detail" in r.json() else str(r.json()))
+        ex.assert_not_called()
+
     def test_models_check(self):
         r = self.c.get("/api/models/check").json()
         self.assertEqual(r["known_files"], 3)

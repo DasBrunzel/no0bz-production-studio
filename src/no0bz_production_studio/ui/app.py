@@ -1714,6 +1714,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if jobs.busy() or jobs.queue:
             raise StudioError("Es laufen oder warten Auftraege (die Warteschlange geht beim Neustart verloren). "
                               "Erst abwarten, abbrechen oder leeren.")
+        if downloads.busy():
+            raise StudioError("Ein Modell-Download laeuft. Erst abwarten oder abbrechen, sonst bleibt eine halbe Datei zurueck.")
         import os
         import sys
 
