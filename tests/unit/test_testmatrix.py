@@ -31,6 +31,29 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(len(tm.make_cells(self.cfg)), 4 * 3 * 4)
         self.assertEqual(len(tm.make_cells(self.cfg, self.cfg["stages"]["core"])), 4 * 3 * 2)
 
+    def test_v2_config(self):
+        v2 = tm.load_config(ROOT / "workflows" / "testmatrix_v2.json")
+        self.assertEqual(len(v2["face_references"]), 3)
+        self.assertEqual(len(tm.make_cells(v2)), 4 * 4 * 4)
+        self.assertEqual(v2["references"], self.cfg["references"])   # Modell-Eingaben wie v1
+        self.assertEqual(self.cfg["face_references"], [self.cfg["face_reference"]])   # v1 wird auf eine Liste normiert
+
+    def test_score_faces(self):
+        import numpy as np
+
+        class F:
+            def __init__(self, e, bbox=(0, 0, 100, 120)):
+                self.embedding, self.bbox = np.array(e, float), bbox
+        refs = {"a": [1, 0], "b": [0, 1]}
+        r = tm.score_faces([F([1, 0.1]), F([0.1, 1], (0, 0, 300, 200))], refs)
+        self.assertEqual(r["sim_ref"], "a")   # beide Gesichter ~0,995; das erste passt zu a minimal besser oder gleich
+        self.assertGreater(r["sim"], 0.99)
+        self.assertEqual(set(r["sim_by_ref"]), {"a", "b"})
+        self.assertEqual(r["faces"], 2)
+        self.assertEqual(tm.score_faces([], refs)["sim"], None)
+        o = tm.score_faces([F([1, 0])], {"a": [1, 0], "b": [0, 1]})
+        self.assertEqual((o["sim"], o["sim_by_ref"]["b"], o["face_px"]), (1.0, 0.0, 120))
+
     def test_invalid(self):
         for mut in (lambda c: c.pop("seeds"), lambda c: c["seeds"].append(11),
                     lambda c: c["scenes"].append(copy.deepcopy(c["scenes"][0])),

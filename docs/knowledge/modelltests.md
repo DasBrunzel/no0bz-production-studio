@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Testmatrix core-v2: Szene "Kopf gedreht" und Metrik gegen alle drei Jessy-Referenzen
+- System: CachyOS
+- Setup: `workflows/testmatrix_v2.json`: v1-Matrix plus Szene `profil` (3:4, Dreiviertelansicht, Kopf nach links), 16 neue Bilder (4 Workflows x 4 Seeds); die 48 v1-Bilder neu bewertet mit dem Maximum der Gesichtsähnlichkeit zu `JESSY_portrait`, `JESSY_ganzkoerper`, `JESSY_profil`. Modell-Referenzen unverändert (Portrait + Ganzkörper). Details: `docs/knowledge/testmatrix.md`.
+- Ergebnis: gut, 16 von 16 ohne Fehler, Szene "Kopf gedreht" (Mittel): Qwen 0,70 (0,62-0,76), H3 0,66, Klein 9B 0,61, Klein 4B 0,53 (min 0,48). Gesamt (n=16): Qwen 0,78, H3 0,63, 4B 0,62, 9B 0,59. Die Mehr-Referenz-Metrik hebt die Werte nur um 0,01-0,03 an; Klein 9B bleibt in der Bankszene mit 0,46 "unsicher".
+- Stärken / Schwächen: Rangfolge aus v1 bleibt, Qwen hält die Identität auch bei gedrehtem Kopf. 4B zeigt ein echtes Profil, verdeckt aber das Brusttattoo; H3 übernimmt den Nasenring der Referenz. Qwen streut in der neuen Szene am meisten (SD 0,06). Die Metrik ersetzt die Sichtprobe nicht. Nur eine Person, eine neue Szene.
+- Laufzeit / VRAM: je Bild 15 s (4B), 36 s (H3), 47 s (9B), 49 s (Qwen); 8 GB ok.
+- Empfehlung: Matrix `core-v2` als Standard für Wiederholungen nutzen; Standardwerte der Workflows unverändert.
+- Belege: `Bilder/Data/testmatrix_2026-12-06_v2/` (`results.json`, `report.md`, `kontaktbogen_profil.jpg` u. a., nicht in Git).
+
 ### 2026-12-06 – Testmatrix core-v1: Klein 4B, Klein 9B, Qwen 2511, H3 Image mit 2 Referenzen (3 Szenen x 4 Seeds)
 - System: CachyOS
 - Setup: `scripts/testmatrix.py`, Konfiguration `workflows/testmatrix.json` (Referenzen `JESSY_portrait` + `JESSY_ganzkoerper`, Szenen Halbtotale 3:4, Ganzkörper 3:4, Bank + Buch 16:9, Seeds 11/22/33/44, Manifest-Standardwerte, kein `--realism`), Workflows `flux2.multiref.2`, `flux2_9b.multiref.2`, `qwen.multiref.2`, `h3image.multiref.2`. 48 Bilder. Gesichtsähnlichkeit gegen `JESSY_portrait`. Methode und Wiederholung: `docs/knowledge/testmatrix.md`.

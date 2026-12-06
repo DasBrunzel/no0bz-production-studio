@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Testmatrix core-v2)
+- `workflows/testmatrix_v2.json`: zusaetzliche Szene "Kopf gedreht", Gesichtsmetrik gegen das Maximum ueber alle drei Jessy-Referenzen (`testmatrix.score_faces`, Felder `sim_by_ref`/`sim_ref`); `scripts/testmatrix.py rescore [--from ALT]` bewertet vorhandene Bilder ohne ComfyUI neu, Standard-Konfiguration ist jetzt v2. 265 Tests.
+
 ### Added (2026-12-06, CachyOS, Testmatrix)
 - Standardisierte Testmatrix: `workflows/testmatrix.json` (Version `core-v1`: 4 Workflows x 3 Szenen x 4 Seeds, feste Jessy-Referenzen), Logik `src/no0bz_production_studio/testmatrix.py`, Skript `scripts/testmatrix.py` (`run` fortsetzbar, `report` mit Markdown-Tabellen und Kontaktboegen, nichts wird ueberschrieben). `tests/unit/test_testmatrix.py` (263 Tests). Ergebnisse und Wiederholung: `docs/knowledge/testmatrix.md`.
 

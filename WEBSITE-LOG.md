@@ -698,3 +698,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Gesichtsmetrik belohnt das Kopieren der Referenzpose und fällt bei gesenktem Kopf ab; sie ersetzt die Sichtprobe nicht.
 - Entscheidungen: Matrix ist versioniert und wiederholbar; Standardwerte bleiben unverändert. Vorschlag für Version 2: Profil-Szene und Vergleich gegen alle Referenzen.
 - Bildvorschläge: Kontaktbogen der Szene Bank und Buch (Zeilen Engines, Spalten Seeds).
+
+## 2026-12-06 – Testmatrix Version 2 (Kopf gedreht, mehrere Vergleichsbilder)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow
+- Ergebnis: Vierte Szene mit gedrehtem Kopf (16 neue Bilder, kein Fehler) und die Gesichtsmetrik vergleicht jetzt mit drei Referenzbildern statt einem. Qwen bleibt vorn (0,70 bei gedrehtem Kopf, Gesamt 0,78), die übrigen Engines liegen bei 0,59 bis 0,63; die Rangfolge hängt also nicht am Kopfwinkel.
+- Schwierigkeiten: Die Zahlen steigen durch die zusätzlichen Referenzen nur um 0,01 bis 0,03; bei gesenktem Kopf fällt Klein 9B weiterhin ab, obwohl die Person gleich bleibt.
+- Entscheidungen: Standardwerte unverändert; Version 2 ist die Standard-Matrix für künftige Vergleiche.
+- Bildvorschläge: Kontaktbogen der Szene „Kopf gedreht“.

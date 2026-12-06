@@ -1,0 +1,89 @@
+{
+  "name": "core-v2",
+  "description": "core-v1 plus Szene mit gedrehtem Kopf; Gesichtsmetrik = bestes Gesicht gegen das Maximum ueber alle drei Jessy-Referenzbilder (Portrait, Ganzkoerper, Profil). Modell-Referenzen unveraendert (Portrait + Ganzkoerper), damit v1-Bilder weiter gelten.",
+  "references": [
+    {
+      "path": "Bilder/ref/Jessy-Fraser/JESSY_portrait.png",
+      "role": "character",
+      "name": "Jessy Fraser"
+    },
+    {
+      "path": "Bilder/ref/Jessy-Fraser/JESSY_ganzkoerper.png",
+      "role": "character",
+      "name": "Jessy Fraser"
+    }
+  ],
+  "seeds": [
+    11,
+    22,
+    33,
+    44
+  ],
+  "stages": {
+    "core": [
+      11,
+      22
+    ],
+    "full": [
+      11,
+      22,
+      33,
+      44
+    ]
+  },
+  "scenes": [
+    {
+      "id": "halbtotale",
+      "label": "Halbtotale",
+      "fmt": "3:4",
+      "prompt": "Medium shot from the waist up, she stands in an autumn park and looks into the camera, photo."
+    },
+    {
+      "id": "ganzkoerper",
+      "label": "Ganzkoerper",
+      "fmt": "3:4",
+      "prompt": "Full body shot, she stands on a path in an autumn park, both feet and boots fully visible in the frame, photo."
+    },
+    {
+      "id": "bank_buch",
+      "label": "Ort und Requisit",
+      "fmt": "16:9",
+      "prompt": "She sits on a wooden park bench in autumn and reads a book, one leg crossed over the other, photo."
+    },
+    {
+      "id": "profil",
+      "label": "Kopf gedreht",
+      "fmt": "3:4",
+      "prompt": "Medium shot from the chest up, she turns her head and looks to the left in a three-quarter side view, autumn park behind her, photo."
+    }
+  ],
+  "workflows": [
+    {
+      "id": "flux2.multiref.2",
+      "label": "Klein 4B"
+    },
+    {
+      "id": "flux2_9b.multiref.2",
+      "label": "Klein 9B"
+    },
+    {
+      "id": "qwen.multiref.2",
+      "label": "Qwen Edit 2511"
+    },
+    {
+      "id": "h3image.multiref.2",
+      "label": "H3 Image"
+    }
+  ],
+  "thresholds": {
+    "unsicher": 0.35,
+    "passt": 0.5
+  },
+  "min_face_px": 110,
+  "max_consecutive_errors": 3,
+  "face_references": [
+    "Bilder/ref/Jessy-Fraser/JESSY_portrait.png",
+    "Bilder/ref/Jessy-Fraser/JESSY_ganzkoerper.png",
+    "Bilder/ref/Jessy-Fraser/JESSY_profil.png"
+  ]
+}

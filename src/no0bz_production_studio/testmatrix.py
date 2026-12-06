@@ -26,7 +26,9 @@ class Cell:
 
 def load_config(path: Path) -> dict:
     cfg = json.loads(Path(path).read_text(encoding="utf-8"))
-    for k in ("name", "references", "seeds", "scenes", "workflows", "face_reference"):
+    if cfg.get("face_reference") and not cfg.get("face_references"):
+        cfg["face_references"] = [cfg["face_reference"]]   # v1-Konfiguration: nur das Portrait
+    for k in ("name", "references", "seeds", "scenes", "workflows", "face_references"):
         if not cfg.get(k):
             raise StudioError(f"Testmatrix: Feld '{k}' fehlt oder ist leer.")
     for k, items in (("scenes", cfg["scenes"]), ("workflows", cfg["workflows"])):
@@ -98,6 +100,30 @@ def save_results(path: Path, data: dict) -> None:
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     tmp.replace(p)
+
+
+def score_faces(gen_faces: list, ref_embeddings: dict) -> dict:
+    """Aehnlichkeit des besten Gesichts im Bild zu den Referenzen: `sim` = Maximum ueber alle Referenzen,
+    `sim_by_ref` je Referenz (bestes Gesicht), `sim_ref` = Name der besten Referenz, `face_px` des best passenden Gesichts."""
+    import numpy as np
+
+    def cos(a, b):
+        a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+        return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+    if not gen_faces:
+        return {"sim": None, "sim_ref": None, "sim_by_ref": {}, "face_px": None, "faces": 0}
+    best = (None, -2.0, None)
+    by_ref = {}
+    for name, emb in ref_embeddings.items():
+        sims = [cos(f.embedding, emb) for f in gen_faces]
+        i = max(range(len(sims)), key=sims.__getitem__)
+        by_ref[name] = round(sims[i], 3)
+        if sims[i] > best[1]:
+            best = (name, sims[i], gen_faces[i])
+    b = best[2].bbox
+    return {"sim": round(best[1], 3), "sim_ref": best[0], "sim_by_ref": by_ref,
+            "face_px": round(max(b[2] - b[0], b[3] - b[1])), "faces": len(gen_faces)}
 
 
 def _stats(vals: list[float]) -> dict:
