@@ -2,6 +2,9 @@
 
 Zuletzt aktualisiert: 2026-12-06 (CachyOS, Pose-Map und Klein-Base)
 
+## Phase 5 Entwurf (2026-12-06)
+Entwurf der Produktionsintegration in `docs/PHASE5_ENTWURF.md` (Zielordner-Registrierung, einseitiges Kopieren mit SHA-256, Trockenlauf, Manifest, Etikett in der Galerie, sechs Umsetzungsschritte). **Nichts umgesetzt; wartet auf die Entscheidungen F1 bis F7** (Ort der Projekte lokal oder NAS, Kopieren statt Verknuepfen, manuell statt automatisch, Struktur, Referenzen, Generierungen, Archiv).
+
 ## QC ueber das Gesicht hinaus (2026-12-06, CachyOS)
 Neu `qc/checks.py` (Doku `docs/QC_ERWEITERT.md`): Format, Schaerfe, Belichtung, Referenzvergleich Ort (CLIP, vorlaeufige Schwellen), Objekt/Kleidung (nur Wert, trennt im Test nicht), Licht/Stil (Farbwerte, grob), Korrekturvorschlaege als Text. CLI `qc-check`, API `POST /api/qc/check`, Block "Qualitaetspruefung" im Ergebnis-Dialog (im Browser-Pane an isolierter Datenkopie geprueft, auch 375 px), 273 Tests ok, echter Lauf am Segment-Swap-Ergebnis. **Korrekturlauf** (`POST /api/qc/fix`, Dialog "Korrektur vorbereiten"): **Echt getestet** (ComfyUI ueber das Studio gestartet, danach beendet): Buch durch Tasse 74 s, Rest des Bildes auf Sicht unveraendert, Original unveraendert; nur ein Objekt, kein Ort/Kleidung; falsches Stichwort wird ohne Warnung angewendet. **Offen:** Fall "weicht ab" und fehlende Modelle in der Oberflaeche ungeprueft, Frisur und Komposition, Schwellen mit mehr Material, kein Test mit echten Fehlerbildern. **Abgerundet (2026-12-06):** Komposition (abgeschnittenes Gesicht), Schaerfe-Schwellen an kuenstlich verschlechterten Bildern bestaetigt, Oberflaeche mit Abweichung/375 px/hell geprueft (278 Tests). **Bewusst offen:** Frisur (braucht Haar-Segmentierung und belastbare Metrik), freie Komposition, Anatomiefehler/Textreste, Schwellen mit mehr Orten und echten Fehlerbildern. QC gilt als Hinweissystem, nicht als Abnahme-Automat; die Abnahme von Phase 4 liegt beim Benutzer.
 
