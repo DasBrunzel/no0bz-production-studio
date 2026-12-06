@@ -803,6 +803,120 @@
    "free_before": true
   },
   {
+   "id": "flux2_9b_base.pose_ref.2",
+   "engine": "flux2_9b",
+   "mode": "pose",
+   "version": "0.1.0",
+   "file": "flux2/9b_base_pose_ref_2.json",
+   "description": "EXPERIMENTELL: Klein-BASE-9B (nicht distilled, Q8) + Reference-Pose-LoRA (refcontrol, thedeoxen) - die Basis, auf der die LoRA trainiert wurde. Bild 1 = Pose-Map (Workflow pose.extract.1 erzeugt sie aus einem Foto), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt. Base braucht viele Schritte und CFG (Standard 28 Schritte, CFG 4), ist deutlich langsamer als distilled.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [
+    "STRENGTH",
+    "STEPS",
+    "CFG"
+   ],
+   "models": [
+    "flux-2-klein-base-9b-Q8_0.gguf",
+    "flux2-vae.safetensors",
+    "qwen_3_8b_fp8mixed.safetensors",
+    "refcontrol_klein9b_pose_v2.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "EmptyFlux2LatentImage",
+    "Flux2Scheduler",
+    "ImageScaleToTotalPixels",
+    "KSamplerSelect",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "RandomNoise",
+    "ReferenceLatent",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "UnetLoaderGGUF",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2",
+    "STRENGTH",
+    "STEPS",
+    "CFG"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Klein-Base 9B: FLUX Non-Commercial License; Pose-LoRA Apache-2.0 laut Karte, nur privat nutzen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "STRENGTH": 1.0,
+    "STEPS": 28,
+    "CFG": 4.0
+   },
+   "force_raw_prompt": true,
+   "needs": [
+    "pose_map"
+   ],
+   "free_before": true
+  },
+  {
+   "id": "pose.extract.1",
+   "engine": "pose",
+   "mode": "generate",
+   "version": "0.1.0",
+   "file": "pose/pose_extract_1.json",
+   "description": "Pose-Map aus Foto: DWPose (comfyui_controlnet_aux, TorchScript, nur Koerper) zeichnet das Skelett auf schwarzem Grund. Ergebnis ist Bild 1 fuer die Pose-Workflows (flux2_9b.pose_ref.2, flux2_9b_base.pose_ref.2). Rechnet auf der GPU, wenige Sekunden. Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "reference1",
+   "vars": [
+    "RESOLUTION"
+   ],
+   "defaults": {
+    "RESOLUTION": 1024
+   },
+   "models": [
+    "yolox_l.torchscript.pt",
+    "dw-ll_ucoco_384_bs5.torchscript.pt"
+   ],
+   "nodes": [
+    "LoadImage",
+    "DWPreprocessor",
+    "SaveImage"
+   ],
+   "inputs": [
+    "REF1",
+    "RESOLUTION"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "DWPose-Modelle Apache-2.0 (yzd-v/DWPose); Node comfyui_controlnet_aux Apache-2.0, der Openpose-Anteil steht laut Quelltext unter CMU-Lizenz (nur nicht kommerziell)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "tested": false,
+   "min_vram_gb": 4,
+   "ref_label": "image {n}",
+   "force_raw_prompt": true,
+   "youth_safe": false
+  },
+  {
    "id": "flux2_9b.multiref.3",
    "engine": "flux2_9b",
    "mode": "generate",

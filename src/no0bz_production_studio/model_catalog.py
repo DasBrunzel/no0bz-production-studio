@@ -62,9 +62,14 @@ def parse_extra_paths(yaml_file: Path) -> dict[str, list[Path]]:
     return out
 
 
+CUSTOM_NODE_PREFIX = "(Custom Node) "
+
+
 def model_dirs(comfy_dir: Path | None, folder: str) -> list[Path]:
     """Alle Ordner, in denen ComfyUI Dateien dieses Typs sucht (eigener models/ + extra_model_paths.yaml)."""
     dirs = []
+    if comfy_dir and folder.startswith(CUSTOM_NODE_PREFIX):  # Dateien eines Custom Nodes: custom_nodes/<Rest>
+        return [Path(comfy_dir) / "custom_nodes" / folder[len(CUSTOM_NODE_PREFIX):]]
     if comfy_dir:
         dirs.append(Path(comfy_dir) / "models" / folder)
         dirs += parse_extra_paths(Path(comfy_dir) / "extra_model_paths.yaml").get(folder, [])
@@ -89,6 +94,8 @@ def find_installed(comfy_dir: Path | None, entry: dict) -> Path | None:
 def target_dir(comfy_dir: Path | None, entry: dict) -> Path:
     if not comfy_dir or not (Path(comfy_dir) / "main.py").is_file():
         raise StudioError("Kein ComfyUI-Ordner konfiguriert (Einstellungen -> Pfade), Zielordner unbekannt.")
+    if entry["folder"].startswith(CUSTOM_NODE_PREFIX):
+        return Path(comfy_dir) / "custom_nodes" / entry["folder"][len(CUSTOM_NODE_PREFIX):]
     return Path(comfy_dir) / "models" / entry["folder"]
 
 

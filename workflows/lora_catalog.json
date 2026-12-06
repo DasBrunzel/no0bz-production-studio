@@ -294,7 +294,7 @@
   {
    "file": "refcontrol_klein9b_pose_v2.safetensors",
    "base": "flux2_klein_9b",
-   "base_quant": "Klein-Base-9B (Autor); distilled Q8 vorhanden",
+   "base_quant": "Klein-Base-9B Q8_0 (Autor-Basis, installiert 2026-12-06) oder distilled Q8",
    "type": "pose",
    "trigger": "apply pose from image 1 with reference from image 2",
    "strength": {
@@ -310,14 +310,13 @@
    "conflicts": [
     "dx8152_flux2_klein9b_consistency_v2.safetensors"
    ],
-   "notes": "EXPERIMENTELL. Bild 1 = Pose-Map (Skelett), Bild 2 = Referenz. Auf Klein-Base-9B trainiert, Test mit distilled Q8: folgt der Pose (Arme hoch, Beine gespreizt) und haelt die Person (Gesicht 0,40-0,56), aber nur 2 Posen x 2 Seeds mit selbstgezeichnetem Skelett, keine echte OpenPose-Map, keine Klein-Base. Nur ueber Workflow flux2_9b.pose_ref.2. Konflikt mit Konsistenz-LoRA vermutet, nicht getestet.",
+   "notes": "EXPERIMENTELL. Bild 1 = Pose-Map (DWPose, Workflow pose.extract.1 erzeugt sie aus einem Foto), Bild 2 = Referenz. Getestet 2026-12-06 mit echten DWPose-Maps (3 Posen x 2 Seeds, je distilled Q8 und Klein-Base-9B Q8): beide folgen der Pose; Base haelt Standpose strenger (distilled Seed 2: Hand an der Huefte), ist aber ca. 10x langsamer (ca. 370 s statt 38 s) und hatte keine bessere Gesichtstreue (Mittel 0,52 gegen 0,60). Empfehlung: distilled als Standard, Base nur bei Bedarf. Nur ueber die Workflows flux2_9b.pose_ref.2 und flux2_9b_base.pose_ref.2. Konflikt mit Konsistenz-LoRA vermutet, nicht getestet.",
    "test_status": "getestet",
    "test_date": "2026-12-06",
    "content": "neutral",
    "selectable": false,
    "needs": [
-    "pose_map",
-    "klein_base_9b_empfohlen"
+    "pose_map"
    ]
   },
   {

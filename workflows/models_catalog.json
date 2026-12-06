@@ -40,8 +40,10 @@
     "flux2_9b.multiref.2",
     "flux2_9b.multiref.3",
     "flux2_9b.multiref.4",
+    "flux2_9b.pose_ref.2",
     "flux2_9b.style_pulpkhor.1",
-    "flux2_9b.text_to_image"
+    "flux2_9b.text_to_image",
+    "flux2_9b_base.pose_ref.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
    "page": "https://huggingface.co/Comfy-Org/flux2-dev",
@@ -80,8 +82,10 @@
     "flux2_9b.multiref.2",
     "flux2_9b.multiref.3",
     "flux2_9b.multiref.4",
+    "flux2_9b.pose_ref.2",
     "flux2_9b.style_pulpkhor.1",
-    "flux2_9b.text_to_image"
+    "flux2_9b.text_to_image",
+    "flux2_9b_base.pose_ref.2"
    ],
    "url": "https://huggingface.co/Comfy-Org/flux2-klein-9b/resolve/main/split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
    "page": "https://huggingface.co/Comfy-Org/flux2-klein-9b",
@@ -100,6 +104,7 @@
     "flux2_9b.multiref.2",
     "flux2_9b.multiref.3",
     "flux2_9b.multiref.4",
+    "flux2_9b.pose_ref.2",
     "flux2_9b.style_pulpkhor.1",
     "flux2_9b.text_to_image"
    ],
@@ -1028,12 +1033,55 @@
    "license": "Apache-2.0 (LoRA, laut Modellkarte); Basis Klein 9B nur privat/nicht kommerziell",
    "note": "",
    "workflows": [
-    "flux2_9b.pose_ref.2"
+    "flux2_9b.pose_ref.2",
+    "flux2_9b_base.pose_ref.2"
    ],
    "url": "https://huggingface.co/thedeoxen/refcontrol-FLUX.2-klein-9B-reference-pose-lora/resolve/main/refcontrol_v2_poses.safetensors",
    "page": "https://huggingface.co/thedeoxen/refcontrol-FLUX.2-klein-9B-reference-pose-lora",
    "size": 165704416,
    "sha256": "a22ec6a5406ccdb7a247684a40f96b52a83520efa00ebe56528cf54d0e5d473b"
+  },
+  {
+   "file": "flux-2-klein-base-9b-Q8_0.gguf",
+   "folder": "unet",
+   "kind": "hf",
+   "license": "FLUX Non-Commercial License (nur privat)",
+   "note": "Klein-BASE 9B (nicht distilled), Basis der Pose-LoRA; ca. 28 Schritte, CFG 4.",
+   "workflows": [
+    "flux2_9b_base.pose_ref.2"
+   ],
+   "url": "https://huggingface.co/unsloth/FLUX.2-klein-base-9B-GGUF/resolve/main/flux-2-klein-base-9b-Q8_0.gguf",
+   "page": "https://huggingface.co/unsloth/FLUX.2-klein-base-9B-GGUF",
+   "size": 9978304800,
+   "sha256": "0f625ee27883d25379e897ea7b4328ec13376455bf6c2159f3aef7a801c88f10"
+  },
+  {
+   "file": "yolox_l.torchscript.pt",
+   "folder": "(Custom Node) comfyui_controlnet_aux/ckpts/hr16/yolox-onnx",
+   "kind": "hf",
+   "license": "Apache-2.0 (YOLOX; DWPose)",
+   "note": "Personen-Erkennung fuer DWPose (Custom Node comfyui_controlnet_aux).",
+   "workflows": [
+    "pose.extract.1"
+   ],
+   "url": "https://huggingface.co/hr16/yolox-onnx/resolve/main/yolox_l.torchscript.pt",
+   "page": "https://huggingface.co/hr16/yolox-onnx",
+   "size": 217697649,
+   "sha256": "80bc14b13c260c24b3014cd42c02994bf52296ab8fa2d80a60b6afe08c93ef42"
+  },
+  {
+   "file": "dw-ll_ucoco_384_bs5.torchscript.pt",
+   "folder": "(Custom Node) comfyui_controlnet_aux/ckpts/hr16/DWPose-TorchScript-BatchSize5",
+   "kind": "hf",
+   "license": "Apache-2.0 (DWPose, yzd-v/DWPose)",
+   "note": "Pose-Schaetzer fuer DWPose (TorchScript, ohne onnxruntime).",
+   "workflows": [
+    "pose.extract.1"
+   ],
+   "url": "https://huggingface.co/hr16/DWPose-TorchScript-BatchSize5/resolve/main/dw-ll_ucoco_384_bs5.torchscript.pt",
+   "page": "https://huggingface.co/hr16/DWPose-TorchScript-BatchSize5",
+   "size": 135059124,
+   "sha256": "d86a0b2b59fddc0901a7076e9f59c9f8602602133ed72511c693fd11eea23d91"
   },
   {
    "file": "seedvr2_3b_int8_convrot.safetensors",

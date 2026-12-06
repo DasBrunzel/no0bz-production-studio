@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Pose-Map und Klein-Base)
+- Workflow `pose.extract.1` (Engine `pose`, DWPose-TorchScript, nur Koerper) und `flux2_9b_base.pose_ref.2` (Klein-Base-9B Q8, 28 Schritte, CFG 4); Katalogeintraege fuer `flux-2-klein-base-9b-Q8_0.gguf`, `yolox_l.torchscript.pt`, `dw-ll_ucoco_384_bs5.torchscript.pt`; `scripts/pose_base_test.py`; `tests/unit/test_pose.py` (242 Tests).
+- Modellkatalog: Ordner `(Custom Node) <Pfad>` wird fuer Pruefung und Zielordner unter `custom_nodes/` aufgeloest.
+- Installiert (mit Freigabe): Custom Node `comfyui_controlnet_aux` (c2655d2), Klein-Base-9B Q8_0, DWPose-Modelle; Pose-LoRA-Eintrag aktualisiert (getestet mit echten Pose-Maps, distilled als Standard empfohlen).
+
 ### Added (2026-12-06, CachyOS, LoRA-Verwaltung)
 - `workflows/lora_catalog.json` (32 LoRAs des Studio-Ordners mit Basis, Trigger, Staerke, Lizenz, SHA-256, Teststatus; neu: `dx8152_flux2_klein9b_consistency_v2`, `refcontrol_klein9b_pose_v2`, `qie2511_anylight`) und Loader `loras.py` (`LoraCatalog`, Auswahlpruefung, Header-/Hash-Abgleich); `scripts/lora_catalog_tool.py` (`check`, `hash`).
 - Protokoll `meta["loras"]` (file, sha256, strength, trigger, base, license, order, source) und `lora_catalog_version`; `cards.py` liest die Liste (aeltere Protokolle bleiben lesbar).

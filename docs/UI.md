@@ -119,3 +119,4 @@ Bei Workflows mit `lora_slot` (`GET /api/workflows` liefert das Feld) erscheint 
 - Auftragsdaten: `loras: [{file, strength, enabled}]`, `commercial: bool` in `GenIn`. Wechsel des Workflows leert die Auswahl.
 - Karte/Bildinfo: "LoRA(s)" kommt jetzt aus `meta["loras"]` (Datei und Staerke), nicht mehr aus Namensraterei.
 - Workflow `flux2_9b.pose_ref.2` (Modus `pose`) erscheint in der Workflow-Liste mit "experimentell"; Warnung in der Vorschau, dass Bild 1 eine Pose-Map sein muss.
+- Pose-Workflows (2026-12-06): `pose.extract.1` (Engine "Pose-Map aus Foto", 1 Referenz) erzeugt die Pose-Map; `flux2_9b_base.pose_ref.2` (Klein-Base, langsam: ca. 6 Minuten je Bild auf 8 GB) steht neben `flux2_9b.pose_ref.2`. Beide nur per Workflow-Wahl, nie automatisch. Noch kein Knopf "Pose-Map erzeugen und gleich verwenden" in der Oberflaeche (Wunsch an die Frontend-Sitzung: Ergebnis von `pose.extract.1` per "Als Referenz ablegen" als Rolle Objekt/Pose bereitstellen).

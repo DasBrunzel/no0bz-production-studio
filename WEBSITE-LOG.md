@@ -563,3 +563,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Personen-LoRAs sind nie frei waehlbar, nur ueber feste Workflows; unbekannte Dateien gelten als nicht freigegeben; kein ComfyUI-Lora-Manager; Ein Pose-Map-Vorverarbeiter bleibt bis zur Freigabe des Benutzers offen. Nach Freigabe wurden anschliessend auch die fuenf alten LORA-Workflows auf die Auswahl umgestellt (Krea 2, Klein 4B und Qwen 2.1 mit echten Laeufen geprueft).
 - Bildvorschlaege: Screenshot des LoRA-Blocks mit zwei aktiven LoRAs; Kontaktbogen Pilot (ohne / Konsistenz / UltraReal / beide); Pose-Skelett neben dem Ergebnis (`Bilder/Data/lora_tests_2026-12-06/pose/kontaktbogen_arme_hoch.png`).
 
+## 2026-12-06 – Pose-Map aus Foto und Klein-Base-9B
+- System: CachyOS Linux, RTX 3060 Ti 8 GB
+- Werkzeuge: Claude Code, ComfyUI mit Custom Node comfyui_controlnet_aux (DWPose), Python/venv, InsightFace (Gesichtsmetrik), Git
+- Ergebnis: Ein Foto wird jetzt in ein Skelett (Pose-Map) umgewandelt und steuert zusammen mit einer Referenzperson die Pose eines neuen Bildes. Verglichen wurden das schnelle Klein 9B (38 s je Bild) und die unverkuerzte Base-Variante (ca. 6 Minuten je Bild), je 3 Posen x 2 Seeds: beide folgen der Pose, die Base haelt sie etwas strenger, ist aber zehnmal langsamer und nicht besser bei der Gesichtstreue.
+- Schwierigkeiten: Der Download der 10-GB-Base-Datei dauerte rund 15 Minuten; ein Foto ohne Person ergibt eine leere Pose-Map; das Studio verkettet beide Schritte in der Oberflaeche noch nicht.
+- Entscheidungen: Die schnelle Variante bleibt Standard, Base nur bei Bedarf; DWPose als TorchScript, damit kein zusaetzliches onnxruntime noetig ist; Torch und bestehende Umgebungen blieben unveraendert.
+- Bildvorschlaege: Kontaktbogen Pose-Map -> Ergebnis (oben schnell, unten Base), Foto neben seinem Skelett.
