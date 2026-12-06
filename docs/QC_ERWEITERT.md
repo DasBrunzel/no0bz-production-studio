@@ -10,6 +10,9 @@ Modul `src/no0bz_production_studio/qc/checks.py`. Alles sind **Hinweise**: keine
 ## Oberfläche
 Ergebnis-Dialog, Block „Qualitätsprüfung“ unter der Gesichtsmetrik (`components/QcCheck.svelte`): Knopf „Prüfen“/„Neu prüfen“, Gesamtstatus, je Prüfung Wert und Status als Symbol plus Text, Hinweise und Vorschläge, dazu die Grenzen. Gespeicherte Ergebnisse erscheinen beim nächsten Öffnen. Im Browser-Pane an einer isolierten Datenkopie geprüft (Ergebnis „passt“ mit Ort und Objekt; Pixel-Art als „unsicher“; 375 px ohne seitliches Scrollen). **Nicht geprüft:** Fall „weicht ab“ in der Oberfläche, fehlende CLIP-Modelle in der Oberfläche, helle Darstellung, Windows.
 
+## Korrekturlauf (nach Bestätigung)
+Im Block „Qualitätsprüfung“ unter „Korrektur vorbereiten“: Referenz (Ort, Objekt oder Kleidung dieses Bildes) wählen, englisches Stichwort für den zu ersetzenden Bereich eingeben, „Weiter“, dann ausdrücklich „Ja, Korrektur starten“. API `POST /api/qc/fix {path, ref_index, segment, seed?}` reiht `qwen.segment_swap` ein (Bild 1 = dieses Ergebnis, Bild 2 = Referenz, `SEGMENT`, eigener Prompt). Es entsteht immer ein **neues, ungeprüftes Bild** `<Name>_korrektur`; das Original und sein Sidecar bleiben unverändert, im `.review.json` steht nur der Vermerk `qc_fix`. Es gibt keine Schleife: ein Klick, ein Auftrag. Inhaltsregeln und VRAM-Prüfung gelten wie bei jedem Auftrag; Ergebnisse aus Kinder-/Jugend-Karten werden abgelehnt (Segment-Swap ist nicht `youth_safe`).
+
 ## Prüfungen und Zuverlässigkeit
 | Bereich | Verfahren | Stand |
 |---|---|---|
@@ -26,6 +29,7 @@ Ergebnis-Dialog, Block „Qualitätsprüfung“ unter der Gesichtsmetrik (`compo
 Nur Text, der auf vorhandene Workflows verweist (Ort/Objekt: Segment-Swap, Kleidung: Klein-9B-Edit, Licht/Stil: Neuerzeugung/Refine). Nichts wird ausgeführt; ein Korrekturlauf braucht weiter die Bestätigung des Benutzers.
 
 ## Offen
-- Starten eines Korrekturworkflows aus dem Vorschlag heraus (nach Bestätigung); bisher nur Text.
+- Der Korrekturlauf wurde noch **nicht mit echtem ComfyUI** ausgeführt (nur eingereiht und per Unit-Test geprüft).
+- Korrektur nur per Segment-Swap (Ort/Objekt/Kleidung); Licht und Stil haben keinen Korrekturlauf, Personen die Gesichts-Korrektur.
 - Schwellen mit mehr Orten und echten Fehlerbildern nachschärfen; Objekt-/Kleidungsvergleich bräuchte Segmentierung (SAM3.1) statt Ausschnitten.
 - Frisur und Bildkomposition.

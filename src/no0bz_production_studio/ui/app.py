@@ -2278,6 +2278,45 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         reviews.set_extra(rel, "qc_check", res)
         return res
 
+    class QcFixIn(BaseModel):
+        path: str                 # Ergebnis, das korrigiert werden soll (wird nie veraendert; es entsteht ein neues Bild)
+        ref_index: int            # Index in meta["references"] des Ergebnisses (nur Ort/Objekt/Kleidung)
+        segment: str              # Text fuer die Segment-Maske (SAM3), z. B. "book" oder "wall"
+        seed: int | None = None
+
+    @app.post("/api/qc/fix")
+    def qc_fix(f: QcFixIn):
+        """Korrekturlauf nach Bestaetigung des Benutzers: Segment des Ergebnisses per Segment-Swap durch die gewaehlte Referenz
+        ersetzen (Workflow qwen.segment_swap). Laeuft als Auftrag; Ergebnis ist ein neues, ungeprueftes Bild, das Original bleibt."""
+        p = reviews.resolve(f.path)
+        meta = reviews._read(reviews.sidecar(p))
+        refs_meta = meta.get("references") or []
+        if not 0 <= f.ref_index < len(refs_meta):
+            raise StudioError("Die gewaehlte Referenz gibt es im Ergebnis nicht.")
+        rm = refs_meta[f.ref_index]
+        if rm.get("role") not in ("location", "object", "outfit"):
+            raise StudioError("Der Korrekturlauf ersetzt Ort, Objekt oder Kleidung; fuer Personen gibt es die Gesichts-Korrektur.")
+        ref_file = Path(rm.get("file") or "")
+        if not ref_file.is_file():
+            raise StudioError("Das Referenzbild liegt nicht mehr am gespeicherten Ort.")
+        segment = " ".join(f.segment.split()).strip("\"'")
+        if not segment or len(segment) > 60:
+            raise StudioError("Bitte angeben, was ersetzt werden soll (z. B. \"book\", hoechstens 60 Zeichen).")
+        module = meta.get("module") or "reference"
+        refs = [Reference(path=str(p), role="location", name="Quelle"), Reference(path=str(ref_file), role=rm["role"], name=rm.get("name") or "")]
+        scene = f"Replace the {segment} with the matching item from image 2. Keep everything else unchanged."
+        ensure_content_rules(refs, scene, bool(meta.get("nsfw")), module)
+        spec = registry.get("qwen.segment_swap")
+        req = GenerationRequest(scene=scene, refs=refs, fmt=meta.get("format") if meta.get("format") in formats.RATIOS else "16:9", quality="standard",
+                                engine="qwen", mode=spec.mode, workflow_id=spec.id, project=p.relative_to(reviews.root).parts[0],
+                                name=p.stem.rsplit("_v", 1)[0] + "_korrektur", seed=f.seed, count=1, vars={"SEGMENT": segment},
+                                raw_prompt=True, expert=expert(), nsfw=bool(meta.get("nsfw")), module=module)
+        ensure_allowed(spec, req)
+        job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "qwen", "scene": f"Korrektur: {segment} ersetzen", "format": req.fmt,
+                               "refs": 2, "name": req.name, "project": req.project, "module": module, "cards": []})
+        reviews.set_extra(f.path, "qc_fix", {"job": job["id"], "segment": segment, "reference": rm.get("file"), "role": rm["role"]})
+        return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
+
     face_dl = {"running": False, "error": None}
 
     @app.post("/api/faces/setup")

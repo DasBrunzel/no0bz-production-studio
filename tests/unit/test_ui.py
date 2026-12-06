@@ -188,6 +188,50 @@ class ApiTests(unittest.TestCase):
         # Ergebnis wird in der Freigabedatei vermerkt, ohne den Status zu aendern
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
 
+    def _qc_fix_result(self, module="reference", role="object", with_ref=True):
+        img = self.tmp / "data" / "p" / "2026-12-06" / "s_v01.png"
+        make_png(img)
+        ref = self.tmp / "ref.png"
+        if with_ref:
+            make_png(ref)
+        img.with_suffix(".json").write_text(json.dumps({"engine": "qwen", "format": "16:9", "module": module, "references": [
+            {"role": "character", "file": str(ref), "name": "Person"}, {"role": role, "file": str(ref), "name": "Tasse"}]}))
+        return "p/2026-12-06/s_v01.png"
+
+    def test_qc_fix_validation(self):
+        path = self._qc_fix_result()
+        post = lambda **kw: self.c.post("/api/qc/fix", json={"path": path, "ref_index": 1, "segment": "book", **kw})
+        self.assertEqual(post(ref_index=5).status_code, 400)          # Referenz gibt es nicht
+        self.assertEqual(post(ref_index=0).status_code, 400)          # Personen: nur Gesichts-Korrektur
+        self.assertEqual(post(segment="  ").status_code, 400)         # nichts angegeben
+        self.assertEqual(post(segment="x" * 61).status_code, 400)
+        self.assertEqual(self.c.post("/api/qc/fix", json={"path": "../x.png", "ref_index": 1, "segment": "a"}).status_code, 400)
+        (self.tmp / "ref.png").unlink()
+        self.assertEqual(post().status_code, 400)                      # Referenzbild fehlt
+
+    def test_qc_fix_youth_module_refused(self):
+        path = self._qc_fix_result(module="character_youth")
+        r = self.c.post("/api/qc/fix", json={"path": path, "ref_index": 1, "segment": "book"})
+        self.assertEqual(r.status_code, 400)
+
+    def test_qc_fix_queues_job_and_keeps_original(self):
+        path = self._qc_fix_result()
+        img = self.tmp / "data" / path
+        before = (img.read_bytes(), img.with_suffix(".json").read_text())
+        self.c.post("/api/queue/pause", json={})                       # nichts ausfuehren, nur einreihen
+        r = self.c.post("/api/qc/fix", json={"path": path, "ref_index": 1, "segment": ' "book" '})
+        self.assertEqual(r.status_code, 200, r.text)
+        job = r.json()
+        self.assertEqual(job["state"], "queued")
+        q = self.c.get("/api/queue").json()
+        item = next(x for x in q["queued"] if x["id"] == job["job"])
+        self.assertEqual(item["summary"]["workflow"], "qwen.segment_swap")
+        self.assertEqual(item["summary"]["project"], "p")
+        review = self.c.get("/api/result", params={"path": path}).json()["review"]
+        self.assertEqual(review["qc_fix"]["segment"], "book")
+        self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))  # Original unveraendert
+        self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
+
     def test_review_flow_via_api(self):
         img = self.tmp / "data" / "p" / "2026-11-30" / "s_v01.png"
         make_png(img)

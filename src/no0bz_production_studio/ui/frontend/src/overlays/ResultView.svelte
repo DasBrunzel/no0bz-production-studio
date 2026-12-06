@@ -239,7 +239,7 @@
 
     <FacePanel {path} saved={current.review} bind:faces bind:assign bind:active={activeFace} onsaved={reloadResult} />
 
-    <QcCheck {path} saved={current.review} onsaved={reloadResult} />
+    <QcCheck {path} saved={current.review} refs={meta.references || []} onsaved={reloadResult} />
 
     <section>
       <h2>Prompt</h2>

@@ -690,6 +690,7 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Wenig Testmaterial mit echten Fehlern; ein flaches Produktbild wurde fälschlich als unscharf gemessen.
 - Entscheidungen: Hinweise statt Urteile, wo die Messung nicht trennt; keine automatische Freigabe oder Korrektur.
 - Oberfläche: Im Ergebnis-Dialog gibt es jetzt den Block „Qualitätsprüfung“ mit Knopf, Status je Prüfung und Vorschlägen; im Browser geprüft, auch bei Handybreite. Ein Fehler beim ersten Bauen (Name verdeckte eine Svelte-Funktion) fiel erst im Browser auf.
+- Korrekturlauf: Aus der Qualitätsprüfung lässt sich nach zwei Klicks (Auswahl, Bestätigung) ein Segment-Swap einreihen; es entsteht immer ein neues, ungeprüftes Bild, das Original bleibt. Mit echtem ComfyUI noch nicht ausgeführt.
 - Bildvorschläge: Qualitätsbericht zum Segment-Swap-Ergebnis (Buch gegen Tasse).
 
 ## 2026-12-06 – Konsistenz-LoRA: Edit ohne Prompt

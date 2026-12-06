@@ -6,7 +6,7 @@
   import Mark from "./Mark.svelte";
   import Note from "./Note.svelte";
 
-  let { path, saved, onsaved } = $props();
+  let { path, saved, refs = [], onsaved } = $props();
   let busy = $state(false);
   let error = $state("");
 
@@ -30,6 +30,40 @@
     return "";
   }
   const rowTitle = (c) => (c.area === "Referenz" ? `${ROLE[c.role] || c.role}: ${c.name || baseName(c.reference || "")}` : c.area === "Schaerfe" ? "Schärfe" : c.area);
+
+  // Korrekturlauf: nur nach ausdruecklicher Bestaetigung; es entsteht immer ein neues, ungeprueftes Bild.
+  const fixable = $derived(refs.map((r, i) => ({ ...r, i })).filter((r) => ["location", "object", "outfit"].includes(r.role)));
+  let fixIndex = $state(-1);
+  let segment = $state("");
+  let confirming = $state(false);
+  let fixBusy = $state(false);
+  let started = $state("");
+  const chosen = $derived(fixable.find((r) => r.i === (fixIndex >= 0 ? fixIndex : fixable[0]?.i)));
+
+  $effect(() => {
+    path;
+    fixIndex = -1;
+    segment = "";
+    confirming = false;
+    started = "";
+  });
+
+  async function startFix() {
+    const p = path;
+    fixBusy = true;
+    try {
+      const r = await post("/api/qc/fix", { path: p, ref_index: chosen.i, segment });
+      if (p === path) {
+        started = r.state === "queued" ? "Die Korrektur wartet in der Warteschlange." : "Die Korrektur läuft.";
+        confirming = false;
+        await onsaved?.(p);
+      }
+      toast(r.state === "queued" ? "Korrektur eingereiht." : "Korrektur gestartet.");
+    } catch (e) {
+      fail(e);
+    }
+    fixBusy = false;
+  }
 
   async function run() {
     const p = path;
@@ -72,6 +106,38 @@
     <p class="muted small">Grenzen: Der Ortsvergleich ist vorläufig kalibriert. Objekte und Kleidung zeigt der Bildvergleich nicht zuverlässig, dort bitte selbst prüfen. Licht und Stil erkennt nur grobe Abweichungen.</p>
   {/if}
   <div><button type="button" class="btn" disabled={busy} onclick={run}>{busy ? "Prüft …" : result ? "Neu prüfen" : "Prüfen"}</button></div>
+
+  {#if result && fixable.length}
+    <details class="fix">
+      <summary>Korrektur vorbereiten</summary>
+      <div class="fixbody">
+      <p class="muted small">Ersetzt einen Teil dieses Bildes durch die gewählte Referenz (Segment-Swap). Es entsteht ein neues, ungeprüftes Bild; dieses Bild bleibt unverändert. Der Lauf dauert etwa ein bis zwei Minuten.</p>
+      {#if saved?.qc_fix}<p class="muted small">Zuletzt angefordert: „{saved.qc_fix.segment}“ mit {baseName(saved.qc_fix.reference || "")}.</p>{/if}
+      <label class="field">
+        <span>Referenz</span>
+        <select value={chosen?.i} onchange={(e) => { fixIndex = Number(e.currentTarget.value); confirming = false; }}>
+          {#each fixable as r}<option value={r.i}>{ROLE[r.role] || r.role}: {r.name || baseName(r.file || "")}</option>{/each}
+        </select>
+      </label>
+      <label class="field">
+        <span>Was soll ersetzt werden? (englisches Stichwort, z. B. book, wall, jacket)</span>
+        <input class="input" maxlength="60" bind:value={segment} oninput={() => (confirming = false)} />
+      </label>
+      {#if started}<Note tone="ok">{started} Das neue Bild erscheint unter Ergebnisse als „ungeprüft“.</Note>{/if}
+      {#if !confirming}
+        <div><button type="button" class="btn" disabled={!segment.trim() || fixBusy} onclick={() => (confirming = true)}>Weiter</button></div>
+      {:else}
+        <Note tone="warn">
+          Wird „{segment.trim()}“ in diesem Bild durch {ROLE[chosen.role] || chosen.role} „{chosen.name || baseName(chosen.file || "")}“ ersetzt? Nur der erkannte Bereich ändert sich; die Maske kann danebenliegen, bitte das Ergebnis prüfen.
+        </Note>
+        <div class="pair">
+          <button type="button" class="btn" disabled={fixBusy} onclick={() => (confirming = false)}>Abbrechen</button>
+          <button type="button" class="btn" disabled={fixBusy} onclick={startFix}>{fixBusy ? "Startet …" : "Ja, Korrektur starten"}</button>
+        </div>
+      {/if}
+      </div>
+    </details>
+  {/if}
 </section>
 
 <style>
@@ -80,4 +146,7 @@
   .qcrow .muted { grid-column: 1; }
   .qcrow :global(.mark) { grid-column: 2; grid-row: 1 / span 2; }
   .hint { margin: 0 0 4px; }
+  .fix > summary { cursor: pointer; }
+  .fixbody { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 </style>
