@@ -2261,6 +2261,23 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         reviews.set_extra(fi.path, "qc_faces", results)
         return results
 
+    @app.post("/api/qc/check")
+    def qc_check(body: dict):
+        """Weitere Qualitaetspruefung (Format, Schaerfe, Belichtung, Referenzvergleich Ort/Objekt/Kleidung/Licht/Stil).
+        Nur ein Hinweis, keine Freigabe und keine Korrektur; die Gesichtsmetrik laeuft getrennt (`/api/faces/compare`)."""
+        from ..qc import checks
+        rel = str(body.get("path") or "")
+        p = reviews.resolve(rel)
+        meta = reviews._read(reviews.sidecar(p))
+        refs = [{"role": r.get("role"), "path": r.get("file"), "name": r.get("name")}
+                for r in meta.get("references", []) if r.get("file") and Path(r["file"]).is_file()]
+        import importlib.util as iu
+        emb = classifier if models_ready() and all(iu.find_spec(m) for m in ("onnxruntime", "tokenizers", "numpy")) else None
+        res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"))
+        res["missing_references"] = len([r for r in meta.get("references", []) if r.get("file") and not Path(r["file"]).is_file()])
+        reviews.set_extra(rel, "qc_check", res)
+        return res
+
     face_dl = {"running": False, "error": None}
 
     @app.post("/api/faces/setup")

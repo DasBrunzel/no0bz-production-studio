@@ -175,6 +175,19 @@ class ApiTests(unittest.TestCase):
         self.assertNotEqual(r["folder"], r2["folder"])  # nie ueberschreiben
         self.assertEqual(self.c.post("/api/export", json={"paths": []}).status_code, 400)
 
+    def test_qc_check_api(self):
+        img = self.tmp / "data" / "p" / "2026-12-06" / "s_v01.png"
+        make_png(img)
+        img.with_suffix(".json").write_text(json.dumps({"engine": "qwen", "format": "16:9", "references": [
+            {"role": "location", "file": str(self.tmp / "gibt-es-nicht.png"), "name": "x"}]}))
+        path = "p/2026-12-06/s_v01.png"
+        d = self.c.post("/api/qc/check", json={"path": path}).json()
+        self.assertEqual(d["missing_references"], 1)
+        self.assertEqual({c["area"] for c in d["checks"]}, {"Ausgabeformat", "Schaerfe", "Belichtung"})
+        self.assertEqual(self.c.post("/api/qc/check", json={"path": "../x.png"}).status_code, 400)
+        # Ergebnis wird in der Freigabedatei vermerkt, ohne den Status zu aendern
+        self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
+
     def test_review_flow_via_api(self):
         img = self.tmp / "data" / "p" / "2026-11-30" / "s_v01.png"
         make_png(img)

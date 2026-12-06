@@ -115,15 +115,19 @@ class Classifier:
 
     def _prep(self, path):
         from PIL import Image
-        np = self.np
         with Image.open(path) as im:
-            im = im.convert("RGB")
-            w, h = im.size
-            s = 224 / min(w, h)
-            im = im.resize((max(224, round(w * s)), max(224, round(h * s))), Image.BICUBIC)
-            w, h = im.size
-            l, t = (w - 224) // 2, (h - 224) // 2
-            a = np.asarray(im.crop((l, t, l + 224, t + 224)), dtype=np.float32) / 255.0
+            return self._prep_image(im)
+
+    def _prep_image(self, im):
+        from PIL import Image
+        np = self.np
+        im = im.convert("RGB")
+        w, h = im.size
+        s = 224 / min(w, h)
+        im = im.resize((max(224, round(w * s)), max(224, round(h * s))), Image.BICUBIC)
+        w, h = im.size
+        l, t = (w - 224) // 2, (h - 224) // 2
+        a = np.asarray(im.crop((l, t, l + 224, t + 224)), dtype=np.float32) / 255.0
         mean = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
         std = np.array([0.26862954, 0.26130258, 0.27577711], dtype=np.float32)
         return ((a - mean) / std).transpose(2, 0, 1)
@@ -149,3 +153,19 @@ class Classifier:
                        for i in order]
                 out.append({"top": sug[0], "suggestions": sug})
             return out
+
+    def embed(self, images: list) -> "object":
+        """Normierte CLIP-Bildvektoren (Zeile je Bild) fuer Pfade oder PIL-Bilder; Grundlage der Referenzvergleiche der QC."""
+        from PIL import Image
+        with self._lock:
+            self._load()
+            np = self.np
+            xs = []
+            for im in images:
+                if isinstance(im, (str, Path)):
+                    with Image.open(im) as f:
+                        xs.append(self._prep_image(f))
+                else:
+                    xs.append(self._prep_image(im))
+            emb = self.vis.run(None, {"pixel_values": np.stack(xs)})[0]
+            return emb / np.linalg.norm(emb, axis=1, keepdims=True)

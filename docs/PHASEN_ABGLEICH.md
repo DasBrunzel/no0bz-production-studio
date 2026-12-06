@@ -1,5 +1,7 @@
 # Abgleich Phasen 4 bis 6 mit dem Übergabedokument (2026-12-06, CachyOS)
 
+**Nachtrag 2026-12-06:** QC um Format, Schärfe, Belichtung und Referenzvergleiche (Ort, Objekt/Kleidung nur Wert, Licht/Stil) erweitert, Backend und CLI/API, noch ohne Oberfläche; Details und Grenzen `docs/QC_ERWEITERT.md`. Die Tabelle unten zeigt den Stand vor dieser Erweiterung.
+
 Grundlage: Übergabedokument Abschnitte 14, 16, 19 und 21. Methode: Statusdatei, `docs/UI.md`, `docs/QC_FACE.md` und Stichproben im Code (`qc/face.py`, `ui/app.py`, `modules/`); **keine vollständige Code-Prüfung, nichts ausgeführt**. Einträge „fehlt“ heißen: nicht gefunden.
 
 ## Phase 4 – Quality Control

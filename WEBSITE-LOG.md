@@ -683,6 +683,14 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Katalogeintrag und Status entsprechend angepasst.
 - Bildvorschläge: Kontaktbogen oben ohne, unten mit LoRA.
 
+## 2026-12-06 – Quality Control über das Gesicht hinaus
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, CLIP (ONNX, CPU), Pillow, numpy
+- Ergebnis: Neben der Gesichtsmetrik prüft das Studio jetzt Ausgabeformat, Schärfe und Belichtung und vergleicht Ort, Licht und Stil mit den Referenzen. Der Ortsvergleich trennt gleiche und fremde Szenen brauchbar (0,89 bis 0,99 gegen höchstens 0,79); bei Objekten und Kleidung trennt der Bildvergleich nicht, dort steht nur der Wert. Korrekturvorschläge erscheinen als Text, ausgeführt wird nichts.
+- Schwierigkeiten: Wenig Testmaterial mit echten Fehlern; ein flaches Produktbild wurde fälschlich als unscharf gemessen.
+- Entscheidungen: Hinweise statt Urteile, wo die Messung nicht trennt; keine automatische Freigabe oder Korrektur.
+- Bildvorschläge: Qualitätsbericht zum Segment-Swap-Ergebnis (Buch gegen Tasse).
+
 ## 2026-12-06 – Konsistenz-LoRA: Edit ohne Prompt
 - System: CachyOS Linux
 - Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow

@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – CLIP-Bildvergleich für Referenzen (Ort, Objekt) und Farbwerte (Licht/Stil) als QC-Prüfung
+- System: CachyOS
+- Setup: vorhandene CLIP-ONNX-Bilderkennung (ViT-B/32, quantisiert, CPU), Kosinus der Bildvektoren zwischen Ergebnis und Referenz; Objekt/Kleidung als Maximum über Gesamtbild plus 2x2- und 3x3-Ausschnitte; Licht/Stil über Helligkeit, Kontrast, Sättigung und Mittelfarbe. Testdaten: vorhandene Ergebnisse unter `Bilder/Data/`, Referenz = Szene „Bank mit Buch“ (`TEST_szene_buch.png`) bzw. rote Tasse.
+- Ergebnis: **Ort: trennt brauchbar.** Gleiche Szene (Varianten des Bank-Bildes, Segment-Swap-Ergebnis) 0,89 bis 0,99, Varianten desselben Plattenladens 0,86 bis 0,94, andere Szenen 0,50 bis 0,79. Vorläufige Schwellen: >= 0,88 passt, 0,80 bis 0,88 unsicher, darunter Abweichung. **Objekt/Kleidung: trennt nicht.** Tasse im Segment-Swap-Ergebnis (Ausschnitte) 0,59, in 12 fremden Bildern 0,49 bis 0,64; deshalb wird dort nur der Wert gezeigt, kein Urteil. **Farbwerte:** gleiche Szene Abstand 0,00 bis 0,06; stark stilisierte Bilder (Pixel-Art, Aquarell) 0,29 bis 0,32; aber auch fremde Szenen mit ähnlicher Stimmung nur 0,02 bis 0,06, also grobe Prüfung nur für klare Stil-/Lichtabweichung.
+- Stärken / Schwächen: Ort-Test nur an einer Szene und einem weiteren Ort, keine Innen-/Außen-Reihe, nur eine Referenz je Rolle; Kleidung gar nicht getestet; Schärfe-/Belichtungsprüfung an 120 vorhandenen Bildern kalibriert, aber ohne wirklich fehlerhafte Beispiele (nur künstlich weichgezeichnet im Unit-Test). Ein flaches Produktbild (Tasse auf Weiß) fällt mit Schärfe 25 durch die Gesamtbild-Messung.
+- Laufzeit / VRAM: CPU, wenige Sekunden je Bild, keine GPU.
+- Empfehlung: Ortsvergleich und Format/Schärfe/Belichtung als Hinweis einsetzen; Objekt/Kleidung weiter per Sicht prüfen; Licht/Stil nur als grobe Warnung.
+- Belege: `tests/unit/test_qc_checks.py`, `docs/QC_ERWEITERT.md`.
+
 ### 2026-12-06 – Testmatrix core-v2: Szene "Kopf gedreht" und Metrik gegen alle drei Jessy-Referenzen
 - System: CachyOS
 - Setup: `workflows/testmatrix_v2.json`: v1-Matrix plus Szene `profil` (3:4, Dreiviertelansicht, Kopf nach links), 16 neue Bilder (4 Workflows x 4 Seeds); die 48 v1-Bilder neu bewertet mit dem Maximum der Gesichtsähnlichkeit zu `JESSY_portrait`, `JESSY_ganzkoerper`, `JESSY_profil`. Modell-Referenzen unverändert (Portrait + Ganzkörper). Details: `docs/knowledge/testmatrix.md`.

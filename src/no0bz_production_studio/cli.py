@@ -30,6 +30,10 @@ def main(argv=None) -> int:
     q.add_argument("generated")
     q.add_argument("--ref", action="append", required=True)
     q.add_argument("--any-face", action="store_true", help="bestes Gesicht aller Personen im Ergebnis (Mehrpersonen-Szenen)")
+    qk = sub.add_parser("qc-check", help="Format, Schaerfe, Belichtung und Referenzvergleiche (Ort, Licht, Stil; Objekt/Kleidung nur Wert)")
+    qk.add_argument("generated")
+    qk.add_argument("--ref", action="append", default=[], help="ROLLE:PFAD[:NAME]")
+    qk.add_argument("--format", dest="qc_format", help="z. B. 16:9 oder 9:16")
     g = sub.add_parser("generate")
     g.add_argument("scene")
     g.add_argument("--ref", action="append", default=[], help=f"ROLLE:PFAD[:NAME], Rollen: {', '.join(ROLES)}")
@@ -64,6 +68,23 @@ def main(argv=None) -> int:
         s = load_settings()
         client = ComfyClient(s.comfy_url)
         reg = WorkflowRegistry(s.workflows_dir)
+        if a.cmd == "qc-check":
+            from .qc.checks import quality_check
+            from .classify import Classifier, models_ready
+            refs = []
+            for x in a.ref:
+                role, _, rest = x.partition(":")
+                path, _, name = rest.partition(":")
+                refs.append({"role": role, "path": path, "name": name or None})
+            r = quality_check(a.generated, refs, Classifier() if models_ready() else None, fmt=a.qc_format)
+            print(f"QUALITY CHECK: {r['overall']}")
+            for c in r["checks"]:
+                extra = c.get("name") or ""
+                vals = {k: c[k] for k in ("similarity", "distance", "value", "size") if k in c}
+                print(f"  {c['area']:14} {c['status']:14} {extra} {vals} {c['hint']}")
+            for sug in r["suggestions"]:
+                print(f"VORSCHLAG: {sug}")
+            return 0
         if a.cmd == "qc-face":
             from .qc.face import FaceEngine, verdict
             r = FaceEngine().compare(a.generated, a.ref, any_face=a.any_face)
