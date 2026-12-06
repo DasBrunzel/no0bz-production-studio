@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – H3 Style Transfer LoRA (Ashmotv, DS-1080) – Nachtest mit stark abweichendem Stil (Aquarell)
+- System: CachyOS
+- Setup: wie der Eintrag darunter (`scripts/h3_style_test.py`, jetzt mit `--words`/`--content`), aber Stilreferenz = Aquarell-Porträt eines alten Fischers (Krea 2, „airy anime watercolor“), Inhalt bewusst anders: junger Mann in roter Jacke mit braunem Hund im Sommerpark; Stil-Stichworte „airy anime watercolor, soft washes, pale pastel colors“; Seeds 1 und 2; S_a (nur Style-LoRA, 28 Schritte), S_b (Style-LoRA + Turbo v0.1, 8 Schritte), S_c (nur Turbo, 4 Schritte, gleiche Referenz, Prompt ohne Trigger).
+- Ergebnis: **gut: die LoRA wirkt eindeutig.** S_a und S_b zeigen Aquarell-Optik (weiche Flächen, helle Pastellfarben) in beiden Seeds; S_c (gleiche Referenz, ohne LoRA) bleibt **fotorealistisch**. Damit ist der Befund aus dem ersten Test (Anime-Referenz, kaum Unterschied) erklärt: dort lag die Referenz schon nahe am Ziel. Nebeneffekt: Merkmale der Referenzfigur lecken in den Inhalt (der junge Mann bekommt graues Haar in S_a/S_b in beiden Seeds, S_c nicht); die Jacke bleibt rot, der Hund stimmt. Nur 2 Seeds, nur 1 Stilreferenz, Sichtprüfung je eines Bildes pro Clip.
+- Stärken / Schwächen: S_b (Turbo + Style, 8 Schritte) ist praktisch gleich gut wie S_a bei halber Zeit; die Warnung der Karte (8 Schritte schwächen den Stil) trat hier nicht auf. **`dotscore` taugt in diesem Aufbau nicht:** Werte bis 0,04 (auch S_c bis 0,009) kommen vom hellen Grün der Bäume (Farbfenster gelbgrün); ein Punktraster war auf dem Kontaktbogen nicht zu sehen, aber nicht bei voller Auflösung geprüft.
+- Laufzeit / VRAM: S_a 173-175 s, S_b 89 s, S_c 67 s (mit Neustart/Modellladen), 8 GB ok.
+- Empfehlung: für Stil-Clips mit stark abweichendem Stil **S_b** einsetzen (Style-LoRA 1,0 + Turbo v0.1, 8 Schritte, Prompt-Format der Karte, Stil-Stichworte); Referenzfigur nicht mit der Zielfigur verwechselbar wählen (Merkmalsübernahme). Noch kein Studio-Workflow und kein Katalogeintrag; das wäre der nächste Schritt (feste Workflow-Variante auf der Seite Video).
+- Belege: `Bilder/Data/h3_civitai_tests/styletest2/` (6 Clips, `styletest.jsonl`, `kontakt_ref_a_b_c.png`, Stilreferenz; lokal, nicht im Repo)
+
 ### 2026-12-06 – H3 Style Transfer LoRA (Ashmotv, DS-1080) – Stil aus Referenzbild auf Ref2VA-Clip
 - System: CachyOS
 - Setup: `scripts/h3_style_test.py`, H3 Ref2VA pruned int8, LoRA `h3_style_transfer_DS_step1080` (155 MB, Stärke 1,0), Stilreferenz = NoobAI-Anime-Bild (Bild 1), 672x384, 73 Bilder, Prompt im Format der Modellkarte (`Styl3_transf3r, Use <Picture 1> as the exact style reference. …` plus Stil-Stichworte), Seeds 1 und 2. Drei Konfigurationen: **S_a** nur Style-LoRA, 28 Schritte, res_multistep/beta (Werte der Modellkarte); **S_b** Style-LoRA + Turbo v0.1, 8 Schritte, er_sde/beta; **S_c** nur Turbo v0.1, 4 Schritte, gleiche Referenz, Prompt ohne Trigger (Vergleich).

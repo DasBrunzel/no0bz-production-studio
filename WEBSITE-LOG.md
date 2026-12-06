@@ -507,6 +507,14 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Website vor dem Veröffentlichen auch mit Python 3.11 bauen und danach die Live-Seite prüfen.
 - Bildvorschläge: keine.
 
+## 2026-12-06 – Stiltransfer für H3: Nachtest mit Aquarell-Referenz
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, ffmpeg, eigene Skripte
+- Ergebnis: Mit einem Aquarell-Porträt als Stilreferenz und einem Mann mit Hund im Sommerpark als Inhalt wirkt die Stiltransfer-LoRA eindeutig: Der Clip wird zum Aquarell (89 s mit 8 Schritten, 173 s mit 28), ohne die LoRA bleibt er ein Foto. Die Kombination mit der Turbo-LoRA ist in 8 Schritten fast so gut wie die lange Variante.
+- Schwierigkeiten: Merkmale der Referenzfigur (graue Haare) übertragen sich auf die Figur im Clip; unsere Punktraster-Messung gibt im grünen Park falschen Alarm (helles Grün).
+- Entscheidungen: Noch kein Studio-Workflow; Kandidat für eine feste Workflow-Variante.
+- Bildvorschläge: Kontaktbogen Aquarell-Referenz mit zwei Clips mit und einem ohne LoRA.
+
 ## 2026-12-06 – Test: neuere Video-Beschleunigungs-LoRA und Stiltransfer für H3
 - System: CachyOS Linux
 - Werkzeuge: Claude Code, ComfyUI, ffmpeg, eigene Skripte (Punktraster-Prüfung, Bewegungsmaß)

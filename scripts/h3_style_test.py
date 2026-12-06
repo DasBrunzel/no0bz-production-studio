@@ -17,11 +17,17 @@ from no0bz_production_studio.config import load_settings  # noqa: E402
 from dotscore import score  # noqa: E402
 
 STYLE_LORA = "h3_style_transfer_DS_step1080.safetensors"
-PROMPT = ("Styl3_transf3r, Use <Picture 1> as the exact style reference. anime illustration, flat colors, bold outlines.\n"
-          "integrated_multimodal_description: [Shot 1] A wide shot captures a woman with long blonde hair and a black shirt walking slowly along a "
-          "path in an autumn park, past a wooden bench, leaves drifting down. She turns her head and smiles. The camera pans to follow her.")
-PROMPT_PLAIN = PROMPT.replace("Styl3_transf3r, Use <Picture 1> as the exact style reference. anime illustration, flat colors, bold outlines.\n", "")
+WORDS = "anime illustration, flat colors, bold outlines."
+CONTENT = ("[Shot 1] A wide shot captures a woman with long blonde hair and a black shirt walking slowly along a "
+           "path in an autumn park, past a wooden bench, leaves drifting down. She turns her head and smiles. The camera pans to follow her.")
+PROMPT = PROMPT_PLAIN = ""
 CONFIGS = ["S_a_style_28", "S_b_style_turbo_8", "S_c_turbo_ohne_style"]
+
+
+def set_prompts(words, content):
+    global PROMPT, PROMPT_PLAIN
+    PROMPT = f"Styl3_transf3r, Use <Picture 1> as the exact style reference. {words}\nintegrated_multimodal_description: {content}"
+    PROMPT_PLAIN = f"integrated_multimodal_description: {content}"
 
 
 def build(name, ref, seed):
@@ -49,10 +55,13 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--out", required=True)
     a.add_argument("--style", required=True)
+    a.add_argument("--words", default=WORDS, help="Stil-Stichworte im Prompt")
+    a.add_argument("--content", default=CONTENT, help="Inhaltsbeschreibung ([Shot 1] ...)")
     a.add_argument("--seeds", nargs="+", type=int, default=[1, 2])
     o = a.parse_args()
     out = Path(o.out)
     out.mkdir(parents=True, exist_ok=True)
+    set_prompts(o.words, o.content)
     for seed in o.seeds:
         for name in CONFIGS:
             restart_comfy()
