@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B ohne LoRA bei 1088x1456 (Vergleichslauf zum Konsistenz-LoRA-Nachtest)
+- System: CachyOS
+- Setup: Dieselben Edits (T-Shirt rot, Sonnenbrille), Quelle `JESSY_ganzkoerper`, `flux2_9b.multiref.1` **ohne** LoRA, 1088x1456, Seeds 1 und 2, raw_prompt; gemessen wie im Nachtest (Pixelabweichung im nicht bearbeiteten Bereich, Gesichtsähnlichkeit).
+- Ergebnis: Ohne LoRA ist das Ergebnis besser als mit der Konsistenz-LoRA (Stärke 0,5, gleiche Auflösung). Abweichung Shirt / Brille (Seed 1, 2): ohne LoRA 4,6 und 7,7 / 5,6 und 6,5, mit LoRA (c) 9,0 und 14,1 / 8,8 und 12,9. Gesichtsähnlichkeit Shirt ohne / mit LoRA: 0,88 und 0,89 / 0,87 und 0,88; Sonnenbrille: 0,61 und 0,67 / 0,51 und 0,51. Sichtprobe am Kontaktbogen (oben ohne, unten mit LoRA): beide Varianten setzen die Edits sauber um und halten den Rahmen; ohne LoRA ist das Rot flächiger und kräftiger, mit LoRA bleibt die verwaschene Stoffstruktur des Originals sichtbar.
+- Stärken / Schwächen: Der einzige Vorteil der LoRA ist die erhaltene Stoffwaschung; bei Ausrichtung und Gesichtstreue schneidet sie gleich oder schlechter ab. Nur eine Quelle, zwei Edits, zwei Seeds; die Pixelabweichung ist nur ein grobes Maß.
+- Laufzeit / VRAM: 33 bis 51 s je Bild, 8 GB ok.
+- Empfehlung: Konsistenz V2 nicht für Edits einsetzen; `flux2_9b.multiref.1` ohne LoRA nutzen. Nur wenn die Stoffwaschung des Originals unbedingt erhalten bleiben soll, mit Stärke 0,5 bei ab ca. 1088x1456 probieren.
+- Belege: `Bilder/Data/enginetest/2026-12-06/cons2-n-{shirt,glasses}-s{1,2}_v01.png`, `cons2_ohne_vs_mit_kontaktbogen.jpg` (obere Zeile ohne LoRA, untere mit Stärke 0,5; Spalten Shirt Seed 1, 2, Brille Seed 1, 2; nicht in Git).
+
 ### 2026-12-06 – Klein 9B + Konsistenz-LoRA V2 – Nachtest: Stärke 0,5 und größere Auflösung (T-Shirt rot, Sonnenbrille)
 - System: CachyOS
 - Setup: wie der Edit-Test vom selben Tag (Quelle `JESSY_ganzkoerper`, `flux2_9b.multiref.1` mit LoRA-Slot, raw_prompt, Seeds 1 und 2, beide Prompts), drei Varianten: (a) 768x1024 mit Stärke 0,5, (b) 1088x1456 mit Stärke 1,0, (c) 1088x1456 mit Stärke 0,5. Gemessen wie zuvor: mittlere Pixelabweichung zur verkleinerten Quelle im nicht bearbeiteten Bereich (als Maß für Verschiebung/Zoom) und Gesichtsähnlichkeit; Sichtprobe am Kontaktbogen.

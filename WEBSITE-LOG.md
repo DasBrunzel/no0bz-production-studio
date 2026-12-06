@@ -674,3 +674,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Es fehlt noch der Vergleichslauf ohne LoRA bei der größeren Auflösung.
 - Entscheidungen: LoRA bleibt kein Standard; nur mit Stärke 0,5 und großer Auflösung für Edits.
 - Bildvorschläge: Kontaktbogen mit sechs Zeilen (Variante und Edit).
+
+## 2026-12-06 – Konsistenz-LoRA: Vergleich ohne LoRA bei großer Auflösung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow
+- Ergebnis: Klein 9B ohne die Konsistenz-LoRA hält bei 1088x1456 Bildrahmen und Gesicht besser als mit LoRA; die LoRA bewahrt nur die verwaschene Stoffstruktur. Damit ist die LoRA für Bildbearbeitung nicht empfohlen. Vier weitere Bilder.
+- Schwierigkeiten: Pixelabweichung ist nur ein grobes Maß; Sichtprobe nötig.
+- Entscheidungen: Katalogeintrag und Status entsprechend angepasst.
+- Bildvorschläge: Kontaktbogen oben ohne, unten mit LoRA.
