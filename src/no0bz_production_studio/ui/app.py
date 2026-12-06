@@ -776,8 +776,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         for w in registry.specs:
             d = w.data
             reason = None
-            if w.mode != "generate" or w.vars:
-                reason = "nur Erzeugen-Workflows ohne Zusatzwerte"
+            if w.mode != "generate" or w.vars or (w.data.get("lora_slot") or {}).get("default"):
+                reason = "nur Erzeugen-Workflows ohne Zusatzwerte und ohne feste LoRA-Auswahl"
             elif not d["refs"]["min"] <= n_refs <= d["refs"]["max"] or w.n_refs != n_refs:
                 reason = f"braucht {w.n_refs} Referenz(en)"
             else:

@@ -75,6 +75,8 @@ class Engine:
         """Preflight der frei gewaehlten LoRAs (Datei, Basis, Teststatus, Lizenz/Inhalt). Gibt (Auswahl, Warnungen) zurueck."""
         picks = [p for p in (req.loras or []) if p.get("enabled", True)]
         slot = spec.data.get("lora_slot")
+        if slot and slot.get("required") and not picks:
+            raise WorkflowError(f"{spec.id} braucht mindestens eine LoRA (Auswahl LoRAs auf Erzeugen, Staerke 0 = unwirksam).")
         if not picks:
             return [], []
         if not slot:

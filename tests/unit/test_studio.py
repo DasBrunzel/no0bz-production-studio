@@ -98,7 +98,10 @@ class TestWorkflows(unittest.TestCase):
             vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 11)})
             wf = s.render(vals)
             self.assertTrue(all("class_type" in n for n in wf.values()), s.id)
-            self.assertEqual(set(s.nodes), {n["class_type"] for n in wf.values()}, s.id)
+            used = {n["class_type"] for n in wf.values()}
+            if s.data.get("lora_slot"):
+                used.add("LoraLoaderModelOnly")  # kommt erst mit der Auswahl zur Laufzeit hinzu
+            self.assertEqual(set(s.nodes), used, s.id)
             self.assertIn("version", s.data)
             self.assertTrue(s.models)
 

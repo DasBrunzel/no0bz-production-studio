@@ -1177,7 +1177,7 @@
    "free_before": true
   },
   {
-   "version": "1.0.0",
+   "version": "1.1.0",
    "mode": "generate",
    "experimental": true,
    "tested": false,
@@ -1189,15 +1189,13 @@
    "id": "qwen21.edit_lora.1",
    "engine": "qwen21",
    "file": "qwen/qwen21_edit_lora_1.json",
-   "description": "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 1 Referenz, Ausgabe in der Groesse der Szene (SCENE_MP). Experimentell.",
+   "description": "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 1 Referenz, Ausgabe in der Groesse der Szene (SCENE_MP). Experimentell. LoRA ueber den LoRA-Slot (Auswahl auf Erzeugen).",
    "refs": {
     "min": 1,
     "max": 1
    },
    "size_from": "reference1",
    "vars": [
-    "LORA",
-    "STRENGTH",
     "SCENE_MP"
    ],
    "ref_label": "<image{n}>",
@@ -1224,20 +1222,28 @@
     "PROMPT",
     "SEED",
     "REF1",
-    "LORA",
-    "STRENGTH",
     "SCENE_MP"
    ],
    "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung",
    "defaults": {
-    "LORA": "qwen-image-2.1-consistency.safetensors",
-    "STRENGTH": 1.0,
     "SCENE_MP": 1.0
    },
-   "free_before": true
+   "free_before": true,
+   "lora_slot": {
+    "base": "qwen_image_2",
+    "after_node": "1",
+    "max": 3,
+    "required": true,
+    "default": [
+     {
+      "file": "qwen-image-2.1-consistency.safetensors",
+      "strength": 1.0
+     }
+    ]
+   }
   },
   {
-   "version": "1.0.0",
+   "version": "1.1.0",
    "mode": "generate",
    "experimental": true,
    "tested": false,
@@ -1249,15 +1255,13 @@
    "id": "qwen21.edit_lora.2",
    "engine": "qwen21",
    "file": "qwen/qwen21_edit_lora_2.json",
-   "description": "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 2 Referenzen (Bild 1 = Szene/Person, Bild 2 = Outfit oder Charakter). Experimentell.",
+   "description": "Qwen Image 2.1 Edit mit frei waehlbarer LoRA (LORA, STRENGTH; 0 = ohne), 2 Referenzen (Bild 1 = Szene/Person, Bild 2 = Outfit oder Charakter). Experimentell. LoRA ueber den LoRA-Slot (Auswahl auf Erzeugen).",
    "refs": {
     "min": 2,
     "max": 2
    },
    "size_from": "reference1",
    "vars": [
-    "LORA",
-    "STRENGTH",
     "SCENE_MP"
    ],
    "ref_label": "<image{n}>",
@@ -1285,17 +1289,25 @@
     "SEED",
     "REF1",
     "REF2",
-    "LORA",
-    "STRENGTH",
     "SCENE_MP"
    ],
    "license_note": "Qwen Research License (nicht kommerziell); nur Bilder von Personen mit Zustimmung",
    "defaults": {
-    "LORA": "qwen-image-2.1-consistency.safetensors",
-    "STRENGTH": 1.0,
     "SCENE_MP": 1.0
    },
-   "free_before": true
+   "free_before": true,
+   "lora_slot": {
+    "base": "qwen_image_2",
+    "after_node": "1",
+    "max": 3,
+    "required": true,
+    "default": [
+     {
+      "file": "qwen-image-2.1-consistency.safetensors",
+      "strength": 1.0
+     }
+    ]
+   }
   },
   {
    "version": "1.0.0",
@@ -1352,7 +1364,7 @@
    "license_note": "Krea-2-Lizenz pruefen"
   },
   {
-   "version": "1.0.0",
+   "version": "1.1.0",
    "mode": "generate",
    "experimental": true,
    "tested": false,
@@ -1364,20 +1376,14 @@
    "id": "krea2.lora_t2i.0",
    "engine": "krea2",
    "file": "krea/krea2_lora_t2i.json",
-   "description": "Krea 2 Turbo Text-zu-Bild mit frei waehlbarer Stil-LoRA (LORA, STRENGTH), z. B. fal Krea-2-Style-LoRAs; Trigger am Ende des Prompts. Experimentell.",
+   "description": "Krea 2 Turbo Text-zu-Bild mit frei waehlbarer Stil-LoRA, z. B. fal Krea-2-Style-LoRAs; Trigger am Ende des Prompts. Experimentell. LoRA ueber den LoRA-Slot (Auswahl auf Erzeugen).",
    "refs": {
     "min": 0,
     "max": 0
    },
    "size_from": "format",
-   "vars": [
-    "LORA",
-    "STRENGTH"
-   ],
-   "defaults": {
-    "LORA": "krea2_style_airy_anime_watercolor.safetensors",
-    "STRENGTH": 1.0
-   },
+   "vars": [],
+   "defaults": {},
    "force_quality": "hd",
    "ref_label": "image {n}",
    "models": [
@@ -1401,15 +1407,20 @@
     "PROMPT",
     "SEED",
     "WIDTH",
-    "HEIGHT",
-    "LORA",
-    "STRENGTH"
+    "HEIGHT"
    ],
    "license_note": "Krea-2-Lizenz pruefen",
    "lora_slot": {
     "base": "krea2",
-    "after_node": "4",
-    "max": 3
+    "after_node": "1",
+    "max": 3,
+    "required": false,
+    "default": [
+     {
+      "file": "krea2_style_airy_anime_watercolor.safetensors",
+      "strength": 1.0
+     }
+    ]
    }
   },
   {
@@ -1636,18 +1647,15 @@
    "id": "flux2_9b.lora_t2i.0",
    "engine": "flux2_9b",
    "mode": "generate",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "file": "flux2/9b_lora_t2i.json",
-   "description": "Klein 9B Text-zu-Bild mit frei waehlbarer Stil-LoRA (LORA, STRENGTH), z. B. Sprite-Sheets (gmsspritesheet). Experimentell.",
+   "description": "Klein 9B Text-zu-Bild mit frei waehlbarer Stil-LoRA, z. B. Sprite-Sheets (gmsspritesheet). Experimentell. LoRA ueber den LoRA-Slot (Auswahl auf Erzeugen).",
    "refs": {
     "min": 0,
     "max": 0
    },
    "size_from": "format",
-   "vars": [
-    "LORA",
-    "STRENGTH"
-   ],
+   "vars": [],
    "models": [
     "flux-2-klein-9b-Q8_0.gguf",
     "flux2-vae.safetensors",
@@ -1673,9 +1681,7 @@
     "PROMPT",
     "SEED",
     "WIDTH",
-    "HEIGHT",
-    "LORA",
-    "STRENGTH"
+    "HEIGHT"
    ],
    "outputs": [
     "images"
@@ -1684,33 +1690,34 @@
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
    "min_vram_gb": 8,
-   "defaults": {
-    "LORA": "PULPKHOR.safetensors",
-    "STRENGTH": 1.0
-   },
+   "defaults": {},
    "free_before": true,
    "lora_slot": {
     "base": "flux2_klein_9b",
     "after_node": "301",
-    "max": 3
+    "max": 3,
+    "required": false,
+    "default": [
+     {
+      "file": "PULPKHOR.safetensors",
+      "strength": 1.0
+     }
+    ]
    }
   },
   {
    "id": "flux2.lora_t2i.0",
    "engine": "flux2",
    "mode": "generate",
-   "version": "1.0.0",
+   "version": "1.1.0",
    "file": "flux2/lora_t2i.json",
-   "description": "Klein 4B Text-zu-Bild mit frei waehlbarer LoRA (LORA, STRENGTH), z. B. Pixel-Art-Sprites (Limbicnation). Experimentell.",
+   "description": "Klein 4B Text-zu-Bild mit frei waehlbarer LoRA, z. B. Pixel-Art-Sprites (Limbicnation). Experimentell. LoRA ueber den LoRA-Slot (Auswahl auf Erzeugen).",
    "refs": {
     "min": 0,
     "max": 0
    },
    "size_from": "format",
-   "vars": [
-    "LORA",
-    "STRENGTH"
-   ],
+   "vars": [],
    "models": [
     "flux-2-klein-4b-fp8.safetensors",
     "flux2-vae.safetensors",
@@ -1736,9 +1743,7 @@
     "PROMPT",
     "SEED",
     "WIDTH",
-    "HEIGHT",
-    "LORA",
-    "STRENGTH"
+    "HEIGHT"
    ],
    "outputs": [
     "images"
@@ -1746,9 +1751,18 @@
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
    "min_vram_gb": 8,
-   "defaults": {
-    "LORA": "limbicnation_pixel_art_klein4b.safetensors",
-    "STRENGTH": 1.0
+   "defaults": {},
+   "lora_slot": {
+    "base": "flux2_klein_4b",
+    "after_node": "1",
+    "max": 3,
+    "required": false,
+    "default": [
+     {
+      "file": "limbicnation_pixel_art_klein4b.safetensors",
+      "strength": 1.0
+     }
+    ]
    }
   },
   {

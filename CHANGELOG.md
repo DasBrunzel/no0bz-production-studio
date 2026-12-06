@@ -8,6 +8,10 @@
 - LoRA-Slot (`lora_slot` im Manifest, Kette `LoraLoaderModelOnly`, hoechstens 3) fuer `flux2_9b.lora_t2i.0`, `krea2.lora_t2i.0`, `flux2_9b.multiref.1`; Preflight (Datei in ComfyUI, Basis, Teststatus, Lizenz/Inhalt, Konflikte); API `GET /api/loras`, `loras`/`commercial` in `/api/generate` und `/api/preview`.
 - Oberflaeche: Block "LoRAs" auf Erzeugen (Ein/Aus, Staerke, Trigger-Knopf, Lizenz-/Konfliktanzeige).
 - Workflow `flux2_9b.pose_ref.2` (Modus `pose`, experimentell, ungetestet) mit Katalogeintrag und `models_catalog.json`; `scripts/lora_pilot_test.py`.
+### Changed (2026-12-06, CachyOS)
+- Migration: `flux2.lora_t2i.0`, `flux2_9b.lora_t2i.0`, `krea2.lora_t2i.0`, `qwen21.edit_lora.1/.2` nutzen den LoRA-Slot statt `LORA`/`STRENGTH` (Manifest `slot.default`/`required`, Version 1.1.0); Testmodus bietet sie nicht mehr an; `scripts/outfit_tests.py` angepasst. 239 Tests ok.
+
+### Added (Tests)
 - 32 neue Tests (236 gesamt); Pilot und Pose-Test in `docs/knowledge/modelltests.md`.
 
 ### Added (2026-12-06, CachyOS)

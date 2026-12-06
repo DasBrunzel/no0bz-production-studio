@@ -72,7 +72,7 @@
   "class_type": "CFGGuider",
   "inputs": {
    "model": [
-    "300",
+    "1",
     0
    ],
    "positive": [
@@ -133,6 +133,5 @@
    ],
    "filename_prefix": "studio/flux2_lora_t2i"
   }
- },
- "300": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": "{{LORA}}", "strength_model": {{STRENGTH}}}}
+ }
 }

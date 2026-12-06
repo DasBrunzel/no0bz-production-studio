@@ -133,22 +133,11 @@
    "filename_prefix": "studio/flux2_9b_lora_t2i"
   }
  },
- "300": {
-  "class_type": "LoraLoaderModelOnly",
-  "inputs": {
-   "model": [
-    "1",
-    0
-   ],
-   "lora_name": "{{LORA}}",
-   "strength_model": {{STRENGTH}}
-  }
- },
  "301": {
   "class_type": "LoraLoaderModelOnly",
   "inputs": {
    "model": [
-    "300",
+    "1",
     0
    ],
    "lora_name": "CIV_HighDetail__HighDetail.safetensors",

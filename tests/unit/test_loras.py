@@ -193,13 +193,39 @@ class TestEngineLoras(unittest.TestCase):
                                                      workflow_id=wid, loras=loras or [], vars=vars, raw_prompt=True, **kw))
         return self.http.queued[-1], json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
 
-    def test_meta_lists_fixed_and_var_loras(self):
-        wf, meta = self.run_wf("flux2_9b.lora_t2i.0")
+    def test_meta_lists_slot_lora(self):
+        wf, meta = self.run_wf("flux2_9b.lora_t2i.0", [{"file": "PULPKHOR.safetensors", "strength": 0.8}])
         self.assertEqual([r["file"] for r in meta["loras"]], ["PULPKHOR.safetensors"])  # HighDetail 0,0 zaehlt nicht
         r = meta["loras"][0]
-        self.assertEqual((r["source"], r["order"], r["strength"], r["base"]), ("user", 1, 1.0, "flux2_klein_9b"))
+        self.assertEqual((r["source"], r["order"], r["strength"], r["base"]), ("user", 1, 0.8, "flux2_klein_9b"))
         self.assertEqual(len(r["sha256"]), 64)
         self.assertGreaterEqual(meta["lora_catalog_version"], 1)
+        self.assertEqual(self.run_wf("flux2_9b.lora_t2i.0")[1]["loras"], [])  # ohne Auswahl keine LoRA, kein Absturz
+
+    def test_migrated_workflows_have_no_lora_vars(self):
+        for wid in ("flux2.lora_t2i.0", "flux2_9b.lora_t2i.0", "krea2.lora_t2i.0", "qwen21.edit_lora.1", "qwen21.edit_lora.2"):
+            s = self.reg.get(wid)
+            self.assertFalse({"LORA", "STRENGTH"} & set(s.vars), wid)
+            self.assertTrue(s.data["lora_slot"]["default"], wid)
+        self.assertTrue(self.reg.get("qwen21.edit_lora.1").data["lora_slot"]["required"])
+
+    def test_required_slot_and_qwen21_chain(self):
+        from no0bz_production_studio.engine import GenerationRequest
+        from no0bz_production_studio.errors import WorkflowError as WE
+        from no0bz_production_studio.roles import Reference
+        ref = Path(self.tmp.name) / "r.png"
+        ref.write_bytes(b"x")
+        mk = lambda loras: GenerationRequest(scene="x", refs=[Reference(str(ref), "character", "")], fmt="16:9", seed=1, project="p", name="n",
+                                             workflow_id="qwen21.edit_lora.1", loras=loras, raw_prompt=True)
+        with self.assertRaises(WE) as cm:
+            self.engine.generate(mk([]))
+        self.assertIn("mindestens eine LoRA", str(cm.exception))
+        out = self.engine.generate(mk([{"file": "qwen-image-2.1-consistency.safetensors", "strength": 1.0}]))
+        wf = self.http.queued[-1]
+        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["1", 0])
+        self.assertEqual(wf["5"]["inputs"]["model"], ["lora_slot_1", 0])  # Cache haengt am Kettenende
+        meta = json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+        self.assertEqual(meta["loras"][0]["base"], "qwen_image_2")
 
     def test_meta_fixed_workflow_loras_marked_workflow(self):
         _, meta = self.run_fixed()
@@ -217,25 +243,26 @@ class TestEngineLoras(unittest.TestCase):
         return self.http.queued[-1], json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
 
     def test_slot_chain_flux(self):
-        picks = [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 0.8}, {"file": "gmsspritesheet1.safetensors", "strength": 0.5},
+        picks = [{"file": "PULPKHOR.safetensors", "strength": 1.0}, {"file": "dever_arcane_f2k_9b.safetensors", "strength": 0.8},
+                 {"file": "gmsspritesheet1.safetensors", "strength": 0.5},
                  {"file": "dever_devil_may_cry_f2k_9b.safetensors", "strength": 0.4, "enabled": False}]
         wf, meta = self.run_wf("flux2_9b.lora_t2i.0", picks)
-        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["301", 0])  # hinter den festen LoRAs
+        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["301", 0])  # hinter den festen LoRAs (HighDetail 0,0)
         self.assertEqual(wf["lora_slot_2"]["inputs"]["model"], ["lora_slot_1", 0])
-        self.assertEqual(wf["24"]["inputs"]["model"], ["lora_slot_2", 0])  # Sampler haengt am Kettenende
-        self.assertNotIn("lora_slot_3", wf)
+        self.assertEqual(wf["24"]["inputs"]["model"], ["lora_slot_3", 0])  # Sampler haengt am Kettenende
+        self.assertNotIn("lora_slot_4", wf)  # ausgeschaltete LoRA nicht eingebaut
         self.assertEqual([(r["file"], r["source"], r["order"]) for r in meta["loras"]],
                          [("PULPKHOR.safetensors", "user", 1), ("dever_arcane_f2k_9b.safetensors", "user", 2), ("gmsspritesheet1.safetensors", "user", 3)])
         self.assertTrue(any("ungetestet" in w for w in meta["warnings"]))
 
     def test_slot_chain_krea(self):
         wf, meta = self.run_wf("krea2.lora_t2i.0", [{"file": "krea2_style_acid_horror_manga.safetensors", "strength": 0.7}])
-        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["4", 0])
+        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["1", 0])
         self.assertEqual(wf["8"]["inputs"]["model"], ["lora_slot_1", 0])
-        self.assertEqual(len(meta["loras"]), 2)
+        self.assertEqual(len(meta["loras"]), 1)
 
-    def test_strength_zero_var_lora_not_logged(self):
-        _, meta = self.run_wf("krea2.lora_t2i.0", vars={"STRENGTH": 0})
+    def test_strength_zero_not_logged(self):
+        _, meta = self.run_wf("krea2.lora_t2i.0", [{"file": "krea2_style_acid_horror_manga.safetensors", "strength": 0}])
         self.assertEqual(meta["loras"], [])
 
     def test_preflight_rejections(self):

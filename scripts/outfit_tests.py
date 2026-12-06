@@ -23,7 +23,7 @@ OUTFITS = {  # Name -> Prompt (nur Kleidung, ohne Person)
 PERSON = {"Lena": "2/Lena-Berger/Lena-Berger_ganzkoerper.png", "Marcus": "2/Marcus-Osei/Marcus-Osei_ganzkoerper.png", "Walter": "2/Walter-Brandt/Walter-Brandt_ganzkoerper.png"}
 PAIRS = [("Lena", "Outfit-Sommerkleid"), ("Lena", "Outfit-Trainingsanzug"), ("Marcus", "Outfit-Anzug"), ("Marcus", "Outfit-Wintermantel"), ("Walter", "Outfit-Anzug")]
 ENGINES = [("qwen", "qwen.multiref.2", {}), ("flux2_9b", "flux2_9b.multiref.2", {}), ("h3image", "h3image.multiref.2", {}),
-           ("qwen21_lora", "qwen21.edit_lora.2", {"LORA": "qwen-image-2.1-outfit-swap.safetensors", "STRENGTH": 1.0})]
+           ("qwen21_lora", "qwen21.edit_lora.2", {"loras": [{"file": "qwen-image-2.1-outfit-swap.safetensors", "strength": 1.0}]})]  # seit 2026-12-06 ueber den LoRA-Slot
 SCENE = "Change the outfit of the person in the first picture to exactly the outfit shown in the second picture. Keep the face, hair, body shape, pose and background identical. Full body."
 
 
@@ -45,7 +45,7 @@ def part_swaps(out):
             name = f"outfit_{person}_{outfit}_{eng}"
             body = {"scene": SCENE, "refs": [{"id": PERSON[person], "role": "character", "name": person}, {"id": oid, "role": "outfit", "name": outfit}], "fmt": "3:4",
                     "engine": "qwen21" if eng == "qwen21_lora" else eng, "workflow_id": wf, "project": "outfit-tests", "name": name, "count": 1, "module": "reference",
-                    "seed": 7, "quality": "standard", "vars": vars_, "raw_prompt": True}
+                    "seed": 7, "quality": "standard", "raw_prompt": True, **vars_}
             r = call("/api/generate", body)
             wait_idle()
             res = [x for x in call("/api/results", method="GET") if x["project"] == "outfit-tests" and x["name"].startswith(name)]

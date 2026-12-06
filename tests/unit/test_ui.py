@@ -249,13 +249,18 @@ class LoraUiTests(unittest.TestCase):
         k = {x["file"] for x in self.c.get("/api/loras", params={"workflow": "krea2.lora_t2i.0"}).json()["loras"]}
         self.assertNotIn("krea2/krea2_identity_edit_v2.safetensors", k)  # Personen-LoRA
 
-    def test_var_lora_counts_as_fixed(self):
-        base = {"scene": "a cat", "engine": "flux2_9b", "workflow_id": "flux2_9b.lora_t2i.0", "raw_prompt": True}
-        r = self.c.post("/api/preview", json={**base, "loras": [{"file": "PULPKHOR.safetensors", "strength": 1.0}]})  # LORA-Standard = PULPKHOR
-        self.assertEqual(r.status_code, 400)
-        self.assertIn("fest eingebaut", r.json()["detail"])
-        ok = self.c.post("/api/preview", json={**base, "vars": {"STRENGTH": 0}, "loras": [{"file": "PULPKHOR.safetensors", "strength": 1.0}]})
-        self.assertEqual(ok.status_code, 200)
+    def test_slot_default_and_required_listed(self):
+        wfs = {w["id"]: w for w in self.c.get("/api/workflows").json()}
+        self.assertEqual(wfs["flux2_9b.lora_t2i.0"]["lora_slot"]["default"][0]["file"], "PULPKHOR.safetensors")
+        self.assertEqual(wfs["flux2_9b.lora_t2i.0"]["vars"], [])
+        d = self.c.get("/api/loras", params={"workflow": "qwen21.edit_lora.2"}).json()
+        self.assertTrue(d["slot"]["required"])
+        self.assertIn("qwen-image-2.1-outfit-swap.safetensors", {x["file"] for x in d["loras"]})
+        self.assertNotIn("bfs_body_swap_v1.0_qwen_2.1.safetensors", {x["file"] for x in d["loras"]})  # Personen-LoRA
+
+    def test_lora_workflows_not_offered_in_test_mode(self):
+        cands = {c["id"]: c for c in self.c.get("/api/test/candidates", params={"refs": 0}).json()}
+        self.assertFalse(cands["flux2_9b.lora_t2i.0"]["usable"])
 
     def test_preview_validates_loras(self):
         base = {"scene": "a cat", "engine": "flux2_9b", "workflow_id": "flux2_9b.lora_t2i.0", "raw_prompt": True}

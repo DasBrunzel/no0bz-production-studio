@@ -19,7 +19,9 @@
     api("/api/loras?workflow=" + encodeURIComponent(id)).then((c) => {
       if (id !== workflowId) return;
       catalog = c;
-      form.loras = c.loras.map((l) => ({ file: l.file, enabled: false, strength: l.strength.default }));
+      // Vorauswahl laut Manifest (slot.default): nur sichtbar vorbelegt, der Benutzer kann sie abwaehlen (ausser bei Pflicht-Slot)
+      const pre = new Map((c.slot?.default || []).map((d) => [d.file, d.strength]));
+      form.loras = c.loras.map((l) => ({ file: l.file, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default }));
     }).catch((e) => (error = e.message));
   });
 
@@ -54,7 +56,7 @@
   <Note tone="bad">{error}</Note>
 {:else if catalog.loras.length}
   <details class="loras">
-    <summary>LoRAs{active.length ? ` (${active.length} aktiv)` : ""}</summary>
+    <summary>LoRAs{active.length ? ` (${active.length} aktiv)` : ""}{catalog.slot?.required ? " – Pflicht" : ""}</summary>
     <div class="stack">
       <p class="muted small">Höchstens {catalog.max} gleichzeitig. Sie wirken zusätzlich zu den festen LoRAs des Workflows. Trigger-Wörter fügst du selbst in den Prompt ein.</p>
       <label class="check"><input type="checkbox" bind:checked={form.commercial} /><span>Kommerzielles Projekt<small>Sperrt LoRAs, deren Lizenz keine kommerzielle Nutzung erlaubt oder unbekannt ist.</small></span></label>
