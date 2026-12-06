@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein-Base-9B Pose-Workflow mit weniger Schritten (8, 14, 20 gegen 28)
+- System: CachyOS
+- Setup: `flux2_9b_base.pose_ref.2` (Pose-LoRA 1,0, CFG 4) mit `STEPS` 8, 14 und 20, verglichen mit dem 28-Schritte-Lauf vom selben Tag (Seed 2). Pose-Maps `JESSY_ganzkoerper` (stehend) und `pose_arme_hoch_v01` (Arme hoch, Beine gespreizt), Referenz `JESSY_ganzkoerper`, 3:4 (768x1024), Prompt "a woman in a sunny park, photo", ComfyUI mit `--lowvram`, `scripts/pose_base_test.py run --steps N`. Gesichtsähnlichkeit gegen die Referenz (InsightFace).
+- Ergebnis: brauchbar. Gesichtsähnlichkeit stehend / Arme hoch: 8 Schritte 0,57 / 0,49; 14 Schritte 0,54 / 0,50; 20 Schritte 0,56 / 0,57; 28 Schritte 0,58 / 0,56. Zeit je Bild: 8 Schritte 118–124 s, 14 Schritte 188–190 s, 20 Schritte 268–278 s, 28 Schritte ca. 372 s (rund 13 s je Schritt). Sichtprobe am Kontaktbogen: Pose, Haare, Tattoos, Kleidung, Stiefel und Park in allen acht Bildern gleichwertig, kein sichtbarer Qualitätsabfall bis herunter auf 8 Schritte; bei 8 Schritten sind Tattoo-Linien am Arm etwas gröber. Die Ähnlichkeitswerte streuen im Rahmen der Seed-Streuung (nur 1 Seed, 2 Posen), ein Trend ist nicht belegt; der niedrigste Wert (8 Schritte, Arme hoch, 0,49) ist ein sauberes Bild.
+- Stärken / Schwächen: Base mit 8 bis 14 Schritten liefert dieselbe Pose-Treue in einem Drittel bis der Hälfte der Zeit. Aussage nur für zwei Posen, einen Seed, eine Person; Streuung und feine Details (Hände, Tattoos) nicht statistisch geprüft.
+- Laufzeit / VRAM: siehe oben; 8 GB ok.
+- Empfehlung: Wenn Base gewünscht ist, 14 Schritte als Kompromiss (ca. 190 s), 8 Schritte für Entwürfe (ca. 120 s); 28 bringt hier keinen sichtbaren Vorteil. Distilled (`flux2_9b.pose_ref.2`, 38 s) bleibt Standard. Der Standardwert `STEPS` im Manifest wurde nicht geändert (28).
+- Belege: `Bilder/Data/pose_base_2026-12-06/steps{8,14,20}/`, `steps_kontaktbogen.jpg` (Spalten 8/14/20/28 Schritte, oben stehend, unten Arme hoch; nicht in Git).
+
 ### 2026-12-06 – Qwen Segment-Swap (qwen.segment_swap) – Neutest: Buch durch Tasse ersetzen
 - System: CachyOS
 - Setup: Studio-API, `qwen.segment_swap` (Lightning 4 Schritte, Qwen-Edit-2511 Q5_K_M, SAM3.1), Bild 1 = Szene (Klein-9B-Bild "Jessy liest auf Parkbank", Buch in der Hand), Bild 2 = Ersatzobjekt (rote Keramiktasse, erzeugt mit `flux2.text_to_image`), `SEGMENT` = "book", Prompt "Replace the book with the red coffee mug from image 2. Keep everything else unchanged." (raw_prompt), Seeds 1 und 2, 16:9. Die beiden Testbilder liegen als `TEST_szene_buch.png` in `Bilder/orte/` und `TEST_tasse_rot.png` in `Bilder/requsiten/` (neu angelegt, nichts überschrieben).

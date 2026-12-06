@@ -626,3 +626,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das Ergebnis hat eine andere Größe als die Quelle (1360x768), die Objektform wird nur ungefähr übernommen.
 - Entscheidungen: Workflow bleibt für Objektaustausch empfohlen; der frühere Fehltest gilt als überholt.
 - Bildvorschläge: Kontaktbogen Original, Seed 1, Seed 2.
+
+## 2026-12-06 – Klein Base: weniger Schritte im Pose-Workflow
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI, InsightFace, Testskript `pose_base_test.py`
+- Ergebnis: Mit 8, 14 oder 20 statt 28 Schritten sehen die Pose-Bilder gleichwertig aus; die Zeit sinkt von 372 s auf 120 bis 270 s je Bild.
+- Schwierigkeiten: Nur zwei Posen und ein Seed, die Gesichtsähnlichkeit streut ohne erkennbaren Trend.
+- Entscheidungen: 14 Schritte als Kompromiss empfohlen, Standardwert und Standardmodell (distilled) unverändert.
+- Bildvorschläge: Kontaktbogen 8/14/20/28 Schritte.
