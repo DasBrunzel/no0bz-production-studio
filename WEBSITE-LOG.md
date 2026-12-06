@@ -618,3 +618,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das Pane stellt die Handy-Größe nach Seitenwechseln zurück und muss neu gesetzt werden.
 - Entscheidungen: Umbruch statt Abkürzung der Dateinamen; die feste Leiste mit „Bild erzeugen“ bleibt unverändert.
 - Bildvorschläge: Screenshot der LoRA-Liste bei 375 px.
+
+## 2026-12-06 – Segment-Swap-Neutest (Objekt ersetzen)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, Qwen-Image-Edit-2511 mit SAM3.1-Textmaske
+- Ergebnis: Ein Buch in der Hand wurde in zwei Läufen sauber durch eine rote Tasse ersetzt, der Rest des Bildes blieb auf Sicht unverändert (45 bis 117 s).
+- Schwierigkeiten: Das Ergebnis hat eine andere Größe als die Quelle (1360x768), die Objektform wird nur ungefähr übernommen.
+- Entscheidungen: Workflow bleibt für Objektaustausch empfohlen; der frühere Fehltest gilt als überholt.
+- Bildvorschläge: Kontaktbogen Original, Seed 1, Seed 2.

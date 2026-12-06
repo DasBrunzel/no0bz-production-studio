@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Qwen Segment-Swap (qwen.segment_swap) – Neutest: Buch durch Tasse ersetzen
+- System: CachyOS
+- Setup: Studio-API, `qwen.segment_swap` (Lightning 4 Schritte, Qwen-Edit-2511 Q5_K_M, SAM3.1), Bild 1 = Szene (Klein-9B-Bild "Jessy liest auf Parkbank", Buch in der Hand), Bild 2 = Ersatzobjekt (rote Keramiktasse, erzeugt mit `flux2.text_to_image`), `SEGMENT` = "book", Prompt "Replace the book with the red coffee mug from image 2. Keep everything else unchanged." (raw_prompt), Seeds 1 und 2, 16:9. Die beiden Testbilder liegen als `TEST_szene_buch.png` in `Bilder/orte/` und `TEST_tasse_rot.png` in `Bilder/requsiten/` (neu angelegt, nichts überschrieben).
+- Ergebnis: gut. In beiden Läufen ist das Buch durch die rote Tasse ersetzt, die Hände halten sie natürlich, Figur, Haare, Kleidung, Tattoos, Bank und Hintergrund sind auf Sicht unverändert (nur der Maskenbereich ändert sich). Seed 1: Tasse ohne sichtbaren Henkel (gedreht), leerer dunkelroter Innenraum; Seed 2: Tasse mit Henkel und Kaffee. Hände leicht weich, Finger sauber. Der Test vom 2026-12-01 (Ergebnis unbrauchbar) war falsch aufgesetzt und gilt nicht mehr.
+- Stärken / Schwächen: Das Ausgabebild hat 1360x768 statt der 1280x720 der Quelle (Workflow skaliert auf ca. 1 MP), ein Pixelvergleich außerhalb der Maske ist deshalb nicht direkt möglich und wurde nicht gemacht. Das Ersatzobjekt hatte zwei Henkel; die Tasse im Ergebnis hat einen, die Form wird also nicht exakt übernommen. Nur ein Szenenbild, ein Objekt, zwei Seeds.
+- Laufzeit / VRAM: 117 s (mit Modellladen) und 45 s, 8 GB ok.
+- Empfehlung: einsetzen für Objektaustausch in fertigen Bildern; Objektform nicht als exakt annehmen.
+- Belege: `Bilder/Data/enginetest/2026-12-06/segswap-{1,2}_v01.png`, `segswap_kontaktbogen.jpg`, `swap-objekt-tasse_v01.png` (nicht in Git).
+
 ### 2026-12-06 – Klein 9B mit 2 Referenzen: Ganzkörper-Prompt, Schuhe und Füße (4 Seeds)
 - System: CachyOS
 - Setup: Studio-API, `flux2_9b.multiref.2`, Referenzen `JESSY_portrait` und `JESSY_ganzkoerper`, Format 9:16 (720x1280), Seeds 11, 22, 33, 44. Prompt: "Full body shot, she stands on a path in an autumn park, both feet and boots fully visible in the frame, photo." Sichtprüfung am Kontaktbogen und an vergrößerten Stiefel-Ausschnitten (380x280 je Bild). Gesichtsähnlichkeit nicht gemessen (kleine Gesichter).
