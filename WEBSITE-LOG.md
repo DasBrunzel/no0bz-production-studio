@@ -650,3 +650,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Große Modelle (bis 21 GB) sollen vor einem Auftrag nicht gehasht werden; deshalb gilt der Katalog-Hash bei passender Größe, Dateien über 3 GB ohne Treffer bleiben ohne Hash.
 - Entscheidungen: Ehrlich kennzeichnen, woher der Hash stammt; nichts raten.
 - Bildvorschläge: Ausschnitt des Protokolls mit „model_files“.
+
+## 2026-12-06 – Umgebungs- und Modellangaben im Ergebnis-Dialog
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte/Vite, Browser-Pane
+- Ergebnis: Im Ergebnis-Dialog zeigt ein eingeklappter Block „Technik“ ComfyUI-Version, benutzte Custom Nodes und die Modelle mit Größe und Hash; bei älteren Bildern erscheint ein Hinweis. An einem neuen und einem alten Bild im Browser geprüft.
+- Schwierigkeiten: Ein fehlendes Leerzeichen vor der Hash-Angabe fiel erst im Screenshot auf und wurde behoben.
+- Entscheidungen: Hash gekürzt anzeigen, den vollen Wert als Tooltip.
+- Bildvorschläge: Screenshot des aufgeklappten Blocks „Technik“.

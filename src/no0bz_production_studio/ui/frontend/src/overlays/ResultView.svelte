@@ -1,6 +1,6 @@
 <script>
   import { api, post, qs, resultImage, resultVideo } from "../lib/api.js";
-  import { AGE_HELP, STATUS, baseName, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
+  import { AGE_HELP, HASH_SOURCE, STATUS, baseName, bytesLabel, isModelFolder, roleLabel, similarity, uniq } from "../lib/labels.js";
   import { cardFor } from "../lib/targets.js";
   import { trashResults } from "../lib/trash.js";
   import { viewerKeys } from "../lib/keys.js";
@@ -253,6 +253,45 @@
         </dl>
       {:else}
         <p class="muted">Ohne Referenzen erzeugt.</p>
+      {/if}
+    </section>
+
+    <section>
+      <h2>Technik</h2>
+      {#if meta.environment || meta.model_files?.length}
+        <details class="tech">
+          <summary>Umgebung und Modelle dieses Bildes</summary>
+          <dl class="facts">
+            {#if meta.environment}
+              <dt>ComfyUI</dt><dd>{meta.environment.comfyui_version || "unbekannt"}</dd>
+              <dt>PyTorch / Python</dt><dd>{meta.environment.pytorch || "unbekannt"} / {meta.environment.python || "unbekannt"}</dd>
+              <dt>Custom Nodes</dt>
+              <dd>
+                {#each meta.environment.custom_nodes || [] as n}
+                  <div><span class="mono">{n.name}</span>{n.commit ? ` · ${n.commit.slice(0, 7)}` : " · Stand unbekannt"}</div>
+                {:else}
+                  Keine benutzt (nur eingebaute Nodes).
+                {/each}
+              </dd>
+            {/if}
+            {#each meta.model_files || [] as m}
+              <dt>Modell</dt>
+              <dd>
+                <span class="mono">{m.file}</span>
+                <div class="muted small">
+                  {bytesLabel(m.size) + " · "}{#if m.sha256}
+                    SHA-256 <span class="mono" title={m.sha256}>{m.sha256.slice(0, 12)}…</span> ({HASH_SOURCE[m.hash_source] || m.hash_source})
+                  {:else}
+                    kein Hash{m.note ? `: ${m.note}` : ""}
+                  {/if}
+                </div>
+              </dd>
+            {/each}
+          </dl>
+          {#if meta.environment?.error}<Note tone="warn">ComfyUI-Version nicht ermittelt: {meta.environment.error}</Note>{/if}
+        </details>
+      {:else}
+        <p class="muted">Für dieses Bild wurden keine Umgebungs- und Modellangaben gespeichert (älter als 2026-12-06).</p>
       {/if}
     </section>
 

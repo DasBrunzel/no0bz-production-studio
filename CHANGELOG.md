@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-06, CachyOS, Anzeige Umgebung und Modelle)
+- Ergebnis-Dialog: neuer Block „Technik“ (eingeklappt) mit ComfyUI-/PyTorch-/Python-Version, benutzten Custom Nodes (Kurz-Commit) und Modellen mit Groesse und SHA-256 (gekuerzt, voller Hash als Tooltip, Herkunft „Katalog, Groesse passt“ / „berechnet“); bei aelteren Bildern ein Hinweis, dass keine Angaben gespeichert wurden. Frontend neu gebaut.
+
 ### Added (2026-12-06, CachyOS, Modell-Hashes im Protokoll)
 - Protokoll `meta["model_files"]` (`model_info.py`): je Modelldatei des Workflows Groesse auf der Platte, SHA-256 und `hash_source`. Passt die Groesse zum Katalogeintrag, gilt dessen Hash (`catalog+size`, kein Hashen vor dem Auftrag); sonst wird bis 3 GB gehasht (`computed`, Zwischenspeicher `.cache/model_hashes.json` nach Pfad/Groesse/Zeit), groessere Dateien ohne passenden Katalog-Hash bleiben ohne Hash mit Hinweis. `meta["models"]` (Namensliste) bleibt unveraendert. `tests/unit/test_model_info.py` (256 Tests).
 

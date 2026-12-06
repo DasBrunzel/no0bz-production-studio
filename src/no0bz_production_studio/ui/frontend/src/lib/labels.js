@@ -69,6 +69,9 @@ export const baseName = (p) => (p || "").split(/[\\/]/).pop();
 export const num = (v, digits = 1) => Number(v).toLocaleString("de-DE", { maximumFractionDigits: digits });
 /** Groesse aus MB (wie das Backend: 1 MB = 2^20 Byte) */
 export const fileSize = (mb) => (mb == null ? "Größe unbekannt" : mb >= 1024 ? `${num(mb / 1024)} GB` : `${num(mb, 0)} MB`);
+/** Groesse aus Byte (1 GB = 2^30) */
+export const bytesLabel = (n) => (n == null ? "Größe unbekannt" : n >= 1024 ** 3 ? `${num(n / 1024 ** 3)} GB` : `${num(n / 1024 ** 2, 0)} MB`);
+export const HASH_SOURCE = { "catalog+size": "Katalog, Größe passt", computed: "berechnet" };
 /** Hostname einer https-Adresse, sonst "" (dann wird auch kein Link gezeigt). */
 export function host(url) {
   try {
