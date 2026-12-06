@@ -1334,7 +1334,12 @@
     "LORA",
     "STRENGTH"
    ],
-   "license_note": "Krea-2-Lizenz pruefen"
+   "license_note": "Krea-2-Lizenz pruefen",
+   "lora_slot": {
+    "base": "krea2",
+    "after_node": "4",
+    "max": 3
+   }
   },
   {
    "version": "1.0.0",
@@ -1612,7 +1617,12 @@
     "LORA": "PULPKHOR.safetensors",
     "STRENGTH": 1.0
    },
-   "free_before": true
+   "free_before": true,
+   "lora_slot": {
+    "base": "flux2_klein_9b",
+    "after_node": "301",
+    "max": 3
+   }
   },
   {
    "id": "flux2.lora_t2i.0",

@@ -81,6 +81,11 @@ def _images(folder: Path) -> list[Path]:
     return sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
 
 
+def _lora_label(r: dict) -> str:
+    s = r.get("strength")
+    return f"{r['file']} ({s:g})" if isinstance(s, (int, float)) else str(r["file"])
+
+
 def auto_info(img: Path) -> dict:
     """Erstellungsinfos aus dem Engine-Sidecar `<bild>.json` (nur lesen)."""
     meta = _read(img.with_suffix(".json"))
@@ -88,10 +93,14 @@ def auto_info(img: Path) -> dict:
         return {}
     wf = meta.get("workflow") or {}
     models = meta.get("models") or []
-    loras = [m for m in models if "lora" in m.lower() or "lightning" in m.lower() or "realskin" in m.lower()
-             or "highdetail" in m.lower()]
+    rows = [r for r in (meta.get("loras") or []) if isinstance(r, dict) and r.get("file")]
+    if "loras" in meta:  # Protokoll mit LoRA-Liste (ab 2026-12-06): Namensraterei entfaellt
+        lora_text = ", ".join(_lora_label(r) for r in rows)
+    else:  # aeltere Protokolle: LoRAs grob am Modellnamen erkennen
+        lora_text = ", ".join(m for m in models if "lora" in m.lower() or "lightning" in m.lower() or "realskin" in m.lower()
+                              or "highdetail" in m.lower())
     out = {"model": f"{meta.get('engine', '')} / {wf.get('id', '')}".strip(" /"),
-           "lora": ", ".join(loras), "seed": meta.get("seed"), "prompt": meta.get("prompt"),
+           "lora": lora_text, "loras": rows, "seed": meta.get("seed"), "prompt": meta.get("prompt"),
            "created": meta.get("saved_at"), "source": "Studio",
            "format": meta.get("format"), "all_models": models}
     if meta.get("duration_s") is not None:

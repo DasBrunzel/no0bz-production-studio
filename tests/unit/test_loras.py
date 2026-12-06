@@ -159,3 +159,108 @@ class TestSelection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEngineLoras(unittest.TestCase):
+    """LORAS-Slot und Protokoll mit simuliertem ComfyUI (FakeHttp aus test_studio)."""
+
+    def setUp(self):
+        import tempfile
+        from no0bz_production_studio.comfy_client import ComfyClient
+        from no0bz_production_studio.engine import Engine
+        from no0bz_production_studio.results import ResultStore
+        from no0bz_production_studio.workflows import WorkflowRegistry
+        sys.path.insert(0, str(ROOT / "tests" / "unit"))
+        from test_studio import FakeHttp
+        self.tmp = tempfile.TemporaryDirectory()
+        self.reg = WorkflowRegistry(ROOT / "workflows")
+        self.http = FakeHttp({n for s in self.reg.specs for n in s.nodes})
+        self.client = ComfyClient("http://x:8188", http=self.http, sleep=lambda s: None)
+        self.engine = Engine(self.client, self.reg, ResultStore(Path(self.tmp.name) / "data"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_wf(self, wid, loras=None, vars=None, **kw):
+        from no0bz_production_studio.engine import GenerationRequest
+        out = self.engine.generate(GenerationRequest(scene="a cat", refs=[], fmt="16:9", seed=3, project="p", name="n",
+                                                     workflow_id=wid, loras=loras or [], vars=vars, raw_prompt=True, **kw))
+        return self.http.queued[-1], json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+
+    def test_meta_lists_fixed_and_var_loras(self):
+        wf, meta = self.run_wf("flux2_9b.lora_t2i.0")
+        self.assertEqual([r["file"] for r in meta["loras"]], ["PULPKHOR.safetensors"])  # HighDetail 0,0 zaehlt nicht
+        r = meta["loras"][0]
+        self.assertEqual((r["source"], r["order"], r["strength"], r["base"]), ("user", 1, 1.0, "flux2_klein_9b"))
+        self.assertEqual(len(r["sha256"]), 64)
+        self.assertGreaterEqual(meta["lora_catalog_version"], 1)
+
+    def test_meta_fixed_workflow_loras_marked_workflow(self):
+        _, meta = self.run_fixed()
+        self.assertTrue(meta["loras"])
+        self.assertTrue(all(r["source"] == "workflow" for r in meta["loras"]))
+        self.assertEqual([r["order"] for r in meta["loras"]], list(range(1, len(meta["loras"]) + 1)))
+
+    def run_fixed(self):
+        from no0bz_production_studio.engine import GenerationRequest
+        from no0bz_production_studio.roles import Reference
+        ref = Path(self.tmp.name) / "r.png"
+        ref.write_bytes(b"x")
+        out = self.engine.generate(GenerationRequest(scene="x", refs=[Reference(str(ref), "character", "")], fmt="16:9", seed=1, project="p", name="n",
+                                                     workflow_id="flux2_9b.multiref.1"))
+        return self.http.queued[-1], json.loads(Path(out[0]["path"]).with_suffix(".json").read_text())
+
+    def test_slot_chain_flux(self):
+        picks = [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 0.8}, {"file": "gmsspritesheet1.safetensors", "strength": 0.5},
+                 {"file": "dever_devil_may_cry_f2k_9b.safetensors", "strength": 0.4, "enabled": False}]
+        wf, meta = self.run_wf("flux2_9b.lora_t2i.0", picks)
+        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["301", 0])  # hinter den festen LoRAs
+        self.assertEqual(wf["lora_slot_2"]["inputs"]["model"], ["lora_slot_1", 0])
+        self.assertEqual(wf["24"]["inputs"]["model"], ["lora_slot_2", 0])  # Sampler haengt am Kettenende
+        self.assertNotIn("lora_slot_3", wf)
+        self.assertEqual([(r["file"], r["source"], r["order"]) for r in meta["loras"]],
+                         [("PULPKHOR.safetensors", "user", 1), ("dever_arcane_f2k_9b.safetensors", "user", 2), ("gmsspritesheet1.safetensors", "user", 3)])
+        self.assertTrue(any("ungetestet" in w for w in meta["warnings"]))
+
+    def test_slot_chain_krea(self):
+        wf, meta = self.run_wf("krea2.lora_t2i.0", [{"file": "krea2_style_acid_horror_manga.safetensors", "strength": 0.7}])
+        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["4", 0])
+        self.assertEqual(wf["8"]["inputs"]["model"], ["lora_slot_1", 0])
+        self.assertEqual(len(meta["loras"]), 2)
+
+    def test_strength_zero_var_lora_not_logged(self):
+        _, meta = self.run_wf("krea2.lora_t2i.0", vars={"STRENGTH": 0})
+        self.assertEqual(meta["loras"], [])
+
+    def test_preflight_rejections(self):
+        from no0bz_production_studio.errors import WorkflowError as WE
+        bad = [("flux2_9b.lora_t2i.0", [{"file": "unbekannt.safetensors", "strength": 1}]),
+               ("flux2_9b.lora_t2i.0", [{"file": "krea2_style_acid_horror_manga.safetensors", "strength": 1}]),
+               ("flux2_9b.lora_t2i.0", [{"file": "refcontrol_klein9b_pose_v2.safetensors", "strength": 1}]),
+               ("flux2_9b.text_to_image", [{"file": "PULPKHOR.safetensors", "strength": 1}])]  # Workflow ohne Slot
+        for wid, picks in bad:
+            with self.assertRaises(WE, msg=wid + str(picks)):
+                self.run_wf(wid, picks)
+        self.assertEqual(self.http.queued, [])  # nichts an ComfyUI gesendet
+
+    def test_commercial_flag(self):
+        from no0bz_production_studio.errors import WorkflowError as WE
+        with self.assertRaises(WE):
+            self.run_wf("flux2_9b.lora_t2i.0", [{"file": "PULPKHOR.safetensors", "strength": 1}], commercial=True)
+
+    def test_missing_file_in_comfyui(self):
+        from no0bz_production_studio.errors import WorkflowError as WE
+        orig = self.http.__call__
+
+        def with_loras(method, url, data=None, headers=None, timeout=60):
+            if url.endswith("/object_info"):
+                info = {n: {} for n in self.http.nodes}
+                info["LoraLoaderModelOnly"] = {"input": {"required": {"lora_name": [["PULPKHOR.safetensors"], {}]}}}
+                return 200, json.dumps(info).encode()
+            return orig(method, url, data, headers, timeout)
+        from no0bz_production_studio.comfy_client import ComfyClient
+        self.engine.client = ComfyClient("http://x:8188", http=with_loras, sleep=lambda s: None)
+        self.run_wf("flux2_9b.lora_t2i.0", [{"file": "PULPKHOR.safetensors", "strength": 1}])  # vorhanden: ok
+        with self.assertRaises(WE) as cm:
+            self.run_wf("flux2_9b.lora_t2i.0", [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 1}])
+        self.assertIn("fehlt in ComfyUI", str(cm.exception))

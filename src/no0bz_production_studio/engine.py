@@ -4,14 +4,17 @@ Keine automatischen Schleifen: ein Aufruf erzeugt hoechstens `count` Bilder (max
 jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
 """
 import random
+import re
 import tempfile
 import time
 from pathlib import Path
 from dataclasses import dataclass, field
 
 from .comfy_client import ComfyClient
-from .errors import WorkflowError
+from .comfy_client import combo_options
+from .errors import ComfyError, WorkflowError
 from .formats import resolve_size
+from .loras import MAX_USER_LORAS, LoraCatalog, norm as lora_norm
 from .ref_video import add_to_workflow as add_video_refs, check_video, prepare as prepare_video
 from .results import ResultStore, sha256_file
 from .roles import REALISM_SUFFIX, Reference, build_prompt, filter_words
@@ -48,11 +51,36 @@ class GenerationRequest:
     video_secs: float = 12.0      # Video-Referenzen auf diese Laenge kuerzen (hoechstens 15 s)
     source_video: str | None = None  # Pfad eines fertigen Clips (Studio-Ergebnis) fuer Nachbearbeitungs-Workflows ("source_video": true im Manifest)
     audio: str | None = None      # Pfad einer Audio-Referenz (<Audio 1>, z. B. Musik) fuer Workflows mit "audio": true
+    loras: list = field(default_factory=list)  # frei gewaehlte LoRAs [{"file", "strength", "enabled"}] fuer Workflows mit "lora_slot"
+    commercial: bool = False      # True = nur LoRAs mit kommerziell erlaubter Lizenz
 
 
 class Engine:
-    def __init__(self, client: ComfyClient, registry: WorkflowRegistry, store: ResultStore):
+    def __init__(self, client: ComfyClient, registry: WorkflowRegistry, store: ResultStore, catalog: LoraCatalog | None = None):
         self.client, self.registry, self.store = client, registry, store
+        self.catalog = catalog if catalog is not None else LoraCatalog.load(registry.dir)
+
+    def available_loras(self) -> set[str] | None:
+        """LoRA-Dateien, die ComfyUI kennt (inkl. extra_model_paths); None = nicht ermittelbar."""
+        try:
+            spec = self.client.object_info().get("LoraLoaderModelOnly", {}).get("input", {}).get("required", {}).get("lora_name")
+        except ComfyError:
+            return None
+        names = combo_options(spec)
+        return {lora_norm(n) for n in names} if names else None
+
+    def check_loras(self, spec, req) -> tuple[list[dict], list[str]]:
+        """Preflight der frei gewaehlten LoRAs (Datei, Basis, Teststatus, Lizenz/Inhalt). Gibt (Auswahl, Warnungen) zurueck."""
+        picks = [p for p in (req.loras or []) if p.get("enabled", True)]
+        slot = spec.data.get("lora_slot")
+        if not picks:
+            return [], []
+        if not slot:
+            raise WorkflowError(f"{spec.id} hat keinen LoRA-Slot (Manifest-Feld lora_slot): keine frei waehlbaren LoRAs.")
+        if len(picks) > min(int(slot.get("max", 3)), MAX_USER_LORAS):
+            raise WorkflowError(f"{spec.id}: hoechstens {min(int(slot.get('max', 3)), MAX_USER_LORAS)} LoRAs.")
+        fixed = fixed_loras(spec.path.read_text(encoding="utf-8"))
+        return self.catalog.validate_selection(slot["base"], picks, fixed=fixed, commercial=req.commercial, available=self.available_loras())
 
     def preflight(self, spec) -> None:
         """Prueft vor dem Senden, ob ComfyUI alle benoetigten Nodes kennt."""
@@ -91,11 +119,13 @@ class Engine:
         if missing_vars:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
         self.preflight(spec)
+        user_loras, lora_warnings = self.check_loras(spec, req)
         if spec.data.get("free_before") and hasattr(self.client, "free_memory"):
             self.client.free_memory()  # grosse Modelle (H3 mit vielen Referenzen): vorher Speicher frei raeumen
 
         prompt = req.scene if req.raw_prompt or not req.refs else build_prompt(req.scene, req.refs, req.single_subject, spec.data.get("ref_label", "Image {n}"))
         warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
+        warnings += lora_warnings
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
         uploaded = [self.client.upload_image(r.path) for r in req.refs]
@@ -127,6 +157,7 @@ class Engine:
                 values["WIDTH"], values["HEIGHT"] = resolve_size(
                     req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert)
             wf = spec.render(values)
+            slot_ids = apply_lora_slot(wf, spec.data["lora_slot"], user_loras) if user_loras else []
             if audio_mode and not audio_up:  # wahlfrei und nicht angegeben: Audio-Knoten entfernen
                 for nid in ("32", "33"):
                     wf.pop(nid, None)
@@ -145,7 +176,8 @@ class Engine:
                 "references": [{"role": r.role, "name": r.name, "file": r.path, "sha256": sha256_file(r.path)}
                                for r in req.refs],
                 "warnings": warnings, "realism": req.realism, "nsfw": req.nsfw, "module": req.module,
-                "models": list(spec.models), "duration_s": round(time.time() - t0, 1),
+                "models": list(spec.models), "loras": collect_loras(wf, self.catalog, slot_ids, merged_vars.get("LORA")),
+                "lora_catalog_version": self.catalog.version, "duration_s": round(time.time() - t0, 1),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
             if req.source_video:
@@ -165,6 +197,60 @@ class Engine:
             if on_result:
                 on_result(out[-1])
         return out
+
+
+LORA_CLASSES = ("LoraLoaderModelOnly", "LoraLoader")
+
+
+def fixed_loras(workflow_text: str) -> list[str]:
+    """Feste LoRA-Dateien einer Workflow-Vorlage (ohne Platzhalter), fuer die Konfliktpruefung."""
+    return sorted(set(re.findall(r'"lora_name"\s*:\s*"([^"{}]+)"', workflow_text)))
+
+
+def apply_lora_slot(wf: dict, slot: dict, picks: list[dict]) -> list[str]:
+    """Haengt eine Kette LoraLoaderModelOnly hinter `after_node` ein und leitet alle Verbraucher auf das Kettenende um.
+
+    Die Kette steht hinter den festen Workflow-LoRAs. Gibt die neuen Knoten-IDs zurueck."""
+    after = str(slot["after_node"])
+    if after not in wf:
+        raise WorkflowError(f"lora_slot: Knoten {after} fehlt im Workflow.")
+    prev, ids = after, []
+    chain = {}
+    for i, p in enumerate(picks, 1):
+        nid = f"lora_slot_{i}"
+        if nid in wf:
+            raise WorkflowError(f"lora_slot: Knoten-ID {nid} schon belegt.")
+        chain[nid] = {"class_type": "LoraLoaderModelOnly",
+                      "inputs": {"model": [prev, 0], "lora_name": p["file"], "strength_model": float(p["strength"])}}
+        prev = nid
+        ids.append(nid)
+    for nid, node in wf.items():
+        for k, v in node.get("inputs", {}).items():
+            if isinstance(v, list) and len(v) == 2 and str(v[0]) == after and v[1] == 0:
+                node["inputs"][k] = [prev, 0]
+    wf.update(chain)
+    return ids
+
+
+def collect_loras(wf: dict, catalog: LoraCatalog, slot_ids=(), var_lora=None) -> list[dict]:
+    """Protokollzeilen aller wirksamen LoRAs (Staerke != 0) eines gerenderten Workflows, in Anwendungsreihenfolge."""
+    nodes = {nid: n for nid, n in wf.items() if n.get("class_type") in LORA_CLASSES}
+
+    def depth(nid, seen=()):
+        src = nodes[nid]["inputs"].get("model")
+        d = 1
+        if isinstance(src, list) and src and str(src[0]) in nodes and str(src[0]) not in seen:
+            d += depth(str(src[0]), seen + (nid,))
+        return d
+    rows = []
+    for nid in sorted(nodes, key=lambda n: (depth(n), str(n))):
+        inp = nodes[nid]["inputs"]
+        s = inp.get("strength_model")
+        if not isinstance(s, (int, float)) or s == 0:
+            continue
+        user = nid in slot_ids or (var_lora is not None and lora_norm(inp.get("lora_name", "")) == lora_norm(var_lora))
+        rows.append((inp.get("lora_name", ""), float(s), "user" if user else "workflow"))
+    return [catalog.snapshot(f, s, i, src) for i, (f, s, src) in enumerate(rows, 1)]
 
 
 AUDIO_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}

@@ -256,6 +256,16 @@ class CardTests(unittest.TestCase):
         self.assertTrue((self.d / "ganz.info.json").is_file())
         self.assertNotIn("evil", (self.d / "ganz.info.json").read_text())
 
+    def test_auto_info_uses_lora_list_when_present(self):
+        (self.d / "portrait.json").write_text(json.dumps({
+            "engine": "flux2_9b", "workflow": {"id": "flux2_9b.lora_t2i.0"}, "seed": 1, "models": ["x.gguf", "RealSkin-lora.safetensors"],
+            "loras": [{"file": "PULPKHOR.safetensors", "strength": 0.8, "order": 1, "source": "user"},
+                      {"file": "dever_arcane_f2k_9b.safetensors", "strength": 1.0, "order": 2, "source": "user"}]}))
+        d = self.c.get("/api/card", params={"key": "0/Jessy-Fraser"}).json()
+        info = next(i for i in d["images"] if i["name"] == "portrait.png")["info"]
+        self.assertEqual(info["lora"], "PULPKHOR.safetensors (0.8), dever_arcane_f2k_9b.safetensors (1)")  # keine Namensraterei
+        self.assertEqual(len(info["loras"]), 2)
+
     def test_card_edit_keeps_images_and_sidecars(self):
         before = (self.d / "ganz.json").read_text(), (self.d / "ganz.png").read_bytes()
         r = self.c.put("/api/card", json={"key": "0/Jessy-Fraser", "fields": {"role": "Sängerin", "category": "Charakter", "main_image": "ganz.png"}})
