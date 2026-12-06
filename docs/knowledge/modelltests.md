@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – QC-Korrekturlauf (Segment-Swap aus dem Ergebnisbild heraus): Buch durch Tasse
+- System: CachyOS
+- Setup: `POST /api/qc/fix` (Studio-Oberfläche, isolierte Datenkopie, ComfyUI über das Studio gestartet und danach beendet), `qwen.segment_swap`, Bild 1 = fertiges Ergebnis (Szene „Bank mit Buch“), Bild 2 = rote Tasse, `SEGMENT` = "book", Prompt "Replace the book with the matching item from image 2. Keep everything else unchanged." (raw_prompt), Seed 7, 16:9. Zweiter Lauf auf dem schon korrigierten Bild (Tasse statt Buch) mit demselben Stichwort "book".
+- Ergebnis: Lauf 1 gut: Buch durch die rote Tasse mit Henkel ersetzt, Person, Gesicht, Tattoos, Bank und Hintergrund auf Sicht unverändert, Hände halten die Tasse natürlich. Lauf 2 (kein Buch im Bild): die vorhandene Tasse wurde durch die Referenztasse ersetzt, Bild sonst gleich; das Stichwort "book" fand also die Tasse und tauschte sie, ohne Meldung. Das Original und sein Sidecar blieben unverändert, das neue Bild ist ungeprüft.
+- Stärken / Schwächen: Das Stichwort entscheidet allein, was ersetzt wird; ein falsches Stichwort wird ohne Warnung auf irgendein ähnliches Objekt angewendet. Ausgabe 1360x768 statt 1280x720 (wie beim Segment-Swap-Neutest). Nur ein Szenenbild, ein Objekt, ein Seed je Lauf, nur Objekt getestet (kein Ort, keine Kleidung).
+- Laufzeit / VRAM: 74 s (erster Lauf mit Modellladen) und 57 s, 8 GB ok.
+- Empfehlung: einsetzen für Objektaustausch aus der Qualitätsprüfung; Stichwort sorgfältig wählen und das Ergebnis immer ansehen.
+- Belege: `Bilder/Data/enginetest/2026-12-06/qcfix-buch-tasse_v01.png`, `qcfix-tasse-erneut_v01.png` (nicht in Git).
+
 ### 2026-12-06 – CLIP-Bildvergleich für Referenzen (Ort, Objekt) und Farbwerte (Licht/Stil) als QC-Prüfung
 - System: CachyOS
 - Setup: vorhandene CLIP-ONNX-Bilderkennung (ViT-B/32, quantisiert, CPU), Kosinus der Bildvektoren zwischen Ergebnis und Referenz; Objekt/Kleidung als Maximum über Gesamtbild plus 2x2- und 3x3-Ausschnitte; Licht/Stil über Helligkeit, Kontrast, Sättigung und Mittelfarbe. Testdaten: vorhandene Ergebnisse unter `Bilder/Data/`, Referenz = Szene „Bank mit Buch“ (`TEST_szene_buch.png`) bzw. rote Tasse.
