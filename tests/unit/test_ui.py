@@ -70,7 +70,7 @@ class ApiTests(unittest.TestCase):
         make_png(self.kade / "kade_portrait.png")
         make_png(self.kade / "Kade_Ref1.png")
         s = Settings(comfy_url="http://x", data_dir=self.tmp / "data", workflows_dir=ROOT / "workflows",
-                     reference_dirs=[self.refs, self.kade], comfy_dir=self.tmp / "keine-comfyui")
+                     reference_dirs=[self.refs, self.kade], comfy_dir=self.tmp / "keine-comfyui", production_file=self.tmp / "prod.json")
         self.store = SettingsStore(self.tmp / "ui_settings.json")
         self.c = TestClient(create_app(s, client=FakeClient(), settings_store=self.store, cache_dir=self.tmp / "cache"))
 
@@ -231,6 +231,61 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(review["qc_fix"]["segment"], "book")
         self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))  # Original unveraendert
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
+
+    def _prod_setup(self):
+        proj = self.tmp / "produktion"
+        proj.mkdir()
+        (proj / "meins.txt").write_text("bleibt")
+        for n, st in (("a", "approved"), ("b", "unreviewed")):
+            img = self.tmp / "data" / "p" / "2026-12-06" / f"{n}_v01.png"
+            make_png(img)
+            img.with_suffix(".json").write_text(json.dumps({"engine": "qwen", "format": "9:16", "prompt": "x", "references": []}))
+            self.c.post("/api/review", json={"path": f"p/2026-12-06/{n}_v01.png", "status": st if st != "unreviewed" else None, "note": "ok"})
+        return proj
+
+    def test_production_flow(self):
+        proj = self._prod_setup()
+        api = lambda path, **kw: self.c.post("/api/production/" + path, json=kw)
+        self.assertEqual(api("register", id="Falsch", root=str(proj)).status_code, 400)
+        self.assertEqual(api("register", id="p1", root=str(self.tmp / "data")).status_code, 400)       # Studio-Ordner
+        r = api("register", id="p1", name="Test", root=str(proj))
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertFalse(r.json()["projects"][0]["connected"])
+        self.assertEqual(api("plan", id="p1", paths=["p/2026-12-06/a_v01.png"]).status_code, 400)       # noch nicht verbunden
+        self.assertEqual(api("connect", id="p1").status_code, 400)                                      # ohne Bestaetigung
+        self.assertEqual(sorted(x.name for x in proj.iterdir()), ["meins.txt"])
+        self.assertEqual(api("connect", id="p1", confirm=True).status_code, 200)
+        paths = ["p/2026-12-06/a_v01.png", "p/2026-12-06/b_v01.png"]
+        plan = api("plan", id="p1", paths=paths).json()
+        self.assertEqual(len(plan["skipped_items"]), 1)
+        self.assertTrue(all("src" not in a and "content" not in a for a in plan["actions"]))
+        sd = proj / "reference_studio"
+        self.assertFalse((sd / "approved" / "9x16").exists() and any((sd / "approved" / "9x16").iterdir()))   # Vorschau schreibt nichts
+        self.assertEqual(api("apply", id="p1", paths=paths).status_code, 400)                            # ohne Vorschau/Bestaetigung
+        self.assertEqual(api("apply", id="p1", paths=paths, confirm=True, plan_id="falsch").status_code, 400)
+        ok = api("apply", id="p1", paths=paths, confirm=True, plan_id=plan["plan_id"])
+        self.assertEqual(ok.status_code, 200, ok.text)
+        self.assertGreaterEqual(ok.json()["copied"], 1)
+        self.assertTrue((sd / "approved" / "9x16" / "p_2026-12-06_a_v01.png").is_file())
+        self.assertFalse((sd / "approved" / "9x16" / "p_2026-12-06_b_v01.png").exists())
+        # Vermerk im Studio und Etikett in der Liste
+        res = {x["path"]: x for x in self.c.get("/api/results").json()}
+        self.assertEqual(res["p/2026-12-06/a_v01.png"]["production"], ["p1"])
+        self.assertEqual(res["p/2026-12-06/b_v01.png"]["production"], [])
+        self.assertEqual(self.c.get("/api/result", params={"path": paths[0]}).json()["review"]["production"][0]["id"], "p1")
+        # zweiter Lauf: nichts mehr zu kopieren
+        plan2 = api("plan", id="p1", paths=paths).json()
+        self.assertEqual(plan2["counts"]["copy"] + plan2["counts"]["conflict"], 0)
+        # Archiv
+        self.assertEqual(api("archive", id="p1", name="x").status_code, 400)
+        z = api("archive", id="p1", name="x", confirm=True)
+        self.assertEqual(z.status_code, 200, z.text)
+        self.assertTrue((sd / z.json()["zip"]).is_file())
+        self.assertEqual((proj / "meins.txt").read_text(), "bleibt")
+        # Eintrag entfernen laesst Dateien stehen
+        self.assertEqual(api("unregister", id="p1").json()["projects"], [])
+        self.assertTrue((sd / "manifest.json").is_file())
+        self.assertEqual(api("plan", id="p1", paths=paths).status_code, 400)
 
     def test_review_flow_via_api(self):
         img = self.tmp / "data" / "p" / "2026-11-30" / "s_v01.png"

@@ -18,7 +18,7 @@ from ..classify import Classifier, download_models, models_ready
 from ..comfy_client import ComfyClient, combo_options
 from .. import config
 from ..config import ROOT, Settings, load_settings
-from .. import formats, gpu
+from .. import formats, gpu, production
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest, fixed_loras, pose_map_is_empty, pose_map_warnings
 from ..loras import norm as lora_norm
@@ -125,6 +125,34 @@ class ExportIn(BaseModel):
     name: str = "export"
     only_approved: bool = True
     include_meta: bool = True   # False = nur Bilder, ohne Sidecar (Prompt, lokale Pfade) und Notizen
+
+
+class ProdRegisterIn(BaseModel):
+    id: str
+    name: str = ""
+    root: str
+    studio_dir: str = "reference_studio"
+
+
+class ProdIdIn(BaseModel):
+    id: str
+    confirm: bool = False
+
+
+class ProdPlanIn(BaseModel):
+    id: str
+    paths: list[str] = []
+    include_meta: bool = True
+    include_references: bool = True
+    include_real_photos: bool = False   # Fotos realer Personen als Referenz mitkopieren (nur mit eigener Bestaetigung)
+    plan_id: str | None = None          # beim Ausfuehren: die Kennung der zuvor gezeigten Vorschau
+    confirm: bool = False
+
+
+class ProdArchiveIn(BaseModel):
+    id: str
+    name: str = "archiv"
+    confirm: bool = False
 
 
 class TrashIn(BaseModel):
@@ -938,6 +966,80 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                         shutil.copy2(src, dest)
             copied.append(rel)
         return {"folder": str(folder) if copied else None, "copied": copied, "skipped": skipped}
+
+    # --- Produktionsprojekte (Phase 5): nur kopieren, nie ueberschreiben, Vorschau vor dem Schreiben ---
+    def prod_items(paths: list[str]) -> list[dict]:
+        if not paths or len(paths) > production.MAX_ITEMS:
+            raise StudioError("Keine oder zu viele Bilder ausgewaehlt.")
+        out = []
+        for rel in dict.fromkeys(paths):
+            p = reviews.resolve(rel)
+            it = reviews.item(p, full=True)
+            v = reviews.video_of(p)
+            out.append({"rel": rel, "path": str(p), "status": it["status"], "meta": it.get("meta") or {}, "review": it.get("review") or {},
+                        "sidecar": str(reviews.sidecar(p)), "video": str(v) if v else None, "project": p.relative_to(reviews.root).parts[0],
+                        "date": p.parent.name, "name": p.stem, "fmt": (it.get("meta") or {}).get("format")})
+        return out
+
+    def prod_plan(pi: ProdPlanIn):
+        pp = production.get_project(pi.id, s.production_file)
+        plan = production.build_plan(pp, prod_items(pi.paths), include_meta=pi.include_meta, include_references=pi.include_references,
+                                     include_real_photos=pi.include_real_photos, origin_of=cards.origin_of)
+        return pp, plan
+
+    @app.get("/api/production")
+    def production_list():
+        return {"projects": [production.status(p) for p in production.load_registry(s.production_file)]}
+
+    @app.post("/api/production/register")
+    def production_register(r: ProdRegisterIn):
+        """Zielordner eintragen (nur die Registrierung; im Projektordner wird noch nichts angelegt)."""
+        protected = [s.data_dir, ROOT, *ref_roots(), *([s.comfy_dir] if s.comfy_dir else [])]
+        production.register(r.id.strip(), r.name, r.root, protected, r.studio_dir.strip() or "reference_studio", s.production_file)
+        return production_list()
+
+    @app.post("/api/production/unregister")
+    def production_unregister(b: ProdIdIn):
+        """Entfernt nur den Eintrag. Dateien im Produktionsprojekt bleiben unberuehrt."""
+        production.unregister(b.id, s.production_file)
+        return production_list()
+
+    @app.post("/api/production/connect")
+    def production_connect(b: ProdIdIn):
+        """Legt <Projektordner>/<studio_dir>/ mit Unterordnern an. Nur mit ausdruecklicher Bestaetigung."""
+        if not b.confirm:
+            raise StudioError("Anlegen nicht bestaetigt.")
+        res = production.connect(production.get_project(b.id, s.production_file))
+        return {**res, **production_list()}
+
+    @app.post("/api/production/plan")
+    def production_plan(pi: ProdPlanIn):
+        """Vorschau (Trockenlauf): schreibt nichts."""
+        _pp, plan = prod_plan(pi)
+        return production.public_plan(plan)
+
+    @app.post("/api/production/apply")
+    def production_apply(pi: ProdPlanIn):
+        """Kopiert nach der Vorschau. Nur mit Bestaetigung und nur, wenn der Stand der Vorschau entspricht."""
+        if not pi.confirm or not pi.plan_id:
+            raise StudioError("Bitte zuerst die Vorschau ansehen und das Kopieren bestaetigen.")
+        pp, plan = prod_plan(pi)
+        res = production.apply_plan(pp, plan, pi.plan_id)
+        now = __import__("datetime").datetime.now().isoformat(timespec="seconds")
+        for rel in dict.fromkeys(pi.paths):
+            files = [d for d in res["done"] if d["source"].get("path") == rel]
+            if not any(d["kind"] == "approved" for d in files):
+                continue
+            old = [x for x in (reviews.item(reviews.resolve(rel), full=True).get("review", {}).get("production") or []) if x.get("id") != pp["id"]]
+            reviews.set_extra(rel, "production", old + [{"id": pp["id"], "name": pp["name"], "at": now,
+                                                          "files": [{"file": d["dest"], "kind": d["kind"], "sha256": d["sha256"]} for d in files]}])
+        return {k: v for k, v in res.items() if k != "done"}
+
+    @app.post("/api/production/archive")
+    def production_archive(b: ProdArchiveIn):
+        if not b.confirm:
+            raise StudioError("Archivieren nicht bestaetigt.")
+        return production.archive(production.get_project(b.id, s.production_file), b.name)
 
     # --- Papierkorb: markierte Bilder, alles loeschen, endgueltig leeren ---
     @app.post("/api/results/trash")

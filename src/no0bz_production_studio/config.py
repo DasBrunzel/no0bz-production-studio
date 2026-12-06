@@ -25,6 +25,7 @@ class Settings:
     network_enabled: bool = False                       # Zugriff aus dem Netz (nur mit Anmeldung)
     bind_host: str = "127.0.0.1"                         # Adresse, auf der die Oberflaeche lauscht (nur wenn network_enabled)
     allowed_hosts: list = field(default_factory=list)   # erlaubte Host-Namen/Adressen im Netzbetrieb (Schutz gegen DNS-Rebinding)
+    production_file: Path = ROOT / "config" / "production_projects.json"   # registrierte Produktionsprojekte (lokal, nicht versioniert)
     ollama_url: str = ""                                 # optional: Ollama-Server im eigenen Netz (nur hier, nie in der Oberflaeche)
 
 

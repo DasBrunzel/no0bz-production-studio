@@ -64,6 +64,7 @@ class ReviewStore:
             "qc_similarity": ((rev.get("qc_face") or {}).get("mean_similarity")),
             "warnings": meta.get("warnings", []),
             "video": self.video_of(p) is not None,
+            "production": [x.get("id") for x in (rev.get("production") or []) if isinstance(x, dict)],
         }
         if full:
             out.update(meta=meta, review=rev)
