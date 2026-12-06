@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Tested (2026-12-06, CachyOS)
+- Engine-Durchlauf: 10 Workflows (Qwen, Klein 4B/9B, H3, Krea 2, Qwen 2.1) mit Referenz, alle fehlerfrei.
 - Oberflaeche mit echtem ComfyUI: Start/Stopp, Erzeugung mit Live-Vorschau, Abbrechen (siehe `docs/knowledge/modelltests.md`).
 
 ### Fixed (2026-12-06, CachyOS)

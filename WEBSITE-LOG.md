@@ -522,3 +522,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Native Auswahllisten sind im Browser-Pane nicht sichtbar, Bedienung per Tastatur nötig.
 - Entscheidungen: Das Testbild bleibt „ungeprüft“; Freigabe oder Ablehnung macht der Benutzer.
 - Bildvorschläge: Screenshot der Live-Vorschau bei Schritt 3 von 4, Screenshot der Konsole mit „Processing interrupted“.
+
+## 2026-12-06 – Engine-Durchlauf mit Referenz
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI 0.46.0, InsightFace
+- Ergebnis: Zehn Workflows (Qwen, FLUX.2 Klein 4B/9B, MiniMax H3 Image, Krea 2, Qwen 2.1) erzeugten dieselbe Szene mit einer erfundenen Figur als Referenz, alle fehlerfrei in 27 bis 153 s. Qwen erreichte die höchste Gesichtsähnlichkeit (ca. 0,6), die Kontrolle ohne Referenz nur 0,18.
+- Schwierigkeiten: Pro Workflow nur ein Bild, die Werte sind Einzelbeobachtungen; Qwen 2.1 meldete 0,91, weil es die Referenz fast nachbaute.
+- Entscheidungen: Ergebnisse als Eindruck eintragen, keine Rangliste behaupten.
+- Bildvorschläge: Kontaktbogen der zehn Ergebnisse nebeneinander.

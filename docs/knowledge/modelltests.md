@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Engine-Durchlauf ueber die Studio-API: Qwen, Klein 4B/9B, H3 Image, Krea 2, Qwen 2.1 (Phase-3-Abnahme)
+- System: CachyOS
+- Setup: Studio-API (`/api/generate`, derselbe Weg wie die Oberflaeche), ComfyUI ueber die API gestartet; Seed 4242, 16:9 Standard (1280x720), Szene "sits on a bench in a park in autumn, reading a book, soft daylight, photo". Referenzen: erfundene Figur Jessy Fraser (`JESSY_portrait`, `JESSY_ganzkoerper`, `JESSY_profil`), Rolle character. Gesichtsaehnlichkeit gegen `JESSY_portrait` (InsightFace, Kosinus). Skript im Sitzungs-Scratchpad, nicht im Repo.
+- Ergebnis: alle 10 Laeufe ohne Fehler. Zeit / Aehnlichkeit: qwen.multiref.1 60 s / 0,62; qwen.multiref.2 57 s / 0,61; flux2_9b.text_to_image 36 s / 0,18 (Kontrolle ohne Referenz: andere Person); flux2_9b.multiref.1 36 s / 0,50; flux2_9b.multiref.2 45 s / 0,56; flux2.multiref.2 (4B) 27 s / 0,47; h3image.multiref.1 96 s / 0,59; h3image.multiref.2 120 s / 0,43; krea2.identity_edit.2 117 s / 0,55; qwen21.edit_lora.1 153 s / 0,91.
+- Stärken / Schwächen: Sichtprüfung: Alle Referenz-Workflows treffen Haare, Tattoos und Typ erkennbar, Szene (Bank, Herbstpark, Buch) stets umgesetzt. Qwen liefert die hoechste Aehnlichkeit bei den Szenen. Klein 4B ist am schnellsten, etwas weicher. Klein 9B hat bei 2 Referenzen ein Anatomie-/Schuh-Detail, das genauer zu pruefen ist. H3 mit 2 Referenzen niedrigere Aehnlichkeit (0,43), Gesicht groesser im Bild. Qwen 2.1 edit_lora: 0,91 ist ein Beinahe-Nachbau der Referenz (Halbportrait, Pose kaum veraendert), nicht als Szenentreue zu werten. Nicht gemessen: 3 bis 9 Referenzen, Outfit-/Objekt-Workflows, SeedVR2, Person-Swap, Seed-Streuung (je ein Bild pro Workflow).
+- Laufzeit / VRAM: RTX 3060 Ti 8 GB, Zeiten inkl. Modellladen beim Modellwechsel.
+- Empfehlung: Qwen fuer Referenztreue, Klein 4B fuer schnelle Entwuerfe, H3 fuer Szene mit Ort, Krea 2 Identity Edit mit Portrait + Profil brauchbar. Einzelbild-Eindruck, keine Statistik.
+- Belege: `Bilder/Data/enginetest/2026-12-06/` (10 Bilder)
+
 ### 2026-12-06 – Phase-3-Abnahmetest ueber die Oberflaeche: FLUX.2 Klein 4B/9B, Abbrechen, ComfyUI Start/Stopp
 - System: CachyOS
 - Setup: Studio ueber `scripts/linux/start.sh`, ComfyUI 0.46.0 (Studio-Installation) ueber den Knopf "ComfyUI starten" gestartet und ueber "ComfyUI beenden" beendet; Browser-Pane, Seite Erzeugen. (1) `flux2.text_to_image`, 1 Bild, 16:9 1280x720, ohne Referenz, Szene "wooden fishing boat on a calm lake at sunrise, mist". (2) `flux2_9b.text_to_image`, 3 Bilder, nach ca. 10 s ueber "Auftrag abbrechen" abgebrochen.

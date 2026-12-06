@@ -3,6 +3,7 @@
 Zuletzt aktualisiert: 2026-12-06 (CachyOS, Phase 3 mit neuer Oberflaeche, Benutzer testet; Abnahme steht aus)
 
 ## Phase-3-Abnahmetest ueber die Oberflaeche (2026-12-06, CachyOS)
+**Engine-Durchlauf (2026-12-06):** 10 Workflows ueber die Studio-API mit Jessy Fraser als Referenz, alle ohne Fehler (Qwen 1/2 Refs, Klein 9B Text + 1/2 Refs, Klein 4B 2 Refs, H3 1/2 Refs, Krea 2 Identity Edit, Qwen 2.1 edit_lora); Zeiten und Gesichtsaehnlichkeit in `docs/knowledge/modelltests.md`. **Nicht getestet:** 3 bis 9 Referenzen, Outfit-/Objekt-Workflows, SeedVR2, Person-Swap, Windows; ein Bild je Workflow, keine Statistik. Bilder in `Bilder/Data/enginetest/`.
 Mit echtem ComfyUI im Browser-Pane geprueft: ComfyUI ueber die Oberflaeche gestartet (ca. 14 s) und beendet, Erzeugung FLUX.2 Klein 4B (18 s, Live-Vorschau, Fortschritt, Ergebnis ungeprueft in der Galerie), Abbrechen eines 3-Bilder-Auftrags mit Klein 9B (ComfyUI-Queue danach leer, Konsole zeigt den Abbruch). Details: `docs/knowledge/modelltests.md`. **Weiter offen fuer die Abnahme:** Engines 9B/H3 mit Ergebnis, Mehrfachreferenzen, Outfit-/Objekt-Workflows, Windows-Start. Das Testbild wurde nicht freigegeben oder abgelehnt (Entscheidung des Benutzers). Die Abnahme von Phase 3 selbst liegt beim Benutzer.
 
 ## Backend-Risiken geprueft (2026-12-06, CachyOS)
