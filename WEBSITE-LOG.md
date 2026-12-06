@@ -602,3 +602,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Füße sind in den Bildern meist nicht oder nur klein zu sehen, das Schuh-Detail ist daher nur eingeschränkt prüfbar.
 - Entscheidungen: Klein 9B bleibt nutzbar; Ganzkörper-Prompt als nächster Schuhtest.
 - Bildvorschläge: Kontaktbogen der vier Seeds.
+
+## 2026-12-06 – Klein 9B: Schuhtest mit Ganzkörper-Prompt
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, Pillow
+- Ergebnis: Vier Ganzkörperbilder (9:16) mit zwei Referenzen: Stiefel als sauberes Paar mit Schnürung und Sohle, keine Anatomiefehler. Die Schnürung ist nur ungefähr wie in der Referenz.
+- Schwierigkeiten: Alle vier Posen sind fast identisch (steife Frontalstellung).
+- Entscheidungen: Klein 9B bleibt für Ganzkörper nutzbar; Schuhdetails nicht als exakt annehmen.
+- Bildvorschläge: Kontaktbogen der vier Seeds mit Stiefel-Ausschnitt.

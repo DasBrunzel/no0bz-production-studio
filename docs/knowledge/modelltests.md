@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B mit 2 Referenzen: Ganzkörper-Prompt, Schuhe und Füße (4 Seeds)
+- System: CachyOS
+- Setup: Studio-API, `flux2_9b.multiref.2`, Referenzen `JESSY_portrait` und `JESSY_ganzkoerper`, Format 9:16 (720x1280), Seeds 11, 22, 33, 44. Prompt: "Full body shot, she stands on a path in an autumn park, both feet and boots fully visible in the frame, photo." Sichtprüfung am Kontaktbogen und an vergrößerten Stiefel-Ausschnitten (380x280 je Bild). Gesichtsähnlichkeit nicht gemessen (kleine Gesichter).
+- Ergebnis: gut. In allen vier Bildern steht die Figur frontal und vollständig im Bild; beide Stiefel sind vorhanden, ein Paar, schwarz mit Schnürung, Gummisohle und Schaft, Standfläche und Schatten stimmig. Kleidung wie die Referenz (schwarzes Shirt, Cargohose mit Bündchen), Arm-Tattoos und Halsmotte bei allen sichtbar, Haare und Gesicht erkennbar. Keine Anatomiefehler an Armen, Händen, Beinen oder Füßen.
+- Stärken / Schwächen: Das früher vermerkte Schuh-/Anatomie-Detail tritt bei 2 Referenzen nicht auf. Kleinigkeiten: Die Schnürung ist im Vergrößern weich und von Bild zu Bild leicht verschieden gebunden (Seed 11: Schleife links, rechts anders); die Stiefel entsprechen im Typ der Referenz, nicht im Detail (Nähte, Logo nicht prüfbar). Alle vier Posen sind fast gleich (steife Frontalstellung); Pose-Vielfalt müsste per Prompt gesteuert werden.
+- Laufzeit / VRAM: 36 s je Bild (erstes 48 s mit Modellladen), 8 GB ok.
+- Empfehlung: Klein 9B ist für Ganzkörper mit Schuhen bei 2 Referenzen nutzbar; Schuhdetails (Schnürung, Logo) nicht als exakt annehmen.
+- Belege: `Bilder/Data/enginetest/2026-12-06/shoe9b-{11,22,33,44}_v01.png`, `shoe9b_kontaktbogen.jpg` (nicht in Git).
+
 ### 2026-12-06 – Klein 9B mit 2 Referenzen: Streuung über 4 weitere Seeds (Anatomie, Schuh, Gesichtsähnlichkeit)
 - System: CachyOS
 - Setup: Studio-API, Workflow `flux2_9b.multiref.2`, Referenzen `JESSY_portrait` und `JESSY_ganzkoerper` (Jessy Fraser), 16:9 1280x720, Szene wie im Engine-Durchlauf (Parkbank, Buch, Herbst), Seeds 11, 22, 33, 44. Gesichtsähnlichkeit gegen `JESSY_portrait` (InsightFace). Sichtprüfung am Kontaktbogen.
