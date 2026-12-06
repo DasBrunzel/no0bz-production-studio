@@ -28,3 +28,14 @@ Nicht weiterverfolgt: 2509-LoRAs von dx8152 (Relight, Light restoration, Multi-A
 1. Welche Kandidaten (Vorschlag Reihenfolge: **5, 1, 6**) sollen geladen werden? Je Download Dateigroesse/Lizenz vorher auf der Modellseite pruefen und hier eintragen.
 2. Integrationsvorschlag (`docs/LORA_INTEGRATION.md`): Reihenfolge 1–5 freigeben? ComfyUI-Lora-Manager nicht installieren (Empfehlung) – einverstanden?
 3. Fehlende Studio-LoRAs (Lightning, Turbo, Identity-Edit liegen nur in der alten Installation): ins Studio-ComfyUI kopieren (freigabepflichtig) oder alte Anbindung belassen?
+
+## Pruefung der gewaehlten Kandidaten 5, 1, 6 (2026-12-06, Hugging-Face-API, nichts geladen)
+Der Benutzer waehlte 5, 1, 6. Metadaten laut Modellkarte (Lizenzfeld; Volltext der Karte vor dem Test lesen). Alle oeffentlich, nicht gesperrt.
+
+| # | Datei | Groesse | Lizenz (Feld) | Basis laut Karte | Ziel in `loras/` |
+|---|---|---|---|---|---|
+| 5 | `Flux2-Klein-9B-consistency-V2.safetensors` (+ `Klein-consistency.safetensors`, V1, gleiche Groesse) | 331 MB | Apache-2.0 | FLUX.2-klein-9B | `dx8152_flux2_klein9b_consistency_v2.safetensors` (nur V2) |
+| 1 | `refcontrol_v2_poses.safetensors` | 166 MB | Apache-2.0 | FLUX.2-klein-**base**-9B (Autor: distilled ginge, etwas schlechter) | `refcontrol_klein9b_pose_v2.safetensors` |
+| 6 | `QIE-2511-AnyLight_.safetensors` | 295 MB | Apache-2.0 | Qwen-Image-Edit-2511 | `qie2511_anylight.safetensors` |
+
+Gesamt ca. 792 MB. Hinweis: Apache-2.0 der LoRA hebt die Basismodell-Lizenz nicht auf (Klein 9B bleibt nicht kommerziell). Beilagen-Workflows (`.json`) werden nur gelesen, nicht eingebunden.
