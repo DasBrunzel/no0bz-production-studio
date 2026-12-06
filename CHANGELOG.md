@@ -8,7 +8,7 @@
 - LoRA-Slot (`lora_slot` im Manifest, Kette `LoraLoaderModelOnly`, hoechstens 3) fuer `flux2_9b.lora_t2i.0`, `krea2.lora_t2i.0`, `flux2_9b.multiref.1`; Preflight (Datei in ComfyUI, Basis, Teststatus, Lizenz/Inhalt, Konflikte); API `GET /api/loras`, `loras`/`commercial` in `/api/generate` und `/api/preview`.
 - Oberflaeche: Block "LoRAs" auf Erzeugen (Ein/Aus, Staerke, Trigger-Knopf, Lizenz-/Konfliktanzeige).
 - Workflow `flux2_9b.pose_ref.2` (Modus `pose`, experimentell, ungetestet) mit Katalogeintrag und `models_catalog.json`; `scripts/lora_pilot_test.py`.
-- 31 neue Tests (235 gesamt).
+- 32 neue Tests (236 gesamt); Pilot und Pose-Test in `docs/knowledge/modelltests.md`.
 
 ### Added (2026-12-06, CachyOS)
 - `scripts/lora_consistency_test.py`; LoRAs `dx8152_flux2_klein9b_consistency_v2`, `refcontrol_klein9b_pose_v2`, `qie2511_anylight` (mit Freigabe geladen, nur Konsistenz getestet).

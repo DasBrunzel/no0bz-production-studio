@@ -49,7 +49,8 @@ class TestCatalog(unittest.TestCase):
         p = self.cat.get("refcontrol_klein9b_pose_v2.safetensors")
         self.assertEqual(p.trigger, "apply pose from image 1 with reference from image 2")
         self.assertIn("pose_map", p.needs)
-        self.assertEqual(p.test_status, "ungetestet")
+        self.assertEqual(p.test_status, "getestet")  # technischer Test 2026-12-06
+        self.assertFalse(p.selectable)
         a = self.cat.get("qie2511_anylight.safetensors")
         self.assertEqual((a.base, a.selectable), ("qwen_image_edit_2511", False))
         self.assertIn("blender_rendering", a.needs)
@@ -284,7 +285,7 @@ class TestPoseWorkflow(unittest.TestCase):
     def test_registered_experimental_and_not_auto_selected(self):
         s = self.reg.get("flux2_9b.pose_ref.2")
         self.assertTrue(s.data["experimental"])
-        self.assertFalse(s.data["tested"])
+        self.assertEqual(s.data["tested"], "2026-12-06")
         self.assertEqual((s.engine, s.n_refs, s.mode), ("flux2_9b", 2, "pose"))
         self.assertEqual(self.reg.select("flux2_9b", "generate", 2).id, "flux2_9b.multiref.2")
         self.assertIn("refcontrol_klein9b_pose_v2.safetensors", s.models)

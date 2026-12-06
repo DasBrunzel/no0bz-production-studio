@@ -1,6 +1,6 @@
 # LoRA-Verwaltung: Integrationsvorschlag (Entwurf, 2026-12-06)
 
-Status: **nur Vorschlag**, nichts implementiert. Grundlage: `docs/LORA_INVENTAR.md`, Notizzettel 2026-12-05 (`docs/IDEEN_SAMMLUNG.md`).
+Status: **umgesetzt am 2026-12-06** (Schritte 1-4 und Pose-Eintrag, siehe `docs/architecture.md` und `PROJECT_STATUS.md`); Schritt 5 (Migration der 6 LORA-Workflows) offen. Urspruenglich Vorschlag. Grundlage: `docs/LORA_INVENTAR.md`, Notizzettel 2026-12-05 (`docs/IDEEN_SAMMLUNG.md`).
 Verbindliche Entscheidungen bleiben: kein LoRA-Training, Civitai-LoRAs und Klein 9B nur privat/nicht kommerziell, keine stillen Downloads.
 
 ## 1. Ist-Stand (Architekturpruefung)

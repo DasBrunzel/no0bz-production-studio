@@ -301,7 +301,7 @@
     "default": 1.0,
     "min": 0,
     "max": 1.0,
-    "tested": null
+    "tested": 1.0
    },
    "license": "Apache-2.0 (LoRA, laut Karte); Basis FLUX Non-Commercial (Klein 9B)",
    "commercial": false,
@@ -310,9 +310,9 @@
    "conflicts": [
     "dx8152_flux2_klein9b_consistency_v2.safetensors"
    ],
-   "notes": "EXPERIMENTELL. Bild 1 = Pose-Map (Skelett), Bild 2 = Referenz. Auf Klein-Base-9B trainiert; Autor: distilled gehe mit etwas schlechterer Qualitaet. Nur ueber Workflow flux2_9b.pose_ref.2. Konflikt mit Konsistenz-LoRA vermutet (beide steuern die Referenzbilder), nicht getestet.",
-   "test_status": "ungetestet",
-   "test_date": null,
+   "notes": "EXPERIMENTELL. Bild 1 = Pose-Map (Skelett), Bild 2 = Referenz. Auf Klein-Base-9B trainiert, Test mit distilled Q8: folgt der Pose (Arme hoch, Beine gespreizt) und haelt die Person (Gesicht 0,40-0,56), aber nur 2 Posen x 2 Seeds mit selbstgezeichnetem Skelett, keine echte OpenPose-Map, keine Klein-Base. Nur ueber Workflow flux2_9b.pose_ref.2. Konflikt mit Konsistenz-LoRA vermutet, nicht getestet.",
+   "test_status": "getestet",
+   "test_date": "2026-12-06",
    "content": "neutral",
    "selectable": false,
    "needs": [

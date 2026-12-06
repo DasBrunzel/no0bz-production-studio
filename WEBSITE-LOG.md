@@ -554,3 +554,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beide anderen LoRAs brauchen Vorverarbeitung (Pose-Map bzw. 3D-Rendering), die das Studio nicht hat.
 - Entscheidungen: Nicht als Standard; zurueckgestellt, bis Pose-Map-Schritt gewuenscht ist.
 - Bildvorschlaege: Kontaktbogen Referenz / ohne LoRA / mit LoRA.
+
+## 2026-12-06 – LoRA-Verwaltung im Studio: Katalog, Protokoll, Auswahl, Pose
+- System: CachyOS
+- Werkzeuge: Claude Code, Python (unittest, FastAPI), Svelte/Vite, ComfyUI (Studio-Installation), InsightFace-Gesichtsmetrik, Browser-Pane
+- Ergebnis: Eine Katalogdatei beschreibt jetzt alle 32 LoRAs (Basismodell, Trigger, Staerke, Lizenz, Pruefsumme, Teststatus). Jedes Bild protokolliert seine LoRAs samt Reihenfolge und Hash. Auf der Seite Erzeugen lassen sich bis zu drei LoRAs mit Staerkeregler zuschalten; Trigger-Woerter kommen nur auf Klick in den Prompt. Ein Lauf mit zwei Stil-LoRAs (Arcane + Devil May Cry) brauchte 28 s. Pilot mit Gesichtsmetrik: Zusatz-LoRAs bringen bei der Gesichtstreue keinen Gewinn (Konsistenz-LoRA eher weniger, 2 Seeds). Neuer experimenteller Pose-Workflow: folgt einem gezeichneten Strichskelett (Arme hoch, Beine gespreizt), die Person bleibt erkennbar.
+- Schwierigkeiten: Die Pose-LoRA ist auf das Base-Modell trainiert, installiert ist nur die destillierte Fassung (lief trotzdem); ein Pose-Map-Schritt fehlt, es wurde ein Skelett selbst gezeichnet. Der erste Gesichtstest zeigte bei einem Bild eine Sonnenbrille, die die Metrik verzerrt. Beim Neustart des Studio-Servers wurde versehentlich die eigene Shell mit beendet (Prozess-Suche per Kommandozeile).
+- Entscheidungen: Personen-LoRAs sind nie frei waehlbar, nur ueber feste Workflows; unbekannte Dateien gelten als nicht freigegeben; kein ComfyUI-Lora-Manager; Migration der alten LORA-Workflows und ein Pose-Map-Vorverarbeiter bleiben bis zur Freigabe des Benutzers offen.
+- Bildvorschlaege: Screenshot des LoRA-Blocks mit zwei aktiven LoRAs; Kontaktbogen Pilot (ohne / Konsistenz / UltraReal / beide); Pose-Skelett neben dem Ergebnis (`Bilder/Data/lora_tests_2026-12-06/pose/kontaktbogen_arme_hoch.png`).
+

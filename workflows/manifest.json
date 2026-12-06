@@ -742,7 +742,7 @@
    "mode": "pose",
    "version": "0.1.0",
    "file": "flux2/9b_pose_ref_2.json",
-   "description": "EXPERIMENTELL, UNGETESTET: Klein 9B + Reference-Pose-LoRA (refcontrol, thedeoxen). Bild 1 = Pose-Map (Skelett, z. B. OpenPose), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt, der eigene Text folgt danach. Die LoRA ist auf Klein-Base-9B trainiert, hier laeuft distilled Q8 (Autor: etwas schlechtere Qualitaet). Eine Pose-Map muss vorliegen, das Studio erzeugt keine.",
+   "description": "EXPERIMENTELL (technisch getestet 2026-12-06, nur selbstgezeichnetes Skelett): Klein 9B + Reference-Pose-LoRA (refcontrol, thedeoxen). Bild 1 = Pose-Map (Skelett, z. B. OpenPose), Bild 2 = Referenz (Person/Stil); der Trigger 'apply pose from image 1 with reference from image 2' steht fest im Prompt, der eigene Text folgt danach. Die LoRA ist auf Klein-Base-9B trainiert, hier laeuft distilled Q8 (Autor: etwas schlechtere Qualitaet). Eine Pose-Map muss vorliegen, das Studio erzeugt keine.",
    "refs": {
     "min": 2,
     "max": 2
@@ -776,7 +776,7 @@
     "VAEEncode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-12-06",
    "inputs": [
     "PROMPT",
     "SEED",
