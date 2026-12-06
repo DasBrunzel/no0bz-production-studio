@@ -58,5 +58,11 @@ Die Ausführung des echten Produktionslaufs ging über die Studio-API (nicht üb
 3. **Umbenennung:** lokaler Ordner `~/code/no0bz-reference-studio` und Website brunzel.info bei Production Studio noch offen (nur mit Freigabe).
 4. **Eingetragenes Projekt** `static-halo-07` behalten oder entfernen (nur der Eintrag, die Dateien bleiben)?
 
+## 5a. Entscheidungen des Benutzers (2026-12-06)
+1. **Phase 4:** Die Lücken (Frisur, vorläufige Schwellen, Objekt/Kleidung nur als Wert) dürfen später geschlossen werden. Ich habe das als Abnahme mit offenen Punkten verstanden; die Punkte bleiben in `docs/QC_ERWEITERT.md` und `PROJECT_STATUS.md` als offen eingetragen.
+2. **Phase 5:** nur lokal abgenommen; Windows irgendwann.
+3. **Umbenennung:** lokaler Ordner jetzt `~/code/no0bz-production-studio` (alter Name bleibt als Link, weil 141 Bildprotokolle absolute Altpfade enthalten; `config/local.toml` angepasst, Worktree repariert, 298 Tests und Start geprüft). Der ComfyUI-Ordner `~/no0bz-reference-studio-comfyui` ist nicht umbenannt (Installation, nur mit Freigabe). Die Website brunzel.info nennt das Projekt schon überall „no0bz Production Studio“; die übrigen Erwähnungen von „Reference Studio“ beschreiben nur die Umbenennung und blieben unverändert, es wurde nichts veröffentlicht.
+4. **Projekt `static-halo-07`** bleibt eingetragen.
+
 ## 6. Nächster Schritt
 Nach der Abnahme: Phase 6 (Erweiterungen) ist größtenteils umgesetzt; offen bleiben automatische Charaktererkennung über die Gesichtszuordnung hinaus, Windows-Einrichtung (Pose, `stop.ps1`, `update.ps1`) und die ccusage-Auswertung für Windows. Außerdem Verbesserungen der QC mit echten Fehlerbildern, sobald welche vorliegen.
