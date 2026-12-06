@@ -284,7 +284,7 @@
    "source": "huggingface dx8152/Flux2-Klein-9B-Consistency",
    "sha256": "61db2017ce420b97bd5ef11984e5a894c90003a6bbf0dc9473f8d7b9ebb3ff93",
    "conflicts": [],
-   "notes": "Kein Nutzen beim Szenenwechsel (Gesicht 0,49 ohne gegen 0,47 mit LoRA, 2 Seeds). Autor zielt auf Edit ohne Prompt am Original. Edit-Aufgaben (T-Shirt rot, Sonnenbrille, 2 Seeds, 2026-12-06): Bild wird mit LoRA gezoomt/verschoben (Stiefel abgeschnitten), Stoffwaschung bleibt erhalten, Gesichtsaehnlichkeit gleich oder schlechter.",
+   "notes": "Kein Nutzen beim Szenenwechsel (Gesicht 0,49 ohne gegen 0,47 mit LoRA, 2 Seeds). Autor zielt auf Edit ohne Prompt am Original. Edit-Aufgaben (T-Shirt rot, Sonnenbrille, 2 Seeds, 2026-12-06): bei 768x1024 wird das Bild mit LoRA gezoomt/verschoben (Stiefel abgeschnitten); bei 1088x1456 und Staerke 0,5 bleibt der Rahmen weitgehend erhalten, Stoffwaschung bleibt erhalten, Gesichtsaehnlichkeit gleich (Shirt 0,87) bis etwas niedriger (Brille 0,51). Kein belegter Gewinn gegen ohne LoRA.",
    "test_status": "getestet",
    "test_date": "2026-12-06",
    "content": "neutral",

@@ -666,3 +666,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Pixelabweichung als Maß taugt nicht, wenn das Bild verschoben wird; die Sichtprobe war entscheidend.
 - Entscheidungen: LoRA nicht als Standard und nicht für Bildrahmen-Edits; Nachtest mit anderer Auflösung und Stärke 0,5 möglich.
 - Bildvorschläge: Kontaktbogen Quelle, ohne LoRA, mit LoRA.
+
+## 2026-12-06 – Konsistenz-LoRA: Nachtest mit weniger Stärke und größerer Auflösung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow
+- Ergebnis: Das Zoomen der Konsistenz-LoRA verschwindet bei größerer Auflösung (1088x1456) und Stärke 0,5; der Bildrahmen bleibt erhalten, die Stoffwaschung des Shirts auch. Ein Gewinn gegenüber dem Lauf ohne LoRA ist nicht belegt. Zwölf Bilder.
+- Schwierigkeiten: Es fehlt noch der Vergleichslauf ohne LoRA bei der größeren Auflösung.
+- Entscheidungen: LoRA bleibt kein Standard; nur mit Stärke 0,5 und großer Auflösung für Edits.
+- Bildvorschläge: Kontaktbogen mit sechs Zeilen (Variante und Edit).
