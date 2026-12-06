@@ -864,7 +864,7 @@
    "min_vram_gb": 8,
    "defaults": {
     "STRENGTH": 1.0,
-    "STEPS": 28,
+    "STEPS": 14,
     "CFG": 4.0
    },
    "force_raw_prompt": true,

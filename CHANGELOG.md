@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-06, CachyOS, Klein Base)
+- `flux2_9b_base.pose_ref.2`: Standardwert `STEPS` von 28 auf 14 (Test: kein sichtbarer Qualitaetsunterschied, ca. 190 s statt 372 s je Bild); Test und `docs/architecture.md` angepasst.
+
 ### Fixed (2026-12-06, CachyOS, 375-px-Test)
 - LoRA-Liste auf der Seite Erzeugen verbreiterte die Seite bei 375 px auf 467 px (lange Dateinamen und Notizen); jetzt Umbruch in `LoraPicker.svelte`, Frontend neu gebaut.
 

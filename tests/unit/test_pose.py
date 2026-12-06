@@ -36,7 +36,7 @@ class TestPoseWorkflows(unittest.TestCase):
         wf = b.render({"PROMPT": "a woman", "SEED": 1, "WIDTH": 768, "HEIGHT": 1024, "REF1": "pose.png", "REF2": "ref.png", **b.defaults})
         self.assertEqual(wf["1"]["inputs"]["unet_name"], "flux-2-klein-base-9b-Q8_0.gguf")
         self.assertEqual(wf["4"]["inputs"]["text"], "apply pose from image 1 with reference from image 2. a woman")
-        self.assertEqual(wf["21"]["inputs"]["steps"], 28)
+        self.assertEqual(wf["21"]["inputs"]["steps"], 14)
         self.assertEqual(wf["24"]["inputs"]["cfg"], 4.0)
         self.assertEqual(wf["10"]["inputs"]["image"], "pose.png")
         self.assertEqual(wf["120"]["inputs"]["image"], "ref.png")
