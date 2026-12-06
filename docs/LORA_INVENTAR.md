@@ -48,7 +48,7 @@ Hinweise:
 ## 2. Zusaetzlich sichtbar ueber `extra_model_paths.yaml` (alte Installation, nur lesend eingebunden)
 Das Studio-ComfyUI bindet `loras` der alten H3-Installation ein. Die in Workflows genutzten Lightning-, Turbo- und Identity-Edit-LoRAs
 liegen **dort**, nicht im Studio-Ordner (Lightning 4 Schritte, `minimax_h3/minimax_h3_ref2v_turbo_4step_v0.1…`, `krea2/krea2_identity_edit_v2`,
-`minimax_h3/…ema_ckpt850…`). Fuer ein Studio ohne die alte Installation muessten diese kopiert werden (freigabepflichtig).
+`minimax_h3/…ema_ckpt850…`). **Nachtrag 2026-12-06:** Die vier in Workflows genutzten LoRAs wurden mit Freigabe des Benutzers nach `<install_dir>/models/loras/` kopiert (Inhalt per `cmp` geprueft): `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16`, `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (Wurzel), `minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui`, `krea2/krea2_identity_edit_v2`. Die Alt-Installation blieb unveraendert und ist weiter ueber `extra_model_paths.yaml` eingebunden; die Studio-Kopie hat Vorrang. Damit laufen die Studio-Workflows auch ohne die alte Installation.
 Teils doppelt vorhanden (Wurzel und `minimax_h3/`).
 
 | Datei | MB | Basis (Metadaten/Tensornamen) | Rang | Workflows |
