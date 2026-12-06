@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-06 – Klein 9B + Konsistenz-LoRA V2 – Edit ohne Prompt (so wie vom Autor beschrieben), Stärke 0 / 0,5 / 1,0
+- System: CachyOS
+- Setup: Laut Modellkarte verbessert die LoRA die Konsistenz "ohne Hinweiswörter". Deshalb `flux2_9b.multiref.1` mit leerem Prompt (raw_prompt, die Oberfläche/API akzeptiert den leeren Text), Quelle `JESSY_ganzkoerper`, 1088x1456, Stärke 0, 0,5 und 1,0, Seeds 1 und 2. Gemessen gegen die verkleinerte Quelle: mittlere Pixelabweichung über das ganze Bild, Verschiebung der RGB-Mittelwerte (Helligkeit/Farbstich), mittlere Sättigung (Quelle 9,1) und Gesichtsähnlichkeit; Sichtprobe am Kontaktbogen.
+- Ergebnis: kein Gewinn. **Ohne LoRA** gibt Klein 9B das Bild bereits fast unverändert zurück: Abweichung 7,3 / 5,8 (Seed 1 / 2), Gesicht 0,89 / 0,89, leicht dunkler (RGB −4 bis −7 bzw. 0 bis −3), Sättigung 7,9 / 7,8. **Stärke 0,5:** Sättigung näher an der Quelle (9,3 / 9,5), aber heller (RGB +2 bis +7), Abweichung 5,5 / 8,9, Gesicht 0,82 / 0,88. **Stärke 1,0:** deutlich heller (RGB +8 bis +11, Hintergrund aufgehellt), Abweichung 12,4 / 13,5, Gesicht 0,52 / 0,82; bei Seed 1 lächelt die Figur (Ausdruck verändert), bei Seed 2 bleibt der Ausdruck.
+- Stärken / Schwächen: Die vom Autor genannten Vorteile (weniger Farbstich, weniger übersättigt) zeigen sich nur als etwas höhere Sättigung bei 0,5, dafür kommt eine Aufhellung hinzu. Kein Vorteil bei Treue zum Original; bei 1,0 sogar Veränderung des Gesichtsausdrucks. Nur eine Quelle, zwei Seeds; der Autor zielt vermutlich auf andere Aufgaben (z. B. mehrstufige Edits, die die Farbe über Wiederholungen driften lassen), die hier nicht geprüft wurden.
+- Laufzeit / VRAM: 33 bis 48 s je Bild, 8 GB ok.
+- Empfehlung: Konsistenz V2 im Studio nicht verwenden (Szenenwechsel, Edit mit Prompt und Edit ohne Prompt getestet, jeweils kein Nutzen). Eintrag im LoRA-Katalog bleibt „getestet, kein Nutzen“. Nur bei mehrfach hintereinander angewendeten Edits (Drift) wäre ein weiterer Test sinnvoll.
+- Belege: `Bilder/Data/enginetest/2026-12-06/cons4-L{0,5,10}-s{1,2}_v01.png`, `cons4_kontaktbogen.jpg` (Spalten: Quelle, ohne LoRA, 0,5, 1,0; Zeilen Seed 1 und 2; nicht in Git).
+
 ### 2026-12-06 – Klein 9B ohne LoRA bei 1088x1456 (Vergleichslauf zum Konsistenz-LoRA-Nachtest)
 - System: CachyOS
 - Setup: Dieselben Edits (T-Shirt rot, Sonnenbrille), Quelle `JESSY_ganzkoerper`, `flux2_9b.multiref.1` **ohne** LoRA, 1088x1456, Seeds 1 und 2, raw_prompt; gemessen wie im Nachtest (Pixelabweichung im nicht bearbeiteten Bereich, Gesichtsähnlichkeit).

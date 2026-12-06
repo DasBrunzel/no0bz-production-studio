@@ -682,3 +682,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Pixelabweichung ist nur ein grobes Maß; Sichtprobe nötig.
 - Entscheidungen: Katalogeintrag und Status entsprechend angepasst.
 - Bildvorschläge: Kontaktbogen oben ohne, unten mit LoRA.
+
+## 2026-12-06 – Konsistenz-LoRA: Edit ohne Prompt
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, InsightFace, Pillow
+- Ergebnis: Auch so, wie der Autor die LoRA beschreibt (leerer Prompt), bringt sie keinen Vorteil: Klein 9B gibt das Bild ohne LoRA schon fast unverändert zurück, mit LoRA wird es heller, bei voller Stärke ändert sich sogar der Gesichtsausdruck. Sechs Bilder.
+- Schwierigkeiten: Ein möglicher Nutzen bei mehrfach hintereinander angewendeten Edits (Farbdrift) ist damit nicht ausgeschlossen, aber nicht getestet.
+- Entscheidungen: Die LoRA wird im Studio nicht verwendet; Katalogeintrag bleibt „getestet, kein Nutzen“.
+- Bildvorschläge: Kontaktbogen Quelle, ohne LoRA, 0,5, 1,0.
