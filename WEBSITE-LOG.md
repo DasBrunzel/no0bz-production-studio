@@ -782,3 +782,4 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Werkzeuge: Claude Code, Git, pip (ComfyUI-venv), ComfyUI
 - Ergebnis: Das Knotenpaket ComfyUI-LTXVideo ist mit Freigabe des Benutzers installiert und lädt fehlerfrei; die für IC-LoRAs nötigen Knoten sind da. Die LoRA „Ingredients“ (Charakterbogen → Clip) fehlt noch, weil ihr Download bei Hugging Face eine Zustimmung des Benutzers verlangt.
 - Entscheidungen: Abhängigkeiten vorab per Trockenlauf geprüft, Torch bleibt unverändert.
+- Nachtrag: Erster Test von „Ingredients“ (Charakterbogen → Clip, LTX 2.3): zwei Clips mit 2 und 3 Sekunden, Kleidung, Haare und Tattoos stimmen mit dem Bogen überein, das Gesicht weicht aber ab (zu klein auf dem Bogen). Bildvorschlag: `Bilder/Data/ltx_ingredients_2026-12-07/a2_frames.png`.

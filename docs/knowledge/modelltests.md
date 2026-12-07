@@ -50,6 +50,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: **v0.1 bleibt Standard.** v1.1 nur als Option, wenn ruhigere Bewegung gewünscht ist; nicht im Workflow ergänzt.
 - Belege: `Bilder/Data/h3_civitai_tests/turbocompare/` (8 Clips, `turbocompare.jsonl`, `kontakt_v01_links_v11_rechts.png`; lokal, nicht im Repo)
 
+### 2026-12-07 – LTX-2.3 IC-LoRA Ingredients 0.9 (distilled int8) – Referenzbogen → Clip
+- System: CachyOS
+- Setup: `scripts/ltx_ingredients_test.py` (direkt an ComfyUI, kein Studio-Workflow): LTX-2.3 distilled 1.1 int8 convrot + `ltx-2.3-22b-ic-lora-ingredients-0.9` (Stärke 1,0, 1,3 GB, Datei vom Benutzer nach Hugging-Face-Zustimmung geladen, Größe stimmt, Hash lokal) + Custom Node ComfyUI-LTXVideo (Commit ced6bad); Referenz = Jessy-Fraser-Charakterbogen (4 Ansichten, 3072x1536) als Standbild-Video auf 768x448 gestreckt; Prompt im Format der Modellkarte (Bogen beschreiben, dann Zielszene), 8 Schritte (Sigmas des Lightricks-Beispiels, euler_ancestral_cfg_pp, CFG 1), mit Ton. Lauf A1: 49 Bilder (Gehen im Tunnel, Totale), Lauf A2: 73 Bilder (Brustbild, Kopfdrehung), je 1 Seed.
+- Ergebnis: **funktioniert technisch, Treue mäßig.** Beide Läufe ohne Fehler: A1 117 s (kalt), A2 69 s, RAM unkritisch. Haare (lang, wellig, blond mit dunklem Ansatz), Tattoos an Armen und Brust, schwarzes Shirt, Cargohose und Stiefel stimmen mit dem Bogen überein; die Figur ist als dieselbe Person erkennbar. Gesichtsähnlichkeit (InsightFace) in A2 frontal 0,30–0,34, bei Drehung bis 0,06 (Stufe „weicht ab“); A1 Gesicht zu klein/angeschnitten (0 Treffer).
+- Stärken / Schwächen: Der Clip übernimmt die Ansichten des Bogens in dessen Reihenfolge (Frontal, Dreiviertel, Seite, Rücken) statt nur die Kopfdrehung aus dem Prompt; die Gesichter sind auf dem gestreckten 2:1-Bogen nur etwa 30 px groß, daher wenig Gesichtsdetail. Bogen wird gestreckt (2:1 auf 768x448). Nur ein Seed je Szene, Ergebnis nicht gesichert reproduzierbar.
+- Laufzeit / VRAM: 69–117 s für 49–73 Bilder bei 768x448, 8 GB reichen mit `--lowvram`.
+- Empfehlung: als Option für Clips mit konsistenter Kleidung/Haaren/Tattoos nutzbar; für Gesichtstreue weiter Ref2VA (0,37–0,43). Vor einem Studio-Workflow: Bogen im Seitenverhältnis des Clips (Ansichten größer) und mehrere Seeds testen.
+- Belege: `Bilder/Data/ltx_ingredients_2026-12-07/` (a1.mp4, a2.mp4, Kontaktbögen, Workflow-JSON, Prompts). Lizenz: LTX-2 Community License, Text nicht gelesen.
+
 ### 2026-12-07 – Illustrious-LoRA „Add Micro Details“ v7 auf NoobAI-XL v1.1
 - System: CachyOS
 - Setup: wie die anderen SDXL-LoRA-Tests (`scripts/sdxl_lora_test.py`): `AddMicroDetails_Illustrious_v7.safetensors` (Civitai 1377820, v7.0_Illustrious, 218 MB, SHA-256 gegen Civitai-Angabe geprüft; vom Benutzer geladen), Trigger `addmicrodetails`, Stärke 0,8, 2 Prompts x 2 Seeds, je ohne/mit LoRA

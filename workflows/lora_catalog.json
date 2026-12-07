@@ -883,6 +883,30 @@
    "content": "neutral",
    "selectable": true,
    "needs": []
+  },
+  {
+   "file": "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors",
+   "base": "ltx23",
+   "base_quant": "distilled 1.1 int8 convrot",
+   "type": "video-ic",
+   "trigger": "Prompt-Format: '### Reference Sheet Description ... ### Target Description ...'",
+   "strength": {
+    "default": 1.0,
+    "min": 0,
+    "max": 1.0,
+    "tested": 1.0
+   },
+   "license": "LTX-2 Community License (Lightricks, gesperrt/gated), Text nicht gelesen",
+   "commercial": null,
+   "source": "huggingface Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients (vom Benutzer nach Zustimmung geladen, 1308778338 B)",
+   "sha256": "515e4e139001ac6282357a5b35372e42e98b3affd5fcc886a52242abeed19559",
+   "conflicts": [],
+   "notes": "Nur mit Custom Node ComfyUI-LTXVideo (LTXICLoRALoaderModelOnly, LTXAddVideoICLoRAGuide). Hash lokal berechnet, gegen Hugging Face nicht pruefbar (gated; Dateigroesse stimmt). Referenzbogen als Standbild-Video im Prompt beschreiben. Kein Studio-Workflow, nur Skript scripts/ltx_ingredients_test.py.",
+   "test_status": "getestet",
+   "test_date": "2026-12-07",
+   "content": "neutral",
+   "selectable": false,
+   "needs": []
   }
  ]
 }

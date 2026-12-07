@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-07, CachyOS, LTX Ingredients)
+- `scripts/ltx_ingredients_test.py` (Referenzbogen → Clip mit LTX-2.3 IC-LoRA Ingredients, direkt an ComfyUI), Katalogeintrag `ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors` (nicht frei wählbar). Test: funktioniert, Gesichtstreue mäßig, siehe `docs/knowledge/modelltests.md`.
+
 ### Changed (2026-12-07, CachyOS, Custom Node ComfyUI-LTXVideo, mit Freigabe)
 - Custom Node `ComfyUI-LTXVideo` (Lightricks, Version 1.1.1, Commit ced6bad) nach `~/no0bz-reference-studio-comfyui/ComfyUI/custom_nodes/` geklont; in der ComfyUI-venv zusätzlich `colour-science` 0.4.7, `diffusers` 0.43.0, `ninja` 1.11.1.4, `OpenImageIO` 3.2.3.0 (Torch 2.14.0+cu130 unverändert, vorher mit `pip --dry-run` geprüft). ComfyUI startet damit ohne Importfehler; die Knoten `LTXAddVideoICLoRAGuide`, `LTXICLoRALoaderModelOnly`, `GemmaAPITextEncode` sind vorhanden (66 LTX-Knoten). Wartet auf die Datei LTX-2.3 IC-LoRA Ingredients (Hugging-Face-Zustimmung des Benutzers).
 
