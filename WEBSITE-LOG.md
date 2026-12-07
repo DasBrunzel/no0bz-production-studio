@@ -767,3 +767,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Download mit Freigabe des Benutzers, Hash gegen Hugging Face geprüft; Lizenz (FAIPL mit Zusatzbedingungen) vor kommerzieller Nutzung prüfen.
 - Bildvorschläge: Kontaktbogen Anime-Park, Comic-Action, Flachfarb-Portrait.
 
+## 2026-12-07 – Stil-LoRA für die SDXL-Engine
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (Studio-Installation, nur gestartet und wieder beendet), Civitai (nur lesend), Python-Testskript
+- Ergebnis: Die SDXL-Engine (NoobAI-XL) nimmt jetzt Illustrious-LoRAs an. Getestet: „Cartoon styles“ (Beta), 8 Bilder mit und ohne LoRA bei gleichen Seeds. Wirkung sichtbar, aber schwach (flachere Formen, kein klarer Cartoon-Look).
+- Schwierigkeiten: Zwei der drei ausgewählten LoRAs (Flat Color, Add Micro Details) verlangen bei Civitai eine Anmeldung und sind noch nicht geladen.
+- Entscheidungen: Nur Illustrious-Versionen, keine V-Pred-Versionen; Download nur mit Freigabe des Benutzers.
+- Bildvorschläge: `Bilder/Data/sdxl_cartoon_lora_2026-12-07/kontaktbogen.png` (oben ohne, unten mit LoRA je Seed).

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-07, CachyOS, SDXL-LoRA-Slot)
+- Workflow `sdxl.noobai.t2i.1` hat einen LoRA-Slot (Basis `sdxl_illustrious`, bis 3 LoRAs, nur Modell-Anteil); neue Katalog-Basis, Eintrag `illustrious_cartoon_style_beta.safetensors` (Civitai 1745229, Hash geprüft), `scripts/sdxl_lora_test.py`. Test: Wirkung mäßig, siehe `docs/knowledge/modelltests.md`.
+
 ### Added (2026-12-06, CachyOS, Video-LoRA-Tests)
 - `scripts/h3_turbo_compare.py` (Turbo v0.1 gegen v1.1) und `scripts/h3_style_test.py` (H3 Style Transfer); Testergebnisse in `docs/knowledge/modelltests.md`. Geladen (Freigabe, Hash geprüft): `minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16`, `h3_style_transfer_DS_step1080` (nur in `models/loras`, nicht im Katalog).
 

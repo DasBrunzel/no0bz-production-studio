@@ -811,6 +811,30 @@
    "content": "person",
    "selectable": false,
    "needs": []
+  },
+  {
+   "file": "illustrious_cartoon_style_beta.safetensors",
+   "base": "sdxl_illustrious",
+   "base_quant": "",
+   "type": "style",
+   "trigger": "G-cartoon (weich) oder S-cartoon (rau)",
+   "strength": {
+    "default": 1.0,
+    "min": 0,
+    "max": 1.2,
+    "tested": 1.0
+   },
+   "license": "Civitai-Modellseite 1745229, Lizenzfelder nicht vollstaendig geprueft",
+   "commercial": null,
+   "source": "civitai.com/models/1745229 (Version Beta - Illustrious, 2378564)",
+   "sha256": "253cae493351da418e55ea7feeb3fe24b7dda74af73a7758cd6905f0f6cae263",
+   "conflicts": [],
+   "notes": "Western-Cartoon-/Game-Grafik-Look fuer Illustrious/NoobAI. Wirkt nur auf das Bildmodell (Slot ohne Text-Encoder-Anteil). Test 2026-12-07 (S-cartoon, Staerke 1,0): Effekt sichtbar aber schwach (flachere Formen, grafischer), kein klarer Western-Cartoon; G-cartoon und hoehere Staerke ungetestet.",
+   "test_status": "getestet",
+   "test_date": "2026-12-07",
+   "content": "neutral",
+   "selectable": true,
+   "needs": []
   }
  ]
 }

@@ -50,6 +50,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: **v0.1 bleibt Standard.** v1.1 nur als Option, wenn ruhigere Bewegung gewünscht ist; nicht im Workflow ergänzt.
 - Belege: `Bilder/Data/h3_civitai_tests/turbocompare/` (8 Clips, `turbocompare.jsonl`, `kontakt_v01_links_v11_rechts.png`; lokal, nicht im Repo)
 
+### 2026-12-07 – Illustrious-LoRA „Cartoon styles“ (Beta) auf NoobAI-XL v1.1 – Stil-LoRA im SDXL-Slot
+- System: CachyOS
+- Setup: `sdxl.noobai.t2i.1` jetzt mit LoRA-Slot (Basis `sdxl_illustrious`, nur Modell-Anteil, kein Text-Encoder); LoRA `illustrious_cartoon_style_beta.safetensors` (Civitai 1745229, Version Beta – Illustrious, 218 MB, SHA-256 gegen Civitai geprüft), Trigger `S-cartoon`, Stärke 1,0, 2 Prompts x 2 Seeds, je ohne/mit LoRA (gleiche Seeds), `scripts/sdxl_lora_test.py`
+- Ergebnis: **mäßig.** Alle 8 Bilder ohne Fehler. Mit LoRA flachere Formen, gedämpftere Farben und grafischerer Look, aber kein klarer Western-Cartoon-/Game-Grafik-Stil; Komposition ändert sich bei gleichem Seed deutlich.
+- Stärken / Schwächen: Slot funktioniert (Hash und Trigger im Protokoll, Warnung „ungetestet“ vor dem Test). Stil-Wirkung eher subtil; G-cartoon (weich), höhere Stärke (1,2) und Text-Encoder-Anteil nicht getestet.
+- Laufzeit / VRAM: 10 s je Bild, 8 GB reichen, LoRA kostet keine messbare Zeit.
+- Empfehlung: als optionaler Stil-Zusatz behalten; für starken Cartoon-Look weitere Stärken/Trigger testen. Flat Color v2 und Add Micro Details v7 stehen noch aus (Civitai-Download braucht Anmeldung).
+- Belege: `Bilder/Data/sdxl_cartoon_lora_2026-12-07/` (Kontaktbogen, results.json). Lizenz: Civitai-Seite nicht vollständig geprüft, kommerzielle Nutzung unbekannt.
+
 ### 2026-12-06 – NoobAI-XL v1.1 (SDXL/Illustrious-Familie) – Anime/Comic als eigene Engine `sdxl`
 - System: CachyOS
 - Setup: `sdxl.noobai.t2i.1` (Checkpoint `NoobAI-XL-v1.1.safetensors`, 7,1 GB, SHA-256 gegen Hugging Face geprüft; euler_ancestral, 28 Schritte, CFG 5, 3:4 Standard), Tag-Prompts mit Qualitäts-Tags, 3 Prompts (Anime-Szene, Comic-Action, Flachfarb-Portrait) x 2 Seeds, `scripts/sdxl_test.py`

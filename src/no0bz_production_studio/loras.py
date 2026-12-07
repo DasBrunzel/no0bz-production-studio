@@ -15,7 +15,7 @@ from .errors import WorkflowError
 MAX_USER_LORAS = 3          # hoechstens 3 frei gewaehlte LoRAs je Auftrag (8-GB-VRAM)
 STRENGTH_SUM_WARN = 2.0     # Summe der Staerken: nur Warnung
 TEST_STATES = ("getestet", "ungetestet", "nicht_geeignet")
-BASES = ("qwen_image_edit_2511", "qwen_image_2", "flux2_klein_4b", "flux2_klein_9b", "krea2", "h3_image", "h3_video", "ltx23", "wan22")
+BASES = ("qwen_image_edit_2511", "qwen_image_2", "flux2_klein_4b", "flux2_klein_9b", "krea2", "h3_image", "h3_video", "ltx23", "wan22", "sdxl_illustrious")
 
 
 def norm(name: str) -> str:
