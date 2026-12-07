@@ -775,3 +775,4 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Nur Illustrious-Versionen, keine V-Pred-Versionen; Download nur mit Freigabe des Benutzers.
 - Bildvorschläge: `Bilder/Data/sdxl_cartoon_lora_2026-12-07/kontaktbogen.png` (oben ohne, unten mit LoRA je Seed).
 - Nachtrag: „Flat Color – Style“ v2 (vom Benutzer in den LoRA-Ordner gelegt, Hash geprüft) getestet: Stil klar sichtbar (flächig, ohne Konturlinien), Figuren werden teils kleiner. Bildvorschlag: `Bilder/Data/sdxl_flatcolor_lora_2026-12-07/kontaktbogen.png`. „Add Micro Details v7 (Illustrious)“ fehlt weiter.
+- Nachtrag: „Add Micro Details“ v7 (Illustrious, vom Benutzer geladen, Hash geprüft) getestet: mehr Detail, aber Look wird halbrealistischer und die Komposition ändert sich. Bildvorschlag: `Bilder/Data/sdxl_microdetails_lora_2026-12-07/ausschnitt_park_seed1.png`.

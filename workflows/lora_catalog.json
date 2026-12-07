@@ -859,6 +859,30 @@
    "content": "neutral",
    "selectable": true,
    "needs": []
+  },
+  {
+   "file": "AddMicroDetails_Illustrious_v7.safetensors",
+   "base": "sdxl_illustrious",
+   "base_quant": "",
+   "type": "detail",
+   "trigger": "addmicrodetails",
+   "strength": {
+    "default": 0.8,
+    "min": 0,
+    "max": 1.0,
+    "tested": 0.8
+   },
+   "license": "Civitai-Modellseite 1377820, Lizenzfelder nicht vollstaendig geprueft",
+   "commercial": null,
+   "source": "civitai.com/models/1377820 (v7.0_Illustrious, Version 3206748)",
+   "sha256": "ea7c78d35d465961cda9b9b99b25c1403192204712e391bcb8d6dd014bda9e67",
+   "conflicts": [],
+   "notes": "Mehr Detail und Textur, aendert den Stil nicht. Empfohlen laut Modellseite: 25-40 Schritte, CFG 5-7, Staerke 0,5-1. Wirkt nur auf das Bildmodell (Slot ohne Text-Encoder-Anteil). Test 2026-12-07 (Staerke 0,8): mehr Detail in Boden, Laub und Haaren, aber Look wird halbrealistischer/malerischer und die Komposition aendert sich bei gleichem Seed deutlich (Figur teils aelter/realistischer).",
+   "test_status": "getestet",
+   "test_date": "2026-12-07",
+   "content": "neutral",
+   "selectable": true,
+   "needs": []
   }
  ]
 }

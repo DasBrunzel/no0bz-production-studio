@@ -50,6 +50,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: **v0.1 bleibt Standard.** v1.1 nur als Option, wenn ruhigere Bewegung gewünscht ist; nicht im Workflow ergänzt.
 - Belege: `Bilder/Data/h3_civitai_tests/turbocompare/` (8 Clips, `turbocompare.jsonl`, `kontakt_v01_links_v11_rechts.png`; lokal, nicht im Repo)
 
+### 2026-12-07 – Illustrious-LoRA „Add Micro Details“ v7 auf NoobAI-XL v1.1
+- System: CachyOS
+- Setup: wie die anderen SDXL-LoRA-Tests (`scripts/sdxl_lora_test.py`): `AddMicroDetails_Illustrious_v7.safetensors` (Civitai 1377820, v7.0_Illustrious, 218 MB, SHA-256 gegen Civitai-Angabe geprüft; vom Benutzer geladen), Trigger `addmicrodetails`, Stärke 0,8, 2 Prompts x 2 Seeds, je ohne/mit LoRA
+- Ergebnis: **gut mit Einschränkung.** Alle 8 Bilder ohne Fehler; mehr Detail und Textur (Pflaster, Laub, Haare, Kleidungsfalten).
+- Stärken / Schwächen: Der Stil bleibt nicht gleich: Der Look wird halbrealistischer und malerischer, die Komposition ändert sich bei gleichem Seed stark (Figur im Action-Prompt wirkt älter/realistischer, Hintergrundfarben anders). Kein reines Detail-Plus.
+- Laufzeit / VRAM: 12 s je Bild, 8 GB reichen.
+- Empfehlung: bei Anime-/Comic-Entwürfen mit niedrigerer Stärke (0,4–0,6) probieren (ungetestet); nicht mit Flat Color kombinieren.
+- Belege: `Bilder/Data/sdxl_microdetails_lora_2026-12-07/` (Kontaktbogen, Ausschnitt, results.json). Lizenz: Civitai-Seite nicht vollständig geprüft.
+
 ### 2026-12-07 – Illustrious-LoRA „Flat Color – Style“ v2 auf NoobAI-XL v1.1
 - System: CachyOS
 - Setup: wie Cartoon-Test (`scripts/sdxl_lora_test.py`, LoRA-Slot `sdxl_illustrious`): `illustrious_flat_color_v2.safetensors` (Civitai 1132089, v2.0 Illustrious, 218 MB, SHA-256 gegen Civitai-Angabe geprüft), Trigger `flat color, no lineart`, Stärke 1,0, 2 Prompts x 2 Seeds, je ohne/mit LoRA
