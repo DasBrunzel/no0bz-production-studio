@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-07, CachyOS, Custom Node ComfyUI-LTXVideo, mit Freigabe)
+- Custom Node `ComfyUI-LTXVideo` (Lightricks, Version 1.1.1, Commit ced6bad) nach `~/no0bz-reference-studio-comfyui/ComfyUI/custom_nodes/` geklont; in der ComfyUI-venv zusätzlich `colour-science` 0.4.7, `diffusers` 0.43.0, `ninja` 1.11.1.4, `OpenImageIO` 3.2.3.0 (Torch 2.14.0+cu130 unverändert, vorher mit `pip --dry-run` geprüft). ComfyUI startet damit ohne Importfehler; die Knoten `LTXAddVideoICLoRAGuide`, `LTXICLoRALoaderModelOnly`, `GemmaAPITextEncode` sind vorhanden (66 LTX-Knoten). Wartet auf die Datei LTX-2.3 IC-LoRA Ingredients (Hugging-Face-Zustimmung des Benutzers).
+
 ### Added (2026-12-07, CachyOS, SDXL-LoRA-Slot)
 - Workflow `sdxl.noobai.t2i.1` hat einen LoRA-Slot (Basis `sdxl_illustrious`, bis 3 LoRAs, nur Modell-Anteil); neue Katalog-Basis, Eintrag `illustrious_cartoon_style_beta.safetensors` (Civitai 1745229, Hash geprüft), `scripts/sdxl_lora_test.py`. Tests: Cartoon Styles mäßig, Flat Color v2 gut, Add Micro Details v7 gut mit Einschränkung (je ein Katalogeintrag), siehe `docs/knowledge/modelltests.md`.
 

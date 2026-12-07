@@ -776,3 +776,9 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Bildvorschläge: `Bilder/Data/sdxl_cartoon_lora_2026-12-07/kontaktbogen.png` (oben ohne, unten mit LoRA je Seed).
 - Nachtrag: „Flat Color – Style“ v2 (vom Benutzer in den LoRA-Ordner gelegt, Hash geprüft) getestet: Stil klar sichtbar (flächig, ohne Konturlinien), Figuren werden teils kleiner. Bildvorschlag: `Bilder/Data/sdxl_flatcolor_lora_2026-12-07/kontaktbogen.png`. „Add Micro Details v7 (Illustrious)“ fehlt weiter.
 - Nachtrag: „Add Micro Details“ v7 (Illustrious, vom Benutzer geladen, Hash geprüft) getestet: mehr Detail, aber Look wird halbrealistischer und die Komposition ändert sich. Bildvorschlag: `Bilder/Data/sdxl_microdetails_lora_2026-12-07/ausschnitt_park_seed1.png`.
+
+## 2026-12-07 – LTX-Knoten für Referenzbogen-Clips
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Git, pip (ComfyUI-venv), ComfyUI
+- Ergebnis: Das Knotenpaket ComfyUI-LTXVideo ist mit Freigabe des Benutzers installiert und lädt fehlerfrei; die für IC-LoRAs nötigen Knoten sind da. Die LoRA „Ingredients“ (Charakterbogen → Clip) fehlt noch, weil ihr Download bei Hugging Face eine Zustimmung des Benutzers verlangt.
+- Entscheidungen: Abhängigkeiten vorab per Trockenlauf geprüft, Torch bleibt unverändert.
