@@ -901,7 +901,7 @@
    "source": "huggingface Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients (vom Benutzer nach Zustimmung geladen, 1308778338 B)",
    "sha256": "515e4e139001ac6282357a5b35372e42e98b3affd5fcc886a52242abeed19559",
    "conflicts": [],
-   "notes": "Nur mit Custom Node ComfyUI-LTXVideo (LTXICLoRALoaderModelOnly, LTXAddVideoICLoRAGuide). Hash lokal berechnet, gegen Hugging Face nicht pruefbar (gated; Dateigroesse stimmt). Referenzbogen als Standbild-Video im Prompt beschreiben. Kein Studio-Workflow, nur Skript scripts/ltx_ingredients_test.py.",
+   "notes": "Nur mit Custom Node ComfyUI-LTXVideo (LTXICLoRALoaderModelOnly, LTXAddVideoICLoRAGuide). Hash lokal berechnet, gegen Hugging Face nicht pruefbar (gated; Dateigroesse stimmt). Fest im Studio-Workflow ltx.ingredients.2/3/4 (Seite Video), nicht frei waehlbar; Anleitung docs/LTX_INGREDIENTS.md.",
    "test_status": "getestet",
    "test_date": "2026-12-07",
    "content": "neutral",

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-07, CachyOS, LTX Ingredients im Studio)
+- Workflows `ltx.ingredients.2`, `.3`, `.4` (Engine `ltx`): Das Studio baut aus 2 bis 4 Bildern einen Referenzbogen im Seitenverhältnis des Clips (`ingredients_sheet.py`, Original unverändert, Bogen mit dem Ergebnis in `_sheets/` aufbewahrt) und erzeugt daraus einen Clip mit LTX-2.3 IC-LoRA Ingredients. Neuer Abschnitt „Clip aus Referenzbogen“ auf der Seite Video, Modellkatalog-Eintrag der gesperrten LoRA (`manual`), Tests `tests/unit/test_ingredients.py` (13), Doku `docs/LTX_INGREDIENTS.md`. 312 Tests ok, echter Lauf über die Studio-API (85 s).
+
 ### Added (2026-12-07, CachyOS, LTX Ingredients)
 - `scripts/ltx_ingredients_test.py` (Referenzbogen → Clip mit LTX-2.3 IC-LoRA Ingredients, direkt an ComfyUI), Katalogeintrag `ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors` (nicht frei wählbar). Test: funktioniert; mit großen Gesichtern auf dem Bogen deutlich bessere Gesichtstreue (Median 0,59–0,73 statt 0,22–0,26), siehe `docs/knowledge/modelltests.md`.
 

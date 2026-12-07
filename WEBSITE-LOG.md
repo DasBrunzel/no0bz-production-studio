@@ -784,3 +784,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Abhängigkeiten vorab per Trockenlauf geprüft, Torch bleibt unverändert.
 - Nachtrag: Erster Test von „Ingredients“ (Charakterbogen → Clip, LTX 2.3): zwei Clips mit 2 und 3 Sekunden, Kleidung, Haare und Tattoos stimmen mit dem Bogen überein, das Gesicht weicht aber ab (zu klein auf dem Bogen). Bildvorschlag: `Bilder/Data/ltx_ingredients_2026-12-07/a2_frames.png`.
 - Nachtest „Ingredients“: Der Referenzbogen muss im Seitenverhältnis des Clips sein und die Gesichter groß zeigen. Mit einem neuen 2x2-Bogen (zwei Nahaufnahmen, zwei Oberkörper) stieg die Gesichtsähnlichkeit in drei Seeds von etwa 0,25 auf 0,6 bis 0,7. Schwäche: Der weiße Bogenhintergrund taucht in einem Clip auf. Bildvorschlag: `Bilder/Data/ltx_ingredients_2026-12-07/cmp_b_c.png` (Zeile 1 und 2 neuer Bogen, Zeile 3 alter Bogen).
+
+## 2026-12-07 – Referenzbogen-Clips im Studio
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI mit ComfyUI-LTXVideo, Python (Pillow), Svelte-Oberfläche, Browser-Ansicht zur Prüfung
+- Ergebnis: Das Studio baut aus 2 bis 4 Bildern selbst einen Referenzbogen und erzeugt daraus einen kurzen Clip mit Ton (LTX 2.3 Ingredients). Neuer Abschnitt auf der Video-Seite, drei neue Workflows, 13 neue Tests. Die Gesichtsähnlichkeit blieb in den Läufen mit großen Gesichtern bei etwa 0,7.
+- Schwierigkeiten: Der Clip übernimmt die Ansichten der Bilder in ihrer Reihenfolge, bei vier Bildern dreht sich die Figur. Der Bogen muss das Seitenverhältnis des Clips haben, sonst werden die Gesichter zu klein.
+- Entscheidungen: Der Bogen wird mit dem Ergebnis aufbewahrt; die Originale bleiben unverändert; die gesperrte LoRA bleibt ein manueller Download.
+- Bildvorschläge: `Bilder/Data/ltx_ingredients_studio_2026-12-07/kontaktbogen_3_laeufe.png`.

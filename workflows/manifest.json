@@ -6434,6 +6434,246 @@
     "VIDEO"
    ],
    "license_note": "RIFE (MIT), NVIDIA RTX Video SDK (Lizenz des Pakets nvidia-vfx pruefen)"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-07",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "ltx.ingredients.2",
+   "engine": "ltx",
+   "file": "ltx/ltx_ingredients_1.json",
+   "description": "LTX-2.3 IC-LoRA Ingredients: aus 2 Bildern baut das Studio einen Referenzbogen (Seitenverhaeltnis des Clips, Gesichter gross) und erzeugt daraus einen Clip mit Ton (distilled int8, 8 Schritte, 24 Bilder/s). Kleidung, Haare, Tattoos bleiben stabil, Gesichtstreue im Test deutlich besser mit grossen Gesichtern. Prompt: Figurenbeschreibung (Variable CHARACTER) plus Szene. Braucht den Custom Node ComfyUI-LTXVideo. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "workflow",
+   "sheet": true,
+   "force_raw_prompt": true,
+   "free_before": true,
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 768,
+    "VID_H": 448,
+    "FRAMES": 73
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
+    "gemma_3_12B_it_fp8_scaled.safetensors",
+    "ltx-2.3_text_projection_bf16.safetensors",
+    "LTX23_video_vae_bf16.safetensors",
+    "LTX23_audio_vae_bf16.safetensors",
+    "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPTextEncode",
+    "CreateVideo",
+    "DualCLIPLoader",
+    "EmptyLTXVLatentVideo",
+    "ImageFromBatch",
+    "KSamplerSelect",
+    "LTXAddVideoICLoRAGuide",
+    "LTXICLoRALoaderModelOnly",
+    "LTXVAudioVAEDecode",
+    "LTXVConcatAVLatent",
+    "LTXVConditioning",
+    "LTXVCropGuides",
+    "LTXVEmptyLatentAudio",
+    "LTXVSeparateAVLatent",
+    "LoadImage",
+    "ManualSigmas",
+    "RandomNoise",
+    "RepeatImageBatch",
+    "ResizeImageMaskNode",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecodeTiled",
+    "VAELoader"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "LTX-2 Community License (Lightricks), Text nicht gelesen; Ingredients-LoRA nur mit Hugging-Face-Zustimmung des Benutzers geladen"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-07",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "ltx.ingredients.3",
+   "engine": "ltx",
+   "file": "ltx/ltx_ingredients_1.json",
+   "description": "LTX-2.3 IC-LoRA Ingredients: aus 3 Bildern baut das Studio einen Referenzbogen (Seitenverhaeltnis des Clips, Gesichter gross) und erzeugt daraus einen Clip mit Ton (distilled int8, 8 Schritte, 24 Bilder/s). Kleidung, Haare, Tattoos bleiben stabil, Gesichtstreue im Test deutlich besser mit grossen Gesichtern. Prompt: Figurenbeschreibung (Variable CHARACTER) plus Szene. Braucht den Custom Node ComfyUI-LTXVideo. Experimentell.",
+   "refs": {
+    "min": 3,
+    "max": 3
+   },
+   "size_from": "workflow",
+   "sheet": true,
+   "force_raw_prompt": true,
+   "free_before": true,
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 768,
+    "VID_H": 448,
+    "FRAMES": 73
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
+    "gemma_3_12B_it_fp8_scaled.safetensors",
+    "ltx-2.3_text_projection_bf16.safetensors",
+    "LTX23_video_vae_bf16.safetensors",
+    "LTX23_audio_vae_bf16.safetensors",
+    "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPTextEncode",
+    "CreateVideo",
+    "DualCLIPLoader",
+    "EmptyLTXVLatentVideo",
+    "ImageFromBatch",
+    "KSamplerSelect",
+    "LTXAddVideoICLoRAGuide",
+    "LTXICLoRALoaderModelOnly",
+    "LTXVAudioVAEDecode",
+    "LTXVConcatAVLatent",
+    "LTXVConditioning",
+    "LTXVCropGuides",
+    "LTXVEmptyLatentAudio",
+    "LTXVSeparateAVLatent",
+    "LoadImage",
+    "ManualSigmas",
+    "RandomNoise",
+    "RepeatImageBatch",
+    "ResizeImageMaskNode",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecodeTiled",
+    "VAELoader"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "LTX-2 Community License (Lightricks), Text nicht gelesen; Ingredients-LoRA nur mit Hugging-Face-Zustimmung des Benutzers geladen"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-07",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "ltx.ingredients.4",
+   "engine": "ltx",
+   "file": "ltx/ltx_ingredients_1.json",
+   "description": "LTX-2.3 IC-LoRA Ingredients: aus 4 Bildern baut das Studio einen Referenzbogen (Seitenverhaeltnis des Clips, Gesichter gross) und erzeugt daraus einen Clip mit Ton (distilled int8, 8 Schritte, 24 Bilder/s). Kleidung, Haare, Tattoos bleiben stabil, Gesichtstreue im Test deutlich besser mit grossen Gesichtern. Prompt: Figurenbeschreibung (Variable CHARACTER) plus Szene. Braucht den Custom Node ComfyUI-LTXVideo. Experimentell.",
+   "refs": {
+    "min": 4,
+    "max": 4
+   },
+   "size_from": "workflow",
+   "sheet": true,
+   "force_raw_prompt": true,
+   "free_before": true,
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 768,
+    "VID_H": 448,
+    "FRAMES": 73
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
+    "gemma_3_12B_it_fp8_scaled.safetensors",
+    "ltx-2.3_text_projection_bf16.safetensors",
+    "LTX23_video_vae_bf16.safetensors",
+    "LTX23_audio_vae_bf16.safetensors",
+    "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPTextEncode",
+    "CreateVideo",
+    "DualCLIPLoader",
+    "EmptyLTXVLatentVideo",
+    "ImageFromBatch",
+    "KSamplerSelect",
+    "LTXAddVideoICLoRAGuide",
+    "LTXICLoRALoaderModelOnly",
+    "LTXVAudioVAEDecode",
+    "LTXVConcatAVLatent",
+    "LTXVConditioning",
+    "LTXVCropGuides",
+    "LTXVEmptyLatentAudio",
+    "LTXVSeparateAVLatent",
+    "LoadImage",
+    "ManualSigmas",
+    "RandomNoise",
+    "RepeatImageBatch",
+    "ResizeImageMaskNode",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecodeTiled",
+    "VAELoader"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "LTX-2 Community License (Lightricks), Text nicht gelesen; Ingredients-LoRA nur mit Hugging-Face-Zustimmung des Benutzers geladen"
   }
  ]
 }

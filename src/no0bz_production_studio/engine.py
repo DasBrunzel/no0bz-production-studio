@@ -16,6 +16,7 @@ from .comfy_env import ComfyEnv
 from .model_info import ModelInfo
 from .comfy_client import combo_options
 from .errors import StudioError, WorkflowError
+from . import ingredients_sheet as ing
 from .formats import resolve_size
 from .loras import MAX_USER_LORAS, LoraCatalog, norm as lora_norm
 from .ref_video import add_to_workflow as add_video_refs, check_video, prepare as prepare_video
@@ -179,7 +180,25 @@ class Engine:
                 warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
         if req.realism:
             prompt = f"{prompt} {REALISM_SUFFIX}"
-        uploaded = [self.client.upload_image(r.path) for r in req.refs]
+        sheet_img, sheet_info = None, None
+        if spec.data.get("sheet"):  # Referenzbogen aus den Bildern bauen (Original bleibt unveraendert) und als einziges Bild REF1 verwenden
+            vw, vh = int(merged_vars.get("VID_W", 0)), int(merged_vars.get("VID_H", 0))
+            if (vw, vh) not in ing.CLIP_SIZES.values():
+                raise WorkflowError(f"{spec.id}: Groesse {vw}x{vh} nicht vorgesehen (erlaubt: {', '.join(f'{a}x{b}' for a, b in ing.CLIP_SIZES.values())}).")
+            if int(merged_vars.get("FRAMES", 0)) not in ing.FRAME_CHOICES:
+                raise WorkflowError(f"{spec.id}: FRAMES muss {', '.join(map(str, ing.FRAME_CHOICES))} sein (8*k+1 Bilder, 2 bis 4 s).")
+            orient = ing.orientation(vw, vh)
+            prompt = ing.compose_prompt(len(req.refs), orient, str((req.vars or {}).get("CHARACTER", "")), req.scene)
+            warnings = [] if req.realism else [f"Filter-Wort im Prompt: '{w}' (kann AI-Look verstaerken)" for w in filter_words(prompt)]
+            warnings += lora_warnings
+            sheet_img = ing.build([r.path for r in req.refs], orient)
+            sheet_info = {"panels": len(req.refs), "orientation": orient, "size": list(sheet_img.size)}
+            with tempfile.TemporaryDirectory() as td:
+                tmp = Path(td) / "ingredients_sheet.png"
+                sheet_img.save(tmp, "PNG")
+                uploaded = [self.client.upload_image(str(tmp))]
+        else:
+            uploaded = [self.client.upload_image(r.path) for r in req.refs]
         audio_up = self.client.upload_image(req.audio) if req.audio else None
         source_up = self.client.upload_image(req.source_video) if req.source_video else None
         video_up = []
@@ -232,6 +251,8 @@ class Engine:
                 "environment": self.env.snapshot({n.get("class_type") for n in wf.values() if isinstance(n, dict) and n.get("class_type")}),
                 "status": "unreviewed",  # Freigabe erfolgt nur durch den Benutzer
             }
+            if sheet_info:
+                meta["ingredients_sheet"] = sheet_info
             if req.prompt_assist:
                 meta["prompt_assist"] = req.prompt_assist
             if chain:
@@ -245,6 +266,11 @@ class Engine:
             if videos:  # Clip neben dem Vorschaubild ablegen; das Vorschaubild ist das Ergebnis, der Clip gehoert dazu
                 meta["video"] = True
             path = self.store.save(req.project, req.name, self.client.fetch_image(final), meta)
+            if sheet_img is not None:  # den gebauten Bogen mit dem Ergebnis aufbewahren (nie ueberschreiben)
+                sp = path.parent / "_sheets" / (path.stem + ".png")  # Unterordner mit "_": erscheint nicht als eigenes Ergebnis in der Galerie
+                sp.parent.mkdir(exist_ok=True)
+                if not sp.exists():
+                    sheet_img.save(sp, "PNG")
             if videos:
                 vp = path.with_suffix(Path(videos[-1]["filename"]).suffix.lower())
                 with open(vp, "xb") as f:

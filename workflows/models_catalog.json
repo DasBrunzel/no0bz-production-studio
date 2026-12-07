@@ -773,7 +773,10 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "ltx.ingredients.2",
+    "ltx.ingredients.3",
+    "ltx.ingredients.4"
    ],
    "url": "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/diffusion_models/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
    "page": "https://huggingface.co/Kijai/LTX2.3_comfy",
@@ -812,7 +815,10 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "ltx.ingredients.2",
+    "ltx.ingredients.3",
+    "ltx.ingredients.4"
    ],
    "url": "https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp8_scaled.safetensors",
    "page": "https://huggingface.co/Comfy-Org/ltx-2",
@@ -851,7 +857,10 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "ltx.ingredients.2",
+    "ltx.ingredients.3",
+    "ltx.ingredients.4"
    ],
    "url": "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/text_encoders/ltx-2.3_text_projection_bf16.safetensors",
    "page": "https://huggingface.co/Kijai/LTX2.3_comfy",
@@ -890,7 +899,10 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "ltx.ingredients.2",
+    "ltx.ingredients.3",
+    "ltx.ingredients.4"
    ],
    "url": "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/vae/LTX23_video_vae_bf16.safetensors",
    "page": "https://huggingface.co/Kijai/LTX2.3_comfy",
@@ -929,7 +941,10 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "ltx.ingredients.2",
+    "ltx.ingredients.3",
+    "ltx.ingredients.4"
    ],
    "url": "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/vae/LTX23_audio_vae_bf16.safetensors",
    "page": "https://huggingface.co/Kijai/LTX2.3_comfy",
@@ -1180,6 +1195,18 @@
    "page": "https://huggingface.co/Laxhar/noobai-XL-1.1",
    "size": 7105349958,
    "sha256": "6681e8e4b134c81f16533acedb0d406d7e5e366e1624b4105178c64d00b05d51"
+  },
+  {
+   "file": "ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors",
+   "folder": "loras",
+   "kind": "manual",
+   "license": "LTX-2 Community License (Lightricks), Text nicht gelesen",
+   "note": "Gesperrt bei Hugging Face (Zustimmung des Benutzers noetig): https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Ingredients . Datei 1308778338 Byte, SHA-256 lokal berechnet: 515e4e139001ac6282357a5b35372e42e98b3affd5fcc886a52242abeed19559. Braucht den Custom Node ComfyUI-LTXVideo.",
+   "workflows": [
+    "ltx.ingredients.2",
+    "ltx.ingredients.3",
+    "ltx.ingredients.4"
+   ]
   }
  ]
 }

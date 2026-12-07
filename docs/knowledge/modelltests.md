@@ -50,6 +50,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: **v0.1 bleibt Standard.** v1.1 nur als Option, wenn ruhigere Bewegung gewünscht ist; nicht im Workflow ergänzt.
 - Belege: `Bilder/Data/h3_civitai_tests/turbocompare/` (8 Clips, `turbocompare.jsonl`, `kontakt_v01_links_v11_rechts.png`; lokal, nicht im Repo)
 
+### 2026-12-07 – Studio-Workflow `ltx.ingredients.2/3/4` (Referenzbogen automatisch aus 2–4 Bildern)
+- System: CachyOS
+- Setup: Studio-Engine (`Engine.generate`) baut den Bogen selbst (`ingredients_sheet.py`, Querformat 1728x1008 / Hochformat 1008x1728), Workflow `ltx/ltx_ingredients_1.json` (distilled int8 + Ingredients 1,0, 8 Schritte, mit Ton), 768x448 bzw. 448x768, 73 Bilder, Bilder aus dem Charakterbogen und den Nahaufnahmen von Jessy Fraser (erfundene Figur); Prompt mit Figurenbeschreibung (`CHARACTER`) und Szene. 3 Läufe über die Engine (echtes ComfyUI) plus 1 Auftrag über die Studio-API (`/api/generate`, Warteschlange).
+- Ergebnis: **gut, wie im Handtest.** 3 Bilder (Nahaufnahme frontal und Dreiviertel, Oberkörper): Gesichtsähnlichkeit 0,66–0,74 über den ganzen Clip. 2 Bilder: 0,66 bis zur Kopfdrehung, danach Rückansicht. 4 Bilder Hochformat: folgt den Ansichten der Bilder (frontal, Dreiviertel, Seite, Rücken), Wert 0,66 → 0,14. API-Auftrag (2 Bilder, 49 Bilder): fertig in 85 s, Protokoll mit Originalen, Bogenangaben und Variablen, Bogen im Unterordner `_sheets`.
+- Stärken / Schwächen: Bogenbau ohne Verzerrung, Originale unverändert; Clip übernimmt die Ansichten der Bilder in ihrer Reihenfolge (bei Bedarf nur frontale Bilder wählen). Nur wenige Seeds, 97 Bilder und Windows ungetestet; Gesichtsmessung nur als Hinweis.
+- Laufzeit / VRAM: 97–159 s je Clip (73 Bilder), 85 s bei 49 Bildern; 8 GB reichen mit `--lowvram`.
+- Empfehlung: einsetzen, wenn Figurentreue im Clip wichtiger ist als freie Bewegung; Doku `docs/LTX_INGREDIENTS.md`.
+- Belege: `Bilder/Data/ltx_ingredients_studio_2026-12-07/` (3 Clips, Bögen, Kontaktbogen, `run.py`). Lizenz: LTX-2 Community License, Text nicht gelesen.
+
 ### 2026-12-07 (Nachtest) – LTX-2.3 IC-LoRA Ingredients 0.9: Bogen mit großen Gesichtern, mehrere Seeds
 - System: CachyOS
 - Setup: wie der erste Test (`scripts/ltx_ingredients_test.py`, 768x448, 73 Bilder, 8 Schritte, Stärke 1,0), aber neuer Bogen `sheet_closeup.png` im Seitenverhältnis des Clips (1728x1008, 2x2: Nahaufnahme frontal, Nahaufnahme Dreiviertel, zwei Oberkörper aus dem Charakterbogen; Gesichter statt 30 nun ca. 85 px im Clip) und angepasster Prompt (Bogen mit Gesichtsmerkmalen beschrieben, Brustbild mit leichter Kopfdrehung). Seeds 1, 2, 3 (Läufe b1–b3). Vergleich mit dem alten Bogen und altem Prompt, Seeds 1 und 3 (c1, c3) plus Lauf a2 (Seed 2). Gesichtsähnlichkeit (InsightFace, `qc-face`) über jedes 6. Bild gegen die frontale Nahaufnahme; Auswertung `score.py`.

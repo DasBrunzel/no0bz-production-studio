@@ -32,7 +32,22 @@
   let busy = $state(false);
   let uploading = $state("");
 
+  // LTX Ingredients: 2 bis 4 gewählte Bilder -> Referenzbogen -> Clip (Workflow ltx.ingredients.N)
+  const ING_LENGTHS = [[49, "2 s"], [73, "3 s"], [97, "4 s"]];
+  const ING_SIZES = { landscape: [768, 448, "Querformat 768 × 448"], portrait: [448, 768, "Hochformat 448 × 768"] };
+  let ingCharacter = $state("");
+  let ingScene = $state("");
+  let ingFrames = $state(73);
+  let ingOrient = $state("landscape");
+  let ingName = $state("bogen_clip");
+  let ingSeed = $state("");
+
   const n = $derived(form.refs.length);
+  const ingWf = $derived(store.workflows.find((w) => w.id === `ltx.ingredients.${n}`));
+  const ingProblem = $derived(
+    n < 2 || n > 4 ? "Für den Referenzbogen 2 bis 4 Bilder oben wählen (am besten zwei Nahaufnahmen und ein bis zwei Oberkörper)." : !ingWf ? `Workflow ltx.ingredients.${n} fehlt (Studio neu starten?).`
+      : !usable(ingWf) ? `ltx.ingredients.${n}: ${ingWf.reason || "nicht verfügbar"}` : !ingScene.trim() ? "Szene fehlt." : ""
+  );
   const known = $derived(new Map(store.refs.map((r) => [r.id, r])));
   const maxFrames = $derived(mode === "hd" ? 294 : 362);
   const tooLong = $derived(frames > maxFrames);
@@ -108,6 +123,22 @@
       const r = await post("/api/generate", { scene: "Nachbearbeitung", refs: [], fmt: "16:9", engine: "h3image", workflow_id: "video.post_full.1", project: "video",
         name: (clips.find((c) => c.path === postClip)?.name || "clip").replace(/_v\d+\.png$/, "") + "_48fps", count: 1, raw_prompt: true, module: "video", source: postClip });
       toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Nachbearbeitung gestartet.");
+      await watch();
+    } catch (e) {
+      fail(e);
+    }
+    busy = false;
+  }
+  async function startIngredients() {
+    busy = true;
+    try {
+      const [w, h] = ING_SIZES[ingOrient];
+      const r = await post("/api/generate", {
+        scene: ingScene, refs: form.refs.map((r) => ({ id: r.id, role: r.role, name: r.label })), fmt: "16:9", engine: "ltx", workflow_id: ingWf.id,
+        project: "video", name: ingName.trim() || "bogen_clip", seed: ingSeed === "" ? null : Number(ingSeed), count: 1, raw_prompt: true, module: "video",
+        vars: { VID_W: w, VID_H: h, FRAMES: ingFrames, CHARACTER: ingCharacter },
+      });
+      toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Auftrag gestartet.");
       await watch();
     } catch (e) {
       fail(e);
@@ -219,6 +250,24 @@
     <div>
       <button type="button" class="btn primary" disabled={!!problem || busy} onclick={start}>{running ? "In Warteschlange legen" : "Video erzeugen"}</button>
     </div>
+  </section>
+  <section class="stack">
+    <h2>Clip aus Referenzbogen (LTX Ingredients, experimentell)</h2>
+    <p class="muted small">Nimmt die oben gewählten 2 bis 4 Bilder, setzt sie zu einem Bogen im Seitenverhältnis des Clips zusammen (Originale bleiben unverändert, der Bogen wird beim Ergebnis aufbewahrt) und erzeugt daraus einen kurzen Clip mit Ton (LTX 2.3). Im Test blieben Kleidung, Haare und Tattoos stabil; die Gesichtstreue war deutlich besser, wenn die Gesichter auf dem Bogen groß waren (Nahaufnahmen wählen). Die Referenzen oben gelten für beide Abläufe; die Audio- und Video-Referenzen gelten hier nicht. Laufzeit auf 8 GB etwa 1 bis 2 Minuten. Lizenz: LTX-2 Community License.</p>
+    <label class="field"><span>Figur auf dem Bogen (Englisch: Haare, Gesicht, Kleidung, Besonderheiten)</span>
+      <textarea rows="3" bind:value={ingCharacter} placeholder="A woman with long wavy blonde hair and bangs, dark lipstick, tattoos on both forearms, a faded black oversized t-shirt."></textarea></label>
+    <label class="field"><span>Szene (Englisch: Bild, Kamera, Licht, Ton)</span>
+      <textarea rows="4" bind:value={ingScene} placeholder="cinematic medium close-up of the woman from the reference sheet in a dim rehearsal room, looking into the camera, static camera, warm lamp light, quiet room tone, no speech."></textarea></label>
+    <div class="form-grid">
+      <label class="field"><span>Länge</span>
+        <select bind:value={ingFrames}>{#each ING_LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</select></label>
+      <label class="field"><span>Format</span>
+        <select bind:value={ingOrient}>{#each Object.entries(ING_SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</select></label>
+      <label class="field"><span>Name</span><input class="input" bind:value={ingName} /></label>
+      <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={ingSeed} /></label>
+    </div>
+    {#if ingProblem && (n || ingScene)}<Note tone="warn">{ingProblem}</Note>{/if}
+    <div><button type="button" class="btn primary" disabled={!!ingProblem || busy} onclick={startIngredients}>{running ? "In Warteschlange legen" : "Clip aus Bogen erzeugen"}</button></div>
   </section>
   <section class="stack">
     <h2>Clip nachbearbeiten (48 Bilder/s, doppelte Größe)</h2>
