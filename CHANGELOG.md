@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-07, CachyOS, Bilder aus Charakterkarte für Ingredients)
+- `ingredients_sheet.suggest_parts/suggest_export`, API `POST /api/character/ingredients-suggest` und Knopf „Bilder aus Karte vorschlagen“ auf der Seite Video: zwei Nahaufnahmen + Oberkörper aus dem freigegebenen Referenzpaket einer Karte als neue Dateien in `Export_Ingredients[_n]` (Originale unverändert, `card.json` mitkopiert, keine Freigabe). Tests `tests/unit/test_ingredients_suggest.py`.
+
+### Changed (2026-12-07, CachyOS, Doku)
+- `docs/IDEEN_SAMMLUNG.md`: Statusmarken (SDXL, Illustrious-LoRAs, Video-LoRAs); `docs/LTX_INGREDIENTS.md` und `docs/knowledge/modelltests.md`: Seed-Tests (5 Seeds je Konfiguration), 97 Bilder, Hintergrund, Nachbearbeitung.
+
 ### Added (2026-12-07, CachyOS, LTX Ingredients im Studio)
 - Workflows `ltx.ingredients.2`, `.3`, `.4` (Engine `ltx`): Das Studio baut aus 2 bis 4 Bildern einen Referenzbogen im Seitenverhältnis des Clips (`ingredients_sheet.py`, Original unverändert, Bogen mit dem Ergebnis in `_sheets/` aufbewahrt) und erzeugt daraus einen Clip mit LTX-2.3 IC-LoRA Ingredients. Neuer Abschnitt „Clip aus Referenzbogen“ auf der Seite Video, Modellkatalog-Eintrag der gesperrten LoRA (`manual`), Tests `tests/unit/test_ingredients.py` (13), Doku `docs/LTX_INGREDIENTS.md`. 312 Tests ok, echter Lauf über die Studio-API (85 s).
 

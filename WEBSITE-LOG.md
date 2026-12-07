@@ -792,3 +792,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Clip übernimmt die Ansichten der Bilder in ihrer Reihenfolge, bei vier Bildern dreht sich die Figur. Der Bogen muss das Seitenverhältnis des Clips haben, sonst werden die Gesichter zu klein.
 - Entscheidungen: Der Bogen wird mit dem Ergebnis aufbewahrt; die Originale bleiben unverändert; die gesperrte LoRA bleibt ein manueller Download.
 - Bildvorschläge: `Bilder/Data/ltx_ingredients_studio_2026-12-07/kontaktbogen_3_laeufe.png`.
+
+## 2026-12-07 – Ingredients: Seed-Tests, Bogen aus Charakterkarte, Nachbearbeitung
+- System: CachyOS Linux, RTX 3060 Ti 8 GB, 62 GB RAM
+- Werkzeuge: Claude Code, ComfyUI (LTX-2.3 IC-LoRA Ingredients), InsightFace-Gesichtsmetrik, ffmpeg, Svelte-Oberfläche
+- Ergebnis: 24 Clips aus Referenzbögen erzeugt (je 5 Seeds pro Konfiguration, ein 4-Sekunden-Clip in 122 s, ohne Speicherprobleme). Die Gesichtsähnlichkeit streut je Seed zwischen 0,44 und 0,71. Ohne Ortsangabe im Prompt übernimmt der Clip den weißen Bogen-Hintergrund. Neuer Knopf auf der Seite Video stellt den Bogen aus dem freigegebenen Referenzpaket einer Charakterkarte zusammen (zwei Nahaufnahmen, ein Oberkörper). Die Nachbearbeitung (Bildrate x2, Größe x2) funktioniert auch mit LTX-Clips samt Ton.
+- Schwierigkeiten: Einzelne Läufe brauchten 150 statt 100 s (Ursache nicht untersucht); Windows ließ sich nicht testen.
+- Entscheidungen: Zuschnitte werden als neue Dateien in der Karte abgelegt, nichts überschrieben, keine automatische Freigabe.
+- Bildvorschläge: Kontaktbogen der Seed-Läufe, Oberfläche mit gefüllter Bilderliste.

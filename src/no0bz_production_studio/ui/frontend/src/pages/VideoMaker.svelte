@@ -3,7 +3,7 @@
   import { onMount } from "svelte";
   import { api, post, refImage } from "../lib/api.js";
   import { usable } from "../lib/labels.js";
-  import { store, form, watch } from "../lib/store.svelte.js";
+  import { store, form, watch, loadRefs, loadCards } from "../lib/store.svelte.js";
   import { fail, toast } from "../lib/ui.svelte.js";
   import JobPanel from "../components/JobPanel.svelte";
   import Icon from "../components/Icon.svelte";
@@ -41,6 +41,24 @@
   let ingOrient = $state("landscape");
   let ingName = $state("bogen_clip");
   let ingSeed = $state("");
+
+  // Bilder aus einer Charakterkarte vorschlagen (freigegebenes Referenzpaket: zwei Nahaufnahmen + Oberkörper)
+  let sugKey = $state("");
+  let sugBusy = $state(false);
+  const sugCards = $derived((store.cards || []).filter((c) => c.category === "Charakter" || c.category === undefined));
+  async function suggestFromCard() {
+    sugBusy = true;
+    try {
+      const r = await post("/api/character/ingredients-suggest", { key: sugKey });
+      await loadRefs();
+      form.refs.splice(0, form.refs.length, ...r.refs.map((x) => ({ id: x.id, name: x.label, role: "character", label: "" })));
+      toast(`${r.refs.length} Bilder vorgeschlagen (neuer Ordner „${r.folder}“ in der Karte). Reihenfolge und Auswahl oben änderbar.`);
+    } catch (e) {
+      fail(e);
+    }
+    sugBusy = false;
+  }
+  onMount(() => { if (!store.cardsLoaded) loadCards().catch(() => {}); });
 
   const n = $derived(form.refs.length);
   const ingWf = $derived(store.workflows.find((w) => w.id === `ltx.ingredients.${n}`));
@@ -254,6 +272,12 @@
   <section class="stack">
     <h2>Clip aus Referenzbogen (LTX Ingredients, experimentell)</h2>
     <p class="muted small">Nimmt die oben gewählten 2 bis 4 Bilder, setzt sie zu einem Bogen im Seitenverhältnis des Clips zusammen (Originale bleiben unverändert, der Bogen wird beim Ergebnis aufbewahrt) und erzeugt daraus einen kurzen Clip mit Ton (LTX 2.3). Im Test blieben Kleidung, Haare und Tattoos stabil; die Gesichtstreue war deutlich besser, wenn die Gesichter auf dem Bogen groß waren (Nahaufnahmen wählen). Die Referenzen oben gelten für beide Abläufe; die Audio- und Video-Referenzen gelten hier nicht. Laufzeit auf 8 GB etwa 1 bis 2 Minuten. Lizenz: LTX-2 Community License.</p>
+    <div class="row">
+      <label class="field"><span>Karte (freigegebenes Referenzpaket aus dem Charakter-Editor)</span>
+        <select bind:value={sugKey}><option value="">Karte wählen …</option>{#each sugCards as c (c.key)}<option value={c.key}>{c.title || c.name || c.key}</option>{/each}</select></label>
+      <button type="button" class="btn" disabled={!sugKey || sugBusy || busy} onclick={suggestFromCard}>Bilder aus Karte vorschlagen</button>
+    </div>
+    <p class="muted small">Setzt die Referenzliste oben auf: Nahaufnahme frontal, Nahaufnahme Dreiviertel, Oberkörper (nur bereits freigegebene Bilder; die Zuschnitte werden als neue Dateien im Kartenordner abgelegt, das Original bleibt). Die Liste lässt sich danach ändern.</p>
     <label class="field"><span>Figur auf dem Bogen (Englisch: Haare, Gesicht, Kleidung, Besonderheiten)</span>
       <textarea rows="3" bind:value={ingCharacter} placeholder="A woman with long wavy blonde hair and bangs, dark lipstick, tattoos on both forearms, a faded black oversized t-shirt."></textarea></label>
     <label class="field"><span>Szene (Englisch: Bild, Kamera, Licht, Ton)</span>

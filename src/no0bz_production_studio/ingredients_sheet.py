@@ -6,6 +6,7 @@ Das Original-Bild wird nie veraendert; der Bogen ist eine neue Datei.
 """
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 from .errors import WorkflowError
@@ -73,3 +74,64 @@ def compose_prompt(n: int, orient: str, character: str, scene: str) -> str:
     head = f"**Reference sheet with {layout_text(n, orient)}, all showing the same character:**"
     return (f"### Reference Sheet Description\n{head} {character or 'see the panels'}\n"
             f"### Target Description\n{scene}")
+
+
+# --- Vorschlag aus einer Charakterkarte (Referenzpaket des Charakter-Editors) ---
+SUGGEST_PREFIX = "Export_Ingredients"
+UPPER_BODY = (0.0, 0.0, 0.25, 0.716)  # Bruchteile des Charakterbogens (vier Ansichten): erste Ansicht (vorn), Kopf bis Oberschenkel (768x1100 bei 3072x1536)
+
+
+def suggest_parts(state: dict) -> list[dict]:
+    """Welche Bilder des freigegebenen Referenzpakets ein Bogen bekaeme (Reihenfolge = Ansichten im Clip):
+    Nahaufnahme frontal, Nahaufnahme Dreiviertel, Oberkoerper vorn. Nur bereits freigegebene Bilder (keine automatische Freigabe)."""
+    from .ref2video_export import candidates
+
+    cand = {c["id"]: c for c in candidates(state)}
+    parts = []
+    for cid, label in (("closeups:0", "Nahaufnahme frontal"), ("closeups:1", "Nahaufnahme Dreiviertel")):
+        if cid in cand:
+            parts.append({"id": cid, "label": label, "file": cand[cid]["file"], "part": cand[cid]["part"], "crop": None})
+    if "sheet" in cand:
+        parts.append({"id": "sheet", "label": "Oberkörper vorn", "file": cand["sheet"]["file"], "part": None, "crop": UPPER_BODY})
+    if len(parts) < MIN_PANELS:
+        raise WorkflowError("Für den Vorschlag braucht die Karte ein freigegebenes Referenzpaket mit Nahaufnahmen (Charakter-Editor: Charakterbogen und Close-ups freigeben).")
+    return parts
+
+
+def suggest_export(folder, state: dict) -> dict:
+    """Schreibt die vorgeschlagenen Bilder als neue Dateien in einen neuen Ordner `Export_Ingredients[_n]` der Kartenmappe
+    (Originale bleiben unveraendert) und gibt Dateinamen und Beschriftung zurueck."""
+    from PIL import Image
+    from .ref2video_export import tile
+
+    folder = Path(folder)
+    parts = suggest_parts(state)
+    dest = folder / SUGGEST_PREFIX
+    k = 2
+    while dest.exists():
+        dest = folder / f"{SUGGEST_PREFIX}_{k}"
+        k += 1
+    images = []
+    for p in parts:
+        src = (folder / p["file"]).resolve()
+        if src.parent != folder.resolve() or not src.is_file():
+            raise WorkflowError(f"Datei fehlt: {p['file']}")
+        with Image.open(src) as im:
+            im = im.convert("RGB")
+        if p["part"] is not None:
+            im = tile(im, p["part"])
+        if p["crop"]:
+            w, h = im.size
+            x0, y0, x1, y1 = p["crop"]
+            im = im.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
+        images.append(im)
+    dest.mkdir()
+    card = folder / "card.json"
+    if card.is_file():  # Alter und Herkunft der Karte gelten auch fuer die Zuschnitte (Inhaltsregeln lesen card.json im Bildordner)
+        shutil.copyfile(card, dest / "card.json")
+    rows = []
+    for n, (p, im) in enumerate(zip(parts, images), 1):
+        name = f"{n:02d}_{p['label'].lower().replace(' ', '_').replace('ö', 'oe').replace('ä', 'ae')}.png"
+        im.save(dest / name, "PNG")
+        rows.append({"file": name, "label": p["label"], "w": im.width, "h": im.height})
+    return {"folder": dest.name, "files": rows}

@@ -18,7 +18,7 @@ from ..classify import Classifier, download_models, models_ready
 from ..comfy_client import ComfyClient, combo_options
 from .. import config
 from ..config import ROOT, Settings, load_settings
-from .. import formats, gpu, production
+from .. import formats, gpu, ingredients_sheet, production
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest, fixed_loras, pose_map_is_empty, pose_map_warnings
 from ..loras import norm as lora_norm
@@ -1517,6 +1517,23 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         """Referenzpaket fuer Ref2Video exportieren (neuer Ordner in der Kartenmappe, nur freigegebene Bilder, nur auf Klick)."""
         folder = cards.folder(b.key)
         return r2v.export(folder, ce.load(folder), b.ids, cards.get(b.key)["fields"]["display_name"])
+
+    class IngredientsSuggestIn(BaseModel):
+        key: str
+
+    @app.post("/api/character/ingredients-suggest")
+    def character_ingredients_suggest(b: IngredientsSuggestIn):
+        """Bilder fuer den Ingredients-Bogen aus dem freigegebenen Referenzpaket einer Karte vorschlagen (neue Dateien im Kartenordner, nur auf Klick;
+        keine automatische Freigabe, der Benutzer kann die Liste aendern). Auftrag und Inhaltsregeln greifen erst bei /api/generate."""
+        folder = cards.folder(b.key)
+        st = ce.load(folder)
+        photo = st.get("photo")
+        if photo:
+            ph = cards.image(b.key, photo)
+            if cards.age_mode_of(ph) == content_policy.MINOR and cards.origin_of(ph) != "fictional":
+                raise StudioError("Kinder-/Jugend-Figuren nur mit ausdruecklich gesetzter Herkunft 'erfundene Figur' (keine Fotos realer Kinder).")
+        res = ingredients_sheet.suggest_export(folder, st)
+        return {**res, "refs": [{"id": f"{b.key}/{res['folder']}/{f['file']}", "label": f["label"]} for f in res["files"]]}
 
     class EditorStartIn(BaseModel):
         key: str

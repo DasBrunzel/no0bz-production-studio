@@ -14,7 +14,8 @@ Das Studio baut aus 2 bis 4 gewählten Bildern einen **Referenzbogen** (`src/no0
 ## Empfehlungen aus den Tests
 - **Gesichter groß zeigen:** zwei Nahaufnahmen (frontal, Dreiviertel) plus ein Oberkörper. Test mit großem Gesicht: Gesichtsähnlichkeit Median 0,59 bis 0,73, mit einem Ganzkörper-Bogen nur 0,22 bis 0,26 (`docs/knowledge/modelltests.md`).
 - **Die Reihenfolge der Bilder bestimmt die Ansichten im Clip:** Bei vier Bildern (frontal, Dreiviertel, Seite, Rücken) zeigt der Clip diese Ansichten nacheinander (die Figur dreht sich). Für einen ruhigen Frontal-Clip nur Frontal-Bilder wählen.
-- **Hintergrund des Bogens kann übernommen werden** (im Einzeltest einmal weißer Studiohintergrund). Ein Bogen mit passendem Hintergrund oder Szenenangabe im Prompt hilft.
+- **Ort und Licht immer in die Szene schreiben:** Ohne Ortsangabe wurde in allen 3 Testläufen der weiße Studiohintergrund des Bogens übernommen (Randhelligkeit 188–209); mit Ortsangabe („in a dim rehearsal room“, Lichtangabe) 39–53, der Raum wurde gebildet.
+- **Mehrere Seeds:** Gesichtsähnlichkeit streut je Seed (Median 0,44–0,71); 3 bis 5 Seeds erzeugen und den besten wählen.
 - Das Gesicht wird nur gemessen, nicht automatisch geprüft: Freigabe bleibt beim Benutzer.
 
 ## Voraussetzungen (geprüft am 2026-12-07)
@@ -22,6 +23,9 @@ Das Studio baut aus 2 bis 4 gewählten Bildern einen **Referenzbogen** (`src/no0
 - Datei `ltx-2.3-22b-ic-lora-ingredients-0.9.safetensors` (1308778338 Byte) in `models/loras/`. Bei Hugging Face gesperrt: Die Zustimmung (Weitergabe der Kontaktdaten an Lightricks) gibt nur der Benutzer; im Modellkatalog steht der Eintrag deshalb als `manual`. Hash lokal berechnet (515e4e13…9559), gegen Hugging Face nicht prüfbar.
 - LTX-2.3-Modelle wie beim LTX-Upscaler (distilled int8, Gemma 3 fp8, Text-Projection, Video- und Audio-VAE).
 - Lizenz: LTX-2 Community License (Text nicht gelesen), `commercial` im LoRA-Katalog unbekannt.
+
+## Bilder aus einer Charakterkarte vorschlagen
+Auf der Seite Video: Karte wählen, „Bilder aus Karte vorschlagen“. Das Studio nimmt das **freigegebene** Referenzpaket der Karte (Charakter-Editor: Close-ups und Charakterbogen müssen freigegeben sein) und bildet die Liste: Nahaufnahme frontal, Nahaufnahme Dreiviertel, Oberkörper vorn (Zuschnitt aus dem Charakterbogen, `ingredients_sheet.suggest_parts/suggest_export`, API `POST /api/character/ingredients-suggest`). Die Zuschnitte werden als neue Dateien in einem neuen Ordner `Export_Ingredients[_n]` im Kartenordner abgelegt (Originale unverändert, nichts überschrieben, `card.json` mit Alter und Herkunft wird mitkopiert, damit die Inhaltsregeln greifen) und ersetzen die Referenzliste der Seite; der Benutzer kann sie danach ändern. Keine automatische Freigabe; Inhaltsregeln wie bei `/api/generate` (Kinder-/Jugend-Karten nur mit Herkunft „erfundene Figur“). Grenzen: Die Zuschnitte gehen vom Standard-Charakterbogen des Editors aus (vier Ansichten nebeneinander, Oberkörper = erstes Viertel, oberste 71,6 % der Höhe); Karten ohne Editor-Paket (Hand hochgeladene Bilder) bekommen keinen Vorschlag, sondern die Meldung, Bilder von Hand zu wählen. Jeder Klick legt einen weiteren Ordner an.
 
 ## Messwerte (8 GB, `--lowvram`)
 | Lauf | Bilder | Laufzeit |
@@ -31,10 +35,26 @@ Das Studio baut aus 2 bis 4 gewählten Bildern einen **Referenzbogen** (`src/no0
 | 4 Bilder, 448×768 | 73 | 159 s |
 | 2 Bilder, 768×448, über die Oberfläche/API | 49 | 85 s |
 
+### Seed-Test (5 Seeds, 2026-12-07)
+| Konfiguration | Median der Seeds | Spanne | Laufzeit |
+|---|---|---|---|
+| Querformat, 3 Bilder (L3) | 0,61 | 0,51–0,71 | 99–103 s (ein Ausreißer 155 s) |
+| Querformat, 2 Bilder (L2) | 0,66 | 0,44–0,67 | 98–101 s |
+| Hochformat, 3 Bilder (P3) | 0,58 | 0,57–0,66 | 97–119 s (ein Ausreißer 149 s) |
+| Hochformat, 4 Bilder (P4) | 0,61 | 0,59–0,68 | 97–101 s |
+| Querformat, 3 Bilder, **97 Bilder (4 s)** | 0,68 (1 Seed) | – | 122,5 s |
+| Querformat, 3 Bilder, ohne Ort im Prompt | 0,53–0,70 (3 Seeds) | – | 97 s, Hintergrund vom Bogen übernommen |
+
+RAM: `ramwatch.sh` hat bei den 24 Läufen einschließlich 97 Bildern nie ausgelöst (Grenze 2500 MB frei); eine Grenze nach oben wurde nicht erreicht. Details: `docs/knowledge/modelltests.md`, Belege `Bilder/Data/ltx_ingredients_seeds_2026-12-07/`.
+
+### Erste Tests (3 Seeds)
 Gesichtsähnlichkeit (InsightFace, über jedes 6. Bild, gegen die frontale Nahaufnahme): 3 Bilder Median 0,70 (alle Bilder 0,66–0,74); 2 Bilder bis zur Kopfdrehung 0,66, danach Rückansicht (Wert fällt); 4 Bilder 0,66 → 0,14 mit den Ansichten. Belege: `Bilder/Data/ltx_ingredients_studio_2026-12-07/`.
 
+## Nachbearbeitung
+`video.post_full.1` (RIFE x2 + NVIDIA VSR x2) funktioniert mit einem Ingredients-Clip: 768×448 / 24 Bilder/s → 1536×896 / 48 Bilder/s, LTX-Ton bleibt erhalten, 10 s Laufzeit (Modelle warm; kalt etwa 1 Minute), mindestens 17 GB RAM frei. Der Clip erscheint in der Clip-Liste der Seite Video („Clip nachbearbeiten“). Gesichtstreue nach dem Hochskalieren nicht gemessen. Beleg: `docs/knowledge/modelltests.md`.
+
 ## Nicht gelöst / offen
-- Nur 3 Seeds je Konfiguration; keine Läufe über 4 Sekunden (97 Bilder ungetestet).
-- Bogen wird nicht automatisch aus Charakterkarten zusammengestellt; die Auswahl geschieht über die Referenzen der Seite Video.
-- Keine Nachbearbeitung (RIFE, VSR) und kein Upscaler im Ablauf; `video.post_full.1` gilt für H3-Clips (Ergebnis mit LTX-Ton ungetestet).
-- Windows nicht getestet.
+- Gesichtstreue streut je Seed (0,44–0,71); es gibt keine automatische Auswahl des besten Seeds im Studio (Messung nur mit `qc-face` von Hand).
+- 97 Bilder nur mit 1 Seed getestet; längere Clips (über 4 s) gibt es mit diesem Workflow nicht.
+- Der Bogen-Vorschlag setzt das Referenzpaket des Charakter-Editors voraus (siehe oben).
+- Windows nicht getestet (Custom Node `ComfyUI-LTXVideo`, LoRA-Datei und Pfade fehlen dort, siehe `PROJECT_STATUS.md`).

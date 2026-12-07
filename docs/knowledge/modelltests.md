@@ -23,6 +23,23 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-07 – LTX Ingredients (Studio-Workflow): 5 Seeds je Konfiguration, 97 Bilder, Hintergrund, Nachbearbeitung
+- System: CachyOS, RTX 3060 Ti (8 GB), `--lowvram`, echtes ComfyUI, Engine `Engine.generate` (Muster `Bilder/Data/ltx_ingredients_studio_2026-12-07/run.py`).
+- Setup: `ltx.ingredients.2/3/4`, 768x448 bzw. 448x768, 73 Bilder, Seeds 11–15; Quellbilder Jessy Fraser (erfundene Figur): Nahaufnahme frontal und Dreiviertel aus dem Close-up-Bild, Oberkörper (und Dreiviertel-Oberkörper) aus dem Charakterbogen. Gesichtsähnlichkeit (InsightFace, `qc-face`-Engine) über jedes 6. Bild (13 Bilder je Clip) gegen die frontale Nahaufnahme `ref_front_closeup`. Konfigurationen: L3 = Querformat, 3 Bilder; L2 = Querformat, 2 Bilder (nur die zwei Nahaufnahmen); P3 = Hochformat, 3 Bilder; P4 = Hochformat, 4 Bilder (vier Ansichten, 3 Bilder + Dreiviertel-Oberkörper).
+- Ergebnis (Median der Bild-Mediane je Seed, in Klammern Spanne der 5 Seeds): **L3 0,61 (0,51–0,71)**, **L2 0,66 (0,44–0,67)**, **P3 0,58 (0,57–0,66)**, **P4 0,61 (0,59–0,68)**. Alle 20 Läufe fehlerfrei; Laufzeit meist 97–101 s, zwei Ausreißer mit 149/155 s (vermutlich Auslagerung, nicht untersucht), P3 Seed 11 mit 119 s.
+- **97 Bilder (4 s), L3 Seed 11:** 122,5 s, Gesichtsähnlichkeit Median 0,68 (15 Bilder), kein RAM-Problem: `scripts/linux/ramwatch.sh` (Abbruch unter 2500 MB frei) hat in keinem der 24 Läufe ausgelöst. Der Tiefstwert des freien Speichers wurde in diesem Lauf nicht mitgeschrieben (nur ob der Wächter auslöst); ein späterer Lauf der Nachbearbeitung lag bei mindestens 17 GB frei.
+- **Hintergrund:** Prompt mit Ort („standing in a dim rehearsal room“ + Lichtangabe) → Randhelligkeit im Clip 39–53 (0–255), der Raum wird übernommen; Prompt ohne Ort und Licht (L3nobg, 3 Seeds) → Randhelligkeit 188–209, d. h. der weiße Studiohintergrund des Bogens wird in allen 3 Läufen übernommen. Folgerung: Ort und Licht immer in die Szene schreiben, sonst erbt der Clip den Bogen-Hintergrund. Gesichtsähnlichkeit bei L3nobg Median 0,53–0,70.
+- Stärken / Schwächen: Gesichtstreue brauchbar, aber streuend (0,44–0,71 je Seed); einzelne Seeds fallen auf 0,44–0,51. In Clips mit Kopfdrehung sinkt der Mindestwert (L2: 0,10–0,14 in zwei Clips, Ursache nicht geprüft, wahrscheinlich Kopfdrehung). Nur 2 Nahaufnahmen (L2) schlägt 3 Bilder nicht eindeutig (nicht gesondert gemessen, welches Bild wofür sorgt).
+- Empfehlung: Standard L3 (zwei Nahaufnahmen + Oberkörper) oder L2; mehrere Seeds erzeugen und mit `qc-face` auswählen; 97 Bilder sind auf 8 GB möglich (ca. 2 Min).
+- Belege: `Bilder/Data/ltx_ingredients_seeds_2026-12-07/` (24 Clips, Bögen, Protokolle, `kontaktbogen_seeds.png`, `score.txt`, `run.py`, `score.py`; lokal, nicht im Repo).
+
+### 2026-12-07 – Nachbearbeitung `video.post_full.1` (RIFE x2 + NVIDIA VSR x2) mit einem Ingredients-Clip (mit LTX-Ton)
+- System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI, Engine mit `source_video`.
+- Setup: Quelle = Ingredients-Clip L3 Seed 11 (768x448, 24 Bilder/s, 73 Bilder, 3,0 s, mit Ton), Workflow `video.post_full.1`.
+- Ergebnis: **funktioniert.** Ausgabe 1536x896, 48 Bilder/s, 145 Bilder, 3,02 s, Ton bleibt erhalten (Dauer 3,01 s → 3,02 s). Laufzeit laut Protokoll 10,3 s (Modelle waren warm, direkt nach dem Seed-Lauf; die Oberfläche nennt etwa 1 Minute bei kaltem Start); freier Arbeitsspeicher während des Laufs mindestens 17 GB.
+- Oberfläche: Der Ingredients-Clip (Projekt `video`, Workflow `ltx.ingredients.2`) erscheint in der Clip-Liste „Clip nachbearbeiten“ (Filter geprüft über `/api/results`: 1 von 1 Clip, Filter lässt ihn durch). Den Lauf selbst habe ich über die Engine gemacht, nicht über den Knopf der Oberfläche.
+- Belege: `Bilder/Data/ltx_ingredients_seeds_2026-12-07/s_L3_11_48fps_v01.mp4` (lokal, nicht im Repo).
+
 ### 2026-12-06 – H3 Style Transfer LoRA (Ashmotv, DS-1080) – Nachtest mit stark abweichendem Stil (Aquarell)
 - System: CachyOS
 - Setup: wie der Eintrag darunter (`scripts/h3_style_test.py`, jetzt mit `--words`/`--content`), aber Stilreferenz = Aquarell-Porträt eines alten Fischers (Krea 2, „airy anime watercolor“), Inhalt bewusst anders: junger Mann in roter Jacke mit braunem Hund im Sommerpark; Stil-Stichworte „airy anime watercolor, soft washes, pale pastel colors“; Seeds 1 und 2; S_a (nur Style-LoRA, 28 Schritte), S_b (Style-LoRA + Turbo v0.1, 8 Schritte), S_c (nur Turbo, 4 Schritte, gleiche Referenz, Prompt ohne Trigger).
