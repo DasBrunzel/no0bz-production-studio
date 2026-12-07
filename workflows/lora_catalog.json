@@ -835,6 +835,30 @@
    "content": "neutral",
    "selectable": true,
    "needs": []
+  },
+  {
+   "file": "illustrious_flat_color_v2.safetensors",
+   "base": "sdxl_illustrious",
+   "base_quant": "",
+   "type": "style",
+   "trigger": "flat color, no lineart",
+   "strength": {
+    "default": 1.0,
+    "min": 0,
+    "max": 1.2,
+    "tested": 1.0
+   },
+   "license": "Civitai-Modellseite 1132089, Lizenzfelder nicht vollstaendig geprueft",
+   "commercial": null,
+   "source": "civitai.com/models/1132089 (v2.0 [Illustrious], Version 1311848; auf Illustrious XL 0.1 trainiert)",
+   "sha256": "1e18995b9664e600feb47837d9af04c1be51ecd426ac137f7b340dec63fa05bf",
+   "conflicts": [],
+   "notes": "Flaechige Farben ohne Konturlinien, kaum Tiefenandeutung. Wirkt nur auf das Bildmodell (Slot ohne Text-Encoder-Anteil). Test 2026-12-07 (Staerke 1,0): Stil klar sichtbar (Flaechen, keine Konturen); Figuren werden teils kleiner und weiter weg, Hintergrund vereinfacht.",
+   "test_status": "getestet",
+   "test_date": "2026-12-07",
+   "content": "neutral",
+   "selectable": true,
+   "needs": []
   }
  ]
 }

@@ -50,6 +50,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: **v0.1 bleibt Standard.** v1.1 nur als Option, wenn ruhigere Bewegung gewünscht ist; nicht im Workflow ergänzt.
 - Belege: `Bilder/Data/h3_civitai_tests/turbocompare/` (8 Clips, `turbocompare.jsonl`, `kontakt_v01_links_v11_rechts.png`; lokal, nicht im Repo)
 
+### 2026-12-07 – Illustrious-LoRA „Flat Color – Style“ v2 auf NoobAI-XL v1.1
+- System: CachyOS
+- Setup: wie Cartoon-Test (`scripts/sdxl_lora_test.py`, LoRA-Slot `sdxl_illustrious`): `illustrious_flat_color_v2.safetensors` (Civitai 1132089, v2.0 Illustrious, 218 MB, SHA-256 gegen Civitai-Angabe geprüft), Trigger `flat color, no lineart`, Stärke 1,0, 2 Prompts x 2 Seeds, je ohne/mit LoRA
+- Ergebnis: **gut.** Alle 8 Bilder ohne Fehler; klar flächiger Stil ohne Konturlinien, vereinfachte Hintergründe.
+- Stärken / Schwächen: Stil-Wirkung deutlich, stärker als die Cartoon-LoRA. Nebenwirkung: Figuren werden teils kleiner und weiter weg (Action-Prompt), Komposition ändert sich bei gleichem Seed; Details und Schatten fallen weg.
+- Laufzeit / VRAM: 10–12 s je Bild, 8 GB reichen.
+- Empfehlung: einsetzen für Flat-/Vektor-Look; für nahe Figuren „close-up“/„upper body“ im Prompt ergänzen (ungetestet).
+- Belege: `Bilder/Data/sdxl_flatcolor_lora_2026-12-07/` (Kontaktbogen, results.json). Lizenz: Civitai-Seite nicht vollständig geprüft.
+
 ### 2026-12-07 – Illustrious-LoRA „Cartoon styles“ (Beta) auf NoobAI-XL v1.1 – Stil-LoRA im SDXL-Slot
 - System: CachyOS
 - Setup: `sdxl.noobai.t2i.1` jetzt mit LoRA-Slot (Basis `sdxl_illustrious`, nur Modell-Anteil, kein Text-Encoder); LoRA `illustrious_cartoon_style_beta.safetensors` (Civitai 1745229, Version Beta – Illustrious, 218 MB, SHA-256 gegen Civitai geprüft), Trigger `S-cartoon`, Stärke 1,0, 2 Prompts x 2 Seeds, je ohne/mit LoRA (gleiche Seeds), `scripts/sdxl_lora_test.py`

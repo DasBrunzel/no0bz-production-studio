@@ -774,3 +774,4 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Zwei der drei ausgewählten LoRAs (Flat Color, Add Micro Details) verlangen bei Civitai eine Anmeldung und sind noch nicht geladen.
 - Entscheidungen: Nur Illustrious-Versionen, keine V-Pred-Versionen; Download nur mit Freigabe des Benutzers.
 - Bildvorschläge: `Bilder/Data/sdxl_cartoon_lora_2026-12-07/kontaktbogen.png` (oben ohne, unten mit LoRA je Seed).
+- Nachtrag: „Flat Color – Style“ v2 (vom Benutzer in den LoRA-Ordner gelegt, Hash geprüft) getestet: Stil klar sichtbar (flächig, ohne Konturlinien), Figuren werden teils kleiner. Bildvorschlag: `Bilder/Data/sdxl_flatcolor_lora_2026-12-07/kontaktbogen.png`. „Add Micro Details v7 (Illustrious)“ fehlt weiter.
