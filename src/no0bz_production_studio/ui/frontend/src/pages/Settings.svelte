@@ -9,6 +9,9 @@
   import Cleanup from "../components/Cleanup.svelte";
   import ConfigSettings from "../components/ConfigSettings.svelte";
   import ModelCatalog from "../components/ModelCatalog.svelte";
+  import HfToken from "../components/HfToken.svelte";
+  import ModelCopy from "../components/ModelCopy.svelte";
+  import ModelUrlDownload from "../components/ModelUrlDownload.svelte";
   import ModelsCheck from "../components/ModelsCheck.svelte";
   import LlmSettings from "../components/LlmSettings.svelte";
   import ModelSetup from "../components/ModelSetup.svelte";
@@ -230,7 +233,10 @@
       <p class="muted">„Modelle prüfen“ zeigt, welche Dateien ComfyUI für die Workflows findet. ComfyUI muss dafür laufen. Der Katalog darunter sucht direkt in den Ordnern und geht auch ohne.</p>
     </div>
     <ModelsCheck />
+    <HfToken />
     <div class="full"><ModelCatalog /></div>
+    <div class="full"><ModelUrlDownload /></div>
+    <div class="full"><ModelCopy /></div>
   </section>
 
   <section id="abschnitt-helfer">

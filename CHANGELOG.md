@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (2026-12-08, Windows 11, Modell-Download mit Hugging-Face-Token, Kopieren aus anderer ComfyUI)
+- Einstellungen → Modelle: Feld für den **Hugging-Face-Token** (`hf_token.py`, lokal in `config/hf_token.local.json`, nicht versioniert; auch `HF_TOKEN` aus der Umgebung). Er wird nur an huggingface.co gesendet und bei Weiterleitungen auf CDN-Server entfernt, nie angezeigt oder geloggt. Verständliche Meldungen bei 401/403/404/429.
+- **Eigene Hugging-Face-Adresse laden** (`POST /api/models/download` mit `url` + `folder`): nur Datei-Links von huggingface.co, nur `.safetensors`/`.gguf`/`.sft`, feste Zielordner, ohne Prüfsumme, nach Rückfrage, nie überschreibend. Speicherplatz wird jetzt auch anhand der Server-Größe geprüft.
+- **Modelle aus anderer ComfyUI kopieren** (`model_copy.py`, `/api/models/copy[/scan|/cancel]`, CLI `copy-models`): echte Kopie, Quelle nur gelesen, vorhandene Dateien (auch über `extra_model_paths.yaml`) werden nie überschrieben, Kopie über `.part` mit SHA-256-Vergleich gegen das Original, Platzprüfung, Fortschritt, Abbruch. Tests `tests/unit/test_model_copy.py` (19).
+
 ### Added (2026-12-07, CachyOS, Bilder aus Charakterkarte für Ingredients)
 - `ingredients_sheet.suggest_parts/suggest_export`, API `POST /api/character/ingredients-suggest` und Knopf „Bilder aus Karte vorschlagen“ auf der Seite Video: zwei Nahaufnahmen + Oberkörper aus dem freigegebenen Referenzpaket einer Karte als neue Dateien in `Export_Ingredients[_n]` (Originale unverändert, `card.json` mitkopiert, keine Freigabe). Tests `tests/unit/test_ingredients_suggest.py`.
 

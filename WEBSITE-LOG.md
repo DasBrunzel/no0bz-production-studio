@@ -800,3 +800,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Einzelne Läufe brauchten 150 statt 100 s (Ursache nicht untersucht); Windows ließ sich nicht testen.
 - Entscheidungen: Zuschnitte werden als neue Dateien in der Karte abgelegt, nichts überschrieben, keine automatische Freigabe.
 - Bildvorschläge: Kontaktbogen der Seed-Läufe, Oberfläche mit gefüllter Bilderliste.
+
+## 2026-12-08 – Modelle laden mit Token und aus anderer ComfyUI kopieren
+- System: Windows 11
+- Werkzeuge: Claude Code, Python (FastAPI, unittest), Svelte/Vite, Browser-Ansicht zur Prüfung
+- Ergebnis: Das Studio nimmt einen Hugging-Face-Token entgegen (nur lokal gespeichert), lädt auch eigene Hugging-Face-Links und kopiert Modelle aus einer anderen ComfyUI-Installation in die eigene. Die Kopie ist echt (keine Verknüpfung), überschreibt nichts und wird mit Prüfsumme gegen das Original geprüft. Ablauf mit Testdaten über die Oberfläche durchgespielt.
+- Schwierigkeiten: Der echte Download mit Token gegen huggingface.co wurde nicht getestet (kein Token im Test).
+- Entscheidungen: Token nie an Weiterleitungsziele senden; über eigene Links nur .safetensors/.gguf; Ziel ist der Modellordner der vom Studio benutzten ComfyUI-Installation.
+- Bildvorschläge: Einstellungen → Modelle mit Kopier-Fortschritt.

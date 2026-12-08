@@ -1,6 +1,11 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-07 (CachyOS, Ingredients: Seed-Tests, Bogen aus Karte, Nachbearbeitung)
+Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI)
+
+## Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI (2026-12-08, Windows 11)
+- Neu in Einstellungen → Modelle: Hugging-Face-Token, Download eigener HF-Adressen, Kopieren von Modellen aus einer anderen ComfyUI-Installation in den Modellordner des Studios (Details im CHANGELOG). CLI: `python -m no0bz_production_studio.cli copy-models QUELLE [--dry-run]`.
+- Getestet: 19 neue Unit-Tests, Gesamtlauf 335 Tests; drei Tests schlagen schon vorher unter Windows fehl (`test_production` ×2, `test_loras.test_catalog_against_folder`), nicht Teil dieser Änderung. Echter Lauf der Oberfläche mit Testdaten (Suche, Rückfrage, Kopie mit Prüfsumme). Nicht getestet: Download mit echtem Token gegen huggingface.co.
+- Offen: Frontend neu gebaut (`ui/static`), noch nicht committet.
 
 ## Ingredients vertieft (2026-12-07, CachyOS)
 **Erledigt:** (1) Statusmarken in `docs/IDEEN_SAMMLUNG.md` nachgetragen (SDXL, Illustrious-LoRAs, Video-LoRAs). (2) Seed-Tests mit echtem ComfyUI: je 5 Seeds für Querformat 3 Bilder, Querformat 2 Bilder, Hochformat 3 und 4 Bilder (alle 20 ok, Gesichtsähnlichkeit Median 0,58–0,66, Spanne je Seed 0,44–0,71), **97 Bilder: 122,5 s, kein RAM-Problem** (`ramwatch.sh` hat nie ausgelöst), **Hintergrund: ohne Ortsangabe im Prompt wird der weiße Bogen-Hintergrund übernommen (3 von 3), mit Ortsangabe nicht**. (3) **Bilder aus Charakterkarte vorschlagen:** `ingredients_sheet.suggest_parts/suggest_export`, API `POST /api/character/ingredients-suggest`, Knopf auf der Seite Video (zwei Nahaufnahmen + Oberkörper aus dem freigegebenen Referenzpaket, neue Dateien im Ordner `Export_Ingredients[_n]` der Karte, keine Freigabe, Liste änderbar); im Browser-Pane mit der Karte Jessy Fraser durchgespielt (auch 375 px, keine Konsolenfehler). (4) **Nachbearbeitung** `video.post_full.1` mit Ingredients-Clip getestet: 768×448/24 → 1536×896/48 Bilder/s, Ton bleibt, 10 s (warm), RAM unkritisch; der Clip erscheint in der Clip-Liste der Seite Video. Doku: `docs/LTX_INGREDIENTS.md`, `docs/knowledge/modelltests.md`.

@@ -8,10 +8,12 @@ import json
 import shutil
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from . import hf_token
 from .config import ROOT
 from .errors import StudioError
 
@@ -113,16 +115,20 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not allowed_url(newurl):
             raise StudioError(f"Weiterleitung auf nicht erlaubten Server abgelehnt: {urllib.parse.urlparse(newurl).hostname}")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and not hf_token.is_hf_host(urllib.parse.urlparse(newurl).hostname):
+            new.remove_header("Authorization")  # Token nie an CDN- oder GitHub-Server weitergeben
+        return new
 
 
 class DownloadManager:
     """Ein Download gleichzeitig, mit Fortschritt, Abbruch, Pruefsumme."""
 
-    def __init__(self):
+    def __init__(self, token_fn=None):
         self._lock = threading.Lock()
         self.state: dict = {"state": "idle"}
         self._cancel = threading.Event()
+        self._token_fn = token_fn  # liefert den Hugging-Face-Token oder None
 
     def busy(self) -> bool:
         return self.state.get("state") == "running"
@@ -162,10 +168,17 @@ class DownloadManager:
         try:
             op = opener or urllib.request.build_opener(_SafeRedirect)
             req = urllib.request.Request(entry["url"], headers={"User-Agent": "no0bz-production-studio"})
+            token = self._token_fn() if self._token_fn else None
+            if token and hf_token.is_hf_host(urllib.parse.urlparse(entry["url"]).hostname):
+                req.add_header("Authorization", f"Bearer {token}")
+                st["with_token"] = True
             t0, last = time.time(), time.time()
             with op.open(req, timeout=60) as r, open(part, "wb") as f:
                 total = int(r.headers.get("Content-Length") or st["total"] or 0)
                 st["total"] = total or st["total"]
+                free = shutil.disk_usage(dest.parent).free
+                if st["total"] and free < st["total"] * 1.02:
+                    raise StudioError(f"Zu wenig Speicherplatz: {free / 2**30:.1f} GB frei, {st['total'] * 1.02 / 2**30:.1f} GB noetig.")
                 while True:
                     if self._cancel.is_set():
                         raise StudioError("Abgebrochen.")
@@ -190,5 +203,38 @@ class DownloadManager:
             st.update(state="done", sha256_ok=bool(want))
         except Exception as e:
             part.unlink(missing_ok=True)
-            st.update(state="cancelled" if self._cancel.is_set() else "error", error=None if self._cancel.is_set() else str(e))
+            msg = str(e)
+            if isinstance(e, urllib.error.HTTPError):
+                msg = {401: "Hugging Face verlangt eine Anmeldung: Token eintragen und die Lizenz des Modells auf huggingface.co annehmen.",
+                       403: "Zugriff verweigert: Lizenz auf huggingface.co annehmen oder einen Token mit Leserechten eintragen.",
+                       404: "Datei nicht gefunden (Adresse pruefen).", 429: "Zu viele Anfragen: kurz warten oder einen Token eintragen."
+                       }.get(e.code, f"Server meldet Fehler {e.code}.")
+            st.update(state="cancelled" if self._cancel.is_set() else "error", error=None if self._cancel.is_set() else msg)
         st["elapsed"] = round(time.time() - st["started"])
+
+
+# Ordner, in die eigene Adressen laden duerfen (Unterordner von ComfyUI/models).
+CUSTOM_FOLDERS = ("checkpoints", "diffusion_models", "unet", "loras", "vae", "text_encoders", "clip", "clip_vision", "controlnet",
+                  "upscale_models", "embeddings", "style_models", "model_patches", "latent_upscale_models", "audio_encoders")
+CUSTOM_EXT = (".safetensors", ".gguf", ".sft")  # keine Pickle-Formate (.ckpt/.pt/.pth) ueber freie Adressen
+BAD_NAME_CHARS = chr(92) + '/:*?"<>|' + chr(0)
+
+
+def custom_entry(url: str, folder: str, file: str | None = None) -> dict:
+    """Katalogeintrag fuer eine frei eingegebene Hugging-Face-Adresse (ohne Pruefsumme). Prueft Quelle, Ordner und Dateinamen."""
+    url = str(url or "").strip()
+    u = urllib.parse.urlparse(url)
+    if u.scheme != "https" or not hf_token.is_hf_host(u.hostname) or u.username or u.password or u.query and "download" not in u.query:
+        raise StudioError("Eigene Adressen: nur https://huggingface.co/… (Datei-Link, „resolve“ oder „blob“).")
+    parts = [x for x in u.path.split("/") if x]
+    if len(parts) < 5 or parts[2] not in ("resolve", "blob"):
+        raise StudioError("Das ist kein Datei-Link. Er muss so aussehen: https://huggingface.co/BENUTZER/REPO/resolve/main/DATEI.safetensors")
+    parts[2] = "resolve"
+    clean = f"https://{u.hostname}/" + "/".join(urllib.parse.quote(urllib.parse.unquote(x), safe="") for x in parts)
+    name = (file or urllib.parse.unquote(parts[-1])).strip()
+    if (not name or name != Path(name).name or name.startswith(".") or any(c in BAD_NAME_CHARS or ord(c) < 32 for c in name)
+            or not name.lower().endswith(CUSTOM_EXT)):
+        raise StudioError(f"Dateiname ungueltig oder Format nicht erlaubt (nur {', '.join(CUSTOM_EXT)}).")
+    if folder not in CUSTOM_FOLDERS:
+        raise StudioError("Unbekannter Zielordner.")
+    return {"file": name, "folder": folder, "url": clean, "kind": "custom", "size": 0, "sha256": ""}

@@ -40,9 +40,10 @@ function report(before, job) {
   else toast(`Der Download von ${before.file} ist nicht mehr bekannt. Wurde der Studio-Server neu gestartet, musst du ihn neu beginnen.`, true);
 }
 
-export async function startDownload(file) {
+/** Katalogeintrag (file) oder eigene Hugging-Face-Adresse ({ url, folder }). */
+export async function startDownload(what) {
   run++; // laufende Abfrage verwerfen, sie kennt den neuen Download noch nicht
-  const job = await post("/api/models/download", { file, confirm: true });
+  const job = await post("/api/models/download", { ...(typeof what === "string" ? { file: what } : what), confirm: true });
   dl.cancelling = false;
   dl.job = job;
   watchDownload();

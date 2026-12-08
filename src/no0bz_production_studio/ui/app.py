@@ -22,7 +22,7 @@ from .. import formats, gpu, ingredients_sheet, production
 from ..comfy_process import ComfyProcess
 from ..engine import MAX_COUNT, MAX_COUNT_EXPERT, Engine, GenerationRequest, fixed_loras, pose_map_is_empty, pose_map_warnings
 from ..loras import norm as lora_norm
-from .. import content_policy, face_fix, model_catalog, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
+from .. import content_policy, face_fix, hf_token, model_catalog, model_copy, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import ComfyConnectionError, StudioError
@@ -1880,6 +1880,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if jobs.busy() or jobs.queue:
             raise StudioError("Es laufen oder warten Auftraege (die Warteschlange geht beim Neustart verloren). "
                               "Erst abwarten, abbrechen oder leeren.")
+        if copier.busy():
+            raise StudioError("Modelle werden kopiert. Erst abwarten oder abbrechen, sonst bleibt eine halbe Datei zurueck.")
         if downloads.busy():
             raise StudioError("Ein Modell-Download laeuft. Erst abwarten oder abbrechen, sonst bleibt eine halbe Datei zurueck.")
         import os
@@ -1891,7 +1893,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         threading.Thread(target=go, daemon=True).start()
         return {"restarting": True}
 
-    downloads = model_catalog.DownloadManager()
+    downloads = model_catalog.DownloadManager(token_fn=hf_token.get)
+    copier = model_copy.CopyManager()
 
     def _comfy_dir():
         cfg = config_edit.current(config_file)
@@ -1918,12 +1921,70 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         """Ein Modell laden: nur nach Bestaetigung, von huggingface.co/github.com, mit Pruefsumme, ohne Ueberschreiben."""
         if not body.get("confirm"):
             raise StudioError("Download nicht bestaetigt.")
-        fn = str(body.get("file", ""))
-        entry = next((e for e in model_catalog.load_catalog() if e["file"] == fn), None)
-        if not entry:
-            raise StudioError("Unbekanntes Modell.")
+        if body.get("url"):  # eigene Hugging-Face-Adresse (nur .safetensors/.gguf, ohne Pruefsumme)
+            entry = model_catalog.custom_entry(body["url"], str(body.get("folder", "")), body.get("file") or None)
+        else:
+            fn = str(body.get("file", ""))
+            entry = next((e for e in model_catalog.load_catalog() if e["file"] == fn), None)
+            if not entry:
+                raise StudioError("Unbekanntes Modell.")
         cd = _comfy_dir()
         return downloads.start(entry, model_catalog.target_dir(cd, entry))
+
+    @app.get("/api/models/custom-folders")
+    def models_custom_folders():
+        return {"folders": list(model_catalog.CUSTOM_FOLDERS), "extensions": list(model_catalog.CUSTOM_EXT)}
+
+    @app.get("/api/models/hf-token")
+    def hf_token_get():
+        return hf_token.status()
+
+    @app.put("/api/models/hf-token")
+    def hf_token_put(body: dict):
+        hf_token.save(str(body.get("token", "")))
+        return hf_token.status()
+
+    @app.delete("/api/models/hf-token")
+    def hf_token_delete():
+        hf_token.clear()
+        return hf_token.status()
+
+    # --- Modelle aus einer anderen ComfyUI-Installation kopieren (Quelle nur lesen, echte Kopie) ---
+    def _copy_scan(source) -> dict:
+        plan = model_copy.scan(str(source or ""), _comfy_dir())
+        return plan
+
+    @app.post("/api/models/copy/scan")
+    def models_copy_scan(body: dict):
+        plan = _copy_scan(body.get("source"))
+        out = {k: v for k, v in plan.items() if k != "items"}
+        out["items"] = [{k: v for k, v in i.items() if k != "path"} for i in plan["items"]]
+        out["free_bytes"] = model_copy.free_bytes(Path(plan["target"]))
+        return out
+
+    @app.post("/api/models/copy")
+    def models_copy(body: dict):
+        if not body.get("confirm"):
+            raise StudioError("Kopieren nicht bestaetigt.")
+        sel = body.get("items")
+        if not isinstance(sel, list) or not sel:
+            raise StudioError("Keine Dateien gewaehlt.")
+        plan = _copy_scan(body.get("source"))  # frisch gescannt: nur echte, noch fehlende Dateien aus der Quelle
+        st = copier.start(plan, [x for x in sel if isinstance(x, dict)], verify=body.get("verify", True) is not False)
+        st.pop("started", None)
+        return st
+
+    @app.get("/api/models/copy")
+    def models_copy_state():
+        st = dict(copier.state)
+        st.pop("started", None)
+        return st
+
+    @app.post("/api/models/copy/cancel")
+    def models_copy_cancel():
+        if not copier.cancel():
+            raise StudioError("Es laeuft kein Kopiervorgang.")
+        return {"ok": True}
 
     @app.get("/api/models/download")
     def models_download_state():

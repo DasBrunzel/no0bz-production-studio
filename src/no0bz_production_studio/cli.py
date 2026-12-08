@@ -20,12 +20,59 @@ def _parse_ref(s: str) -> Reference:
     return Reference(path=parts[1], role=parts[0], name=parts[2] if len(parts) > 2 else "")
 
 
+def _copy_models(a, s) -> int:
+    import time
+    from pathlib import Path
+
+    from .model_copy import CopyManager, scan
+    target = Path(a.target).expanduser() if a.target else s.comfy_dir
+    plan = scan(a.source, target)
+    items = [i for i in plan["items"] if not a.folder or i["folder"] in a.folder]
+    new = [i for i in items if i["status"] == "new"]
+    print(f"Quelle: {plan['source']}"+chr(10)+f"Ziel:   {plan['target']}")
+    for i in items:
+        mark = {"new": "NEU   ", "exists": "da    ", "differs": "ANDERS"}[i["status"]]
+        print(f"  {mark} {i['folder']}/{i['rel']}  {i['size'] / 2**20:,.0f} MB")
+    gb = sum(i["size"] for i in new) / 2**30
+    print(f"{len(new)} Datei(en) zu kopieren ({gb:.1f} GB); vorhandene Dateien werden nie ueberschrieben (Status ANDERS bleibt unveraendert).")
+    if a.dry_run or not new:
+        return 0
+    if not a.yes and input("Jetzt kopieren? (ja/nein) ").strip().lower() not in ("j", "ja", "y", "yes"):
+        print("Abgebrochen, nichts kopiert.")
+        return 1
+    cm = CopyManager()
+    cm.start({**plan, "items": items}, [{"folder": i["folder"], "rel": i["rel"]} for i in new], verify=not a.no_verify)
+    try:
+        while cm.busy():
+            st = cm.state
+            print(f"{chr(13)}[{st['index']}/{st['files']}] {st['file'][:60]:60} {st['done'] / 2**30:6.1f}/{st['total'] / 2**30:.1f} GB "
+                  f"{st['speed_mb_s']} MB/s{' (prueft)' if st['phase'] == 'verify' else ''}", end="", flush=True)
+            time.sleep(1)
+    except KeyboardInterrupt:
+        cm.cancel()
+        while cm.busy():
+            time.sleep(0.2)
+    st = cm.state
+    print()
+    for f in st["failed"]:
+        print(f"FEHLER {f['folder']}/{f['file']}: {f['error']}")
+    print(f"{len(st['copied'])} Datei(en) kopiert{' und geprueft' if not a.no_verify else ''}; Status: {st['state']}")
+    return 0 if st["state"] == "done" else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="no0bz_production_studio")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
     sub.add_parser("workflows")
     sub.add_parser("set-password", help="Passwort fuer den Netzzugriff setzen (wird nur als Hash in config/auth.json gespeichert)")
+    cm = sub.add_parser("copy-models", help="Modelle aus einer anderen ComfyUI-Installation in die eigene kopieren (echte Kopie, nichts wird ueberschrieben)")
+    cm.add_argument("source", help="ComfyUI-Ordner (oder dessen models-Ordner) der Quelle, wird nur gelesen")
+    cm.add_argument("--target", help="Ziel-ComfyUI-Ordner (Standard: comfy_dir aus config/local.toml)")
+    cm.add_argument("--folder", action="append", default=[], help="nur diesen Modell-Ordner (z. B. loras), mehrfach moeglich")
+    cm.add_argument("--dry-run", action="store_true", help="nur anzeigen, was kopiert wuerde")
+    cm.add_argument("--yes", action="store_true", help="ohne Rueckfrage kopieren")
+    cm.add_argument("--no-verify", action="store_true", help="Pruefsumme der Kopie nicht nachpruefen (schneller)")
     q = sub.add_parser("qc-face", help="Gesichtsaehnlichkeit Ergebnis vs. Referenzen (braucht requirements-qc.txt)")
     q.add_argument("generated")
     q.add_argument("--ref", action="append", required=True)
@@ -66,6 +113,8 @@ def main(argv=None) -> int:
             print("Passwort gespeichert (config/auth.json). Bestehende Anmeldungen sind ungueltig.")
             return 0
         s = load_settings()
+        if a.cmd == "copy-models":
+            return _copy_models(a, s)
         client = ComfyClient(s.comfy_url)
         reg = WorkflowRegistry(s.workflows_dir)
         if a.cmd == "qc-check":
