@@ -17,7 +17,7 @@ Die verbindlichen Projektentscheidungen (Übergabedokument, Abschnitt 2) dürfen
 Nichts annehmen, was nicht ermittelt wurde: keine erfundenen Pfade, Versionen, Modelle.
 
 ## Plattformen
-Unterstützt: CachyOS Linux und Windows 11. Jedes System hat einen **eigenen lokalen Git-Klon**; GitHub (privat) ist die zentrale Quelle. Das NAS ist **niemals** Git-Arbeitsverzeichnis, nur Quelle für Dokumente/große Assets (nur lesen).
+Unterstützt: CachyOS Linux und Windows 11. Jedes System hat einen **eigenen lokalen Git-Klon**; GitHub (öffentlich) ist die zentrale Quelle. Das NAS ist **niemals** Git-Arbeitsverzeichnis, nur Quelle für Dokumente/große Assets (nur lesen).
 - Python: Linux `python3`, Windows `py -3`/`python`; venv `.venv/bin/python` bzw. `.venv\Scripts\python.exe`.
 - Die Projekt-venv ist unabhängig von ComfyUI-/Conda-Umgebungen.
 - Skripte: `scripts/linux/*.sh`, `scripts/windows/*.ps1` (Batch/CMD nur mit CRLF).
@@ -33,7 +33,7 @@ Unterstützt: CachyOS Linux und Windows 11. Jedes System hat einen **eigenen lok
 - Vor der Arbeit `git pull --ff-only`, nach sinnvollen Schritten committen, am Sitzungsende **pushen**.
 - **Keine Force-Pushes, keine ungefragten Resets/Löschungen.**
 - Vor jedem Commit `git status` und `git diff --cached --stat` prüfen: keine Secrets, Modelle, Medien, lokalen Configs, privaten IPs.
-- Push nur in das bestätigte **private** Repository. Niemals ein öffentliches Repository anlegen.
+- Das Repository ist seit 2026-12-08 auf Wunsch des Benutzers **öffentlich**: vor jedem Push besonders auf Secrets, Medien, lokale Configs, private IPs und persönliche Daten prüfen. Keine weiteren Repositories ohne Freigabe öffentlich anlegen.
 - Commit-Nachrichten kurz, sachlich, im Imperativ.
 
 ## ComfyUI und bestehende Daten

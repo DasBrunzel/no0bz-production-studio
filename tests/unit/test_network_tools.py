@@ -26,12 +26,12 @@ class ConfigErrorTest(unittest.TestCase):
     def test_unquoted_hosts_give_readable_error(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "local.toml"
-            f.write_text("[network]\nenabled = true\nallowed_hosts = [192.168.178.112, 127.0.0.1]\n", "utf-8")
+            f.write_text("[network]\nenabled = true\nallowed_hosts = [192.168.1.20, 127.0.0.1]\n", "utf-8")
             with self.assertRaises(config.ConfigError) as cm:
                 config.load_settings(f)
             self.assertIn("Anfuehrungszeichen", str(cm.exception))
-            f.write_text('[network]\nallowed_hosts = ["192.168.178.112"]\n', "utf-8")
-            self.assertEqual(config.load_settings(f).allowed_hosts, ["192.168.178.112"])
+            f.write_text('[network]\nallowed_hosts = ["192.168.1.20"]\n', "utf-8")
+            self.assertEqual(config.load_settings(f).allowed_hosts, ["192.168.1.20"])
 
 
 class FakeClient:

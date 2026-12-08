@@ -38,7 +38,7 @@ def load_settings(config_file: Path | None = None) -> Settings:
             data = tomllib.loads(cfg.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as e:
             raise ConfigError(f"{cfg.name} ist kein gueltiges TOML: {e}. Texte und Adressen muessen in Anfuehrungszeichen stehen, "
-                              'z. B. allowed_hosts = ["192.168.178.112", "127.0.0.1"] (Adressen sind Texte).') from None
+                              'z. B. allowed_hosts = ["192.168.1.20", "127.0.0.1"] (Adressen sind Texte).') from None
     c = data.get("comfyui", {})
     if c.get("host") or c.get("port"):
         s.comfy_url = f"http://{c.get('host', '127.0.0.1')}:{c.get('port', 8188)}"
