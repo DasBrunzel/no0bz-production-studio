@@ -112,4 +112,4 @@ Die genaue Liste offener Windows-Prüfungen steht in [PROJECT_STATUS.md](PROJECT
 - [Übergabedokument](no0bz_Reference_Studio_Übergabedokument.md) · [Autonomous Development](no0bz_Reference_Studio_Autonomous_Development.md) · [CLAUDE.md](CLAUDE.md) Arbeitsregeln für Claude Code
 
 ## Lizenz
-Noch nicht festgelegt. Ohne Lizenzdatei gilt das Urheberrecht des Autors, der Code darf nicht frei weiterverwendet werden.
+Der Code dieses Repositories steht unter der [MIT-Lizenz](LICENSE). Sie gilt **nicht** für Modelle, LoRAs und Custom Nodes, die das Studio nutzt: Dafür gelten deren eigene Lizenzen (z. B. ist FLUX.2 Klein 9B nur nicht-kommerziell nutzbar). Prüfe sie vor einer kommerziellen Nutzung.
