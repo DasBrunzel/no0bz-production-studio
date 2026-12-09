@@ -137,7 +137,7 @@ def check_text(path) -> dict:
     """Text- und Beschriftungsreste per Tesseract. Erst das ganze Bild (lange Seite 1280); findet es nichts, ein zweiter Durchgang
     mit 3x3 ueberlappenden, vergroesserten Kacheln (findet kleinere Schrift, ca. 3 s). Nur ein Hinweis, nur Woerter mit mindestens
     3 Buchstaben: einzelne Buchstaben und verzerrte Schilderschrift werden meist NICHT erkannt (Lockerung der Regel brachte an
-    echten Bildern Fehlalarme, 5 von 30). Mit der Sprachdatei `eng` ist mehr zu erwarten (auf dem Testrechner nur `afr`).
+    echten Bildern Fehlalarme, 5 von 30). Die Sprachdatei `eng` brachte gegenueber `afr` keine Verbesserung (nachgemessen).
     Ohne Tesseract "nicht geprueft"."""
     import shutil
     import subprocess
