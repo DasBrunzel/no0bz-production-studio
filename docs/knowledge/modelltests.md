@@ -146,6 +146,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: `flux2.*` unter Windows freigegeben (multiref.4 und lora_t2i.0 sind damit erstmals gelaufen, bleiben als experimentell markiert).
 - Belege: `Data/wintest_flux2/2026-12-08/` (lokal, nicht im Repo).
 
+### 2026-12-09 – H3 Stil-Clip (`h3.style_transfer.1`) – Nachtest mit Anime-Vorlage
+- System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI (mit Freigabe über die Oberfläche gestartet), Aufruf über den Abschnitt „Stil-Clip“ der Seite Video.
+- Setup: wie im Aquarell-Test, 672x384, 73 Bilder, Vorlage `stilreferenz_anime_park_v01.png` (Anime, Herbstpark, blonde Leserin), Stichworte „cel-shaded anime, clean lines, vivid saturated colors.“, Inhalt „young woman in a green coat walking a small white dog along a path in an autumn park, camera pans“, Seed 2073779049.
+- Ergebnis: **gut (Sichtprobe an 4 Bildern).** Kein Fehler, 3,04 s, 24 Bilder/s. Cel-Shading, klare Linien und kräftige Farben der Vorlage deutlich übernommen; Mantel, weißer Hund und Kamerafahrt stimmen. Der frühere Eindruck „Effekt bei Anime schwach“ gilt mit dem Studio-Workflow (Turbo + LoRA 1,0, 8 Schritte) so nicht; ein Vergleich ohne LoRA wurde nicht neu gemacht.
+- Stärken / Schwächen: Die Figur übernimmt Haarfarbe und -länge der Vorlage (lang, blond), obwohl der Inhalt dazu nichts sagt: dieselbe Merkmalsübernahme wie beim Aquarell. Auch Ort und Jahreszeit der Vorlage und des Prompts fallen zusammen (Herbstpark), die Trennung von Stil und Inhalt ist hier nicht unterscheidbar. Ein Lauf, ein Seed.
+- Laufzeit / VRAM: ca. 70 s (Sampling 5,6 s je Schritt, Modell warm nach dem Start), kein OOM.
+- Empfehlung: einsetzen; Vorlage wählen, deren Figur der gewünschten ähnelt oder Haare/Kleidung im Inhalt ausdrücklich nennen.
+- Belege: `Bilder/Data/video/2026-12-09/stil_anime_v01.mp4`, `stil_anime_kontakt_v01.png` (lokal, nicht im Repo).
+
 ### 2026-12-09 – H3 Stil-Clip als Studio-Workflow (`h3.style_transfer.1`, Style-Transfer-LoRA hinter Turbo v0.1) – Aquarell-Stilvorlage
 - System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI 0.46.0 (ueber die Oberflaeche gestartet), Aufruf ueber den neuen Abschnitt „Stil-Clip“ der Seite Video (Engine `h3image`, Projekt `video`).
 - Setup: Workflow `h3.style_transfer.1` (Variante „S_b“ der Tests vom 2026-12-06: Turbo-LoRA v0.1 1,0 + `h3_style_transfer_DS_step1080` 1,0, 8 Schritte, er_sde/beta, Trigger fest im Prompt), 672x384, Stilvorlage = Aquarell-Portrait eines alten Fischers (`stilreferenz_aquarell_fischer.png`, Krea 2), Stil-Stichworte „airy anime watercolor, soft washes, pale pastel colors.“, Inhalt „[Shot 1] A wide shot captures a young man in a red jacket walking a brown dog along a path in a sunny summer park. The camera pans to follow him.“, je ein Lauf mit 73 Bildern (3 s) und 124 Bildern (5 s), Seeds zufaellig (2059894136, 2044123136).

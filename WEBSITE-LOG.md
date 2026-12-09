@@ -834,3 +834,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Rauschen lässt sich von Bildtextur nicht unterscheiden; deshalb nicht umgesetzt. Anatomiefehler brauchen ein eigenes Modell und echte Fehlerbilder.
 - Entscheidungen: Alles bleibt ein Hinweis, keine automatische Ablehnung; Grenzen stehen offen in der Doku.
 - Bildvorschläge: Qualitätsprüfung im Ergebnis-Dialog mit den neuen Zeilen.
+
+## 2026-12-09 – Stil-Clip mit Anime-Vorlage
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Browser-Pane, ComfyUI (mit Freigabe gestartet und beendet), ffmpeg
+- Ergebnis: Ein 3-s-Clip im Anime-Stil entstand in etwa 70 Sekunden; Cel-Shading und Farben der Vorlage sind deutlich zu sehen, die Szene stimmt.
+- Schwierigkeiten: Haarfarbe und -länge der Vorlage gehen auf die neue Figur über, wie schon beim Aquarell-Test.
+- Entscheidungen: Workflow bleibt experimentell; Hinweis, Vorlage mit passender Figur zu wählen.
+- Bildvorschläge: Kontaktbogen Clip neben Anime-Vorlage (`stil_anime_kontakt_v01.png`).

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Tested (2026-12-09, CachyOS)
+- `h3.style_transfer.1` mit Anime-Vorlage (73 Bilder, ca. 70 s): Stil deutlich übernommen, Haarmerkmale der Vorlage gehen über; Eintrag in `docs/knowledge/modelltests.md`.
+
 ### Added (2026-12-09, CachyOS, QC-Lücken)
 - QC: neue Prüfungen „Kompression“ (JPEG-Blockraster, kalibriert an 60 Bildern und künstlichen JPEG-Stufen) und „Text“ (Tesseract, Hinweis auf mögliche Textreste, ohne Tesseract „nicht geprüft“) in `qc/checks.py`; 4 neue Tests, 346 ok. Rauschen und Anatomiefehler bewusst nicht umgesetzt, Begründung und Messwerte in `docs/QC_ERWEITERT.md`.
 
