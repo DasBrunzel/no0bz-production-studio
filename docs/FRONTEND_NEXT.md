@@ -31,7 +31,7 @@ Der Dev-Server arbeitet wie bei der bisherigen Oberfläche mit den echten Daten 
 - Anmeldung für Netzzugriff, Meldungen, Rückfragen (native `<dialog>`).
 
 ## Paritäts-Checkliste (umgeschaltet wird erst, wenn alles abgehakt ist)
-Seiten: [x] Start · [x] Erzeugen (mit Abweichungen, siehe unten) · [x] Warteschlange · [x] Galerie · [x] Kartei · [x] Referenzen · [x] Charakter · [ ] Video · [x] Requisit · [x] Ort · [ ] Einstellungen · [ ] System
+Seiten: [x] Start · [x] Erzeugen (mit Abweichungen, siehe unten) · [x] Warteschlange · [x] Galerie · [x] Kartei · [x] Referenzen · [x] Charakter · [x] Video · [x] Requisit · [x] Ort · [ ] Einstellungen · [ ] System
 Overlays: [x] Ergebnis (mit Abweichungen, siehe unten) · [x] Karte · [x] Vergleich (mit Abweichungen, siehe unten) · [x] Referenz · [ ] Tastenhilfe
 Querschnitt: [x] Hilfe „?“ und Bildtasten (`lib/keys.js`) · [ ] Korrektur-Meldungen (`lib/facefix.svelte.js`) · [ ] Konsole · [ ] ungespeicherte Eingaben (`mayLeave`) bei allen Seiten
 
