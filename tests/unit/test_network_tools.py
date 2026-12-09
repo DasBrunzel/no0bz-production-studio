@@ -238,6 +238,25 @@ class StudioApiTests(unittest.TestCase):
             r = self.c.post("/api/preview", json={**body, "refs": [{"id": rid, "role": "character"}], "workflow_id": None})
             self.assertEqual(r.status_code, 400)
 
+    def test_props_with_lora_and_t2i_module(self):
+        # Requisit mit frei gewaehlter LoRA der passenden Basis; LoRA einer fremden Basis wird abgelehnt
+        body = {"scene": "alte Laterne", "module": "props", "engine": "flux2_9b", "workflow_id": "flux2_9b.lora_t2i.0", "fmt": "1:1",
+                "loras": [{"file": "CIV_RealSkin__RealSkin.safetensors", "strength": 0.7, "enabled": True}]}
+        pv = self.c.post("/api/preview", json=body)
+        self.assertEqual(pv.status_code, 200, pv.text)
+        self.assertEqual([x["file"] for x in pv.json()["loras"]], ["CIV_RealSkin__RealSkin.safetensors"])
+        self.assertIn("no people", pv.json()["prompt"])
+        bad = {**body, "loras": [{"file": "illustrious_flat_color_v2.safetensors", "strength": 0.7, "enabled": True}]}
+        self.assertEqual(self.c.post("/api/preview", json=bad).status_code, 400)
+        # LoRA-Liste je Workflow nur mit passender Basis
+        rows = self.c.get("/api/loras?workflow=sdxl.noobai.t2i.1").json()["loras"]
+        self.assertTrue(rows and all(r["base"] == "sdxl_illustrious" for r in rows))
+        # T2I-Modul: Text bleibt unveraendert (keine Vorlage)
+        t2i = {"scene": "a lighthouse at dusk", "module": "t2i", "engine": "flux2", "workflow_id": "flux2.text_to_image", "fmt": "16:9"}
+        pv = self.c.post("/api/preview", json=t2i)
+        self.assertEqual(pv.status_code, 200, pv.text)
+        self.assertEqual(pv.json()["prompt"], "a lighthouse at dusk")
+
     def test_test_candidates_and_test_job(self):
         cand = self.c.get("/api/test/candidates?refs=0").json()
         usable = {c["id"] for c in cand if c["usable"]}

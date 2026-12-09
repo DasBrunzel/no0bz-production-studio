@@ -1,6 +1,8 @@
 <script>
   // Frei waehlbare LoRAs (Katalog-Eintraege der Basis des Workflows). Nichts wird stillschweigend geaendert:
   // Trigger-Woerter kommen nur per Klick in den Prompt, der Server prueft die Auswahl erneut.
+  // `target`: Zustand mit { loras, scene, commercial } (Standard: Formular der Seite Erzeugen; Requisit/Ort/T2I haben ein eigenes).
+  // `preselect`: Vorauswahl laut Manifest (slot.default) uebernehmen.
   import { api } from "@lib/api.js";
   import { form } from "@lib/store.svelte.js";
   import { toast } from "@lib/ui.svelte.js";
@@ -10,26 +12,26 @@
   import Checkbox from "../ui/Checkbox.svelte";
   import Note from "../ui/Note.svelte";
 
-  let { workflowId } = $props();
+  let { workflowId, target = form, preselect = true } = $props();
   let catalog = $state.raw({ loras: [], max: 3 });
   let error = $state("");
 
   $effect(() => {
     const id = workflowId;
-    form.loras = [];
+    target.loras = [];
     catalog = { loras: [], max: 3 };
     error = "";
     api("/api/loras?workflow=" + encodeURIComponent(id)).then((c) => {
       if (id !== workflowId) return;
       catalog = c;
       // Vorauswahl laut Manifest (slot.default): nur sichtbar vorbelegt, der Benutzer kann sie abwaehlen (ausser bei Pflicht-Slot)
-      const pre = new Map((c.slot?.default || []).map((d) => [d.file, d.strength]));
-      form.loras = c.loras.map((l) => ({ file: l.file, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default }));
+      const pre = new Map((preselect ? c.slot?.default || [] : []).map((d) => [d.file, d.strength]));
+      target.loras = c.loras.map((l) => ({ file: l.file, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default }));
     }).catch((e) => (error = e.message));
   });
 
-  const pick = (file) => form.loras.find((p) => p.file === file);
-  const active = $derived(form.loras.filter((p) => p.enabled));
+  const pick = (file) => target.loras.find((p) => p.file === file);
+  const active = $derived(target.loras.filter((p) => p.enabled));
   const full = $derived(active.length >= (catalog.max || 3));
   const sum = $derived(active.reduce((a, p) => a + Math.abs(Number(p.strength) || 0), 0));
   const names = $derived(new Map(catalog.loras.map((l) => [l.file, l])));
@@ -46,8 +48,8 @@
     return out;
   });
   function insertTrigger(trigger) {
-    if (form.scene.includes(trigger)) return;
-    form.scene = form.scene.trim() ? `${form.scene.trimEnd()} ${trigger}` : trigger;
+    if (target.scene.includes(trigger)) return;
+    target.scene = target.scene.trim() ? `${target.scene.trimEnd()} ${trigger}` : trigger;
     toast(`Trigger „${trigger}“ am Ende des Prompts eingefügt.`);
   }
   const label = (l) => ({ getestet: "getestet", ungetestet: "ungetestet", nicht_geeignet: "nicht geeignet" })[l.test_status] + (l.test_date ? ` (${l.test_date})` : "");
@@ -60,17 +62,17 @@
     <summary class="cursor-pointer py-2 font-medium hover:text-accent">LoRAs{active.length ? ` (${active.length} aktiv)` : ""}{catalog.slot?.required ? " – Pflicht" : ""}</summary>
     <div class="flex flex-col gap-3 pt-1 pb-3">
       <p class="text-[12.5px] text-muted">Höchstens {catalog.max} gleichzeitig. Sie wirken zusätzlich zu den festen LoRAs des Workflows. Trigger-Wörter fügst du selbst in den Prompt ein.</p>
-      <Checkbox bind:checked={form.commercial} label="Kommerzielles Projekt" hint="Sperrt LoRAs, deren Lizenz keine kommerzielle Nutzung erlaubt oder unbekannt ist." />
+      <Checkbox bind:checked={target.commercial} label="Kommerzielles Projekt" hint="Sperrt LoRAs, deren Lizenz keine kommerzielle Nutzung erlaubt oder unbekannt ist." />
       {#each catalog.loras as l (l.file)}
         {@const p = pick(l.file)}
         {#if p}
-          {@const blocked = (form.commercial && l.commercial !== true) || l.installed === false}
+          {@const blocked = (target.commercial && l.commercial !== true) || l.installed === false}
           <div class="flex flex-col gap-2 rounded-xl border p-3 transition-colors {p.enabled ? 'border-accent bg-accent-soft' : 'border-line'}">
             <Checkbox bind:checked={p.enabled} disabled={blocked || (!p.enabled && full)} label={l.file} hint="{l.type}{l.notes ? ` · ${l.notes}` : ''}" class="py-0 [&_span]:font-mono [&_span]:text-[13px]" />
             <div class="flex flex-wrap gap-1.5">
               <Badge tone={l.test_status === "getestet" ? "ok" : "warn"}><Icon name={l.test_status === "getestet" ? "check" : "alert"} size={12} />{label(l)}</Badge>
               {#if l.commercial === true}<Badge><Icon name="check" size={12} />kommerziell erlaubt</Badge>
-              {:else}<Badge tone={form.commercial ? "bad" : "warn"}><Icon name="alert" size={12} />{l.commercial === false ? "nicht kommerziell" : "Lizenz unbekannt"}</Badge>{/if}
+              {:else}<Badge tone={target.commercial ? "bad" : "warn"}><Icon name="alert" size={12} />{l.commercial === false ? "nicht kommerziell" : "Lizenz unbekannt"}</Badge>{/if}
               {#if l.installed === false}<Badge tone="bad"><Icon name="alert" size={12} />Datei fehlt in ComfyUI</Badge>{/if}
             </div>
             {#if p.enabled}
@@ -82,7 +84,7 @@
             {#if l.trigger}
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[12.5px] text-muted">Trigger: <span class="font-mono">{l.trigger}</span></span>
-                <Button size="sm" variant="ghost" disabled={form.scene.includes(l.trigger)} onclick={() => insertTrigger(l.trigger)}>in Prompt einfügen</Button>
+                <Button size="sm" variant="ghost" disabled={target.scene.includes(l.trigger)} onclick={() => insertTrigger(l.trigger)}>in Prompt einfügen</Button>
               </div>
             {/if}
           </div>

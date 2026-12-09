@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, Windows 11, Modell- und LoRA-Wahl, Text zu Bild)
+- Requisit und Ort: Auswahl des Modells (FLUX.2 Klein 9B/4B, Krea 2 Turbo, NoobAI-XL) und bis zu drei LoRAs; angezeigt werden nur LoRAs der Basis des Modells (`lora_slot.base`). Ohne LoRA läuft wie bisher der normale Workflow, mit LoRA der jeweilige `*.lora_t2i`-Workflow (`ui/frontend/src/lib/t2i.js`).
+- Neues Modul `t2i` („Text zu Bild“, Seite `text-zu-bild`): freier Text-zu-Bild-Generator mit derselben Modell- und LoRA-Wahl, ohne Prompt-Vorlage.
+- `LoraPicker` nimmt einen eigenen Zustand (`target`) und kann die Manifest-Vorauswahl abschalten (`preselect`). Neuer Test `test_props_with_lora_and_t2i_module`.
+
 ### Added (2026-12-09, CachyOS, LTX Deblur als Studio-Workflow)
 - Workflow `ltx.deblur.1` (`workflows/ltx/ltx_deblur_1.json`, Engine `ltx`): schärft einen unscharfen Studio-Clip mit der Deblur-LoRA. Neues Manifest-Feld `source_fit`: Größe und Länge kommen aus dem Quellclip (`ref_video.fit_clip`, `probe` liefert jetzt auch die Bildrate). Katalogeinträge (LoRA, manuelles Modell), Seite Video: Abschnitt „Unscharfen Clip schärfen“. 8 neue Tests (`tests/unit/test_deblur.py`), insgesamt 359.
 

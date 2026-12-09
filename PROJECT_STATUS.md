@@ -1,6 +1,11 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-09 (CachyOS, LTX Deblur als Studio-Workflow)
+Zuletzt aktualisiert: 2026-12-09 (Windows 11, Modell- und LoRA-Wahl, Text zu Bild)
+
+## Modell- und LoRA-Wahl bei Requisit/Ort, Seite Text zu Bild (2026-12-09, Windows 11)
+- Auftrag des Benutzers: Requisit und Ort mit Modell- und LoRA-Wahl (nur passende LoRAs), dazu ein T2I-Generator. Eingebaut: Modelle Klein 9B, Klein 4B, Krea 2 Turbo, NoobAI-XL; ohne LoRA bleibt der bisherige Workflow, mit LoRA der `*.lora_t2i`-Workflow. Neues Modul `t2i` (Seite „Text zu Bild“).
+- Getestet: 358 Unit-Tests grün (2 übersprungen), Oberfläche gebaut und im Browser geprüft (Workflow-Wechsel bei aktiver LoRA, SDXL zeigt nur Illustrious-LoRAs). Offen: echter Lauf mit ComfyUI (war aus); die Seite „Text zu Bild“ erscheint erst nach einem Neustart des Studios (Module werden beim Start geladen).
+- Hinweis: Der Klein-9B-LoRA-Workflow hat HighDetail fest eingebaut, RealSkin nicht; Krea 2 und NoobAI-XL sind experimentell.
 
 ## LTX Deblur als Studio-Workflow (2026-12-09, CachyOS)
 - `ltx.deblur.1` ist eingebaut (Auftrag des Benutzers nach dem Test): Seite Video → „Unscharfen Clip schärfen“, Clip aus der Galerie wählen, Szene (Englisch) beschreiben. Größe und Länge richten sich nach dem Clip (24 Bilder/s Pflicht, höchstens 768×448 bzw. hochkant, höchstens 4 s). Echter Lauf über die Studio-API 87 s, 359 Tests grün, Oberfläche im Browser geprüft. Grenzen wie im Test: ca. 40 % der Originalschärfe, Details erfunden, Ton neu. Offen: Test mit echtem Defokus/Bewegungsunschärfe, Lizenztext, Windows.

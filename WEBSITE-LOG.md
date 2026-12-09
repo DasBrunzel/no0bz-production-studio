@@ -978,3 +978,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die LoRA bringt nur etwa 40 % der Originalschärfe zurück und erfindet Details; der Ton wird neu erzeugt. Clips mit 48 Bildern/s werden abgelehnt, weil das Modell mit 24 rechnet.
 - Entscheidungen: Größe und Länge aus dem Quellclip statt fester Vorgaben; Hinweis in der Oberfläche auf die Grenzen; als experimentell gekennzeichnet.
 - Bildvorschläge: Screenshot des Abschnitts „Unscharfen Clip schärfen“; Vorher-Nachher-Kontaktbogen (`kontaktbogen_bild36.png` aus dem Test).
+
+## 2026-12-09 – Modell- und LoRA-Wahl für Requisiten und Orte, Text zu Bild
+- System: Windows 11
+- Werkzeuge: Claude Code, Svelte/Vite, Python (pytest), eingebauter Browser
+- Ergebnis: Requisiten und Orte lassen sich jetzt mit wählbarem Modell (FLUX.2 Klein 9B/4B, Krea 2, NoobAI-XL) und bis zu drei passenden LoRAs erzeugen. Neu ist die Seite „Text zu Bild“ mit derselben Auswahl.
+- Schwierigkeiten: Der LoRA-Workflow für Klein 9B hat eine Detail-LoRA fest eingebaut; das Studio schaltet darum nur bei aktiver LoRA auf ihn um.
+- Entscheidungen: Die LoRA-Liste kommt aus dem bestehenden Katalog und zeigt nur LoRAs der Basis des gewählten Modells; die Prüfung bleibt auf dem Server.
+- Bildvorschläge: Screenshot der Seite „Requisit erzeugen“ mit aufgeklappter LoRA-Liste.
