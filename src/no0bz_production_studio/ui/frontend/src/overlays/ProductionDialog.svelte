@@ -28,7 +28,7 @@
   onMount(async () => {
     try {
       projects = (await api("/api/production")).projects;
-      pid = projects.find((p) => p.connected)?.id || "";
+      // Bewusst keine Vorauswahl: das Zielprojekt waehlt der Benutzer selbst, damit nichts versehentlich im falschen Projekt landet.
     } catch (e) {
       error = explain(e);
     }
@@ -91,7 +91,7 @@
     {:else}
       <p>Freigegeben: {approved} von {items.length}. Nur freigegebene Bilder werden kopiert; nichts wird gelöscht oder überschrieben.</p>
       <label class="field"><span>Produktionsprojekt</span>
-        <select bind:value={pid}>{#each usable as p (p.id)}<option value={p.id}>{p.name}</option>{/each}</select>
+        <select bind:value={pid}><option value="" disabled>Bitte Projekt wählen …</option>{#each usable as p (p.id)}<option value={p.id}>{p.name}</option>{/each}</select>
       </label>
       <label class="check"><input type="checkbox" bind:checked={opt.include_meta} />Begleitdaten und Szenenbeschreibung mitkopieren (Prompt, Format, Seed; ohne lokale Pfade)</label>
       <label class="check"><input type="checkbox" bind:checked={opt.include_references} />Benutzte Referenzen mitkopieren</label>

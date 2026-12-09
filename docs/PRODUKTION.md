@@ -30,5 +30,5 @@ Kurzanleitung und Regeln. Entwurf und Begründungen: `docs/PHASE5_ENTWURF.md`. C
 
 ## Grenzen / nicht geprüft
 - Echter Lauf am 2026-12-06 mit dem lokalen Ordner `~/Produktion/static-halo-07` (3 freigegebene Bilder, 15 Dateien, Hashes geprüft); zuvor Wegwerf-Ordner in der Oberfläche (20 Tests). Windows-Pfade und SMB-/NAS-Ziele sind nicht getestet (Entscheidung F1: lokal).
-- Videoclips (`.mp4` neben dem Vorschaubild) werden mitkopiert; im Browser geprüft am 2026-12-09 (Wegwerf-Projekt, Hash des Clips identisch). Auffällig: Der Dialog wählt als Ziel vorab das erste Projekt aus; bei flachen Ergebnisordnern steht der Ordnername doppelt im Dateinamen (`<Projekt>_<Datum>_…`, Datum = Ordnername).
+- Videoclips (`.mp4` neben dem Vorschaubild) werden mitkopiert; im Browser geprüft am 2026-12-09 (Wegwerf-Projekt, Hash des Clips identisch). Der Dialog wählt kein Zielprojekt mehr vorab (geändert 2026-12-09, Auswahl „Bitte Projekt wählen …“, Vorschau gesperrt bis zur Wahl). Auffällig: Bei flachen Ergebnisordnern steht der Ordnername doppelt im Dateinamen (`<Projekt>_<Datum>_…`, Datum = Ordnername).
 - Kein automatisches Aufräumen, kein Rückkanal, keine Zusammenführung mehrerer Rechner.

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-09, CachyOS, Kopier-Dialog)
+- `ProductionDialog.svelte`: Im Dialog „In Produktionsprojekt bereitstellen“ ist kein Zielprojekt mehr vorausgewaehlt („Bitte Projekt waehlen …“); „Vorschau anzeigen“ bleibt gesperrt, bis der Benutzer eines waehlt. Vorher stand das erste verbundene Projekt (das echte) vorn. Frontend neu gebaut.
+
 ### Fixed (2026-12-09, CachyOS, Konsole)
 - `Console.svelte`: `scrolled()` prueft jetzt, ob das Element noch existiert. Beim Verlassen der Seite System warf ein spaetes Scroll-Ereignis `Cannot read properties of null (reading 'scrollHeight')` in die Konsole (ohne sichtbare Folge). Frontend neu gebaut (`ui/static`).
 
