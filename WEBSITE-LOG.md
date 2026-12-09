@@ -858,3 +858,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die eigene Texterkennung übersah die einzelnen großen Buchstaben, erst die Sichtprobe zeigte den Unterschied.
 - Entscheidungen: Nur die Requisiten-Vorlage geändert; die Orte-Vorlage hat dieselbe Verneinung und wird erst nach einem Test angefasst.
 - Bildvorschläge: Kontaktbogen mit den drei Prompt-Varianten (`kontaktbogen_A_B_C.png`).
+
+## 2026-12-09 – Text auf Orten: derselbe Test, anderes Ergebnis
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI (mit Freigabe gestartet und beendet), Flux 2 Klein 9B
+- Ergebnis: Bei den Orten bleibt Schrift auf Schildern mit oder ohne „no text“ im Prompt gleich; eine Variante mit „blank and unprinted“ entfernt sie, ersetzt sie aber durch weiße Platzhaltertafeln. Die Vorlage bleibt deshalb unverändert.
+- Schwierigkeiten: Die automatische Texterkennung erkennt verzerrte Schilderschrift nicht; beurteilt wurde per Sichtprobe an Ausschnitten.
+- Entscheidungen: Keine Änderung ohne klaren Gewinn; Schilder bei Orts-Referenzen gezielt prüfen oder ersetzen.
+- Bildvorschläge: Ausschnitte A/B/C nebeneinander (`ausschnitte_A_B_C.png`).

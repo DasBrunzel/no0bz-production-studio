@@ -146,6 +146,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: `flux2.*` unter Windows freigegeben (multiref.4 und lora_t2i.0 sind damit erstmals gelaufen, bleiben als experimentell markiert).
 - Belege: `Data/wintest_flux2/2026-12-08/` (lokal, nicht im Repo).
 
+### 2026-12-09 – Orte-Vorlage: „no text“ wirkungslos, „blank and unprinted“ ersetzt Schrift durch weiße Platzhalter (Klein 9B)
+- System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI (mit Freigabe gestartet und beendet), Studio-API, 16:9, Seeds 11 und 12.
+- Setup: drei Orte mit typischer Beschriftung (Einkaufsstraße mit Läden und Cafés, Plattenladen, U-Bahn-Bahnsteig) × drei Prompts × 2 Seeds = 18 Bilder. **A** = bisherige Vorlage („{scene}. Empty location with nobody in it, no people, no figures, wide establishing photograph, natural light, no text.“); **B** = wie A ohne „, no text“; **C** = statt „no text“: „All signs, posters, screens and labels are blank and unprinted.“
+- Ergebnis: **A und B praktisch gleich:** lesbare oder verzerrte Schrift auf Ladenschildern (z. B. „NOITONE VENET“ auf einem roten Schild), Tafeln und Plakaten bleibt; das „no text“ hat hier keinen sichtbaren Einfluss (anders als bei den Requisiten, wo es Buchstaben auslöste). **C** entfernt die Schrift auf Schildern und Bildschirmen weitgehend, ersetzt sie aber durch auffällig weiße, leere Tafeln und Bildschirme (Straße, Plattenladen, Bahnhof); eine Kreidetafel mit Gekritzel und einzelne Plakate bleiben. Plattenhüllen im Laden bleiben bunt bedruckt in A, B und C. Die QC-Prüfung „Text“ meldete bei allen 18 Bildern nichts (große Schilder mit verzerrter Schrift werden nicht als Wort erkannt).
+- Stärken / Schwächen: Nur Sichtprobe, drei Orte, zwei Seeds. Die weißen Platzhalter wirken künstlich und würden bei Nutzung als Orts-Referenz mit in die Szene übernommen.
+- Laufzeit / VRAM: etwa 35 s je Bild, kein OOM.
+- Empfehlung: **Orte-Vorlage unverändert lassen.** Für Orte, die als Referenz dienen, Schilder und Schrift im Zweifel mit dem QC-Hinweis prüfen oder gezielt per Inpainting ersetzen; Variante C nur, wenn leere Tafeln gewünscht sind.
+- Belege: `Bilder/Data/orte_text_test/` (18 Bilder, `kontaktbogen_A_B_C.png`, `ausschnitte_A_B_C.png`), lokal, nicht im Repo.
+
 ### 2026-12-09 – Requisiten-Prompt: „no text“ erzeugt Text; Gegenmittel „unprinted blank surfaces“ (Klein 9B, `flux2_9b.text_to_image`)
 - System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI (mit Freigabe gestartet und beendet), Aufruf über die Studio-API, 1:1, Seeds 11 und 12.
 - Setup: vier Gegenstände mit typischer Beschriftung (Audiokassette, CD-R in Hülle, Bierflasche, Hardcover-Buch) × drei Prompts × 2 Seeds = 24 Bilder. **A** = bisherige Vorlage des Moduls Requisiten („… product photo, no people, no hands, no text.“); **B** = positive Vorgabe („All surfaces are plain, blank and unmarked: matte unprinted material, no label, no lettering, no logo, no markings.“); **C** = „minimalist plain design with smooth unprinted blank surfaces.“ ohne Negation.
