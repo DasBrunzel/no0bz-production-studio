@@ -93,6 +93,17 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(d["workflow"], "qwen.multiref.1")
         self.assertTrue(any("dramatic" in w for w in d["warnings"]))
 
+    def test_preview_warns_same_person_twice_for_qwen(self):
+        refs = {r["name"]: r["id"] for r in self.c.get("/api/refs").json()}
+        two = [{"id": refs["kade_portrait"], "role": "character"}, {"id": refs["Kade_Ref1"], "role": "character"}]
+        d = self.c.post("/api/preview", json={"scene": "A walk", "engine": "qwen", "refs": two}).json()
+        self.assertTrue(any("derselben Person" in t for t in d["tips"]))
+        one = self.c.post("/api/preview", json={"scene": "A walk", "engine": "qwen", "refs": two[:1]}).json()
+        self.assertFalse(any("derselben Person" in t for t in one["tips"]))
+        mixed = [two[0], {"id": refs["ort"], "role": "location"}]
+        d = self.c.post("/api/preview", json={"scene": "A walk", "engine": "qwen", "refs": mixed}).json()
+        self.assertFalse(any("derselben Person" in t for t in d["tips"]))
+
     def test_formats_and_resolution(self):
         d = self.c.get("/api/formats").json()
         self.assertIn("21:9", [r["id"] for r in d["ratios"]])

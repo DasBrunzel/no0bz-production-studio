@@ -786,6 +786,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         n_people = sum(1 for r in req.refs if r.role == "character")
         if n_people >= 3 and req.engine == "qwen":
             tips.append("Ab 3 Figuren vermischt Qwen Merkmale: besser Klein 9B oder MiniMax H3.")
+        chars = [r for r in req.refs if r.role == "character"]
+        if req.engine in ("qwen", "qwen21") and len(chars) >= 2 and len({Path(r.path).parent for r in chars}) < len(chars):
+            tips.append("Zwei Bilder derselben Person: Qwen zeigt die Person dann oft doppelt (zwei Frauen im Bild). Nur ein Bild der Person nehmen; Bild 2 für Outfit oder Szene.")
         if any(r.role == "location" for r in req.refs) and n_people:
             tips.append("Ortsreferenzen am besten ohne Personen, sonst werden Personen und Gegenstaende mitgenommen.")
         if req.engine == "h3image" and len(req.refs) > 4:

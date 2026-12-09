@@ -2,6 +2,11 @@
 
 Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI)
 
+## Workflow-Schwächen (2026-12-09, CachyOS)
+- **Doppelte Person (Qwen):** Vorschau-Hinweis eingebaut (zwei Personenbilder desselben Ordners bei Qwen/Qwen 2.1). Erkennung nur über den Ordner, nicht über das Gesicht; ohne ComfyUI-Lauf getestet (Unit-Test).
+- **`h3.charsheet_closeups.2`:** nicht geändert. Der Windows-Test meldete Ausschnitte bis zur Nase, die CachyOS-Tests (2026-12-01, 12-06) lieferten brauchbare Kopf-Close-ups (vorn 0,80/0,68) und vier Ausdrücke; der Widerspruch ist ungeklärt und bräuchte einen Lauf mit denselben Quellbildern auf beiden Systemen, ein Prompt-Umbau ohne Lauf wäre geraten.
+- **Text auf Requisiten:** offen; die neue QC-Prüfung „Text“ meldet Textreste im Ergebnis, verhindert sie aber nicht.
+
 ## QC-Lücken (2026-12-09, CachyOS)
 - Neu: Prüfung „Kompression“ (JPEG-Raster) und „Text“ (Tesseract), beide nur Hinweise. Gemessen: Raster trennt sauber (Original max 1,43, JPEG q60 ab 1,24, q8 ab 2,2); Text an 30 echten Bildern 0 Fehlalarme, eingeblendeter Text nur zu etwa 40–60 % erkannt. **Nicht umgesetzt:** Rauschen (nicht trennbar von Textur), Anatomiefehler (kein Modell, keine echten Fehlerbilder), Frisur (siehe `docs/QC_ERWEITERT.md`). Prüfung an echten Fehlerbildern (z. B. Textreste in Qwen-Ergebnissen) steht aus.
 
