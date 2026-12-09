@@ -6674,6 +6674,74 @@
     "FRAMES"
    ],
    "license_note": "LTX-2 Community License (Lightricks), Text nicht gelesen; Ingredients-LoRA nur mit Hugging-Face-Zustimmung des Benutzers geladen"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-09",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "h3.style_transfer.1",
+   "engine": "h3image",
+   "file": "h3/h3_style_transfer_1.json",
+   "description": "MiniMax H3 Stil-Clip: ein Stilbild (<Picture 1>) plus Inhaltsbeschreibung ergeben einen Clip im Stil des Bildes (Style-Transfer-LoRA 1,0 hinter der Turbo-LoRA v0.1, 8 Schritte, 24 Bilder/s, Ton aus dem Audio-VAE). Der Trigger der LoRA steht fest im Prompt; PROMPT enthaelt Stil-Stichworte und den Inhalt (\"anime illustration, flat colors.\\nintegrated_multimodal_description: [Shot 1] ...\"). Die Stilreferenz sollte nicht der Zielfigur aehneln (Merkmale uebernehmen sich). Laenge FRAMES = 17*k+5 Bilder; 672x384 mit 73 und 124 Bilder getestet (Aquarell-Vorlage, je ein Lauf, 95-99 s). Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "workflow",
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 672,
+    "VID_H": 384,
+    "FRAMES": 73
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_fp16.safetensors",
+    "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+    "minimax_h3_audio_vae_fp32.safetensors",
+    "h3_style_transfer_DS_step1080.safetensors"
+   ],
+   "nodes": [
+    "BasicGuider",
+    "BasicScheduler",
+    "CLIPLoader",
+    "CreateVideo",
+    "ImageFromBatch",
+    "KSamplerSelect",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "MiniMaxH3ReferenceToVideo",
+    "RandomNoise",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEDecodeAudio",
+    "VAELoader"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "MiniMax H3 Community License (Civitai-Seite nennt Ausschluss EU, UK, Korea, USA); LTX-2.3: Lizenz der Modellkarte pruefen"
   }
  ]
 }

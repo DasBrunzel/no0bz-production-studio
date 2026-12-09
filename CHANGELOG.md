@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, H3 Stil-Clip)
+- Workflow `h3.style_transfer.1` (Engine `h3image`, `workflows/h3/h3_style_transfer_1.json`, Generator `h3_style_video()` in `scripts/make_test_workflows.py`): ein Stilbild + Inhalt -> Clip im Stil des Bildes, H3 Ref2VA mit Turbo-LoRA v0.1 und Style-Transfer-LoRA (Stärke 1,0, 8 Schritte), Trigger fest im Prompt. Katalogeinträge: Modellkatalog (`Ashmotv/H3-Style-Transfer-LoRA`, Größe und SHA-256 gegen Hugging Face geprüft), LoRA-Katalog (nicht frei wählbar). Neuer Abschnitt „Stil-Clip“ auf der Seite Video (genau ein Stilbild, 3 s oder 5 s, quer oder hoch, 672 x 384). Test `tests/unit/test_h3_style.py` (6), 342 Tests ok; echter Lauf über die Oberfläche (3 s und 5 s, 95-99 s). Details: `docs/knowledge/modelltests.md`.
+
 ### Fixed (2026-12-09, CachyOS, Produktionsprojekte)
 - `production.build_plan`: Bei flachen Ergebnisordnern (`<Projekt>/<Name>.png`) war der Elternordner zugleich „Datum“, der Ordnername stand doppelt im Dateinamen. Jetzt entfaellt das Datum, wenn es dem Projekt entspricht (auch in `source.date` und in der Szenendatei). Datierte Ordner (`<Projekt>/<Datum>/<Name>.png`) bleiben unveraendert benannt. Neuer Test `test_flat_folder_has_no_doubled_name` (336 Tests ok).
 

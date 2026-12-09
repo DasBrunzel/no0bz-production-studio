@@ -78,3 +78,5 @@ Nicht empfohlen im ersten Schritt: Orbit (zweite 21-GB-Basis FL2VA), Character S
 - **H3 Turbo v1.1 (8 Schritte):** getestet, kein Gewinn (1,75-fache Zeit, ca. 30 % weniger Bewegung, Punktraster mit dem verkleinerten Testaufbau nicht unterscheidbar). v0.1 bleibt Standard. Details: `docs/knowledge/modelltests.md`.
 - **H3 Style Transfer (DS-1080):** getestet. Mit Anime-Referenz kaum Unterschied zur reinen Bildreferenz, **mit stark abweichendem Stil (Aquarell) wirkt die LoRA eindeutig** (ohne LoRA bleibt der Clip fotorealistisch). Konfiguration Style-LoRA 1,0 + Turbo v0.1, 8 Schritte (89 s) reicht; Merkmale der Referenzfigur (graue Haare) lecken in den Inhalt. Kandidat für einen festen Workflow.
 - **LTX Ingredients / Deblur:** nicht getestet (Hugging-Face-Zustimmung und Custom Node fehlen).
+
+**Stand 2026-12-09:** H3 Style Transfer ist als Studio-Workflow `h3.style_transfer.1` umgesetzt (Seite Video, Abschnitt „Stil-Clip“), siehe `docs/knowledge/modelltests.md`.

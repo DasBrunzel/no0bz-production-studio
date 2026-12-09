@@ -1,6 +1,6 @@
 {
  "catalog_version": 1,
- "updated": "2026-12-06",
+ "updated": "2026-12-09",
  "note": "Eine Quelle fuer LoRA-Metadaten. Dateien ohne Eintrag gelten als 'unbekannt, nicht freigegeben'. sha256 einmalig berechnet (scripts/lora_catalog_tool.py).",
  "loras": [
   {
@@ -904,6 +904,30 @@
    "notes": "Nur mit Custom Node ComfyUI-LTXVideo (LTXICLoRALoaderModelOnly, LTXAddVideoICLoRAGuide). Hash lokal berechnet, gegen Hugging Face nicht pruefbar (gated; Dateigroesse stimmt). Fest im Studio-Workflow ltx.ingredients.2/3/4 (Seite Video), nicht frei waehlbar; Anleitung docs/LTX_INGREDIENTS.md.",
    "test_status": "getestet",
    "test_date": "2026-12-07",
+   "content": "neutral",
+   "selectable": false,
+   "needs": []
+  },
+  {
+   "file": "h3_style_transfer_DS_step1080.safetensors",
+   "base": "h3_video",
+   "base_quant": "int8 convrot",
+   "type": "style",
+   "trigger": "Styl3_transf3r",
+   "strength": {
+    "default": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "tested": 1.0
+   },
+   "license": "MiniMax H3 Community License (Karte des Autors pruefen)",
+   "commercial": null,
+   "source": "huggingface Ashmotv/H3-Style-Transfer-LoRA (Style_transfer_DS_step1080)",
+   "sha256": "2756c68141ebf396cd21613825df0aa8497e8ee292047caa5f71337f9871f66e",
+   "conflicts": [],
+   "notes": "Stil aus einem Stilbild auf einen Ref2VA-Clip, fest in h3.style_transfer.1 (hinter der Turbo-LoRA v0.1, 8 Schritte). Trigger steht im Workflow-Prompt. Referenzmerkmale koennen in den Inhalt uebergehen.",
+   "test_status": "getestet",
+   "test_date": "2026-12-06",
    "content": "neutral",
    "selectable": false,
    "needs": []

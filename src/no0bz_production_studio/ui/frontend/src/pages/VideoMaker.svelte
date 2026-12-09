@@ -42,6 +42,16 @@
   let ingName = $state("bogen_clip");
   let ingSeed = $state("");
 
+  // H3 Style Transfer: ein Stilbild (genau ein Bild oben) + Inhalt -> Clip im Stil des Bildes (Workflow h3.style_transfer.1, getestet bei 672 x 384)
+  const STY_LENGTHS = [[73, "3 s"], [124, "5 s"]];
+  const STY_SIZES = { landscape: [672, 384, "Querformat 672 × 384"], portrait: [384, 672, "Hochformat 384 × 672"] };
+  let styWords = $state("");
+  let styContent = $state("");
+  let styFrames = $state(73);
+  let styOrient = $state("landscape");
+  let styName = $state("stil_clip");
+  let stySeed = $state("");
+
   // Bilder aus einer Charakterkarte vorschlagen (freigegebenes Referenzpaket: zwei Nahaufnahmen + Oberkörper)
   let sugKey = $state("");
   let sugBusy = $state(false);
@@ -65,6 +75,11 @@
   const ingProblem = $derived(
     n < 2 || n > 4 ? "Für den Referenzbogen 2 bis 4 Bilder oben wählen (am besten zwei Nahaufnahmen und ein bis zwei Oberkörper)." : !ingWf ? `Workflow ltx.ingredients.${n} fehlt (Studio neu starten?).`
       : !usable(ingWf) ? `ltx.ingredients.${n}: ${ingWf.reason || "nicht verfügbar"}` : !ingScene.trim() ? "Szene fehlt." : ""
+  );
+  const styWf = $derived(store.workflows.find((w) => w.id === "h3.style_transfer.1"));
+  const styProblem = $derived(
+    n !== 1 ? "Für den Stil-Clip genau ein Stilbild oben wählen." : !styWf ? "Workflow h3.style_transfer.1 fehlt (Studio neu starten?)."
+      : !usable(styWf) ? `h3.style_transfer.1: ${styWf.reason || "nicht verfügbar"}` : !styWords.trim() ? "Stil-Stichworte fehlen." : !styContent.trim() ? "Inhaltsbeschreibung fehlt." : ""
   );
   const known = $derived(new Map(store.refs.map((r) => [r.id, r])));
   const maxFrames = $derived(mode === "hd" ? 294 : 362);
@@ -141,6 +156,24 @@
       const r = await post("/api/generate", { scene: "Nachbearbeitung", refs: [], fmt: "16:9", engine: "h3image", workflow_id: "video.post_full.1", project: "video",
         name: (clips.find((c) => c.path === postClip)?.name || "clip").replace(/_v\d+\.png$/, "") + "_48fps", count: 1, raw_prompt: true, module: "video", source: postClip });
       toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Nachbearbeitung gestartet.");
+      await watch();
+    } catch (e) {
+      fail(e);
+    }
+    busy = false;
+  }
+  async function startStyle() {
+    busy = true;
+    try {
+      const [w, h] = STY_SIZES[styOrient];
+      // Der Trigger der LoRA steht fest im Workflow; hier nur Stil-Stichworte und Inhalt im H3-Format.
+      const prompt = `${styWords.trim()}\nintegrated_multimodal_description: ${styContent.trim()}`;
+      const r = await post("/api/generate", {
+        scene: prompt, refs: form.refs.map((r) => ({ id: r.id, role: r.role, name: r.label })), fmt: "16:9", engine: "h3image", workflow_id: "h3.style_transfer.1",
+        project: "video", name: styName.trim() || "stil_clip", seed: stySeed === "" ? null : Number(stySeed), count: 1, raw_prompt: true, module: "video",
+        vars: { VID_W: w, VID_H: h, FRAMES: styFrames },
+      });
+      toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Auftrag gestartet.");
       await watch();
     } catch (e) {
       fail(e);
@@ -292,6 +325,24 @@
     </div>
     {#if ingProblem && (n || ingScene)}<Note tone="warn">{ingProblem}</Note>{/if}
     <div><button type="button" class="btn primary" disabled={!!ingProblem || busy} onclick={startIngredients}>{running ? "In Warteschlange legen" : "Clip aus Bogen erzeugen"}</button></div>
+  </section>
+  <section class="stack">
+    <h2>Stil-Clip (H3 Style Transfer, experimentell)</h2>
+    <p class="muted small">Nimmt das <b>eine</b> oben gewählte Bild als Stilvorlage (Bild 1) und erzeugt aus deiner Inhaltsbeschreibung einen kurzen Clip im Stil dieses Bildes (Style-Transfer-LoRA hinter der Turbo-LoRA, 8 Schritte, mit Ton). Wähle eine Stilvorlage, die der Figur im Inhalt <b>nicht</b> ähnelt, sonst gehen Merkmale der Vorlage in den Clip über (im Test auch Gegenstände). Die Freigabe bleibt bei dir. Im Test bei Aquarell-Stil deutlich, bei Anime-Stil kaum stärker als ohne die LoRA.</p>
+    <label class="field"><span>Stil-Stichworte (Englisch)</span>
+      <input class="input" bind:value={styWords} placeholder="airy anime watercolor, soft washes, pale pastel colors." /></label>
+    <label class="field"><span>Inhalt (Englisch, im Format [Shot 1] …)</span>
+      <textarea rows="4" bind:value={styContent} placeholder="[Shot 1] A wide shot captures a young man in a red jacket walking a brown dog along a path in a sunny summer park. The camera pans to follow him."></textarea></label>
+    <div class="form-grid">
+      <label class="field"><span>Länge</span>
+        <select bind:value={styFrames}>{#each STY_LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</select></label>
+      <label class="field"><span>Format</span>
+        <select bind:value={styOrient}>{#each Object.entries(STY_SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</select></label>
+      <label class="field"><span>Name</span><input class="input" bind:value={styName} /></label>
+      <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={stySeed} /></label>
+    </div>
+    {#if styProblem && (styWords || styContent)}<Note tone="warn">{styProblem}</Note>{/if}
+    <div><button type="button" class="btn primary" disabled={!!styProblem || busy} onclick={startStyle}>{running ? "In Warteschlange legen" : "Stil-Clip erzeugen"}</button></div>
   </section>
   <section class="stack">
     <h2>Clip nachbearbeiten (48 Bilder/s, doppelte Größe)</h2>

@@ -48,6 +48,8 @@ SOURCES = {
     "PULPKHOR.safetensors": {"kind": "manual", "folder": "loras", "license": "laut Civitai-Seite des Autors", "note": "Stil-LoRA Retro-Comic fuer Klein 9B (civitai 2413450): Download nur im angemeldeten Browser."},
     "minimax_h3_ref2va_pruned_int8_convrot.safetensors": hf("Comfy-Org/MiniMax-H3", "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors", "diffusion_models", "MiniMax H3 Community License"),
     "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors": hf("Comfy-Org/MiniMax-H3", "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", "loras", "MiniMax H3 Community License (pruefen)"),
+    "h3_style_transfer_DS_step1080.safetensors": hf("Ashmotv/H3-Style-Transfer-LoRA", "Style_transfer_DS_step1080.safetensors", "loras", "MiniMax H3 Community License (Karte des Autors pruefen)",
+                                                   "Style-Transfer-LoRA (Ashmotv), im Studio-ComfyUI unter dem Namen h3_style_transfer_DS_step1080.safetensors; Download ohne Anmeldung."),
     "minimax_h3_video_vae_fp16.safetensors": hf("Comfy-Org/MiniMax-H3", "vae/minimax_h3_video_vae_fp16.safetensors", "vae", "MiniMax H3 Community License"),
     "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors": hf("drbaph/MiniMax-H3-Turbo-Lora-ComfyUI", "minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors", "loras", "MiniMax H3 Community License (pruefen); Datei im Studio-ComfyUI unter loras/minimax_h3/"),
     "minimax_h3_audio_vae_fp32.safetensors": hf("Comfy-Org/MiniMax-H3", "vae/minimax_h3_audio_vae_fp32.safetensors", "vae", "MiniMax H3 Community License"),

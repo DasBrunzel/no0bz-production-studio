@@ -818,3 +818,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Dialog „In Produktionsprojekt bereitstellen“ wählt standardmäßig das echte Projekt vor; für den Test musste das Ziel von Hand umgestellt werden. Dateinamen im Ziel enthalten bei flachen Ergebnisordnern den Ordnernamen doppelt.
 - Entscheidungen: Nichts am echten Produktionsprojekt geändert; Registrierung gesichert und danach wiederhergestellt.
 - Bildvorschläge: Dialog „In Produktionsprojekt bereitstellen“ mit Vorschau der fünf Dateien.
+
+## 2026-12-09 – H3 Stil-Clip im Studio
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Browser-Pane, ComfyUI (mit Freigabe über die Oberfläche gestartet und beendet), pytest, Node/Vite für den Frontend-Bau
+- Ergebnis: Die Style-Transfer-LoRA für MiniMax H3 ist jetzt ein fester Studio-Workflow mit eigenem Abschnitt „Stil-Clip“ auf der Seite Video: ein Stilbild plus Inhaltsbeschreibung ergeben einen Clip im Stil des Bildes. Mit einer Aquarell-Vorlage liefen ein 3-s- und ein 5-s-Clip in 95 bis 99 Sekunden ohne Fehler; der Stil ist deutlich, die Szene stimmt. Neuer Unit-Test, 342 Tests grün.
+- Schwierigkeiten: Merkmale der Stilvorlage gehen teilweise in den Clip über (im 5-s-Clip graue Haare des Fischers auf der Vorlage); der Effekt der LoRA gegenüber einem Lauf ohne LoRA wurde in diesem Lauf nicht neu verglichen.
+- Entscheidungen: Trigger der LoRA fest im Workflow, damit er nicht vergessen wird; LoRA nicht frei wählbar; nicht für den Kinder-/Jugend-Modus freigegeben; Workflow bleibt experimentell.
+- Bildvorschläge: Kontaktbogen der Clips neben der Stilvorlage (`stil_clip_kontakt_v01_v02.png`), Abschnitt „Stil-Clip“ der Seite Video.

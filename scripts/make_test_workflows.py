@@ -240,6 +240,24 @@ def h3_video_hd(n, post=False, audio=False, lite=False):
     return g
 
 
+STYLE_LORA = "h3_style_transfer_DS_step1080.safetensors"
+STYLE_PREFIX = "Styl3_transf3r, Use <Picture 1> as the exact style reference. "
+
+
+def h3_style_video():
+    """Stil-Clip: ein Stilbild (<Picture 1>) + Inhalts-Prompt -> Clip im Stil des Bildes (H3 Ref2VA, Style-Transfer-LoRA 1,0 hinter der Turbo-LoRA v0.1,
+    8 Schritte, er_sde/beta; getestete Variante "S_b" aus scripts/h3_style_test.py). Der Trigger der LoRA steht fest im Prompt, PROMPT enthaelt nur
+    Stil-Stichworte und die Inhaltsbeschreibung."""
+    g = h3_video_hd(1, audio=False, lite=True)
+    g["5"]["inputs"]["prompt"] = STYLE_PREFIX + "{{PROMPT}}"
+    g["41"] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["4", 0], "lora_name": STYLE_LORA, "strength_model": 1.0}}
+    g["8"]["inputs"].update(steps=8, model=["41", 0])
+    g["9"]["inputs"]["model"] = ["41", 0]
+    g["13"]["inputs"]["filename_prefix"] = "studio/h3_style_still"
+    g["15"]["inputs"]["filename_prefix"] = "studio/h3_style"
+    return g
+
+
 def video_post():
     """Nachbearbeitung eines fertigen Clips: RIFE x2 (48 Bilder/s) und NVIDIA RTX VSR x2, Ton bleibt. Eigener Auftrag, damit beim Hochskalieren keine
     Modelle im RAM liegen (als Teil des Erzeug-Workflows reichte der Arbeitsspeicher bei vielen Referenzen nicht)."""
@@ -281,6 +299,7 @@ def main():
         dump(f"h3/h3_ref2video_hd_a_{k}.json", h3_video_hd(k, audio=True))
         dump(f"h3/h3_ref2video_full_a_{k}.json", h3_video_hd(k, post=True, audio=True))
     dump("h3/video_post_1.json", video_post())
+    dump("h3/h3_style_transfer_1.json", h3_style_video())
     dump("h3/h3_charsheet_1.json", h3_sheet())
     dump("seedvr2/seedvr2_upscale_1.json", seedvr2())
     dump("krea/krea2_lora_t2i.json", krea_lora_t2i())

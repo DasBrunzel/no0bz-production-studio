@@ -320,6 +320,7 @@
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
     "h3.ref2video_hd_a.9",
+    "h3.style_transfer.1",
     "h3image.charswap.2",
     "h3image.multiref.1",
     "h3image.multiref.2",
@@ -568,7 +569,8 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "h3.style_transfer.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
@@ -620,12 +622,27 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "h3.style_transfer.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
    "size": 1956193000,
    "sha256": "5b9ab5ade15d0775676d01a907268a69a1468dc6033b3b0d3ded5502f3ebb84c"
+  },
+  {
+   "file": "h3_style_transfer_DS_step1080.safetensors",
+   "folder": "loras",
+   "kind": "hf",
+   "license": "MiniMax H3 Community License (Karte des Autors pruefen)",
+   "note": "Style-Transfer-LoRA (Ashmotv), im Studio-ComfyUI unter dem Namen h3_style_transfer_DS_step1080.safetensors; Download ohne Anmeldung.",
+   "workflows": [
+    "h3.style_transfer.1"
+   ],
+   "url": "https://huggingface.co/Ashmotv/H3-Style-Transfer-LoRA/resolve/main/Style_transfer_DS_step1080.safetensors",
+   "page": "https://huggingface.co/Ashmotv/H3-Style-Transfer-LoRA",
+   "size": 155106568,
+   "sha256": "2756c68141ebf396cd21613825df0aa8497e8ee292047caa5f71337f9871f66e"
   },
   {
    "file": "minimax_h3_video_vae_fp16.safetensors",
@@ -674,7 +691,8 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "h3.style_transfer.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
@@ -734,7 +752,8 @@
     "h3.ref2video_hd_a.6",
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
-    "h3.ref2video_hd_a.9"
+    "h3.ref2video_hd_a.9",
+    "h3.style_transfer.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
    "page": "https://huggingface.co/Comfy-Org/MiniMax-H3",
