@@ -17,6 +17,8 @@
   import Skeleton from "./ui/Skeleton.svelte";
   import Placeholder from "./pages/Placeholder.svelte";
   import OverlayFallback from "./ui/OverlayFallback.svelte";
+  import ShortcutHelp from "./ui/ShortcutHelp.svelte";
+  import ResultView from "./result/ResultView.svelte";
   import "@lib/facefix.svelte.js"; // meldet fertige Korrekturen auf jeder Seite (wie in der bisherigen Oberflaeche)
 
   const page = $derived(findPage(route.page));
@@ -108,9 +110,14 @@
   </div>
 {/if}
 
-{#if store.ready && !needLogin && (route.params.ergebnis || route.params.vergleich || route.params.karte || route.params.ansicht)}
-  {#key location.hash}<OverlayFallback hash={location.hash} />{/key}
+{#if store.ready && !needLogin}
+  {#if route.params.ergebnis}
+    <ResultView path={route.params.ergebnis} />
+  {:else if route.params.vergleich || route.params.karte || route.params.ansicht}
+    {#key location.hash}<OverlayFallback hash={location.hash} />{/key}
+  {/if}
 {/if}
+{#if ui.help}<ShortcutHelp />{/if}
 {#if palette}<CommandPalette onclose={() => (palette = false)} />{/if}
 <Toasts />
 {#if ui.ask}{#key ui.ask}<Confirm ask={ui.ask} />{/key}{/if}

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, neue Oberfläche: Ansicht Ergebnis)
+- `frontend-next`: Detailansicht Ergebnis (Prüfen, Freigeben/Ablehnen nur per Klick, Notiz, Gesichtsmetrik und -vergleich, Qualitätsprüfung, Referenz ablegen, Papierkorb) mit Vollbild-Bühne, Blättern und Tastenhilfe; neue Bausteine `Viewer`, `Stage`, `ShortcutHelp`, `Facts`, `Section`, `Mark`, `Dialog` mit `full`. Gesichtskorrektur-Dialog und Vergleichsansicht fehlen noch (Link zur bisherigen Oberfläche). Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
+
 ### Added (2026-12-09, CachyOS, neue Oberfläche: Seite Erzeugen)
 - `frontend-next`: Seite Erzeugen (alle Funktionen der bisherigen Seite), neue Formular-Bausteine (`ui/Field`, `Input`, `Select`, `Textarea`, `Checkbox`, `Segmented`, `Note`, `Dialog`), `generate/` (Referenzauswahl, Szene-Werkzeuge, LoRAs, Größe, Auftragsanzeige) und ein Ersatzdialog für noch nicht gebaute Detailansichten. Abweichungen und Prüfstand in `docs/FRONTEND_NEXT.md`. Neu gebaut in `ui/static-next/`.
 

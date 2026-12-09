@@ -890,3 +890,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Detailansicht zum Prüfen und Freigeben fehlt noch; ein Klick auf ein fertiges Bild verweist deshalb auf die bisherige Oberfläche. Das Erzeugen selbst wurde nicht getestet, weil ComfyUI aus war.
 - Entscheidungen: Zustand und Startlogik bleiben aus der bisherigen Oberfläche, damit sich beide gleich verhalten; Freigabe nur per Klick.
 - Bildvorschläge: Erzeugen alt und neu nebeneinander; Referenzauswahl; Handy-Ansicht mit fester Aktionsleiste.
+
+## 2026-12-09 – Neue Oberfläche: Ansicht „Ergebnis“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Das Prüfen eines Bildes ist in der neuen Oberfläche nachgebaut: große Bühne links, Angaben rechts, Freigeben und Ablehnen in einer festen Leiste unten. Blättern mit den Pfeiltasten, Originalgröße mit der Leertaste, Tastenhilfe, Qualitäts- und Gesichtsprüfung, Ablegen als Referenz. Am Handy liegt die Bühne oben und die Entscheidungsleiste unten.
+- Schwierigkeiten: Der Dialog zum Korrigieren von Gesichtern und die Vergleichsansicht fehlen noch und verweisen auf die bisherige Oberfläche. Getestet wurde an einer Kopie von drei Bildern, damit keine echte Freigabe verändert wird; viele Funktionen der Ansicht blieben dabei ungeprüft.
+- Entscheidungen: Freigeben und Ablehnen bleiben ohne Tastenkürzel, auch in der neuen Ansicht.
+- Bildvorschläge: Ergebnisansicht alt und neu nebeneinander; Handy-Ansicht mit Entscheidungsleiste.
