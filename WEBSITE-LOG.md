@@ -962,3 +962,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die neue Oberfläche nutzte noch Logik und ein Symbol-Bauteil aus dem alten Ordner; diese wurden vorher in die neue verschoben.
 - Entscheidungen: Frühere Stände bleiben über die Git-Historie erreichbar.
 - Bildvorschläge: keine.
+
+## 2026-12-09 – LTX Deblur: unscharfe Clips schärfen
+- System: CachyOS Linux, RTX 3060 Ti 8 GB, 62 GB RAM
+- Werkzeuge: Claude Code, ComfyUI mit Custom Node ComfyUI-LTXVideo, LTX-2.3-IC-LoRA Deblur, ffmpeg, InsightFace
+- Ergebnis: Ein absichtlich unscharf gerechneter Clip wird in 69 s (73 Bilder, 768×448) wieder deutlich schärfer; Motiv und Bewegung bleiben, Schärfemaß etwa 5 → 15 (Original 39). Individuelle Details wie Nasenring oder Leberfleck kehren nicht zurück, das Modell erfindet Details.
+- Schwierigkeiten: Die LoRA liegt bei Hugging Face hinter einer Zustimmung; der Download scheiterte, der Benutzer legte die Datei selbst ab. Das Stopp-Skript ist noch ein Platzhalter.
+- Entscheidungen: brauchbar mit Grenzen, kein Studio-Workflow, bis Bedarf besteht.
+- Bildvorschläge: Kontaktbogen Original / unscharf / drei Deblur-Seeds (Bild 36).

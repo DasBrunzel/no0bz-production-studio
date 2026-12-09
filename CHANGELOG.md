@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, LTX Deblur)
+- `scripts/ltx_deblur_test.py`: Testskript für die LTX-2.3-IC-LoRA Deblur (Clip → Clip, distilled int8). Ergebnis im Eintrag von `docs/knowledge/modelltests.md`; kein Studio-Workflow, kein Katalogeintrag.
+
 ### Removed (2026-12-09, CachyOS, bisherige Oberfläche)
 - Die bisherige Oberfläche (alter `frontend/`-Code und `static/`) ist entfernt; `lib/` und das Symbol-Bauteil wurden in die neue übernommen, die jetzt `ui/frontend/` und `ui/static/` heißt. `/next/` und `/alt/` leiten auf `/` um. Details: `docs/FRONTEND_NEXT.md`.
 

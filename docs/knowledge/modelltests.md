@@ -23,6 +23,21 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-09 – LTX-2.3 IC-LoRA Deblur 0.9 (distilled 1.1 int8) – unscharfen Clip schärfen
+- System: CachyOS
+- Setup: `ltx-2.3-22b-ic-lora-deblur-0.9.safetensors` (906071437 B, SHA-256 dcdd73b5…b4ab lokal berechnet; gegen Hugging Face nicht prüfbar, gesperrtes Repo; Datei vom Benutzer abgelegt, weil der lokale Token 401 lieferte), Stärke 1,0, Guide-Stärke 1,0, `latent_downscale_factor` aus dem Loader, 8 Schritte, CFG 1, euler_ancestral_cfg_pp, 768×448, 73 Bilder, 24/s, `--lowvram`. Eingang: Ingredients-Clip `ing_landscape_3_v01` mit ffmpeg `gblur=sigma=4` (Defokus-Ersatz, nur ein Unschärfegrad). Aufbau nach dem Lightricks-Beispiel V2V (kein Deblur-Beispiel im Paket), Skript `scripts/ltx_deblur_test.py`; Prompt beschreibt die Szene („sharp focus, crisp detail“). Seeds 1–3.
+- Ergebnis: brauchbar – Motiv, Bildaufbau und Bewegung bleiben, Schärfe kommt deutlich zurück; Details werden erfunden. Kein Studio-Workflow gebaut.
+- Messwerte: Laplace-Varianz (Median über 7 Bilder) Original 39,2, unscharf 5,0, Deblur 16,3 / 13,9 / 15,9 (also ca. 40 % der Originalschärfe). Gesichtsähnlichkeit (InsightFace, gleiches Bild gegen Original): unscharf 0,80–0,87, Deblur Seed 1 Median 0,89, Seed 2 0,886, Seed 3 0,881 (leichter Gewinn gegenüber dem unscharfen Clip, nicht gegenüber dem Original).
+- Stärken / Schwächen: Haare, Tattoo-Motiv, Hintergrund wirken wieder scharf. Individuelle Merkmale gehen nicht zurück (Nasenring und Leberfleck des Originals fehlen in allen drei Seeds, Gesicht glatter, Haut etwas plastisch); Deblur „erfindet“ Details, ersetzt keine Originalschärfe. Nur ein Clip, ein Unschärfegrad, kein echter optischer Defokus, Bewegungsunschärfe nicht getestet, Lizenz (LTX-2 Community License) nicht gelesen.
+- Laufzeit / VRAM: je 69 s (Seeds 2/3 warm, 73 Bilder, Seed 1 ähnlich), VRAM-Spitze 7584 MiB, RAM frei nie unter 13,9 GB (`ramwatch` nicht ausgelöst). Hinweis: `scripts/linux/stop.sh` ist ein Platzhalter, ComfyUI lief für alle drei Seeds in einem Prozess (kein Neustart je Lauf); danach von Hand beendet.
+- Empfehlung: für unscharfe Clips (Defokus) mit bekannten Grenzen einsetzbar; nicht als Ersatz für Gesichtsgenauigkeit. Studio-Workflow erst bei Bedarf (Eingabe: bestehender Clip wie bei „Clip nachbearbeiten“).
+- Belege: `Bilder/Data/h3_civitai_tests/ltx_deblur_2026-12-09/` (Clips, `kontaktbogen_bild36.png`, `metrik.json`, Workflow-JSON je Seed).
+
+### 2026-12-09 – LTX-2.3 IC-LoRA Ingredients 0.9 – Paket und Prüfung (Nachtrag)
+- System: CachyOS
+- Stand: Custom Node `ComfyUI-LTXVideo` (ced6bad), LoRA und Workflows `ltx.ingredients.2/3/4` waren schon seit 2026-12-07 da und getestet (siehe `docs/LTX_INGREDIENTS.md`); nichts doppelt gebaut. SHA-256 der Ingredients-LoRA (515e4e13…9559) bleibt gegen Hugging Face ungeprüft, die API verbirgt die Hashes ohne gültige Anmeldung.
+
+
 ## Windows (Tests ab 2026-12-08)
 
 ### 2026-12-09 – Windows: Klein 9B Standard-Workflows (`flux2_9b.*`) und fuenf neu abgelegte LoRAs

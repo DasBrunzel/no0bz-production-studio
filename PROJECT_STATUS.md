@@ -2,6 +2,9 @@
 
 Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI)
 
+## LTX Deblur getestet (2026-12-09, CachyOS)
+- LoRA `ltx-2.3-22b-ic-lora-deblur-0.9` (vom Benutzer abgelegt, lokaler HF-Token lieferte 401, SHA-256 nur lokal) mit dem freigegebenen Node `ComfyUI-LTXVideo`: absichtlich unscharfer Clip (gblur σ=4), 3 Seeds, je 69 s, VRAM 7,6 GB, RAM frei ≥ 13,9 GB. Schärfe ca. 5 → 15 (Original 39), Gesichtsähnlichkeit 0,88–0,89 gegen das Original (unscharf 0,80–0,87), Details wie Nasenring fehlen. **brauchbar mit Grenzen**, kein Studio-Workflow. Ingredients war bereits erledigt. Offen: echter optischer Defokus, Bewegungsunschärfe, Lizenztext, `stop.sh` ist ein Platzhalter (Neustart je Lauf von Hand). Skript `scripts/ltx_deblur_test.py`, Belege `Bilder/Data/h3_civitai_tests/ltx_deblur_2026-12-09/`.
+
 ## Neue Oberfläche im Aufbau (2026-12-09, CachyOS)
 - Auf Wunsch des Benutzers entsteht ein modernes Frontend **neben** dem bisherigen: `ui/frontend-next/` (Svelte 5, Vite 8, **Tailwind 4**, keine UI-Bibliothek), erreichbar unter `/next/`; die bisherige Oberfläche bleibt Standard unter `/`. Doku, Aufbau, Bauen und **Paritäts-Checkliste: `docs/FRONTEND_NEXT.md`**.
 - **Alte Oberfläche entfernt 2026-12-09** (auf Wunsch des Benutzers): Es gibt nur noch die neue Oberfläche in `ui/frontend/` und `ui/static/`; frühere Stände liegen in der Git-Historie.
