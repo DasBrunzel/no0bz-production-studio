@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, neue Oberfläche: Seite Kartei)
+- `frontend-next`: Seite Kartei (Reiter, Suche, Gruppen, Kartenraster, Mehrfachauswahl, Neue Karte, Karten in den Papierkorb) und Baustein `TypedConfirm`. Kartenansicht öffnet vorerst die bisherige Oberfläche. Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
+
 ### Added (2026-12-09, CachyOS, neue Oberfläche: Seite Warteschlange)
 - `frontend-next`: Seite Warteschlange (Pause, Verschieben, Markieren, Entfernen, Verlauf). Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
 

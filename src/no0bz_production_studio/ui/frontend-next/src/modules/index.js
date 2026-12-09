@@ -4,8 +4,10 @@ import Home from "../pages/Home.svelte";
 import Generate from "../pages/Generate.svelte";
 import Gallery from "../pages/Gallery.svelte";
 import Queue from "../pages/Queue.svelte";
+import Kartei from "../pages/Kartei.svelte";
 
 registerPage("home", "start", Home);
 registerPage("reference", "erzeugen", Generate);
 registerPage("reference", "galerie", Gallery);
 registerPage("reference", "warteschlange", Queue);
+registerPage("reference", "kartei", Kartei);

@@ -922,3 +922,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Laufender Auftrag und Verlauf blieben ungetestet, weil dafür ComfyUI laufen müsste. Getestet wurde mit pausierter Warteschlange und drei Probeaufträgen an einer Datenkopie.
 - Entscheidungen: ComfyUI wird für Tests nicht gestartet.
 - Bildvorschläge: Warteschlange alt und neu nebeneinander.
+
+## 2026-12-09 – Neue Oberfläche: Seite „Kartei“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Die Kartei ist in der neuen Oberfläche nachgebaut: Reiter je Kategorie mit Trefferzahlen, Suche, Gruppenfilter, Kartenraster mit Mehrfachauswahl, Dialog „Neue Karte“ und das Verschieben ganzer Karten in den Papierkorb mit Rückfrage.
+- Schwierigkeiten: Die Referenzordner gehören nicht zur Testkopie, deshalb wurde nur lesend geprüft; Anlegen und Löschen blieben ungetestet. Die Kartenansicht fehlt noch und verweist auf die bisherige Oberfläche.
+- Entscheidungen: Keine Schreibtests an echten Referenzordnern.
+- Bildvorschläge: Kartei alt und neu nebeneinander; Handy-Ansicht mit Reitern.
