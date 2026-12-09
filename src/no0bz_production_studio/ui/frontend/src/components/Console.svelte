@@ -36,6 +36,7 @@
     if (el) el.scrollTop = el.scrollHeight;
   }
   function scrolled() {
+    if (!el) return;
     follow = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
   }
 </script>

@@ -808,3 +808,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der echte Download mit Token gegen huggingface.co wurde nicht getestet (kein Token im Test).
 - Entscheidungen: Token nie an Weiterleitungsziele senden; über eigene Links nur .safetensors/.gguf; Ziel ist der Modellordner der vom Studio benutzten ComfyUI-Installation.
 - Bildvorschläge: Einstellungen → Modelle mit Kopier-Fortschritt.
+
+## 2026-12-09 – Oberflächen-Lücken geprüft (Videoclip-Kopie, 375 px)
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Browser-Pane, Bash, isolierte Datenkopie des Studios, ComfyUI (mit Freigabe über die Oberfläche gestartet und beendet)
+- Ergebnis: Die feste Aktionsleiste auf der Seite Erzeugen verdeckt bei 375 px am Scrollende nichts (Seitenbreite 375 px, kein Überlauf). Die Kopie eines freigegebenen Videoclips in ein Produktionsprojekt funktioniert in der Oberfläche (Vorschau führt `.mp4` auf, 5 Dateien kopiert, SHA-256 des Clips identisch, Manifest vollständig), geprüft mit einem Wegwerf-Projekt.
+- Zusatz: Der Knopf „Hochskalieren“ (SeedVR2) im Charakter-Editor läuft: 1792×2400 → 3584×4800 in ca. 40 s. Die zunächst vermutete hängende Anzeige war nach Prüfung von Code und Zeitstempeln sehr wahrscheinlich kein Fehler (der Screenshot kam 2 s vor Auftragsende); die Meldung „ComfyUI nicht erreichbar“ war ein alter gespeicherter Fehler eines früheren Schritts. Ein echter, kleiner Fehler: die Konsolen-Anzeige wirft beim Verlassen der Seite System einen Konsolenfehler (fehlende Prüfung auf ein entferntes Element).
+- Schwierigkeiten: Der Dialog „In Produktionsprojekt bereitstellen“ wählt standardmäßig das echte Projekt vor; für den Test musste das Ziel von Hand umgestellt werden. Dateinamen im Ziel enthalten bei flachen Ergebnisordnern den Ordnernamen doppelt.
+- Entscheidungen: Nichts am echten Produktionsprojekt geändert; Registrierung gesichert und danach wiederhergestellt.
+- Bildvorschläge: Dialog „In Produktionsprojekt bereitstellen“ mit Vorschau der fünf Dateien.

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-09, CachyOS, Konsole)
+- `Console.svelte`: `scrolled()` prueft jetzt, ob das Element noch existiert. Beim Verlassen der Seite System warf ein spaetes Scroll-Ereignis `Cannot read properties of null (reading 'scrollHeight')` in die Konsole (ohne sichtbare Folge). Frontend neu gebaut (`ui/static`).
+
+### Tested (2026-12-09, CachyOS, Oberflaechen-Luecken)
+- Seite Erzeugen bei 375 px ohne Fehler; Kopie eines Videoclips in ein Produktionsprojekt im Browser geprueft (Hash identisch); Hochskalieren (SeedVR2) im Charakter-Editor mit echtem ComfyUI geprueft (1792x2400 -> 3584x4800, 30 s). Details: `PROJECT_STATUS.md`.
+
 ### Added (2026-12-08, Windows 11, Modell-Download mit Hugging-Face-Token, Kopieren aus anderer ComfyUI)
 - Einstellungen → Modelle: Feld für den **Hugging-Face-Token** (`hf_token.py`, lokal in `config/hf_token.local.json`, nicht versioniert; auch `HF_TOKEN` aus der Umgebung). Er wird nur an huggingface.co gesendet und bei Weiterleitungen auf CDN-Server entfernt, nie angezeigt oder geloggt. Verständliche Meldungen bei 401/403/404/429.
 - **Eigene Hugging-Face-Adresse laden** (`POST /api/models/download` mit `url` + `folder`): nur Datei-Links von huggingface.co, nur `.safetensors`/`.gguf`/`.sft`, feste Zielordner, ohne Prüfsumme, nach Rückfrage, nie überschreibend. Speicherplatz wird jetzt auch anhand der Server-Größe geprüft.
