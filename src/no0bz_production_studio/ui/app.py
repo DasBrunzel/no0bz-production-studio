@@ -2083,16 +2083,27 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return {"text": out, "provider": "ollama" if used_llm else "opus-mt", "llm_model": cfg["ollama_model"] if used_llm else None,
                 "version": prompt_assistant.ASSIST_VERSION}
 
+    def _vision_models(cfg):
+        import json as _json
+        import urllib.request
+        try:
+            with tr.no_redirect_opener().open(urllib.request.Request(cfg["ollama_url"] + "/api/tags"), timeout=2) as r:
+                return [m["name"] for m in _json.load(r).get("models", []) if "cloud" not in m["name"].lower()]
+        except Exception:
+            return None
+
     @app.get("/api/llm/status")
     def llm_status():
         cfg = settings_store.load()
+        vm = _vision_models(cfg)
+        vis = {"qc_vision_model": cfg["qc_vision_model"], "vision_url": cfg["ollama_url"], "vision_reachable": vm is not None, "vision_models": vm or []}
         try:
             url = ollama_url(cfg)
         except StudioError as e:
-            return {"provider": cfg["llm_provider"], "url": s.ollama_url, "model": cfg["ollama_model"], "from_config": True,
+            return {"provider": cfg["llm_provider"], "url": s.ollama_url, "model": cfg["ollama_model"], "from_config": True, **vis,
                     "reachable": False, "models": [], "error": str(e)}
         models = _ollama_models(cfg) if cfg["llm_provider"] == "ollama" else None
-        return {"provider": cfg["llm_provider"], "url": url, "model": cfg["ollama_model"], "from_config": bool(s.ollama_url),
+        return {"provider": cfg["llm_provider"], "url": url, "model": cfg["ollama_model"], "from_config": bool(s.ollama_url), **vis,
                 "reachable": models is not None, "models": models or []}
 
     @app.post("/api/assist")
@@ -2467,8 +2478,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         emb = classifier if models_ready() and all(iu.find_spec(m) for m in ("onnxruntime", "tokenizers", "numpy")) else None
         from ..qc.face import models_present
         fe_ok = bool(iu.find_spec("insightface")) and models_present()
+        cfg = settings_store.load()
+        # Bildpruefung: immer der lokale Ollama dieses Rechners (Einstellung ollama_url, nur Loopback), nie der Text-Server aus
+        # config/local.toml: Bilder verlassen den Rechner nicht.
+        vision = {"url": cfg["ollama_url"], "model": cfg["qc_vision_model"]} if cfg["qc_vision_model"] else None
         with face_lock:
-            res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"), face_engine=_face_engine() if fe_ok else None)
+            res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"), face_engine=_face_engine() if fe_ok else None, vision=vision)
         res["missing_references"] = len([r for r in meta.get("references", []) if r.get("file") and not Path(r["file"]).is_file()])
         reviews.set_extra(rel, "qc_check", res)
         return res

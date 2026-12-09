@@ -146,6 +146,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: `flux2.*` unter Windows freigegeben (multiref.4 und lora_t2i.0 sind damit erstmals gelaufen, bleiben als experimentell markiert).
 - Belege: `Data/wintest_flux2/2026-12-08/` (lokal, nicht im Repo).
 
+### 2026-12-09 – QC „Text“: Vision-Modell `qwen3-vl:4b` (Ollama, lokal) statt Tesseract
+- System: CachyOS, RTX 3060 Ti (8 GB), lokaler Ollama 0.32.1, Modell `qwen3-vl:4b` (3,3 GB, mit Freigabe heruntergeladen), ComfyUI beendet. Testsatz: 24 Requisiten-Bilder, 18 Orte-Bilder, 30 echte Bilder (die Bilder der beiden Prompt-Tests oben).
+- Setup: Bild (lange Seite 1280, JPEG) + Prompt „Is there any readable or garbled lettering on signs, shop fronts, posters, labels, screens or objects (also single letters)? Reply as JSON … Do not reason step by step; answer immediately.“, Temperatur 0, `num_ctx` 8192, `num_predict` 3000, `keep_alive` 0.
+- Ergebnis: **gut, deutlich besser als Tesseract.** Requisiten A (5 Bilder mit bekanntem Buchstaben): **5/8 gemeldet, alle 5 bekannten gefunden** (Tesseract 1/8); Requisiten B+C (sauber): **0/16** Fehlalarme; Orte A+B (Schilder): **11/12** (Tesseract 1/12), Orte C (blanko): 5/6 (kleine Restschrift auf Tafeln/Plakaten, nicht einzeln geprüft); echte Bilder: 5/30 (u. a. Albumtitel im Plattenladen, Beschriftungen im Proberaum; nicht Bild für Bild verifiziert).
+- Stärken / Schwächen: findet einzelne große Buchstaben, verzerrte Schilderschrift und CJK-Schrift. Qwen3-VL denkt immer (nicht abschaltbar): ohne „answer immediately“ und genug `num_predict` bei belebten Bildern leere Antwort (Token-Limit); mit ca. 1-3 s (einfache Requisitenbilder) bis 17 s (belebte Straße) je Bild bei geladenem Modell, über die Studio-API mit Neuladen des Modells (keep_alive 0) 5-31 s. Kann Text halluzinieren oder missdeuten (Hinweis, kein Urteil). Ein Lauf je Bild, Prompt nicht weiter optimiert.
+- Laufzeit / VRAM: Modell ca. 4 GB VRAM: nicht gleichzeitig mit ComfyUI auf der 8-GB-Karte.
+- Empfehlung: als optionale Stufe eingebaut (Einstellungen → Sprache und Erkennung → „Bildmodell für die Textprüfung“, Standard aus = Tesseract); Bilder gehen nur an den lokalen Ollama (Loopback), nie an den Text-Server aus `config/local.toml`. Zum Nutzen: `ollama serve`, ComfyUI beenden, Modell wählen.
+- Belege: `Bilder/Data/props_text_test/`, `Bilder/Data/orte_text_test/` (lokal, nicht im Repo).
+
 ### 2026-12-09 – Orte-Vorlage: „no text“ wirkungslos, „blank and unprinted“ ersetzt Schrift durch weiße Platzhalter (Klein 9B)
 - System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI (mit Freigabe gestartet und beendet), Studio-API, 16:9, Seeds 11 und 12.
 - Setup: drei Orte mit typischer Beschriftung (Einkaufsstraße mit Läden und Cafés, Plattenladen, U-Bahn-Bahnsteig) × drei Prompts × 2 Seeds = 18 Bilder. **A** = bisherige Vorlage („{scene}. Empty location with nobody in it, no people, no figures, wide establishing photograph, natural light, no text.“); **B** = wie A ohne „, no text“; **C** = statt „no text“: „All signs, posters, screens and labels are blank and unprinted.“

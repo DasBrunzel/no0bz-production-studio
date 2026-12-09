@@ -133,12 +133,66 @@ def _tesseract_words(exe, lang, im) -> list[str]:
     return words
 
 
-def check_text(path) -> dict:
+VISION_PROMPT = ("Is there any readable or garbled lettering on signs, shop fronts, posters, labels, screens or objects (also single letters)? "
+                 "Reply as JSON {\"text_found\": bool, \"items\": [..]} with at most 5 items. Do not reason step by step; answer immediately.")
+
+
+def _loopback(url: str) -> bool:
+    from urllib.parse import urlparse
+    try:
+        return urlparse(url).hostname in ("127.0.0.1", "localhost", "::1")
+    except ValueError:
+        return False
+
+
+def vision_text(path, url: str, model: str, timeout: float = 150) -> list[str] | None:
+    """Text im Bild per lokalem Vision-Sprachmodell (Ollama). Gibt die gefundenen Texte zurueck (leer = keiner) oder None, wenn das
+    Modell nicht erreichbar ist oder keine lesbare Antwort liefert. Das Bild geht nur an eine Loopback-Adresse; das Modell wird danach
+    sofort entladen (keep_alive 0), damit der Grafikspeicher fuer ComfyUI frei bleibt."""
+    import base64
+    import io
+    import json
+    import urllib.request
+    from PIL import Image
+    if not _loopback(url) or "cloud" in model.lower():
+        return None
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        s = 1280 / max(im.size)
+        if s < 1:
+            im = im.resize((round(im.width * s), round(im.height * s)))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=92)
+    body = {"model": model, "stream": False, "keep_alive": 0, "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 3000},
+            "messages": [{"role": "user", "content": VISION_PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}]}
+    try:
+        req = urllib.request.Request(url.rstrip("/") + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=timeout) as r:
+            content = json.load(r)["message"]["content"].strip().strip("`").removeprefix("json").strip()
+        data = json.loads(content)
+    except Exception:
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("text_found"), bool):
+        return None
+    items = [str(x).strip()[:40] for x in (data.get("items") or []) if str(x).strip()] if data["text_found"] else []
+    return list(dict.fromkeys(items))[:8]
+
+
+def check_text(path, vision: dict | None = None) -> dict:
     """Text- und Beschriftungsreste per Tesseract. Erst das ganze Bild (lange Seite 1280); findet es nichts, ein zweiter Durchgang
     mit 3x3 ueberlappenden, vergroesserten Kacheln (findet kleinere Schrift, ca. 3 s). Nur ein Hinweis, nur Woerter mit mindestens
     3 Buchstaben: einzelne Buchstaben und verzerrte Schilderschrift werden meist NICHT erkannt (Lockerung der Regel brachte an
     echten Bildern Fehlalarme, 5 von 30). Die Sprachdatei `eng` brachte gegenueber `afr` keine Verbesserung (nachgemessen).
-    Ohne Tesseract "nicht geprueft"."""
+    Ohne Tesseract "nicht geprueft".
+
+    `vision` ({"url", "model"}): ist ein lokales Vision-Modell (Ollama) eingestellt und antwortet es, ersetzt es Tesseract: am Testsatz
+    (72 Bilder, qwen3-vl:4b) 5/5 bekannte Buchstaben, 11/12 Schilder, kein Fehlalarm an 16 sauberen Requisiten, aber 2-17 s je Bild."""
+    if vision and vision.get("model"):
+        items = vision_text(path, vision.get("url", ""), vision["model"])
+        if items:
+            return _row("Text", UNSURE, "Mögliche Texte im Bild: " + ", ".join(items[:5]) + ". Bitte prüfen (das Bildmodell kann sich irren).", words=items, method="vision")
+        if items is not None:
+            return _row("Text", OK, "Das Bildmodell sieht keinen Text.", method="vision")
     import shutil
     import subprocess
     from PIL import Image, ImageOps
@@ -296,9 +350,9 @@ def check_reference(embedder, generated, references: list[dict]) -> list[dict]:
     return rows
 
 
-def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None, face_engine=None) -> dict:
+def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None, face_engine=None, vision: dict | None = None) -> dict:
     """Gesamtbericht ohne Gesichtsmetrik: Format, Bildfehler, Referenzvergleiche. Kein Eingriff, keine Freigabe."""
-    checks = [check_format(generated, width, height, fmt), *check_defects(generated), check_compression(generated), check_text(generated), check_composition(generated, face_engine)]
+    checks = [check_format(generated, width, height, fmt), *check_defects(generated), check_compression(generated), check_text(generated, vision), check_composition(generated, face_engine)]
     refs = [r for r in (references or []) if r.get("role") != "character"]
     if refs and embedder is None:
         checks += [_row("Referenz", SKIPPED, "Bilderkennung (CLIP) nicht eingerichtet.", role=r.get("role"), name=r.get("name") or Path(r["path"]).stem) for r in refs]

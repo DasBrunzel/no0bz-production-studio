@@ -866,3 +866,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die automatische Texterkennung erkennt verzerrte Schilderschrift nicht; beurteilt wurde per Sichtprobe an Ausschnitten.
 - Entscheidungen: Keine Änderung ohne klaren Gewinn; Schilder bei Orts-Referenzen gezielt prüfen oder ersetzen.
 - Bildvorschläge: Ausschnitte A/B/C nebeneinander (`ausschnitte_A_B_C.png`).
+
+## 2026-12-09 – Text im Bild erkennen: Vision-Modell statt Texterkennung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Ollama mit Qwen3-VL 4B (lokal, mit Freigabe heruntergeladen), Tesseract, pytest, Browser-Pane
+- Ergebnis: Ein lokales Bildmodell findet große Einzelbuchstaben auf Gegenständen und verzerrte Schilderschrift, die klassische Texterkennung verfehlt (5 von 5 bekannten Buchstaben, 11 von 12 Bildern mit Schildern, kein Fehlalarm auf 16 sauberen Bildern). Als optionale Einstellung im Studio eingebaut.
+- Schwierigkeiten: Das Modell denkt immer nach und gab bei belebten Bildern zunächst leere Antworten (Token-Limit); ein knapper Prompt und ein größeres Budget lösten das. Es braucht 2 bis 31 Sekunden je Bild und teilt sich den Grafikspeicher mit ComfyUI.
+- Entscheidungen: Standard bleibt aus; Bilder gehen nur an den lokalen Ollama, nie an den Text-Server im Heimnetz; Ergebnis bleibt ein Hinweis.
+- Bildvorschläge: Einstellungsseite „Sprache und Erkennung“ mit dem neuen Feld.

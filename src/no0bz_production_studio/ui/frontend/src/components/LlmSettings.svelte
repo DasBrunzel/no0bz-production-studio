@@ -60,6 +60,11 @@
     else if (s.from_config) save({ llm_provider: "ollama" }, "Ollama-Verbindung gespeichert.");
     else if (local) save({ llm_provider: "ollama", ollama_url: url.trim() }, "Ollama-Verbindung gespeichert.");
   }
+  function chooseVision(e) {
+    const model = e.currentTarget.value;
+    e.currentTarget.value = s.qc_vision_model || "";
+    save({ qc_vision_model: model }, model ? `Bildprüfung mit „${model}“ gespeichert.` : "Bildprüfung ohne Bildmodell.");
+  }
   function chooseModel(e) {
     const model = e.currentTarget.value;
     e.currentTarget.value = s.model; // zeigt immer den gespeicherten Stand
@@ -109,4 +114,14 @@
       <p class="muted small">{s.reachable && !s.models.length ? "Ollama hat noch keine Modelle installiert." : "Ohne Modell benutzt das Studio Ollama nicht."}</p>
     {/if}
   {/if}
+
+  <div class="stack">
+    <label class="field"><span>Bildmodell für die Textprüfung (optional, lokaler Ollama)</span>
+      <select value={s.qc_vision_model || ""} disabled={busy || (!s.vision_models.length && !s.qc_vision_model)} onchange={chooseVision}>
+        <option value="">Keines (Tesseract)</option>
+        {#each [...new Set([...(s.qc_vision_model ? [s.qc_vision_model] : []), ...s.vision_models])] as m (m)}<option value={m}>{m}{s.vision_reachable && !s.vision_models.includes(m) ? " (nicht installiert)" : ""}</option>{/each}
+      </select>
+    </label>
+    <p class="muted small">{#if !s.vision_reachable}Der lokale Ollama (<span class="mono">{s.vision_url}</span>) antwortet nicht: <span class="mono">ollama serve</span> starten. {/if}Ein Modell mit Bildverständnis (z. B. <span class="mono">qwen3-vl:4b</span>) findet Schrift auf Schildern und Einzelbuchstaben besser als Tesseract, braucht aber 2 bis 17 Sekunden je Bild und Grafikspeicher: ComfyUI dabei beenden. Die Bilder gehen nur an diesen Rechner.</p>
+  </div>
 {/if}

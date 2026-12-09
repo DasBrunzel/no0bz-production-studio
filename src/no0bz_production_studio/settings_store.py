@@ -22,7 +22,7 @@ def check_local_url(url: str) -> str:
     return f"http://{'[::1]' if host == '::1' else host}:{port}"
 
 DEFAULTS = {"expert": False, "vram_gb_override": None, "comfy_extra_args": "", "llm_provider": "none",
-            "ollama_url": "http://127.0.0.1:11434", "ollama_model": ""}
+            "ollama_url": "http://127.0.0.1:11434", "ollama_model": "", "qc_vision_model": ""}
 FILE = ROOT / "config" / "ui_settings.json"
 
 
@@ -65,7 +65,7 @@ class SettingsStore:
                     raise StudioError("llm_provider: none oder ollama.")
             elif k == "ollama_url":
                 v = check_local_url(v)
-            elif k == "ollama_model":
+            elif k in ("ollama_model", "qc_vision_model"):
                 v = str(v).strip()[:100]
                 if any(c in v for c in " ;|&`$<>\n"):
                     raise StudioError("Ungueltiger Modellname.")

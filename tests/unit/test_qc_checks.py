@@ -220,3 +220,67 @@ class TestPropsTemplate(unittest.TestCase):
         self.assertNotIn("no text", t)
         self.assertIn("unprinted", t)
         self.assertIn("{scene}", t)
+
+
+class TestVisionText(unittest.TestCase):
+    """Text-Pruefung ueber ein lokales Vision-Modell (Ollama), mit einem kleinen Scheinserver."""
+
+    def _server(self, reply):
+        import http.server
+        import json
+        import threading
+        seen = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                seen.append(body)
+                out = json.dumps({"message": {"content": reply}}).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                self.wfile.write(out)
+
+            def log_message(self, *a):
+                pass
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_port}", seen
+
+    def _img(self, d):
+        p = Path(d) / "p.png"
+        Image.new("RGB", (400, 300), (120, 130, 140)).save(p)
+        return p
+
+    def test_found_none_and_unloaded(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._img(d)
+            url, seen = self._server('```json\n{"text_found": true, "items": ["A", "A", "EXIT"]}\n```')
+            r = c.check_text(p, {"url": url, "model": "qwen3-vl:4b"})
+            self.assertEqual((r["status"], r["words"], r["method"]), (c.UNSURE, ["A", "EXIT"], "vision"))
+            self.assertEqual(seen[0]["keep_alive"], 0)           # Grafikspeicher sofort wieder frei
+            self.assertEqual(len(seen[0]["messages"][0]["images"]), 1)
+            url2, _ = self._server('{"text_found": false, "items": []}')
+            r2 = c.check_text(p, {"url": url2, "model": "m"})
+            self.assertEqual((r2["status"], r2["method"]), (c.OK, "vision"))
+
+    def test_no_images_to_non_loopback_or_cloud_and_fallback(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._img(d)
+            self.assertIsNone(c.vision_text(p, "http://203.0.113.5:11434", "m"))
+            self.assertIsNone(c.vision_text(p, "http://127.0.0.1:11434", "x:cloud"))
+            url, _ = self._server("kein JSON")
+            self.assertIsNone(c.vision_text(p, url, "m"))        # unlesbare Antwort -> None -> Tesseract
+            self.assertIsNone(c.vision_text(p, "http://127.0.0.1:9", "m"))   # nicht erreichbar
+            r = c.check_text(p, {"url": "http://127.0.0.1:9", "model": "m"})
+            self.assertNotEqual(r.get("method"), "vision")
+
+    def test_setting_rejects_cloud_model(self):
+        from no0bz_production_studio.errors import StudioError
+        from no0bz_production_studio.settings_store import SettingsStore
+        with tempfile.TemporaryDirectory() as d:
+            st = SettingsStore(Path(d) / "s.json")
+            self.assertEqual(st.update({"qc_vision_model": "qwen3-vl:4b"})["qc_vision_model"], "qwen3-vl:4b")
+            with self.assertRaises(StudioError):
+                st.update({"qc_vision_model": "foo:cloud"})

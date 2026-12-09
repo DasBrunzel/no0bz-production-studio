@@ -5,6 +5,9 @@
 ### Added (2026-12-09, CachyOS, Workflow-Schwächen)
 - Vorschau-Hinweis bei Qwen/Qwen 2.1: zwei Personenbilder aus demselben Ordner (also dieselbe Person) → Warnung, dass die Person oft doppelt erscheint (bekannt aus `qwen21.edit_lora.2`); Test in `tests/unit/test_ui.py`, 347 ok. Der Close-up-Prompt von `h3.charsheet_closeups.2` wurde nicht geändert (siehe PROJECT_STATUS), Text auf Requisiten bleibt offen.
 
+### Added (2026-12-09, CachyOS, QC Text mit Bildmodell)
+- QC „Text“ optional über ein lokales Vision-Modell (Ollama, `qwen3-vl:4b`): Einstellung `qc_vision_model` (Einstellungen → Sprache und Erkennung), Bilder nur an Loopback, Modell wird nach jeder Prüfung entladen, Rückfall auf Tesseract. API `/api/llm/status` liefert `qc_vision_model`, `vision_models`, `vision_reachable`. 3 neue Tests (Scheinserver), 351 ok; Messwerte in `docs/knowledge/modelltests.md`.
+
 ### Changed (2026-12-09, CachyOS, QC Text)
 - QC-Prüfung „Text“: zweiter Durchgang mit 3×3 vergrößerten Kacheln, wenn das Ganzbild nichts findet. Gemessen an Requisiten-/Orte-Testbildern und 30 echten Bildern; Einzelbuchstaben und verzerrte Schilderschrift bleiben unerkannt (Lockerung ergab Fehlalarme), Details in `docs/QC_ERWEITERT.md`.
 
