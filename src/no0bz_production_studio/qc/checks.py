@@ -78,6 +78,82 @@ def check_defects(path) -> list[dict]:
     return [s1, s2]
 
 
+BLOCK_UNSURE = 1.25    # Kantenstaerke an 8x8-Blockgrenzen / innerhalb der Bloecke (Originale: Median 1,00, max 1,43)
+BLOCK_DEVIATION = 2.0  # entspricht etwa JPEG-Qualitaet 30 und schlechter
+
+
+def check_compression(path) -> dict:
+    """JPEG-Blockraster: Verhaeltnis der Kantenstaerke an 8x8-Blockgrenzen zu der innerhalb der Bloecke (Originalaufloesung,
+    mittlerer Ausschnitt bis 1024 px). Kalibriert an 60 Ergebnisbildern: Original p95 1,06; JPEG q60 ab 1,24, q30 ab 1,45, q8 ab 2,2.
+    Rauschen wird bewusst nicht geprueft (Originale bis 8 auf der Schaetzskala, kuenstliches Rauschen 4-8: nicht trennbar)."""
+    import numpy as np
+    from PIL import Image
+    with Image.open(path) as im:
+        g = np.asarray(im.convert("L"), dtype=np.float32)
+    h, w = g.shape
+    if min(h, w) < 64:
+        return _row("Kompression", SKIPPED, "Bild zu klein.")
+    ch, cw = min(h, 1024), min(w, 1024)
+    y0, x0 = ((h - ch) // 2) // 8 * 8, ((w - cw) // 2) // 8 * 8
+    g = g[y0:y0 + ch, x0:x0 + cw]
+    ratio = 0.0
+    for a in (g, g.T):
+        d = np.abs(np.diff(a, axis=1))
+        m = np.arange(d.shape[1]) % 8 == 7
+        ratio = max(ratio, float(d[:, m].mean() / max(d[:, ~m].mean(), 1e-6)))
+    if ratio > BLOCK_DEVIATION:
+        return _row("Kompression", DEVIATION, "Deutliche JPEG-Blockartefakte (Raster sichtbar); wurde das Bild stark komprimiert oder neu gespeichert?", value=round(ratio, 3))
+    if ratio > BLOCK_UNSURE:
+        return _row("Kompression", UNSURE, "Leichte JPEG-Blockartefakte erkennbar.", value=round(ratio, 3))
+    return _row("Kompression", OK, "", value=round(ratio, 3))
+
+
+TEXT_CONF = 70.0   # Tesseract-Konfidenz je Wort; nur Woerter mit mindestens 3 Buchstaben zaehlen
+
+
+def check_text(path) -> dict:
+    """Text- und Beschriftungsreste per Tesseract (ganzes Bild, lange Seite 1280, Seitenmodus 11). Nur ein Hinweis:
+    Trefferquote an eingeblendetem Text etwa 40-60 % (kleine und Serifenschrift oft nicht erkannt), kein Fehlalarm an 30 echten Bildern.
+    Ohne Tesseract "nicht geprueft"."""
+    import csv
+    import io
+    import shutil
+    import subprocess
+    import tempfile
+    from PIL import Image
+    exe = shutil.which("tesseract")
+    if not exe:
+        return _row("Text", SKIPPED, "Texterkennung (Tesseract) nicht eingerichtet.")
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        s = 1280 / max(im.size)
+        if s < 1:
+            im = im.resize((round(im.width * s), round(im.height * s)))
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td) / "t.png"
+            im.save(tmp)
+            langs = subprocess.run([exe, "--list-langs"], capture_output=True, text=True).stdout.split()
+            lang = "eng" if "eng" in langs else ("afr" if "afr" in langs else None)   # nur lateinische Schrift noetig
+            if lang is None:
+                return _row("Text", SKIPPED, "Keine lateinische Tesseract-Sprachdatei installiert.")
+            try:
+                out = subprocess.run([exe, str(tmp), "stdout", "-l", lang, "--psm", "11", "tsv"], capture_output=True, text=True, timeout=60).stdout
+            except subprocess.TimeoutExpired:
+                return _row("Text", SKIPPED, "Texterkennung abgebrochen (Zeitgrenze).")
+    words = []
+    for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE):
+        t = (r.get("text") or "").strip()
+        try:
+            conf = float(r.get("conf") or -1)
+        except ValueError:
+            continue
+        if conf >= TEXT_CONF and sum(ch.isalpha() for ch in t) >= 3:
+            words.append(t)
+    if words:
+        return _row("Text", UNSURE, "Mögliche Textreste im Bild: " + ", ".join(words[:5]) + ". Bitte prüfen (Beschriftungen, Schilder, Logos).", words=words[:10])
+    return _row("Text", OK, "Keine deutlichen Textreste gefunden (kleine oder verzerrte Schrift wird oft nicht erkannt).")
+
+
 def check_composition(path, face_engine=None) -> dict:
     """Bildkomposition, soweit sich das zuverlaessig messen laesst: ist ein Gesicht am Bildrand abgeschnitten?
 
@@ -202,7 +278,7 @@ def check_reference(embedder, generated, references: list[dict]) -> list[dict]:
 
 def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None, face_engine=None) -> dict:
     """Gesamtbericht ohne Gesichtsmetrik: Format, Bildfehler, Referenzvergleiche. Kein Eingriff, keine Freigabe."""
-    checks = [check_format(generated, width, height, fmt), *check_defects(generated), check_composition(generated, face_engine)]
+    checks = [check_format(generated, width, height, fmt), *check_defects(generated), check_compression(generated), check_text(generated), check_composition(generated, face_engine)]
     refs = [r for r in (references or []) if r.get("role") != "character"]
     if refs and embedder is None:
         checks += [_row("Referenz", SKIPPED, "Bilderkennung (CLIP) nicht eingerichtet.", role=r.get("role"), name=r.get("name") or Path(r["path"]).stem) for r in refs]

@@ -2,6 +2,9 @@
 
 Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI)
 
+## QC-Lücken (2026-12-09, CachyOS)
+- Neu: Prüfung „Kompression“ (JPEG-Raster) und „Text“ (Tesseract), beide nur Hinweise. Gemessen: Raster trennt sauber (Original max 1,43, JPEG q60 ab 1,24, q8 ab 2,2); Text an 30 echten Bildern 0 Fehlalarme, eingeblendeter Text nur zu etwa 40–60 % erkannt. **Nicht umgesetzt:** Rauschen (nicht trennbar von Textur), Anatomiefehler (kein Modell, keine echten Fehlerbilder), Frisur (siehe `docs/QC_ERWEITERT.md`). Prüfung an echten Fehlerbildern (z. B. Textreste in Qwen-Ergebnissen) steht aus.
+
 ## H3 Stil-Clip als Studio-Workflow (2026-12-09, CachyOS)
 - `h3.style_transfer.1` gebaut (Turbo v0.1 + Style-Transfer-LoRA 1,0, 8 Schritte, Trigger fest im Workflow), Modell- und LoRA-Katalog ergaenzt, Abschnitt „Stil-Clip“ auf der Seite Video, `tests/unit/test_h3_style.py`; 342 Tests ok. **Echter Lauf ueber die Oberflaeche (mit Freigabe, ComfyUI gestartet und wieder beendet):** 3-s- und 5-s-Clip mit Aquarell-Vorlage, 99 s bzw. 95 s, Stil deutlich, Inhalt stimmt; im 5-s-Clip graue Haare von der Vorlage (Merkmalsuebernahme). **Grenzen:** nur eine Stilvorlage, je ein Lauf, Anime-Vorlage mit dem Studio-Workflow nicht getestet, keine Stilmetrik, nicht fuer den Kinder-/Jugend-Modus freigegeben (`youth_safe` nicht gesetzt). Ergebnisse in `Bilder/Data/video/2026-12-09/`, Stilvorlage als Kopie in `Bilder/ref/Stil-Test/` (vom Benutzer loeschbar). Eintrag in `docs/knowledge/modelltests.md`.
 

@@ -159,3 +159,54 @@ class ReferenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCompressionAndText(unittest.TestCase):
+    def _photo(self, path):
+        rng = np.random.default_rng(4)
+        base = rng.integers(0, 255, (96, 128, 3), dtype=np.uint8)
+        Image.fromarray(base).resize((640, 480), Image.BICUBIC).save(path)
+
+    def test_jpeg_blocks_detected(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.png", Path(d) / "b.png"
+            self._photo(a)
+            Image.open(a).convert("RGB").save(Path(d) / "q.jpg", quality=8)
+            Image.open(Path(d) / "q.jpg").save(b)
+            self.assertEqual(c.check_compression(a)["status"], c.OK)
+            self.assertEqual(c.check_compression(b)["status"], c.DEVIATION)
+
+    def test_small_image_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "s.png"
+            Image.new("RGB", (32, 32)).save(p)
+            self.assertEqual(c.check_compression(p)["status"], c.SKIPPED)
+
+    def test_text_found_and_clean(self):
+        import shutil
+        if not shutil.which("tesseract"):
+            self.skipTest("Tesseract fehlt")
+        from PIL import ImageDraw, ImageFont
+        font = None
+        for f in ("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"):
+            if Path(f).exists():
+                font = f
+                break
+        if font is None:
+            self.skipTest("keine Schrift")
+        with tempfile.TemporaryDirectory() as d:
+            clean, txt = Path(d) / "c.png", Path(d) / "t.png"
+            Image.new("RGB", (800, 450), (90, 120, 150)).save(clean)
+            im = Image.new("RGB", (800, 450), (90, 120, 150))
+            ImageDraw.Draw(im).text((60, 150), "CAFE BAR", font=ImageFont.truetype(font, 90), fill=(255, 255, 255))
+            im.save(txt)
+            self.assertEqual(c.check_text(clean)["status"], c.OK)
+            self.assertEqual(c.check_text(txt)["status"], c.UNSURE)
+
+    def test_quality_check_contains_new_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "p.png"
+            self._photo(p)
+            areas = [x["area"] for x in c.quality_check(p)["checks"]]
+            self.assertIn("Kompression", areas)
+            self.assertIn("Text", areas)

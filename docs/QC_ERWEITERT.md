@@ -24,6 +24,8 @@ Im Block „Qualitätsprüfung“ unter „Korrektur vorbereiten“: Referenz (O
 | Licht, Stil | Helligkeit, Kontrast, Sättigung, Mittelfarbe, Abstand ≤0,10 passt, ≤0,20 unsicher | erkennt nur grobe Abweichungen (Pixel-Art gegen Foto 0,3); ähnliche Stimmung fremder Szenen nicht unterscheidbar |
 | Charakter | Gesichtsmetrik (`qc/face.py`) | unverändert |
 | Komposition | Gesicht am Bildrand abgeschnitten (Gesichtsrechteck ragt >8 % seiner Größe über den Rand; Gesichter <40 px zählen nicht), braucht InsightFace | an einem Bild mit künstlich beschnittenen Varianten geprüft (2 von 4 erkannt, bei den anderen 2 findet der Detektor gar kein Gesicht mehr: „nicht beurteilt“); freie Komposition (Drittelregel, Bildaufteilung) wird **nicht** bewertet |
+| Kompression | Kantenstärke an 8×8-Blockgrenzen gegen innerhalb der Blöcke (Originalauflösung, Mittelausschnitt bis 1024 px), >1,25 unsicher, >2,0 Abweichung | an 60 Bildern kalibriert (Original Median 1,00, p95 1,06, max 1,43; JPEG q60 ab 1,24, q30 ab 1,45, q8 ab 2,2); trennt JPEG-Raster zuverlässig, erkennt aber nur Blockraster, nicht andere Artefakte; q60 liegt an der Schwelle (teils „passt“) |
+| Text | Tesseract, ganzes Bild (lange Seite 1280), nur Wörter ≥3 Buchstaben mit Konfidenz ≥70, Hinweis „unsicher“ | an 30 echten Bildern **kein Fehlalarm**; eingeblendeter Text nur zu etwa 40–60 % gefunden (kleine und Serifenschrift oft nicht; Kachelsuche 3×3 fand mehr, aber 3 s je Bild und 1 Fehlalarm, deshalb nicht übernommen); auf diesem Rechner nur die Sprachdatei `afr` (lateinische Schrift) installiert, ohne Tesseract „nicht geprüft“ |
 | Frisur | **bewusst nicht umgesetzt** | bräuchte eine Haar-Segmentierung (SAM3.1 über ComfyUI) und eine belastbare Vergleichsmetrik; der Bildvergleich trennt schon bei Objekten nicht, deshalb wäre ein Urteil geraten |
 
 ## Kalibrierung der Bildfehler an künstlich verschlechterten Bildern (2026-12-06)
@@ -38,14 +40,15 @@ Im Block „Qualitätsprüfung“ unter „Korrektur vorbereiten“: Referenz (O
 | aus halber Größe hochskaliert | 40 | 6 | 14 | 20 |
 | aus Viertelgröße hochskaliert | 12 | 1 | 0 | 39 |
 | JPEG Qualität 8 | 343 | 39 | 0 | 1 |
-Starke Unschärfe und Hochskalieren werden zuverlässig erkannt, leichte Unschärfe (r=1) meist als „unsicher“. **Nicht erkannt:** JPEG-Blockartefakte (die Prüfung misst nur Weichheit), Rauschen, Verzerrungen, Anatomiefehler (z. B. Finger), Textreste.
+Starke Unschärfe und Hochskalieren werden zuverlässig erkannt, leichte Unschärfe (r=1) meist als „unsicher“. **Nicht von der Schärfe erkannt:** JPEG-Blockartefakte (dafür gibt es seit 2026-12-09 die Prüfung „Kompression“), Rauschen, Verzerrungen, Anatomiefehler (z. B. Finger), Textreste (dafür die Prüfung „Text“).
 
 ## Korrekturvorschläge
 Nur Text, der auf vorhandene Workflows verweist (Ort/Objekt: Segment-Swap, Kleidung: Klein-9B-Edit, Licht/Stil: Neuerzeugung/Refine). Nichts wird ausgeführt; ein Korrekturlauf braucht weiter die Bestätigung des Benutzers.
 
 ## Offen
 - Korrekturlauf mit echtem ComfyUI nur für ein Objekt (Buch durch Tasse) getestet, nicht für Ort oder Kleidung; ein falsches Stichwort wird ohne Warnung auf ein ähnliches Objekt angewendet.
-- Anatomiefehler, Text- und Beschriftungsreste, Rauschen und Kompressionsartefakte werden nicht erkannt.
+- **Rauschen** wird bewusst nicht geprüft: die Schätzung (Immerkaer) trennt nicht (Originale Median 1,4, p95 4,4, max 8,1; künstliches Rauschen σ=3: 2,7, σ=6: 4,4), weil Textur und Rauschen ununterscheidbar sind.
+- **Anatomiefehler** (Finger, Gliedmaßen) werden nicht erkannt; das bräuchte ein Pose-/Vision-Modell und eine Kalibrierung an echten Fehlerbildern (nicht vorhanden). Die Prüfung „Text“ findet nur etwa die Hälfte eingeblendeter Schrift.
 - Frisur und freie Komposition sind bewusst nicht umgesetzt (siehe Tabelle).
 - Korrektur nur per Segment-Swap (Ort/Objekt/Kleidung); Licht und Stil haben keinen Korrekturlauf, Personen die Gesichts-Korrektur.
 - Schwellen mit mehr Orten und echten Fehlerbildern nachschärfen; Objekt-/Kleidungsvergleich bräuchte Segmentierung (SAM3.1) statt Ausschnitten.

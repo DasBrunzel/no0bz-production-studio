@@ -826,3 +826,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Merkmale der Stilvorlage gehen teilweise in den Clip über (im 5-s-Clip graue Haare des Fischers auf der Vorlage); der Effekt der LoRA gegenüber einem Lauf ohne LoRA wurde in diesem Lauf nicht neu verglichen.
 - Entscheidungen: Trigger der LoRA fest im Workflow, damit er nicht vergessen wird; LoRA nicht frei wählbar; nicht für den Kinder-/Jugend-Modus freigegeben; Workflow bleibt experimentell.
 - Bildvorschläge: Kontaktbogen der Clips neben der Stilvorlage (`stil_clip_kontakt_v01_v02.png`), Abschnitt „Stil-Clip“ der Seite Video.
+
+## 2026-12-09 – Quality Control: Kompression und Textreste
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (NumPy, Pillow), Tesseract, pytest
+- Ergebnis: Die Qualitätsprüfung erkennt jetzt JPEG-Blockraster und mögliche Textreste im Bild. Das Raster-Maß wurde an 60 echten Bildern und künstlich verschlechterten Varianten kalibriert und trennt sauber; die Texterkennung hatte an 30 echten Bildern keinen Fehlalarm, findet eingeblendete Schrift aber nur etwa zur Hälfte.
+- Schwierigkeiten: Rauschen lässt sich von Bildtextur nicht unterscheiden; deshalb nicht umgesetzt. Anatomiefehler brauchen ein eigenes Modell und echte Fehlerbilder.
+- Entscheidungen: Alles bleibt ein Hinweis, keine automatische Ablehnung; Grenzen stehen offen in der Doku.
+- Bildvorschläge: Qualitätsprüfung im Ergebnis-Dialog mit den neuen Zeilen.
