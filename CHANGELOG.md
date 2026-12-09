@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-09, CachyOS, Produktionsprojekte)
+- `production.build_plan`: Bei flachen Ergebnisordnern (`<Projekt>/<Name>.png`) war der Elternordner zugleich „Datum“, der Ordnername stand doppelt im Dateinamen. Jetzt entfaellt das Datum, wenn es dem Projekt entspricht (auch in `source.date` und in der Szenendatei). Datierte Ordner (`<Projekt>/<Datum>/<Name>.png`) bleiben unveraendert benannt. Neuer Test `test_flat_folder_has_no_doubled_name` (336 Tests ok).
+
 ### Changed (2026-12-09, CachyOS, Kopier-Dialog)
 - `ProductionDialog.svelte`: Im Dialog „In Produktionsprojekt bereitstellen“ ist kein Zielprojekt mehr vorausgewaehlt („Bitte Projekt waehlen …“); „Vorschau anzeigen“ bleibt gesperrt, bis der Benutzer eines waehlt. Vorher stand das erste verbundene Projekt (das echte) vorn. Frontend neu gebaut.
 

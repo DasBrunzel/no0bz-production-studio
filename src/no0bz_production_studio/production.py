@@ -207,7 +207,8 @@ def scene_text(meta: dict, source: dict) -> str:
     lines = [f"- {r.get('role')}: {r.get('name') or _base(r.get('file'))}" for r in meta.get("references", []) if isinstance(r, dict)]
     refs = "\n".join(lines) or "- keine"
     wf = (meta.get("workflow") or {}).get("id") if isinstance(meta.get("workflow"), dict) else meta.get("workflow")
-    return (f"Szene: {source['project']} / {source['date']} / {source['name']}\n"
+    where = " / ".join(x for x in (source["project"], source.get("date"), source["name"]) if x)
+    return (f"Szene: {where}\n"
             f"Format: {meta.get('format') or '-'}   Seed: {meta.get('seed')}   Workflow: {wf or '-'}   Engine: {meta.get('engine') or '-'}\n\n"
             f"Prompt:\n{meta.get('prompt') or '(kein Prompt gespeichert)'}\n\nReferenzen:\n{refs}\n")
 
@@ -281,8 +282,10 @@ def build_plan(pp: dict, items: list[dict], *, include_meta: bool = True, includ
         if not p.is_file():
             skipped_items.append({"path": it["rel"], "reason": "Bilddatei nicht gefunden"})
             continue
-        stem = _clean(f"{it['project']}_{it['date']}_{it['name']}")
-        source = {"project": it["project"], "date": it["date"], "name": it["name"], "path": it["rel"]}
+        # Flacher Ergebnisordner (<Projekt>/<Name>.png): der Elternordner ist das Projekt selbst, kein Datum. Sonst steht der Name doppelt im Dateinamen.
+        day = "" if it["date"] == it["project"] else it["date"]
+        stem = _clean("_".join(x for x in (it["project"], day, it["name"]) if x))
+        source = {"project": it["project"], "date": day, "name": it["name"], "path": it["rel"]}
         fdir = Path("approved") / format_dir(it.get("fmt"))
         add("approved", p, fdir / (stem + p.suffix.lower()), source, "approved")
         if it.get("video") and Path(it["video"]).is_file():

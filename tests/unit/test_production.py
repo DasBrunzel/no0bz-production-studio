@@ -112,6 +112,24 @@ class SyncTests(Base):
         pr.connect(self.pp)
         self.sd = self.proj / "reference_studio"
 
+    def test_flat_folder_has_no_doubled_name(self):
+        """Flacher Ergebnisordner (<Projekt>/<Name>.png): der Elternordner ist das Projekt, es gibt kein Datum -> Name nicht doppelt."""
+        it = self.item("flach")
+        flat = self.data / "ordner" / Path(it["path"]).name
+        flat.parent.mkdir(parents=True)
+        Path(it["path"]).replace(flat)
+        Path(it["sidecar"]).replace(flat.with_suffix(".json"))
+        it.update(path=str(flat), sidecar=str(flat.with_suffix(".json")), rel=f"ordner/{flat.name}", project="ordner", date="ordner", name=flat.stem)
+        plan, res = self.run_plan([it])
+        self.assertEqual(res["failed"], [])
+        names = sorted(p.relative_to(self.sd).as_posix() for p in self.sd.rglob("*") if p.is_file())
+        self.assertIn("approved/16x9/ordner_flach_v01.png", names)
+        self.assertIn("scenes/ordner_flach_v01.txt", names)
+        self.assertFalse(any("ordner_ordner" in n for n in names))
+        e = next(x for x in json.loads((self.sd / "manifest.json").read_text())["entries"] if x["file"].endswith("flach_v01.png"))
+        self.assertEqual(e["source"]["date"], "")
+        self.assertTrue((self.sd / "scenes/ordner_flach_v01.txt").read_text().startswith("Szene: ordner / flach_v01\n"))
+
     def test_happy_path_and_manifest(self):
         it = self.item("a", fmt="16:9")
         it2 = self.item("b", fmt="9:16", color=(99, 0, 0))
