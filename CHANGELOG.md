@@ -5,6 +5,9 @@
 ### Added (2026-12-09, CachyOS, Workflow-Schwächen)
 - Vorschau-Hinweis bei Qwen/Qwen 2.1: zwei Personenbilder aus demselben Ordner (also dieselbe Person) → Warnung, dass die Person oft doppelt erscheint (bekannt aus `qwen21.edit_lora.2`); Test in `tests/unit/test_ui.py`, 347 ok. Der Close-up-Prompt von `h3.charsheet_closeups.2` wurde nicht geändert (siehe PROJECT_STATUS), Text auf Requisiten bleibt offen.
 
+### Changed (2026-12-09, CachyOS, QC Text)
+- QC-Prüfung „Text“: zweiter Durchgang mit 3×3 vergrößerten Kacheln, wenn das Ganzbild nichts findet. Gemessen an Requisiten-/Orte-Testbildern und 30 echten Bildern; Einzelbuchstaben und verzerrte Schilderschrift bleiben unerkannt (Lockerung ergab Fehlalarme), Details in `docs/QC_ERWEITERT.md`.
+
 ### Tested (2026-12-09, CachyOS, Orte-Vorlage)
 - Orte-Vorlage mit drei Prompt-Varianten (18 Bilder): „no text“ ohne Einfluss, „blank and unprinted“ erzeugt weiße Platzhalter; Vorlage unverändert (`docs/knowledge/modelltests.md`).
 

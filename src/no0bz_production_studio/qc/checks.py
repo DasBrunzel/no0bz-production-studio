@@ -111,35 +111,16 @@ def check_compression(path) -> dict:
 TEXT_CONF = 70.0   # Tesseract-Konfidenz je Wort; nur Woerter mit mindestens 3 Buchstaben zaehlen
 
 
-def check_text(path) -> dict:
-    """Text- und Beschriftungsreste per Tesseract (ganzes Bild, lange Seite 1280, Seitenmodus 11). Nur ein Hinweis:
-    Trefferquote an eingeblendetem Text etwa 40-60 % (kleine und Serifenschrift oft nicht erkannt), kein Fehlalarm an 30 echten Bildern.
-    Ohne Tesseract "nicht geprueft"."""
+def _tesseract_words(exe, lang, im) -> list[str]:
+    """Woerter mit Konfidenz >= TEXT_CONF und mindestens 3 Buchstaben aus einem PIL-Bild (Seitenmodus 11)."""
     import csv
     import io
-    import shutil
     import subprocess
     import tempfile
-    from PIL import Image
-    exe = shutil.which("tesseract")
-    if not exe:
-        return _row("Text", SKIPPED, "Texterkennung (Tesseract) nicht eingerichtet.")
-    with Image.open(path) as im:
-        im = im.convert("RGB")
-        s = 1280 / max(im.size)
-        if s < 1:
-            im = im.resize((round(im.width * s), round(im.height * s)))
-        with tempfile.TemporaryDirectory() as td:
-            tmp = Path(td) / "t.png"
-            im.save(tmp)
-            langs = subprocess.run([exe, "--list-langs"], capture_output=True, text=True).stdout.split()
-            lang = "eng" if "eng" in langs else ("afr" if "afr" in langs else None)   # nur lateinische Schrift noetig
-            if lang is None:
-                return _row("Text", SKIPPED, "Keine lateinische Tesseract-Sprachdatei installiert.")
-            try:
-                out = subprocess.run([exe, str(tmp), "stdout", "-l", lang, "--psm", "11", "tsv"], capture_output=True, text=True, timeout=60).stdout
-            except subprocess.TimeoutExpired:
-                return _row("Text", SKIPPED, "Texterkennung abgebrochen (Zeitgrenze).")
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / "t.png"
+        im.save(tmp)
+        out = subprocess.run([exe, str(tmp), "stdout", "-l", lang, "--psm", "11", "tsv"], capture_output=True, text=True, timeout=60).stdout
     words = []
     for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE):
         t = (r.get("text") or "").strip()
@@ -149,9 +130,48 @@ def check_text(path) -> dict:
             continue
         if conf >= TEXT_CONF and sum(ch.isalpha() for ch in t) >= 3:
             words.append(t)
+    return words
+
+
+def check_text(path) -> dict:
+    """Text- und Beschriftungsreste per Tesseract. Erst das ganze Bild (lange Seite 1280); findet es nichts, ein zweiter Durchgang
+    mit 3x3 ueberlappenden, vergroesserten Kacheln (findet kleinere Schrift, ca. 3 s). Nur ein Hinweis, nur Woerter mit mindestens
+    3 Buchstaben: einzelne Buchstaben und verzerrte Schilderschrift werden meist NICHT erkannt (Lockerung der Regel brachte an
+    echten Bildern Fehlalarme, 5 von 30). Mit der Sprachdatei `eng` ist mehr zu erwarten (auf dem Testrechner nur `afr`).
+    Ohne Tesseract "nicht geprueft"."""
+    import shutil
+    import subprocess
+    from PIL import Image, ImageOps
+    exe = shutil.which("tesseract")
+    if not exe:
+        return _row("Text", SKIPPED, "Texterkennung (Tesseract) nicht eingerichtet.")
+    langs = subprocess.run([exe, "--list-langs"], capture_output=True, text=True).stdout.split()
+    lang = "eng" if "eng" in langs else ("afr" if "afr" in langs else None)   # nur lateinische Schrift noetig
+    if lang is None:
+        return _row("Text", SKIPPED, "Keine lateinische Tesseract-Sprachdatei installiert.")
+    try:
+        with Image.open(path) as im:
+            im = im.convert("RGB")
+            s = 1280 / max(im.size)
+            whole = im.resize((round(im.width * s), round(im.height * s))) if s < 1 else im.copy()
+            words = _tesseract_words(exe, lang, whole)
+            if not words:
+                big = im.resize((round(im.width * 1920 / max(im.size)), round(im.height * 1920 / max(im.size)))) if max(im.size) > 1920 else im
+                g = ImageOps.grayscale(big)
+                w, h = g.size
+                tw, th = round(w / 3 * 1.25), round(h / 3 * 1.25)
+                for i in range(3):
+                    for j in range(3):
+                        x, y = round(i * (w - tw) / 2), round(j * (h - th) / 2)
+                        t = g.crop((x, y, x + tw, y + th))
+                        k = 900 / max(t.size)
+                        words += _tesseract_words(exe, lang, t.resize((round(t.width * k), round(t.height * k))).convert("RGB"))
+    except subprocess.TimeoutExpired:
+        return _row("Text", SKIPPED, "Texterkennung abgebrochen (Zeitgrenze).")
+    words = list(dict.fromkeys(words))
     if words:
         return _row("Text", UNSURE, "Mögliche Textreste im Bild: " + ", ".join(words[:5]) + ". Bitte prüfen (Beschriftungen, Schilder, Logos).", words=words[:10])
-    return _row("Text", OK, "Keine deutlichen Textreste gefunden (kleine oder verzerrte Schrift wird oft nicht erkannt).")
+    return _row("Text", OK, "Keine deutlichen Textreste gefunden (einzelne Buchstaben, kleine oder verzerrte Schrift werden oft nicht erkannt).")
 
 
 def check_composition(path, face_engine=None) -> dict:
