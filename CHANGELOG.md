@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, neue Oberfläche: Seite Warteschlange)
+- `frontend-next`: Seite Warteschlange (Pause, Verschieben, Markieren, Entfernen, Verlauf). Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
+
 ### Added (2026-12-09, CachyOS, neue Oberfläche: Vergleichsansicht)
 - `frontend-next`: Vergleichsansicht (`result/CompareView.svelte`) nebeneinander und übereinander, Freigeben/Ablehnen nur per Klick; Galerie und „Mit Original vergleichen“ öffnen sie in der neuen Oberfläche. Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
 

@@ -31,7 +31,7 @@ Der Dev-Server arbeitet wie bei der bisherigen Oberfläche mit den echten Daten 
 - Anmeldung für Netzzugriff, Meldungen, Rückfragen (native `<dialog>`).
 
 ## Paritäts-Checkliste (umgeschaltet wird erst, wenn alles abgehakt ist)
-Seiten: [x] Start · [x] Erzeugen (mit Abweichungen, siehe unten) · [ ] Warteschlange · [x] Galerie · [ ] Kartei · [ ] Referenzen · [ ] Charakter · [ ] Video · [ ] Requisit · [ ] Ort · [ ] Einstellungen · [ ] System
+Seiten: [x] Start · [x] Erzeugen (mit Abweichungen, siehe unten) · [x] Warteschlange · [x] Galerie · [ ] Kartei · [ ] Referenzen · [ ] Charakter · [ ] Video · [ ] Requisit · [ ] Ort · [ ] Einstellungen · [ ] System
 Overlays: [x] Ergebnis (mit Abweichungen, siehe unten) · [ ] Karte · [x] Vergleich (mit Abweichungen, siehe unten) · [ ] Referenz · [ ] Tastenhilfe
 Querschnitt: [x] Hilfe „?“ und Bildtasten (`lib/keys.js`) · [ ] Korrektur-Meldungen (`lib/facefix.svelte.js`) · [ ] Konsole · [ ] ungespeicherte Eingaben (`mayLeave`) bei allen Seiten
 
@@ -49,11 +49,15 @@ Neu in `src/result/ResultView.svelte` (mit `FaceMarks`, `FacePanel`, `QcCheck`, 
 ## Seite Galerie (2026-12-09)
 Neu in `src/pages/Gallery.svelte` mit `gallery/ExportDialog.svelte`, `gallery/ProductionDialog.svelte` und `ui/FilterSelect.svelte`. Übernommen: Raster mit Statusmarke, Filter (Status, Projekt, Engine), Mehrfachauswahl mit schwebender Leiste (Vergleichen bei genau 2, Bereitstellen, Exportieren, Papierkorb), „Gesicht korrigiert“/„in Produktion“/Gesichtswert, Weitere anzeigen, Neu laden, Lade-Platzhalter. Vergleichen öffnet die neue Vergleichsansicht.
 
+## Seite Warteschlange (2026-12-09)
+Neu in `src/pages/Queue.svelte` (nutzt `generate/JobPanel.svelte` für den laufenden Auftrag). Übernommen: Pausieren/Fortsetzen, Leeren, Alle abbrechen, Markieren und mehrere entfernen, Verschieben (als Nächstes, hoch, runter), einzelnes Entfernen (jeweils mit Rückfrage), Verlauf mit Fehlern und Modelltest-Protokoll, Link „Projekt in der Galerie“, Hinweise bei Pause und fehlendem ComfyUI. Keine Abweichungen bekannt.
+
 ## Geprüft (2026-12-09)
 Build ohne Fehler, `pytest tests/unit/test_ui.py` 51 ok (neuer Test: `/next/` neben `/`). Im Browser-Pane mit echten Daten (nur lesende Abrufe, ComfyUI nicht gestartet): Start dunkel und hell, Befehlspalette (Suche, Eingabetaste, Darstellungswechsel), 375 px ohne Überlauf, Platzhalterseite, bisherige Oberfläche unter `/` unverändert erreichbar, keine Konsolenfehler.
 **Erzeugen (2026-12-09, Browser-Pane, echte Daten, ComfyUI aus, kein Auftrag gestartet):** Referenzauswahl (zwei Bilder gewählt, Nummern, Fertig), Reihenfolge-Karten, Szene eintragen, Prompt-Vorschau (qwen.multiref.2, 1280 × 720), zweispaltig bei 1440 px mit fester Einstellungsleiste, 375 px ohne Überlauf mit fester Aktionsleiste über der Navigation, Ersatzdialog für Detailansichten. **Nicht geprüft:** tatsächliches Erzeugen und Einreihen (kein ComfyUI), Testmodus, LoRA-Auswahl, Pose-Quelle, Übersetzen/Verbessern, Auftragsanzeige mit laufendem Auftrag, Experten-Modus.
 **Ergebnis (2026-12-09, Browser-Pane, **isolierte Datenkopie** mit drei Bildern, ComfyUI und InsightFace nicht benutzt):** Öffnen aus Start und per Adresse, Bühne, Originalgröße per Leertaste, Blättern mit Pfeiltaste (2 von 3), Tastenhilfe über den Knopf „?“, Esc schließt Hilfe und Ansicht, **Freigeben per Klick** (Meldung, Status „freigegeben“), 375 px ohne Überlauf mit fester Entscheidungsleiste, keine Fehler. **Nicht geprüft:** Ablehnen, „Zurück auf ungeprüft“, Notiz speichern, Messen, Gesichter markieren/vergleichen, Qualitätsprüfung, Korrekturvorbereitung, Referenz ablegen, Papierkorb, Videoclips, korrigierte Bilder (`FaceFixInfo`), Taste „?“ (der Knopf geht), Hellmodus der Ansicht.
 **Galerie (2026-12-09, Browser-Pane, isolierte Datenkopie mit drei Bildern):** Raster, Auswahl von zwei Bildern mit Leiste, Export-Dialog mit echtem Export (1 kopiert, 1 übersprungen, nur in der Kopie), Vergleichen → Ersatzdialog, Statusfilter (1 von 3), 375 px ohne Überlauf. **Nicht geprüft:** Bereitstellen (Produktionsprojekt), Papierkorb, Projekt-/Engine-Filter, „Weitere anzeigen“ (nur 3 Bilder), große Bestände (Leistung), Hellmodus.
+**Warteschlange (2026-12-09, Browser-Pane, isolierte Datenkopie, Warteschlange pausiert, ComfyUI aus):** drei wartende Aufträge angezeigt, Verschieben nach unten und „als Nächstes“, Markieren und Entfernen mit Rückfrage und Meldung, 375 px ohne Überlauf, keine Fehler. **Nicht geprüft:** laufender Auftrag und Verlauf (dafür müsste ComfyUI laufen), Pausieren/Fortsetzen per Klick, Leeren, Alle abbrechen, Testauftrag-Anzeige, Hellmodus.
 **Nicht geprüft (Fundament):** Anmeldung (Netzzugriff), Rückfrage-Dialog, Meldungen, Tastaturbedienung der Palette über Pfeile, Screenreader, Windows.
 
 ## Overlay Vergleich (2026-12-09)

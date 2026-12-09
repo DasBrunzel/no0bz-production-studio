@@ -914,3 +914,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Getestet an einer Kopie von drei Bildern; Ablehnen, Maus-Ziehen der Trennlinie und der Weg über korrigierte Bilder blieben ungeprüft.
 - Entscheidungen: Freigeben und Ablehnen bleiben ohne Tastenkürzel.
 - Bildvorschläge: Übereinander-Ansicht mit Trennlinie; Handy-Ansicht.
+
+## 2026-12-09 – Neue Oberfläche: Seite „Warteschlange“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Die Warteschlange ist in der neuen Oberfläche nachgebaut: wartende Aufträge mit Reihenfolge, Verschieben, Markieren und Entfernen (jeweils mit Rückfrage), Pausieren, Leeren, Abbrechen und ein Verlauf der letzten Aufträge.
+- Schwierigkeiten: Laufender Auftrag und Verlauf blieben ungetestet, weil dafür ComfyUI laufen müsste. Getestet wurde mit pausierter Warteschlange und drei Probeaufträgen an einer Datenkopie.
+- Entscheidungen: ComfyUI wird für Tests nicht gestartet.
+- Bildvorschläge: Warteschlange alt und neu nebeneinander.
