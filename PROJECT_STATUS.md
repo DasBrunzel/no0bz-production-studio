@@ -2,6 +2,9 @@
 
 Zuletzt aktualisiert: 2026-12-09 (Windows 11, Modell- und LoRA-Wahl, Text zu Bild)
 
+## Verwaister Charakter-Entwurf (2026-12-09, Windows 11)
+- Gemeldet vom Benutzer: Kachel „Jessy Fraser (fixiert)“ unter Charakter führte zu „Unbekannte Karte“ (Karte am 2026-12-02 in den Papierkorb gelegt, Entwurf blieb). Behoben: Kachel „(Karte gelöscht)“, Entwurf verwerfbar. Wirkt nach Neustart des Studios.
+
 ## Modell- und LoRA-Wahl bei Requisit/Ort, Seite Text zu Bild (2026-12-09, Windows 11)
 - Auftrag des Benutzers: Requisit und Ort mit Modell- und LoRA-Wahl (nur passende LoRAs), dazu ein T2I-Generator. Eingebaut: Modelle Klein 9B, Klein 4B, Krea 2 Turbo, NoobAI-XL; ohne LoRA bleibt der bisherige Workflow, mit LoRA der `*.lora_t2i`-Workflow. Neues Modul `t2i` (Seite „Text zu Bild“).
 - Getestet: 358 Unit-Tests grün (2 übersprungen), Oberfläche gebaut und im Browser geprüft (Workflow-Wechsel bei aktiver LoRA, SDXL zeigt nur Illustrious-LoRAs). Offen: echter Lauf mit ComfyUI (war aus); die Seite „Text zu Bild“ erscheint erst nach einem Neustart des Studios (Module werden beim Start geladen).

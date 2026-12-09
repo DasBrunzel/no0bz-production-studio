@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-09, Windows 11, verwaister Charakter-Entwurf)
+- Wurde die Karte einer fixierten Figur in der Kartei gelöscht, zeigte die Seite Charakter weiter die Kachel „… (fixiert)“, die zu „Unbekannte Karte“ führte, und der Entwurf ließ sich nicht verwerfen. Entwürfe tragen jetzt `card_missing`; die Kachel heißt „(Karte gelöscht)“, öffnet den Entwurf und der lässt sich verwerfen. Test `test_orphan_draft_after_card_deleted`.
+
 ### Added (2026-12-09, Windows 11, Modell- und LoRA-Wahl, Text zu Bild)
 - Requisit und Ort: Auswahl des Modells (FLUX.2 Klein 9B/4B, Krea 2 Turbo, NoobAI-XL) und bis zu drei LoRAs; angezeigt werden nur LoRAs der Basis des Modells (`lora_slot.base`). Ohne LoRA läuft wie bisher der normale Workflow, mit LoRA der jeweilige `*.lora_t2i`-Workflow (`ui/frontend/src/lib/t2i.js`).
 - Neues Modul `t2i` („Text zu Bild“, Seite `text-zu-bild`): freier Text-zu-Bild-Generator mit derselben Modell- und LoRA-Wahl, ohne Prompt-Vorlage.

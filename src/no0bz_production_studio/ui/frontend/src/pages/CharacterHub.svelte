@@ -64,9 +64,9 @@
       {#if youthDrafts.length}
         <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
           {#each youthDrafts as x (x.id)}
-            <a class={tile} href={x.card_key ? `#/charakter?editor=${encodeURIComponent(x.card_key)}&bereich=kinder` : `#/charakter?figur=${x.id}&bereich=kinder`}>
+            <a class={tile} href={x.card_key && !x.card_missing ? `#/charakter?editor=${encodeURIComponent(x.card_key)}&bereich=kinder` : `#/charakter?figur=${x.id}&bereich=kinder`}>
               {#if x.thumb}<img src={resultImage(x.thumb)} alt="" loading="lazy" class="aspect-[3/4] w-full bg-mat object-cover" />{/if}
-              <span class="p-2 text-[13px]">{x.name}{x.card_key ? " (fixiert)" : ` (${x.rounds} Runden)`}</span>
+              <span class="p-2 text-[13px]">{x.name}{x.card_missing ? " (Karte gelöscht)" : x.card_key ? " (fixiert)" : ` (${x.rounds} Runden)`}</span>
             </a>
           {/each}
         </div>
@@ -92,9 +92,9 @@
       {#if adultDrafts.length}
         <div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
           {#each adultDrafts as x (x.id)}
-            <a class={tile} href={x.card_key ? `#/charakter?editor=${encodeURIComponent(x.card_key)}` : `#/charakter?figur=${x.id}`}>
+            <a class={tile} href={x.card_key && !x.card_missing ? `#/charakter?editor=${encodeURIComponent(x.card_key)}` : `#/charakter?figur=${x.id}`}>
               {#if x.thumb}<img src={resultImage(x.thumb)} alt="" loading="lazy" class="aspect-[3/4] w-full bg-mat object-cover" />{/if}
-              <span class="p-2 text-[13px]">{x.name}{x.card_key ? " (fixiert)" : ` (${x.rounds} Runden)`}</span>
+              <span class="p-2 text-[13px]">{x.name}{x.card_missing ? " (Karte gelöscht)" : x.card_key ? " (fixiert)" : ` (${x.rounds} Runden)`}</span>
             </a>
           {/each}
         </div>

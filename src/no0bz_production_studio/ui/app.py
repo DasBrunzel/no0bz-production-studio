@@ -1642,6 +1642,16 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return editor_state(b.key)
 
     # --- Charakter-Editor, Stufe 2: neue erfundene Figur aus einer Beschreibung ---
+    def card_missing(d: dict) -> bool:
+        """Fixierter Entwurf, dessen Karte es nicht mehr gibt (z. B. in der Kartei geloescht): darf verworfen werden."""
+        if not d.get("card_key"):
+            return False
+        try:
+            cards.folder(d["card_key"])
+            return False
+        except StudioError:
+            return True
+
     def draft_view(d: dict) -> dict:
         known = {e["id"] for e in jobs.queue} | {h["id"] for h in jobs.history}
         if jobs.current:
@@ -1654,7 +1664,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if changed:
             cd.save(s.data_dir, d)
         youth = d.get("mode") == "youth"
-        return {**d, "mode": "youth" if youth else "adult", "fields_def": [{"id": k, "label": label} for k, label in (cd.YOUTH_FIELDS if youth else cd.FIELDS)],
+        return {**d, "card_missing": card_missing(d), "mode": "youth" if youth else "adult", "fields_def": [{"id": k, "label": label} for k, label in (cd.YOUTH_FIELDS if youth else cd.FIELDS)],
                 "types": list(cd.YOUTH_TYPES if youth else cd.TYPES), "strength_range": [cd.STRENGTH_MIN, cd.STRENGTH_MAX], "round_size": cd.ROUND_SIZE,
                 "more_size": cd.MORE_SIZE, "styles": cd.YOUTH_STYLES, "age_range": [cd.YOUTH_MIN_AGE, cd.YOUTH_MAX_AGE] if youth else [18, 120]}
 
@@ -1669,7 +1679,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
     @app.get("/api/character/drafts")
     def character_drafts():
-        return cd.list_all(s.data_dir)
+        return [{**x, "card_missing": card_missing(x)} for x in cd.list_all(s.data_dir)]
 
     @app.get("/api/character/draft")
     def character_draft(id: str):
@@ -1812,7 +1822,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         """Entwurf loeschen (nur die kleine Entwurfsdatei, erzeugte Bilder bleiben in den Ergebnissen)."""
         p = cd.path_of(s.data_dir, id)
         d = cd.load(s.data_dir, id)
-        if d.get("card_key"):
+        if d.get("card_key") and not card_missing(d):
             raise StudioError("Diese Figur ist schon fixiert; ihre Karte loescht du in der Kartei.")
         p.unlink()
         return {"discarded": id}

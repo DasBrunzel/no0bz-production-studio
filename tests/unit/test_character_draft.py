@@ -230,6 +230,21 @@ class DraftApiTests(unittest.TestCase):
         self.assertEqual(self.c.post("/api/character/draft/round", params={"id": d["id"]}).status_code, 400)
         self.assertEqual(self.c.post("/api/character/draft/discard", params={"id": d["id"]}).status_code, 400)
 
+    def test_orphan_draft_after_card_deleted(self):
+        """Karte in der Kartei geloescht: Entwurf ist als verwaist erkennbar und darf verworfen werden."""
+        import shutil
+        d = self.create().json()
+        self.c.post("/api/character/draft/round", params={"id": d["id"]})
+        paths = self.fake_round(d)
+        self.c.post("/api/character/draft/pick", json={"id": d["id"], "path": paths[0]})
+        self.assertEqual(self.c.post("/api/character/draft/fix", params={"id": d["id"]}).status_code, 200)
+        self.assertFalse(self.c.get("/api/character/drafts").json()[0]["card_missing"])
+        shutil.rmtree(self.ref / "Max-Muster")  # wie Kartei > Loeschen (Papierkorb)
+        self.assertTrue(self.c.get("/api/character/drafts").json()[0]["card_missing"])
+        self.assertTrue(self.c.get("/api/character/draft", params={"id": d["id"]}).json()["card_missing"])
+        self.assertEqual(self.c.post("/api/character/draft/discard", params={"id": d["id"]}).status_code, 200)
+        self.assertEqual(self.c.get("/api/character/drafts").json(), [])
+
     def test_name_collision_and_discard(self):
         (self.ref / "Max-Muster").mkdir()
         d = self.create().json()

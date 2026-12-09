@@ -194,7 +194,10 @@
       {#if d.pick && !fixed}
         <div><Button variant="primary" disabled={busy} onclick={fix}><Icon name="check" size={16} />Gewählte Variante fixieren (Karte anlegen)</Button></div>
       {/if}
-      {#if fixed}
+      {#if fixed && d.card_missing}
+        <Note tone="warn">Die Karte „{d.name}“ gibt es nicht mehr (in der Kartei gelöscht oder im Papierkorb). Den Entwurf kannst du verwerfen; die erzeugten Bilder bleiben unter Ergebnisse.</Note>
+        <div><Button variant="ghost" onclick={discard}><Icon name="trash" size={16} />Entwurf verwerfen</Button></div>
+      {:else if fixed}
         <Note tone="ok">Die Karte „{d.name}“ ist angelegt (erfundene Figur, Alter {d.age}). Als Nächstes kannst du das Referenzpaket erzeugen.</Note>
         <div class="flex flex-wrap gap-2">
           <Button variant="primary" href="#/charakter?editor={encodeURIComponent(d.card_key)}">Referenzpaket erzeugen</Button>
