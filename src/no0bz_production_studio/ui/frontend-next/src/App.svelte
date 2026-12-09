@@ -19,6 +19,7 @@
   import OverlayFallback from "./ui/OverlayFallback.svelte";
   import ShortcutHelp from "./ui/ShortcutHelp.svelte";
   import ResultView from "./result/ResultView.svelte";
+  import CompareView from "./result/CompareView.svelte";
   import "@lib/facefix.svelte.js"; // meldet fertige Korrekturen auf jeder Seite (wie in der bisherigen Oberflaeche)
 
   const page = $derived(findPage(route.page));
@@ -113,6 +114,8 @@
 {#if store.ready && !needLogin}
   {#if route.params.ergebnis}
     <ResultView path={route.params.ergebnis} />
+  {:else if route.params.vergleich && route.params.mit}
+    <CompareView a={route.params.vergleich} b={route.params.mit} />
   {:else if route.params.vergleich || route.params.karte || route.params.ansicht}
     {#key location.hash}<OverlayFallback hash={location.hash} />{/key}
   {/if}

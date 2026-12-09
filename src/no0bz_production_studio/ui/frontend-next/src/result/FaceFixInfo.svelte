@@ -1,6 +1,7 @@
 <script>
-  // Abschnitt im Ergebnis-Detail eines korrigierten Bildes. Der Vergleich mit dem Original oeffnet vorerst in der bisherigen Oberflaeche.
+  // Abschnitt im Ergebnis-Detail eines korrigierten Bildes. Der Vergleich mit dem Original.
   import { api, qs } from "@lib/api.js";
+  import { swapOverlay } from "@lib/router.svelte.js";
   import Icon from "@old/components/Icon.svelte";
   import Button from "../ui/Button.svelte";
   import Facts from "../ui/Facts.svelte";
@@ -16,7 +17,7 @@
       .then(() => source === fix.source && (original = "ok"))
       .catch((e) => source === fix.source && (original = e.status === 400 ? "missing" : e.message));
   });
-  const compare = $derived(`../#/galerie?${qs({ vergleich: fix.source, mit: path })}`);
+  const compare = () => swapOverlay({ vergleich: fix.source, mit: path });
 </script>
 
 <Section title="Gesicht korrigiert">
@@ -28,8 +29,7 @@
   {:else if original && original !== "ok"}
     <Note tone="warn">{original}</Note>
   {:else}
-    <div><Button variant="primary" href={compare} aria-disabled={original !== "ok"}><Icon name="compare" size={16} />Mit Original vergleichen</Button></div>
-    <p class="text-[12.5px] text-muted">Der Vergleich öffnet vorerst in der bisherigen Oberfläche.</p>
+    <div><Button variant="primary" disabled={original !== "ok"} onclick={compare}><Icon name="compare" size={16} />Mit Original vergleichen</Button></div>
   {/if}
   <p class="text-[12.5px] text-muted">Die Werte sind nur ein Hinweis: ab 0,50 passt es. Ob das Bild gut ist, entscheidest du.</p>
 </Section>

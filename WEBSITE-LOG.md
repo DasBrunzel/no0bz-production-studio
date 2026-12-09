@@ -906,3 +906,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Vergleichsansicht fehlt noch und verweist auf die bisherige Oberfläche; Bereitstellen und Papierkorb blieben ungetestet, damit keine echten Daten verändert werden.
 - Entscheidungen: Zielprojekt wird bei der Bereitstellung bewusst nicht vorausgewählt; Papierkorb statt Löschen.
 - Bildvorschläge: Galerie alt und neu nebeneinander; Auswahlleiste mit zwei markierten Bildern.
+
+## 2026-12-09 – Neue Oberfläche: Vergleichsansicht
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Zwei Bilder lassen sich in der neuen Oberfläche nebeneinander oder übereinander mit verschiebbarer Trennlinie vergleichen, samt Angaben und Entscheidung je Bild. Die Galerie und der Link „Mit Original vergleichen“ öffnen die neue Ansicht.
+- Schwierigkeiten: Getestet an einer Kopie von drei Bildern; Ablehnen, Maus-Ziehen der Trennlinie und der Weg über korrigierte Bilder blieben ungeprüft.
+- Entscheidungen: Freigeben und Ablehnen bleiben ohne Tastenkürzel.
+- Bildvorschläge: Übereinander-Ansicht mit Trennlinie; Handy-Ansicht.
