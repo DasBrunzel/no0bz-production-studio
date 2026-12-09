@@ -1,4 +1,6 @@
-# Neue Oberfläche (`frontend-next`, im Aufbau)
+# Neue Oberfläche (Aufbau und Prüfstand)
+
+> **Stand 2026-12-09, nach der Entfernung der alten Oberfläche:** Die neue Oberfläche liegt jetzt in `ui/frontend/` (Build `ui/static/`). Wo unten noch `frontend-next`, `static-next`, `/next/` oder „bisherige Oberfläche“ steht, ist das der Stand vor der Umbenennung und bleibt als Verlauf erhalten.
 
 Stand 2026-12-09 (CachyOS). Die bisherige Oberfläche (`ui/frontend/`, `ui/static/`) bleibt unverändert die Standardansicht unter `/`. Die neue entsteht daneben und läuft unter **`/next/`** (gleicher Server, gleiche API, gleiche Daten).
 
@@ -87,3 +89,6 @@ Alle Seiten und Overlays der bisherigen Oberfläche sind in `/next/` nachgebaut;
 
 ## Umstellung auf Standard (2026-12-09)
 Auf Wunsch des Benutzers nach der Abnahme: die neue Oberfläche (`static-next/`) wird jetzt unter **`/`** ausgeliefert, die bisherige (`static/`) bleibt als Rückfall unter **`/alt/`**; `/next/` leitet auf `/` um (alte Lesezeichen). Beide nutzen dieselbe API. Angepasst: Mounts in `ui/app.py`, Links „Bisherige Oberfläche öffnen“ (zeigen auf `alt/`), Neustart-Weiterleitung nach Portwechsel (neu: `/`, alt: `/alt/`), Test `test_new_frontend_is_default_old_is_fallback`. Quellordner und Build-Ziele sind unverändert (`frontend-next` → `static-next`, `frontend` → `static`). Geprüft: `/` zeigt die neue, `/alt/` die alte Oberfläche, `/next/` leitet um, 51 UI-Tests ok. Die alte Oberfläche kann später entfernt werden, wenn kein Rückfall mehr gebraucht wird.
+
+## Entfernung der alten Oberfläche (2026-12-09)
+Auf Wunsch des Benutzers nach der Umstellung auf Standard entfernt: der gesamte alte Code (`frontend/src` mit App, Seiten, Overlays, Bausteinen, Styles) und ihr Build (`static/`). **Behalten und verschoben**, weil die neue Oberfläche sie benutzt: `lib/` (API-Client, Store, Router, Modulliste, Hilfen) nach `src/lib/` und `Icon.svelte` nach `src/ui/Icon.svelte` (Aliasse `@lib`, `@ui`; `@old` entfällt). Danach `frontend-next` → `frontend` und `static-next` → `static`, damit `build_ui.sh`/`build_ui.ps1` unverändert gelten. `/next/` und `/alt/` leiten auf `/` um; Platzhalter-Seite und Ersatzdialog ohne Link zur alten Oberfläche. Wiederherstellbar aus der Git-Historie (Commit vor `Entferne bisherige Oberfläche`). Geprüft: Build ok, 51 UI-Tests ok, `/` lädt, `/alt/` leitet um.

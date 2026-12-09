@@ -2,12 +2,12 @@
 <html lang="de" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <title>no0bz Production Studio</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script>
-      // Vor dem ersten Zeichnen setzen, damit nichts aufblitzt.
+      // Vor dem ersten Zeichnen setzen, damit nichts aufblitzt (gleicher Schluessel wie die bisherige Oberflaeche).
       try {
         var t = localStorage.getItem("studio-theme");
         if (t === "system") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";

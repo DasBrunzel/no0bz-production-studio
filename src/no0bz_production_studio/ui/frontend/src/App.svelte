@@ -1,56 +1,41 @@
 <script>
   import { onMount } from "svelte";
-  import { route } from "./lib/router.svelte.js";
+  import { route } from "@lib/router.svelte.js";
   import "./modules/index.js";
-  import { findPage, loadModules, moduleList } from "./lib/modules.svelte.js";
-  import "./lib/facefix.svelte.js"; // meldet fertige Korrekturen auf jeder Seite
-  import { duration } from "./lib/labels.js";
-  import { checkVersion, version } from "./lib/version.svelte.js";
-  import { ask, mayLeave, ui } from "./lib/ui.svelte.js";
-  import { store, boot, refreshStatus } from "./lib/store.svelte.js";
-  import Icon from "./components/Icon.svelte";
-  import Toasts from "./components/Toasts.svelte";
-  import AskDialog from "./components/AskDialog.svelte";
-  import Note from "./components/Note.svelte";
-  import Login from "./components/Login.svelte";
-  import { api, post } from "./lib/api.js";
-  import ResultView from "./overlays/ResultView.svelte";
-  import CardView from "./overlays/CardView.svelte";
-  import CompareView from "./overlays/CompareView.svelte";
-  import ShortcutHelp from "./components/ShortcutHelp.svelte";
-  import RefView from "./overlays/RefView.svelte";
+  import { findPage, loadModules } from "@lib/modules.svelte.js";
+  import { checkVersion, version } from "@lib/version.svelte.js";
+  import { ask, mayLeave, ui } from "@lib/ui.svelte.js";
+  import { store, boot, refreshStatus } from "@lib/store.svelte.js";
+  import { api, post } from "@lib/api.js";
+  import Sidebar from "./shell/Sidebar.svelte";
+  import CommandPalette from "./shell/CommandPalette.svelte";
+  import Toasts from "./ui/Toasts.svelte";
+  import Confirm from "./ui/Confirm.svelte";
+  import Login from "./ui/Login.svelte";
+  import Button from "./ui/Button.svelte";
+  import Card from "./ui/Card.svelte";
+  import Skeleton from "./ui/Skeleton.svelte";
+  import Placeholder from "./pages/Placeholder.svelte";
+  import ShortcutHelp from "./ui/ShortcutHelp.svelte";
+  import ResultView from "./result/ResultView.svelte";
+  import CardView from "./kartei/CardView.svelte";
+  import RefView from "./kartei/RefView.svelte";
+  import CompareView from "./result/CompareView.svelte";
+  import "@lib/facefix.svelte.js"; // meldet fertige Korrekturen auf jeder Seite (wie in der bisherigen Oberflaeche)
 
   const page = $derived(findPage(route.page));
   const View = $derived(page?.component);
-  const top = $derived(moduleList().flatMap((m) => m.pages).filter((p) => p.topOnMobile));
-  const running = $derived(store.job.state === "running");
-  const part = $derived(running && store.job.max_steps > 0 ? Math.min(1, (store.job.step || 0) / store.job.max_steps) : null);
-  const comfy = $derived(store.info?.comfy);
-  const state = $derived(
-    !store.online
-      ? { tone: "bad", icon: "alert", text: "Studio offline" }
-      : !comfy
-        ? { tone: "", icon: "pending", text: "ComfyUI …" }
-        : comfy.ok
-          ? { tone: "ok", icon: "check", text: store.info.busy ? "ComfyUI aktiv" : "ComfyUI bereit" }
-          : { tone: "bad", icon: "x", text: "ComfyUI aus" }
-  );
 
   let modulesError = $state("");
   let needLogin = $state(false);
-  let remote = $state(false); // Zugriff aus dem Netz: Abmelden anbieten
+  let palette = $state(false);
+
   async function checkAuth() {
     try {
       const a = await api("/api/auth/state");
-      remote = a.required;
       needLogin = a.required && !a.logged_in;
     } catch {}
     return !needLogin;
-  }
-  async function logout() {
-    await post("/api/auth/logout", {});
-    needLogin = true;
-    store.ready = false;
   }
   async function start() {
     modulesError = "";
@@ -61,6 +46,12 @@
     } catch (e) {
       modulesError = e.message;
     }
+  }
+  function keydown(e) {
+    // Strg/Cmd+K oeffnet die Befehlspalette; "/" nur ausserhalb von Eingaben.
+    const typing = e.target.closest?.("input, textarea, select, [contenteditable]");
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); palette = !palette; }
+    else if (e.key === "/" && !typing && !palette && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); palette = true; }
   }
   onMount(() => {
     const onAuth = () => { needLogin = true; store.ready = false; };
@@ -79,84 +70,46 @@
   });
   async function reload() {
     if (!(await mayLeave())) return;
-    if (await ask({
-      title: "Neue Version laden?",
-      text: "Die Seite lädt neu. Nicht abgeschickte Eingaben unter „Erzeugen“ gehen verloren. Laufende und wartende Aufträge sind nicht betroffen.",
-      confirm: "Neu laden",
-    })) location.reload();
+    if (await ask({ title: "Neue Version laden?", text: "Die Seite lädt neu. Nicht abgeschickte Eingaben gehen verloren. Laufende und wartende Aufträge sind nicht betroffen.", confirm: "Neu laden" })) location.reload();
   }
   $effect(() => {
     document.title = `${page ? page.title + " – " : ""}no0bz Production Studio`;
-  });
-  let links = $state();
-  $effect(() => {
-    page?.id;
-    links?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     scrollTo(0, 0);
   });
 </script>
 
+<svelte:window onkeydown={keydown} />
+
 {#if needLogin}
   <Login onok={() => { needLogin = false; start(); }} />
 {:else}
-<div class="app">
-  <nav class="rail" aria-label="Hauptbereiche">
-    <span class="brand"><b>no0bz</b><span> Production Studio</span></span>
-    <div class="links" bind:this={links}>
-      {#each moduleList() as m (m.id)}
-        <div class="module" role="group" aria-label={m.title}>
-          {#if !(m.pages.length === 1 && m.pages[0].title === m.title)}<span class="title" title={m.description}>{m.title}{#if m.status === "coming"}<em>bald</em>{/if}</span>{/if}
-          {#each m.pages as p (p.id)}
-            <a class:top={p.topOnMobile} href="#/{p.id}" aria-current={page?.id === p.id ? "page" : undefined}>
-              <span class="ico"><Icon name={p.icon} size={21} />{#if p.badge}<p.badge />{/if}</span>
-              {p.title}
-            </a>
-          {/each}
-        </div>
-      {/each}
-    </div>
-    <div class="status">
-      {#if version.outdated}<button type="button" class="update" title="Es gibt eine neue Version der Oberfläche" onclick={reload}><Icon name="reload" size={16} /><span>Neue Version laden</span></button>{/if}
-      {#if running}
-        <a class="job" href="#/erzeugen" title="Laufenden Auftrag ansehen">
-          <span class="meter" class:open={part == null} aria-hidden="true"><i style:width={part == null ? undefined : `${part * 100}%`}></i></span>
-          <span>{store.job.results.length}/{store.job.summary?.count ?? "?"} fertig</span>
-          <span>{duration(store.job.elapsed)}</span>
-        </a>
-      {/if}
-      <a class="comfy" href="#/system" title={comfy?.ok ? `ComfyUI ${comfy.version}, ${comfy.gpu}` : "Details unter System"}>
-        <span class="t-{state.tone}"><Icon name={state.icon} size={15} /></span>{state.text}
-      </a>
-      {#if remote}<button type="button" class="update" onclick={logout} title="Von diesem Gerät abmelden">Abmelden</button>{/if}
-      <!-- Auf schmalen Bildschirmen oben statt in der unteren Leiste -->
-      {#each top as p (p.id)}
-        <a class="gear" href="#/{p.id}" aria-label={p.title} aria-current={page?.id === p.id ? "page" : undefined}><Icon name={p.icon} size={20} /></a>
-      {/each}
-    </div>
-  </nav>
+  <Sidebar {page} onsearch={() => (palette = true)} />
 
-  <main>
-    {#if store.ready}
-      {#if View}
-        <View />
-      {:else}
-        <div class="empty">
-          <h2>{page ? page.title : "Keine Seite verfügbar"}</h2>
-          <p>{page ? "Für diese Seite fehlt in dieser Version noch die Oberfläche." : "Es ist kein Modul mit Seiten aktiv."}</p>
-        </div>
-      {/if}
-    {:else if store.bootError || modulesError}
-      <div class="empty stack">
-        <h2>Das Studio konnte nicht laden</h2>
-        <Note tone="bad">{store.bootError || modulesError}</Note>
-        <div><button type="button" class="btn" onclick={start}><Icon name="reload" />Erneut versuchen</button></div>
-      </div>
-    {:else}
-      <p class="empty">Wird geladen …</p>
+  <div class="px-4 pt-[4.5rem] pb-28 md:pt-6 md:pr-6 md:pb-10 md:pl-[5.5rem] lg:pl-[16.5rem]">
+    {#if version.outdated}
+      <Card class="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-accent/40 px-4 py-3">
+        <span>Es gibt eine neue Version der Oberfläche.</span>
+        <Button size="sm" variant="primary" onclick={reload}>Neu laden</Button>
+      </Card>
     {/if}
-  </main>
-</div>
-
+    <main id="main">
+      {#if store.ready}
+        {#key page?.id}
+          <div class="animate-[rise_240ms_var(--ease-out-soft)]">
+            {#if View}<View />{:else if page}<Placeholder title={page.title} />{:else}<Placeholder title="Keine Seite verfügbar" />{/if}
+          </div>
+        {/key}
+      {:else if store.bootError || modulesError}
+        <Card class="mx-auto mt-16 flex max-w-lg flex-col gap-4 p-8">
+          <h1 class="text-xl font-semibold">Das Studio konnte nicht laden</h1>
+          <p class="text-bad">{store.bootError || modulesError}</p>
+          <div><Button onclick={start}>Erneut versuchen</Button></div>
+        </Card>
+      {:else}
+        <div class="mx-auto flex max-w-6xl flex-col gap-6 pt-2" aria-busy="true"><Skeleton class="h-16 w-80" /><div class="grid gap-4 lg:grid-cols-3"><Skeleton class="h-44 lg:col-span-2" /><Skeleton class="h-44" /></div><Skeleton class="h-48" /></div>
+      {/if}
+    </main>
+  </div>
 {/if}
 
 {#if store.ready && !needLogin}
@@ -171,64 +124,6 @@
   {/if}
 {/if}
 {#if ui.help}<ShortcutHelp />{/if}
+{#if palette}<CommandPalette onclose={() => (palette = false)} />{/if}
 <Toasts />
-{#if ui.ask}
-  {#key ui.ask}<AskDialog ask={ui.ask} />{/key}
-{/if}
-
-<style>
-  .app { padding-left: var(--rail); }
-  main { padding: 0 var(--pad) 48px; }
-  .rail { position: fixed; z-index: 10; inset: 0 auto 0 0; width: var(--rail); display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); overflow: hidden; }
-  .brand { padding: 20px 0 18px; text-align: center; font-size: 13px; line-height: 1.25; letter-spacing: -0.01em; }
-  .brand b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.03em; }
-  .brand span { color: var(--muted); }
-  a { text-decoration: none; color: var(--muted); }
-  /* Nur die Seiten scrollen, der Status unten bleibt sichtbar. Ohne Scrollleiste, sonst wird der Text abgeschnitten. */
-  .links { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden auto; scrollbar-width: none; }
-  .links::-webkit-scrollbar { display: none; }
-  .module { display: flex; flex-direction: column; }
-  .module + .module { padding-top: 8px; border-top: 1px solid var(--line); }
-  .title { padding: 2px 8px 4px; color: var(--muted); font-size: 11.5px; line-height: 1.3; text-align: center; }
-  .title em { display: block; font-style: normal; font-size: 11px; opacity: 0.85; }
-  .links a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 4px; font-size: 12px; transition: color var(--ease); }
-  .links a:hover { color: var(--text); }
-  .links a[aria-current] { color: var(--text); font-weight: 600; }
-  .links a[aria-current] :global(svg) { color: var(--select); }
-  .links a:focus-visible { outline-offset: -3px; }
-  .ico { position: relative; display: flex; }
-  .update { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid var(--select); border-radius: var(--r); background: none; color: var(--text); font-size: 12px; line-height: 1.3; cursor: pointer; }
-  .update:hover { background: var(--hover); }
-  .status .gear { display: none; }
-  .status { flex: none; margin-top: auto; border-top: 1px solid var(--line); padding: 14px 6px 16px; display: flex; flex-direction: column; gap: 14px; text-align: center; font-size: 12px; line-height: 1.35; }
-  .status a { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .status a:hover { color: var(--text); }
-  .job { font-variant-numeric: tabular-nums; color: var(--text); }
-  .meter { width: 56px; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; position: relative; margin-bottom: 3px; }
-  .meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 500ms linear; }
-  .meter.open i { width: 40%; animation: run 1.6s ease-in-out infinite alternate; }
-  @keyframes run { to { transform: translateX(150%); } }
-
-  @media (max-width: 760px) {
-    .app { padding: 48px 0 calc(64px + env(safe-area-inset-bottom)); }
-    main { padding-bottom: 24px; }
-    .rail { inset: 0 0 auto 0; width: auto; height: 48px; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; padding: 0 16px; }
-    .brand { padding: 0; font-size: 15px; white-space: nowrap; }
-    .brand b { display: inline; margin-right: 0.3em; font-size: 15px; }
-    .links { position: fixed; inset: auto 0 0 0; flex-direction: row; gap: 0; overflow: auto hidden; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-    .links a { flex: 1 0 auto; white-space: nowrap; padding: 9px 2px; gap: 3px; font-size: 11px; }
-    .status { border-top: 0; margin: 0 0 0 auto; padding: 0; flex-direction: row; align-items: center; }
-    .status a { flex-direction: row; min-height: 44px; white-space: nowrap; }
-    .status:has(.job) .comfy { display: none; }
-    .rail:has(.job) .brand span, .rail:has(.update) .brand span { display: none; }
-    .update { flex-direction: row; min-height: 36px; padding: 4px 10px; white-space: nowrap; }
-    .status:has(.update) .comfy { display: none; }
-    .status:has(.job) .update span { display: none; }
-    .module { display: contents; }
-    .title, .links .top { display: none; }
-    .status .gear { display: grid; place-items: center; width: 44px; margin-right: -12px; }
-    .status .gear[aria-current] { color: var(--select); }
-    .job { gap: 8px; }
-    .meter { width: 24px; margin: 0; }
-  }
-</style>
+{#if ui.ask}{#key ui.ask}<Confirm ask={ui.ask} />{/key}{/if}

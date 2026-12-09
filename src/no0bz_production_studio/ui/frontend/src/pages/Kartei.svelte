@@ -1,14 +1,17 @@
 <script>
   import { onMount } from "svelte";
-  import { cardImage, refImage } from "../lib/api.js";
-  import { CATEGORIES, images as imageCount, isModelFolder, originLabel, plural, uniq } from "../lib/labels.js";
-  import { openRef } from "../lib/open.js";
-  import { openOverlay } from "../lib/router.svelte.js";
-  import { store, cardFilter as f, chosenCards, categories as configured, reloadLibrary } from "../lib/store.svelte.js";
-  import TrashCards from "../overlays/TrashCards.svelte";
-  import NewCardDialog from "../overlays/NewCardDialog.svelte";
-  import Icon from "../components/Icon.svelte";
-  import More from "../components/More.svelte";
+  import { cardImage, refImage } from "@lib/api.js";
+  import { CATEGORIES, images as imageCount, isModelFolder, originLabel, plural, uniq } from "@lib/labels.js";
+  import { openRef } from "@lib/open.js";
+  import { openOverlay } from "@lib/router.svelte.js";
+  import { store, cardFilter as f, chosenCards, categories as configured, reloadLibrary } from "@lib/store.svelte.js";
+  import Icon from "@ui/Icon.svelte";
+  import Badge from "../ui/Badge.svelte";
+  import Button from "../ui/Button.svelte";
+  import Input from "../ui/Input.svelte";
+  import Skeleton from "../ui/Skeleton.svelte";
+  import NewCardDialog from "../kartei/NewCardDialog.svelte";
+  import TrashCards from "../kartei/TrashCards.svelte";
 
   let creating = $state(false);
   let deleting = $state.raw(null); // Kartenschluessel, null = zu
@@ -57,115 +60,120 @@
     f.group = "";
     limit = 120;
   }
+  const gridCls = "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]";
+  const frameCls = "relative block overflow-hidden rounded-2xl border border-line bg-mat transition-[border-color,transform] duration-200 ease-out-soft group-hover:-translate-y-0.5 group-hover:border-line-strong";
 </script>
 
-<header class="toolbar">
-  <h1>Kartei</h1>
-  <label class="field search"><span>Suche</span><input class="input" type="search" placeholder="Name, Rolle, Tags, Gruppe" bind:value={f.term} /></label>
-  <button type="button" class="btn primary" disabled={!configured().length} onclick={() => (creating = true)}><Icon name="plus" />Neue Karte</button>
-  <div class="tabs" role="group" aria-label="Kategorie">
-    {#each categories as c (c)}
-      <button type="button" aria-pressed={c === category} onclick={() => choose(c)}>{plural(c)} <span>{hits(c)}</span></button>
-    {/each}
-  </div>
-</header>
-
-{#if !store.cardsLoaded}
-  <p class="empty">Wird geladen …</p>
-{:else if !categories.length}
-  <div class="empty">
-    <h2>Noch keine Karten</h2>
-    <p>Richte zuerst unter <a href="#/einstellungen">Einstellungen</a> einen Referenzordner ein.</p>
-  </div>
-{:else}
-  {#if groups.length}
-    <div class="chips" role="group" aria-label="Gruppe">
-      <button type="button" aria-pressed={!group} onclick={() => (f.group = "")}>Alle</button>
-      {#each groups as g (g)}
-        <button type="button" aria-pressed={g === group} onclick={() => (f.group = g)}>{g} <span>{images.filter((r) => r.group === g).length}</span></button>
-      {/each}
+<div class="mx-auto flex max-w-[88rem] flex-col gap-6">
+  <header class="flex flex-col gap-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h1 class="text-3xl font-semibold tracking-tight">Kartei</h1>
+      <div class="flex flex-wrap items-end gap-2">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-[13px] text-muted">Suche</span>
+          <Input type="search" class="w-64 max-md:w-full" placeholder="Name, Rolle, Tags, Gruppe" bind:value={f.term} />
+        </label>
+        <Button variant="primary" disabled={!configured().length} onclick={() => (creating = true)}><Icon name="plus" size={16} />Neue Karte</Button>
+      </div>
     </div>
-  {/if}
-
-  {#if shownCards.length}
-    <section>
-      {#if sections.length}<h2>Karten</h2>{/if}
-      <div class="grid portraits">
-        {#each shownCards.slice(0, limit) as c (c.key)}
-          <article class="tile" class:selected={chosenCards.has(c.key)}>
-            <button type="button" class="open" onclick={() => openOverlay({ karte: c.key })}>
-              <span class="frame">
-                {#if c.main_image}<img loading="lazy" src={cardImage(c.key, c.main_image)} alt="" />{:else}<span class="none"><Icon name="card" size={30} />Noch kein Bild</span>{/if}
-              </span>
-              <span class="caption">
-                <b title={c.title}>{c.title}</b>
-                {#if c.role}<span class="line muted" title={c.role}>{c.role}</span>{/if}
-                {#if c.n_images}<span class="line muted">{imageCount(c.n_images)}</span>{/if}
-                <span class="tags">{#if c.category === "Charakter" && c.n_images && originLabel(c.origin)}<span class="tag">{originLabel(c.origin)}</span>{/if}{#each c.groups as g}<span class="tag group">{g}</span>{/each}</span>
-                {#if !c.has_card}<span class="line muted small">Karte nicht ausgefüllt</span>{/if}
-              </span>
-            </button>
-            <label class="pick" title="Karte auswählen">
-              <input type="checkbox" aria-label="Karte {c.title} auswählen" checked={chosenCards.has(c.key)} onchange={(e) => (e.currentTarget.checked ? chosenCards.add(c.key) : chosenCards.delete(c.key))} />
-            </label>
-          </article>
+    {#if categories.length}
+      <div class="flex gap-6 overflow-x-auto border-b border-line" role="group" aria-label="Kategorie">
+        {#each categories as c (c)}
+          <button type="button" aria-pressed={c === category} class="-mb-px flex-none cursor-pointer border-b-2 bg-transparent px-0 py-2.5 text-[15px] font-medium transition-colors {c === category ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}" onclick={() => choose(c)}>
+            {plural(c)} <span class="ml-0.5 font-normal text-muted tabular-nums">{hits(c)}</span>
+          </button>
         {/each}
       </div>
-    </section>
-  {/if}
+    {/if}
+  </header>
 
-  {#each sections as s (s.title)}
-    <section>
-      <h2>{s.title} <span class="muted">{s.list.length}</span></h2>
-      <div class="grid">
-        {#each s.list.slice(0, limit) as r (r.id)}
-          <article class="tile">
-            <button type="button" class="open" onclick={() => openRef(r)}>
-              <span class="frame"><img loading="lazy" src={refImage(r.id)} alt="" /></span>
-              <span class="caption"><b title={r.name}>{r.name}</b><span class="line muted" title={r.label}>{r.label}</span></span>
-            </button>
-          </article>
+  {#if !store.cardsLoaded}
+    <div class={gridCls}>{#each Array(6) as _, n (n)}<Skeleton class="aspect-[3/4]" />{/each}</div>
+  {:else if !categories.length}
+    <div class="max-w-[56ch] py-12">
+      <h2 class="mb-1.5 text-lg font-semibold">Noch keine Karten</h2>
+      <p class="text-muted">Richte zuerst unter <a class="text-fg underline" href="#/einstellungen">Einstellungen</a> einen Referenzordner ein.</p>
+    </div>
+  {:else}
+    {#if groups.length}
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Gruppe">
+        <button type="button" aria-pressed={!group} class="min-h-8 cursor-pointer rounded-full border px-3 py-1 transition-colors max-md:min-h-10 {!group ? 'border-accent bg-accent-soft font-semibold' : 'border-line hover:bg-hover'}" onclick={() => (f.group = "")}>Alle</button>
+        {#each groups as g (g)}
+          <button type="button" aria-pressed={g === group} class="min-h-8 cursor-pointer rounded-full border px-3 py-1 transition-colors max-md:min-h-10 {g === group ? 'border-accent bg-accent-soft font-semibold' : 'border-line hover:bg-hover'}" onclick={() => (f.group = g)}>
+            {g} <span class="ml-0.5 font-normal text-muted tabular-nums">{images.filter((r) => r.group === g).length}</span>
+          </button>
         {/each}
       </div>
-    </section>
-  {/each}
+    {/if}
 
-  {#if !shownCards.length && !sections.length}
-    <p class="empty">{term ? "Hier passt nichts zur Suche. Die Zahlen an den Kategorien zeigen, wo es Treffer gibt." : "Hier gibt es noch nichts. Lege eine neue Karte an oder lade unter Referenzen Bilder hoch."}</p>
+    {#if shownCards.length}
+      <section class="flex flex-col gap-3.5">
+        {#if sections.length}<h2 class="text-[17px] font-semibold">Karten</h2>{/if}
+        <div class={gridCls}>
+          {#each shownCards.slice(0, limit) as c (c.key)}
+            <article class="group relative min-w-0">
+              <button type="button" class="block w-full p-0 text-left" onclick={() => openOverlay({ karte: c.key })}>
+                <span class="{frameCls} aspect-[3/4] {chosenCards.has(c.key) ? '!border-accent shadow-[0_0_0_2px_var(--accent)]' : ''}">
+                  {#if c.main_image}
+                    <img loading="lazy" src={cardImage(c.key, c.main_image)} alt="" class="size-full object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]" />
+                  {:else}
+                    <span class="flex size-full flex-col items-center justify-center gap-2.5 text-muted"><Icon name="card" size={30} />Noch kein Bild</span>
+                  {/if}
+                </span>
+                <span class="flex min-w-0 flex-col gap-0.5 px-0.5 pt-2 text-[13px]">
+                  <b class="truncate font-medium" title={c.title}>{c.title}</b>
+                  {#if c.role}<span class="truncate text-muted" title={c.role}>{c.role}</span>{/if}
+                  {#if c.n_images}<span class="text-muted">{imageCount(c.n_images)}</span>{/if}
+                  {#if (c.category === "Charakter" && c.n_images && originLabel(c.origin)) || c.groups.length}
+                    <span class="mt-1 flex flex-wrap gap-1">
+                      {#if c.category === "Charakter" && c.n_images && originLabel(c.origin)}<Badge>{originLabel(c.origin)}</Badge>{/if}
+                      {#each c.groups as g}<Badge tone="accent">{g}</Badge>{/each}
+                    </span>
+                  {/if}
+                  {#if !c.has_card}<span class="text-xs text-muted">Karte nicht ausgefüllt</span>{/if}
+                </span>
+              </button>
+              <label class="absolute top-0 left-0 cursor-pointer p-2.5" title="Karte auswählen">
+                <input type="checkbox" class="block size-5 cursor-pointer accent-accent drop-shadow" aria-label="Karte {c.title} auswählen" checked={chosenCards.has(c.key)} onchange={(e) => (e.currentTarget.checked ? chosenCards.add(c.key) : chosenCards.delete(c.key))} />
+              </label>
+            </article>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
+    {#each sections as s (s.title)}
+      <section class="flex flex-col gap-3.5">
+        <h2 class="text-[17px] font-semibold">{s.title} <span class="ml-1 font-normal text-muted">{s.list.length}</span></h2>
+        <div class={gridCls}>
+          {#each s.list.slice(0, limit) as r (r.id)}
+            <article class="group min-w-0">
+              <button type="button" class="block w-full p-0 text-left" onclick={() => openRef(r)}>
+                <span class="{frameCls} aspect-square"><img loading="lazy" src={refImage(r.id)} alt="" class="size-full object-contain transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]" /></span>
+                <span class="flex min-w-0 flex-col gap-0.5 px-0.5 pt-2 text-[13px]"><b class="truncate font-medium" title={r.name}>{r.name}</b><span class="truncate text-muted" title={r.label}>{r.label}</span></span>
+              </button>
+            </article>
+          {/each}
+        </div>
+      </section>
+    {/each}
+
+    {#if !shownCards.length && !sections.length}
+      <p class="py-12 text-muted">{term ? "Hier passt nichts zur Suche. Die Zahlen an den Kategorien zeigen, wo es Treffer gibt." : "Hier gibt es noch nichts. Lege eine neue Karte an oder lade unter Referenzen Bilder hoch."}</p>
+    {/if}
+    {#if longest > limit}
+      <div class="flex justify-center"><Button onclick={() => (limit += 120)}>Weitere anzeigen ({longest - limit} übrig)</Button></div>
+    {/if}
   {/if}
-  <More total={longest} bind:limit />
-{/if}
+</div>
 
 {#if chosenCards.size}
-  <div class="bulk">
-    <b>{chosenCards.size} {chosenCards.size === 1 ? "Karte" : "Karten"} ausgewählt{hiddenChosen ? `, davon ${hiddenChosen} nicht in dieser Ansicht` : ""}</b>
-    <button type="button" class="btn danger" onclick={() => (deleting = [...chosenCards])}><Icon name="trash" size={16} />Ausgewählte Karten löschen …</button>
-    <button type="button" class="btn quiet" onclick={() => chosenCards.clear()}>Auswahl aufheben</button>
+  <div class="sticky bottom-4 z-10 mx-auto mt-6 flex max-w-fit flex-wrap items-center justify-center gap-2 rounded-2xl border border-line-strong bg-raised/95 p-3 shadow-glow backdrop-blur max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-md:max-w-full">
+    <b class="mr-2 font-semibold tabular-nums">{chosenCards.size} {chosenCards.size === 1 ? "Karte" : "Karten"} ausgewählt{hiddenChosen ? `, davon ${hiddenChosen} nicht in dieser Ansicht` : ""}</b>
+    <Button size="sm" variant="danger" onclick={() => (deleting = [...chosenCards])}><Icon name="trash" size={16} />Ausgewählte Karten löschen …</Button>
+    <Button size="sm" variant="ghost" onclick={() => chosenCards.clear()}>Auswahl aufheben</Button>
   </div>
 {/if}
 
 {#if deleting}<TrashCards keys={deleting} ondone={() => (deleting = null)} onclose={() => (deleting = null)} />{/if}
 {#if creating}<NewCardDialog {category} onclose={() => (creating = false)} />{/if}
-
-<style>
-  .pick { position: absolute; top: 0; left: 0; padding: 10px 14px 14px 10px; cursor: pointer; }
-  .pick input { display: block; width: 20px; height: 20px; }
-  .none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; color: var(--muted); }
-  .tabs { order: 1; flex-basis: 100%; display: flex; gap: 26px; margin-bottom: -14px; overflow-x: auto; }
-  .tabs button { flex: none; padding: 10px 0 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 15px; font-weight: 560; cursor: pointer; }
-  .tabs button:hover { color: var(--text); }
-  .tabs button[aria-pressed="true"] { color: var(--text); border-color: var(--select); }
-  .tabs button:focus-visible { outline-offset: -2px; }
-  .tabs span, .chips span { margin-left: 3px; color: var(--muted); font-weight: 450; font-variant-numeric: tabular-nums; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
-  .chips button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 16px; background: none; cursor: pointer; }
-  .chips button:hover { background: var(--hover); }
-  .chips button[aria-pressed="true"] { background: var(--hover); border-color: var(--select); font-weight: 600; }
-  section + section { margin-top: 40px; }
-  section h2 { margin-bottom: 14px; font-size: 17px; }
-  section h2 span { margin-left: 4px; font-weight: 450; }
-  @media (max-width: 760px) {
-    .tabs { gap: 20px; }
-    .chips button { min-height: 40px; border-radius: 20px; }
-  }
-</style>

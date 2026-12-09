@@ -36,7 +36,6 @@ from ..roles import REALISM_SUFFIX, ROLES, Reference, build_prompt, filter_words
 from ..workflows import WorkflowRegistry
 
 STATIC = Path(__file__).parent / "static"
-STATIC_NEXT = Path(__file__).parent / "static-next"
 ENGINES = {
     "qwen": "Qwen-Image-Edit-2511 (Referenztreue, Objekte, stilisierte Figuren)",
     "flux2_9b": "FLUX.2 Klein 9B (fotografischer Look, nicht-kommerziell)",
@@ -321,7 +320,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             if not auth.valid(request.cookies.get("studio_session")):
                 return JSONResponse({"detail": "Anmeldung erforderlich."}, status_code=401)
         resp = await call_next(request)
-        if path in ("/", "/index.html", "/alt", "/alt/", "/alt/index.html"):
+        if path in ("/", "/index.html"):
             resp.headers["Cache-Control"] = "no-cache"  # index.html immer neu pruefen, damit nach Updates nie ein alter Stand haengt
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "DENY")
@@ -2597,16 +2596,15 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 out.append({"id": it.id, "new_id": it.id, "ok": False, "error": getattr(e, "detail", None) or str(e)})
         return out
 
-    # Standard ist die neue Oberflaeche (static-next) unter /; die bisherige bleibt als Rueckfall unter /alt/.
-    # /next/ leitet fuer alte Lesezeichen auf / um.
+    # Alte Adressen der frueheren Oberflaeche (/next/, /alt/) leiten auf / um.
     @app.get("/next", include_in_schema=False)
     @app.get("/next/", include_in_schema=False)
-    def next_moved():
+    @app.get("/alt", include_in_schema=False)
+    @app.get("/alt/", include_in_schema=False)
+    def moved():
         return RedirectResponse("/")
 
-    if STATIC.is_dir():
-        app.mount("/alt", StaticFiles(directory=STATIC, html=True), name="static-alt")
-    app.mount("/", StaticFiles(directory=STATIC_NEXT if STATIC_NEXT.is_dir() else STATIC, html=True), name="static")
+    app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     return app
 
 

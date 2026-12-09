@@ -954,3 +954,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Keine; relative Pfade im Build machten das Verschieben der Adressen unkompliziert.
 - Entscheidungen: Die alte Oberfläche bleibt vorerst bestehen und wird erst später entfernt.
 - Bildvorschläge: Neue Startseite als Titelbild.
+
+## 2026-12-09 – Alte Oberfläche entfernt
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Git, Vite 8, Browser-Pane
+- Ergebnis: Die frühere Oberfläche ist aus dem Projekt entfernt; die neue trägt jetzt die Standardordner und wird unter der Hauptadresse ausgeliefert. Alte Adressen leiten um.
+- Schwierigkeiten: Die neue Oberfläche nutzte noch Logik und ein Symbol-Bauteil aus dem alten Ordner; diese wurden vorher in die neue verschoben.
+- Entscheidungen: Frühere Stände bleiben über die Git-Historie erreichbar.
+- Bildvorschläge: keine.

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Removed (2026-12-09, CachyOS, bisherige Oberfläche)
+- Die bisherige Oberfläche (alter `frontend/`-Code und `static/`) ist entfernt; `lib/` und das Symbol-Bauteil wurden in die neue übernommen, die jetzt `ui/frontend/` und `ui/static/` heißt. `/next/` und `/alt/` leiten auf `/` um. Details: `docs/FRONTEND_NEXT.md`.
+
 ### Changed (2026-12-09, CachyOS, neue Oberfläche wird Standard)
 - Die neue Oberfläche wird unter `/` ausgeliefert, die bisherige als Rückfall unter `/alt/`; `/next/` leitet auf `/` um. Details: `docs/FRONTEND_NEXT.md`.
 

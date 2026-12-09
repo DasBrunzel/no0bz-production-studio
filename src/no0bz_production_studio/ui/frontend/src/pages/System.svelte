@@ -1,13 +1,15 @@
 <script>
   import { onMount } from "svelte";
-  import { api } from "../lib/api.js";
-  import { store, refreshStatus } from "../lib/store.svelte.js";
-  import Icon from "../components/Icon.svelte";
-  import Mark from "../components/Mark.svelte";
-  import Note from "../components/Note.svelte";
-  import ComfyControl from "../components/ComfyControl.svelte";
-  import { usable } from "../lib/labels.js";
-  import Console from "../components/Console.svelte";
+  import { api } from "@lib/api.js";
+  import { usable } from "@lib/labels.js";
+  import { store, refreshStatus } from "@lib/store.svelte.js";
+  import Icon from "@ui/Icon.svelte";
+  import Button from "../ui/Button.svelte";
+  import Mark from "../ui/Mark.svelte";
+  import Note from "../ui/Note.svelte";
+  import Page from "../ui/Page.svelte";
+  import ComfyControl from "../system/ComfyControl.svelte";
+  import Console from "../system/Console.svelte";
 
   let nodes = $state.raw(null);
   let checking = $state(false);
@@ -33,36 +35,37 @@
       check();
     }
   });
+  const th = "border-b border-line py-2 pr-4 text-left text-[12.5px] font-medium text-muted";
+  const td = "border-b border-line py-2.5 pr-4 align-top";
 </script>
 
-<header class="toolbar">
-  <h1>System</h1>
-  <button type="button" class="btn" disabled={checking} onclick={check}><Icon name="reload" />{checking ? "Prüft …" : "Neu prüfen"}</button>
-</header>
-
-<div class="stack page">
+<Page title="System" max="max-w-[94rem]">
+  {#snippet actions()}
+    <Button disabled={checking} onclick={check}><Icon name="reload" size={16} />{checking ? "Prüft …" : "Neu prüfen"}</Button>
+  {/snippet}
   {#if !store.online}<Note tone="bad">Der Studio-Server antwortet nicht. Die Angaben können veraltet sein.</Note>{/if}
-  <div class="top">
-    <section class="stack"><ComfyControl /></section>
-    <section class="stack"><Console /></section>
+  <div class="grid grid-cols-[minmax(300px,4fr)_minmax(0,8fr)] gap-x-10 gap-y-8 max-lg:grid-cols-1">
+    <section><ComfyControl /></section>
+    <section><Console /></section>
   </div>
 
-  <section class="stack">
-    <h2>Workflows</h2>
-    <p class="muted">Modelldateien prüfst du unter <a href="#/einstellungen?abschnitt=modelle">Einstellungen, Modelle</a>. Dort ist auch der Download-Katalog.</p>
+  <section class="flex flex-col gap-3">
+    <h2 class="text-lg font-semibold tracking-tight">Workflows</h2>
+    <p class="text-muted">Modelldateien prüfst du unter <a class="text-fg underline" href="#/einstellungen?abschnitt=modelle">Einstellungen, Modelle</a>. Dort ist auch der Download-Katalog.</p>
     {#if nodes && !nodes.ok}<Note tone="warn">Die Nodes lassen sich gerade nicht prüfen, weil ComfyUI nicht antwortet.</Note>{/if}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="scroll" tabindex="0" role="region" aria-label="Workflows">
-      <table>
-        <thead><tr><th>ID</th><th>Engine</th><th>Modus</th><th>Referenzen</th><th>Getestet</th><th>VRAM</th><th>Nodes</th></tr></thead>
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Workflows">
+      <table class="w-full min-w-[680px] border-collapse tabular-nums">
+        <thead><tr><th class={th}>ID</th><th class={th}>Engine</th><th class={th}>Modus</th><th class={th}>Referenzen</th><th class={th}>Getestet</th><th class={th}>VRAM</th><th class={th}>Nodes</th></tr></thead>
         <tbody>
           {#each store.workflows as w (w.id)}
             {@const gone = missing.get(w.id) || []}
-            <tr class:broken={gone.length}>
-              <td class="mono">{w.id}</td><td>{w.engine}</td><td>{w.mode}</td><td>{w.refs.max}</td><td>{w.tested || "–"}{#if w.experimental}<br /><Mark icon="alert" tone="warn" label="experimentell" />{/if}</td>
-              <td>{w.min_vram_gb ? `ab ${w.min_vram_gb} GB` : "–"}{#if !usable(w)}<br /><span class="muted small" title={w.reason}>gesperrt</span>{/if}</td>
-              <td>
-                {#if !nodes?.ok}<span class="muted">{nodes ? "nicht geprüft" : "…"}</span>
+            <tr class={gone.length ? "bg-bad-fill/10" : ""}>
+              <td class="{td} font-mono text-[12.5px] whitespace-nowrap">{w.id}</td><td class="{td} whitespace-nowrap">{w.engine}</td><td class="{td} whitespace-nowrap">{w.mode}</td><td class="{td} whitespace-nowrap">{w.refs.max}</td>
+              <td class="{td} whitespace-nowrap">{w.tested || "–"}{#if w.experimental}<br /><Mark icon="alert" tone="warn" label="experimentell" />{/if}</td>
+              <td class="{td} whitespace-nowrap">{w.min_vram_gb ? `ab ${w.min_vram_gb} GB` : "–"}{#if !usable(w)}<br /><span class="text-[12.5px] text-muted" title={w.reason}>gesperrt</span>{/if}</td>
+              <td class={td}>
+                {#if !nodes?.ok}<span class="text-muted">{nodes ? "nicht geprüft" : "…"}</span>
                 {:else if gone.length}<Note tone="bad">Fehlt: {gone.join(", ")}</Note>
                 {:else}<Mark icon="check" tone="ok" label="vollständig" />{/if}
               </td>
@@ -72,17 +75,4 @@
       </table>
     </div>
   </section>
-</div>
-
-<style>
-  .page { gap: 40px; max-width: 1500px; }
-  .top { display: grid; grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr); gap: 32px 40px; }
-  .top > section { justify-content: flex-start; }
-  .scroll { overflow-x: auto; }
-  table { width: 100%; min-width: 680px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; font-size: 12.5px; }
-  td:not(:last-child) { white-space: nowrap; }
-  .broken td { background: color-mix(in srgb, var(--bad) 8%, transparent); }
-  @media (max-width: 1000px) { .top { grid-template-columns: minmax(0, 1fr); } }
-</style>
+</Page>

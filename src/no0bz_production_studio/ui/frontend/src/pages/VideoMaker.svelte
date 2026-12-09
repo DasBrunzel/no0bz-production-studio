@@ -1,14 +1,21 @@
 <script>
   // Video erzeugen: Referenzbilder + optional Musik (Audio-Referenz) + bis zu 3 Referenzvideos -> Clip (MiniMax H3 Ref2VA, optional LTX/RIFE/VSR).
   import { onMount } from "svelte";
-  import { api, post, refImage } from "../lib/api.js";
-  import { usable } from "../lib/labels.js";
-  import { store, form, watch, loadRefs, loadCards } from "../lib/store.svelte.js";
-  import { fail, toast } from "../lib/ui.svelte.js";
-  import JobPanel from "../components/JobPanel.svelte";
-  import Icon from "../components/Icon.svelte";
-  import Note from "../components/Note.svelte";
-  import RefPicker from "../overlays/RefPicker.svelte";
+  import { api, post, refImage } from "@lib/api.js";
+  import { usable } from "@lib/labels.js";
+  import { store, form, watch, loadRefs, loadCards } from "@lib/store.svelte.js";
+  import { fail, toast } from "@lib/ui.svelte.js";
+  import Icon from "@ui/Icon.svelte";
+  import Button from "../ui/Button.svelte";
+  import Field from "../ui/Field.svelte";
+  import Input from "../ui/Input.svelte";
+  import Note from "../ui/Note.svelte";
+  import Page from "../ui/Page.svelte";
+  import Section from "../ui/Section.svelte";
+  import Select from "../ui/Select.svelte";
+  import Textarea from "../ui/Textarea.svelte";
+  import JobPanel from "../generate/JobPanel.svelte";
+  import RefPicker from "../generate/RefPicker.svelte";
 
   const LENGTHS = [[124, "5 s"], [192, "8 s"], [243, "10 s"], [294, "12 s"], [328, "13,7 s"], [362, "15 s"]];
   const MODES = {
@@ -213,160 +220,146 @@
     }
     busy = false;
   }
+  const small = "text-[12.5px] text-muted";
+  const grid = "grid grid-cols-2 gap-3 max-md:grid-cols-1";
 </script>
 
-<header class="toolbar"><h1>Video erzeugen</h1></header>
-
-<div class="page stack">
+<Page title="Video erzeugen" max="max-w-3xl">
   <Note>Experimentell: MiniMax H3 (Lizenz: MiniMax H3 Community License, laut Civitai-Seite nicht für EU, UK, Korea, USA gewährt). Der Clip landet in der Galerie, die Freigabe bleibt bei dir.</Note>
 
-  <section class="stack">
-    <div class="row between"><h2>Referenzbilder</h2><span class="muted small">Bild 1, 2, … im Prompt als &lt;Picture n&gt;</span></div>
-    <div class="refs">
+  <Section title="Referenzbilder">
+    <p class={small}>Bild 1, 2, … im Prompt als &lt;Picture n&gt;</p>
+    <div class="flex flex-wrap gap-3">
       {#each form.refs as r, i (r.id)}
-        <article class="ref">
-          <div class="thumb">{#if known.get(r.id)}<img src={refImage(r.id)} alt="" />{/if}<span class="num">{i + 1}</span></div>
-          <div class="row">
-            <b title={r.name}>{r.name}</b>
-            <button type="button" class="btn quiet icon" aria-label="{r.name} nach vorn" disabled={i === 0} onclick={() => move(i, -1)}><Icon name="left" size={16} /></button>
-            <button type="button" class="btn quiet icon" aria-label="{r.name} nach hinten" disabled={i === form.refs.length - 1} onclick={() => move(i, 1)}><Icon name="right" size={16} /></button>
-            <button type="button" class="btn quiet icon" aria-label="{r.name} entfernen" onclick={() => form.refs.splice(i, 1)}><Icon name="x" size={16} /></button>
+        <article class="flex w-36 flex-col gap-1.5">
+          <div class="relative aspect-square overflow-hidden rounded-2xl border border-line bg-mat">
+            {#if known.get(r.id)}<img src={refImage(r.id)} alt="" class="size-full object-cover" />{/if}
+            <span class="absolute top-1 left-1 rounded-lg bg-black/70 px-1.5 text-[12.5px] text-white">{i + 1}</span>
+          </div>
+          <b class="truncate text-[13px] font-medium" title={r.name}>{r.name}</b>
+          <div class="flex">
+            <Button variant="ghost" size="icon" class="size-8" aria-label="{r.name} nach vorn" disabled={i === 0} onclick={() => move(i, -1)}><Icon name="left" size={16} /></Button>
+            <Button variant="ghost" size="icon" class="size-8" aria-label="{r.name} nach hinten" disabled={i === form.refs.length - 1} onclick={() => move(i, 1)}><Icon name="right" size={16} /></Button>
+            <Button variant="ghost" size="icon" class="size-8" aria-label="{r.name} entfernen" onclick={() => form.refs.splice(i, 1)}><Icon name="x" size={16} /></Button>
           </div>
         </article>
       {/each}
       {#if n < 9}
-        <button type="button" class="add" onclick={() => (picking = true)}><Icon name="plus" size={22} /><b>{n ? "Weiteres Bild" : "Referenzbild wählen"}</b></button>
+        <button type="button" class="grid aspect-square w-36 cursor-pointer place-items-center gap-1 rounded-2xl border border-dashed border-line-strong bg-transparent text-muted transition-colors hover:border-accent hover:text-fg" onclick={() => (picking = true)}><Icon name="plus" size={22} /><b class="font-medium">{n ? "Weiteres Bild" : "Referenzbild wählen"}</b></button>
       {/if}
     </div>
-  </section>
+  </Section>
 
-  <section class="stack">
-    <h2>Musik oder Stimme (Audio-Referenz, optional)</h2>
-    <div class="row">
-      <select bind:value={audio} aria-label="Audio-Referenz">
+  <Section title="Musik oder Stimme (Audio-Referenz, optional)">
+    <div class="flex flex-wrap items-center gap-2">
+      <Select class="min-w-64" bind:value={audio} aria-label="Audio-Referenz">
         <option value="">Keine (Ton entsteht aus dem Modell)</option>
         {#each audioFiles as f (f)}<option value={f}>{f}</option>{/each}
-      </select>
-      <label class="btn"><Icon name="upload" size={16} />{uploading === "audio" ? "Lädt …" : "Audio hochladen"}
+      </Select>
+      <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-line bg-raised px-4 font-medium transition-colors hover:border-line-strong hover:bg-hover"><Icon name="upload" size={16} />{uploading === "audio" ? "Lädt …" : "Audio hochladen"}
         <input type="file" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*" hidden onchange={(e) => upload("audio", e.currentTarget)} /></label>
     </div>
-    <p class="muted small">wav, mp3, flac, ogg, m4a bis 50 MB. Wird auf die Clip-Länge gekürzt. Im Prompt als &lt;Audio 1&gt;.</p>
-  </section>
+    <p class={small}>wav, mp3, flac, ogg, m4a bis 50 MB. Wird auf die Clip-Länge gekürzt. Im Prompt als &lt;Audio 1&gt;.</p>
+  </Section>
 
-  <section class="stack">
-    <h2>Bewegungs-Video (Referenzvideo, optional, bis 3)</h2>
-    <div class="row">
-      <select onchange={(e) => { addVideo(e.currentTarget.value); e.currentTarget.value = ""; }} aria-label="Referenzvideo hinzufügen">
+  <Section title="Bewegungs-Video (Referenzvideo, optional, bis 3)">
+    <div class="flex flex-wrap items-center gap-2">
+      <Select class="min-w-64" onchange={(e) => { addVideo(e.currentTarget.value); e.currentTarget.value = ""; }} aria-label="Referenzvideo hinzufügen">
         <option value="">Hochgeladenes Video hinzufügen …</option>
         {#each videoFiles.filter((f) => !videos.includes(f)) as f (f)}<option value={f}>{f}</option>{/each}
-      </select>
-      <label class="btn"><Icon name="upload" size={16} />{uploading === "video" ? "Lädt …" : "Video hochladen"}
+      </Select>
+      <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-line bg-raised px-4 font-medium transition-colors hover:border-line-strong hover:bg-hover"><Icon name="upload" size={16} />{uploading === "video" ? "Lädt …" : "Video hochladen"}
         <input type="file" accept=".mp4,.mov,.mkv,.webm,.m4v,video/*" hidden onchange={(e) => upload("video", e.currentTarget)} /></label>
     </div>
     {#each videos as v, i (v)}
-      <div class="row"><b>&lt;Video {i + 1}&gt;</b><span class="mono small">{v}</span>
-        <button type="button" class="btn quiet icon" aria-label="{v} entfernen" onclick={() => (videos = videos.filter((x) => x !== v))}><Icon name="x" size={16} /></button></div>
+      <div class="flex items-center gap-3"><b class="font-semibold">&lt;Video {i + 1}&gt;</b><span class="font-mono text-[12.5px] text-muted">{v}</span>
+        <Button variant="ghost" size="icon" class="size-8" aria-label="{v} entfernen" onclick={() => (videos = videos.filter((x) => x !== v))}><Icon name="x" size={16} /></Button></div>
     {/each}
     {#if videos.length}
-      <label class="field"><span>Referenzvideo kürzen auf (Sekunden, 2 bis 15)</span><input class="input" type="number" min="2" max="15" step="1" bind:value={videoSecs} /></label>
+      <Field label="Referenzvideo kürzen auf (Sekunden, 2 bis 15)"><Input type="number" min="2" max="15" step="1" bind:value={videoSecs} /></Field>
     {/if}
-    <p class="muted small">mp4, mov, mkv, webm, m4v bis 200 MB. Wird automatisch auf 24 Bilder/s gebracht, gekürzt und verkleinert; das Original bleibt unverändert. Der Ton des Videos gehört dazu. Im Prompt als &lt;Video n&gt;.</p>
-  </section>
+    <p class={small}>mp4, mov, mkv, webm, m4v bis 200 MB. Wird automatisch auf 24 Bilder/s gebracht, gekürzt und verkleinert; das Original bleibt unverändert. Der Ton des Videos gehört dazu. Im Prompt als &lt;Video n&gt;.</p>
+  </Section>
 
-  <section class="stack">
-    <h2><label for="vscene">Beschreibung</label></h2>
-    <textarea id="vscene" rows="10" bind:value={scene} placeholder="Im H3-Format: subject_definitions, summary, detailed_description (Englisch). Mit <Picture n>, <Video n>, <Audio 1>."></textarea>
-    <div class="row"><button type="button" class="btn quiet" onclick={skeleton}>Gerüst aus den Referenzen einfügen</button></div>
+  <Section title="Beschreibung">
+    <Textarea id="vscene" rows="10" aria-label="Beschreibung" bind:value={scene} placeholder="Im H3-Format: subject_definitions, summary, detailed_description (Englisch). Mit <Picture n>, <Video n>, <Audio 1>." />
+    <div><Button variant="ghost" onclick={skeleton}>Gerüst aus den Referenzen einfügen</Button></div>
     {#if missing.length}<Note tone="warn">Im Prompt nicht erwähnt: {missing.join(", ")}</Note>{/if}
-  </section>
+  </Section>
 
-  <section class="stack">
-    <h2>Einstellungen</h2>
-    <div class="form-grid">
-      <label class="field"><span>Länge</span>
-        <select bind:value={frames}>{#each LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</select>
-      </label>
-      <label class="field"><span>Format (Basisgröße)</span>
-        <select bind:value={orient}>{#each Object.entries(SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</select>
-      </label>
-      <label class="field"><span>Ablauf</span>
-        <select bind:value={mode}>{#each Object.entries(MODES) as [k, v] (k)}<option value={k}>{v[0]}</option>{/each}</select>
-      </label>
-      <label class="field"><span>Name</span><input class="input" bind:value={name} /></label>
-      <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={seed} /></label>
+  <Section title="Einstellungen">
+    <div class={grid}>
+      <Field label="Länge">
+        <Select bind:value={frames}>{#each LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</Select>
+      </Field>
+      <Field label="Format (Basisgröße)">
+        <Select bind:value={orient}>{#each Object.entries(SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</Select>
+      </Field>
+      <Field label="Ablauf">
+        <Select bind:value={mode}>{#each Object.entries(MODES) as [k, v] (k)}<option value={k}>{v[0]}</option>{/each}</Select>
+      </Field>
+      <Field label="Name"><Input bind:value={name} /></Field>
+      <Field label="Seed (leer = zufällig)"><Input type="number" min="0" bind:value={seed} /></Field>
     </div>
-    <p class="muted small">Selten legen sich Muster (z. B. gelbe Punktraster) über das Bild; sie hängen am Seed. Dann mit einem anderen Seed neu erzeugen.</p>
-    <p class="muted small">{MODES[mode][1]}.{mode !== "base" ? ` Ergebnis ${SIZES[orient][0] * 2} × ${SIZES[orient][1] * 2} Pixel.` : ""} Gemessene Laufzeiten auf 8 GB: 10 s Basis ca. 4,5 min, 12 s HD ca. 9 min; 48 Bilder/s und noch einmal doppelte Größe gibt es danach über „Clip nachbearbeiten“ (ca. 1 min).</p>
+    <p class={small}>Selten legen sich Muster (z. B. gelbe Punktraster) über das Bild; sie hängen am Seed. Dann mit einem anderen Seed neu erzeugen.</p>
+    <p class={small}>{MODES[mode][1]}.{mode !== "base" ? ` Ergebnis ${SIZES[orient][0] * 2} × ${SIZES[orient][1] * 2} Pixel.` : ""} Gemessene Laufzeiten auf 8 GB: 10 s Basis ca. 4,5 min, 12 s HD ca. 9 min; 48 Bilder/s und noch einmal doppelte Größe gibt es danach über „Clip nachbearbeiten“ (ca. 1 min).</p>
     {#if problem && (n || scene)}<Note tone="warn">{problem}</Note>{/if}
-    <div>
-      <button type="button" class="btn primary" disabled={!!problem || busy} onclick={start}>{running ? "In Warteschlange legen" : "Video erzeugen"}</button>
+    <div><Button variant="primary" disabled={!!problem || busy} onclick={start}>{running ? "In Warteschlange legen" : "Video erzeugen"}</Button></div>
+  </Section>
+
+  <Section title="Clip aus Referenzbogen (LTX Ingredients, experimentell)">
+    <p class={small}>Nimmt die oben gewählten 2 bis 4 Bilder, setzt sie zu einem Bogen im Seitenverhältnis des Clips zusammen (Originale bleiben unverändert, der Bogen wird beim Ergebnis aufbewahrt) und erzeugt daraus einen kurzen Clip mit Ton (LTX 2.3). Im Test blieben Kleidung, Haare und Tattoos stabil; die Gesichtstreue war deutlich besser, wenn die Gesichter auf dem Bogen groß waren (Nahaufnahmen wählen). Die Referenzen oben gelten für beide Abläufe; die Audio- und Video-Referenzen gelten hier nicht. Laufzeit auf 8 GB etwa 1 bis 2 Minuten. Lizenz: LTX-2 Community License.</p>
+    <div class="flex flex-wrap items-end gap-2">
+      <Field label="Karte (freigegebenes Referenzpaket aus dem Charakter-Editor)" class="min-w-64 flex-1">
+        <Select bind:value={sugKey}><option value="">Karte wählen …</option>{#each sugCards as c (c.key)}<option value={c.key}>{c.title || c.name || c.key}</option>{/each}</Select></Field>
+      <Button disabled={!sugKey || sugBusy || busy} onclick={suggestFromCard}>Bilder aus Karte vorschlagen</Button>
     </div>
-  </section>
-  <section class="stack">
-    <h2>Clip aus Referenzbogen (LTX Ingredients, experimentell)</h2>
-    <p class="muted small">Nimmt die oben gewählten 2 bis 4 Bilder, setzt sie zu einem Bogen im Seitenverhältnis des Clips zusammen (Originale bleiben unverändert, der Bogen wird beim Ergebnis aufbewahrt) und erzeugt daraus einen kurzen Clip mit Ton (LTX 2.3). Im Test blieben Kleidung, Haare und Tattoos stabil; die Gesichtstreue war deutlich besser, wenn die Gesichter auf dem Bogen groß waren (Nahaufnahmen wählen). Die Referenzen oben gelten für beide Abläufe; die Audio- und Video-Referenzen gelten hier nicht. Laufzeit auf 8 GB etwa 1 bis 2 Minuten. Lizenz: LTX-2 Community License.</p>
-    <div class="row">
-      <label class="field"><span>Karte (freigegebenes Referenzpaket aus dem Charakter-Editor)</span>
-        <select bind:value={sugKey}><option value="">Karte wählen …</option>{#each sugCards as c (c.key)}<option value={c.key}>{c.title || c.name || c.key}</option>{/each}</select></label>
-      <button type="button" class="btn" disabled={!sugKey || sugBusy || busy} onclick={suggestFromCard}>Bilder aus Karte vorschlagen</button>
-    </div>
-    <p class="muted small">Setzt die Referenzliste oben auf: Nahaufnahme frontal, Nahaufnahme Dreiviertel, Oberkörper (nur bereits freigegebene Bilder; die Zuschnitte werden als neue Dateien im Kartenordner abgelegt, das Original bleibt). Die Liste lässt sich danach ändern.</p>
-    <label class="field"><span>Figur auf dem Bogen (Englisch: Haare, Gesicht, Kleidung, Besonderheiten)</span>
-      <textarea rows="3" bind:value={ingCharacter} placeholder="A woman with long wavy blonde hair and bangs, dark lipstick, tattoos on both forearms, a faded black oversized t-shirt."></textarea></label>
-    <label class="field"><span>Szene (Englisch: Bild, Kamera, Licht, Ton)</span>
-      <textarea rows="4" bind:value={ingScene} placeholder="cinematic medium close-up of the woman from the reference sheet in a dim rehearsal room, looking into the camera, static camera, warm lamp light, quiet room tone, no speech."></textarea></label>
-    <div class="form-grid">
-      <label class="field"><span>Länge</span>
-        <select bind:value={ingFrames}>{#each ING_LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</select></label>
-      <label class="field"><span>Format</span>
-        <select bind:value={ingOrient}>{#each Object.entries(ING_SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</select></label>
-      <label class="field"><span>Name</span><input class="input" bind:value={ingName} /></label>
-      <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={ingSeed} /></label>
+    <p class={small}>Setzt die Referenzliste oben auf: Nahaufnahme frontal, Nahaufnahme Dreiviertel, Oberkörper (nur bereits freigegebene Bilder; die Zuschnitte werden als neue Dateien im Kartenordner abgelegt, das Original bleibt). Die Liste lässt sich danach ändern.</p>
+    <Field label="Figur auf dem Bogen (Englisch: Haare, Gesicht, Kleidung, Besonderheiten)">
+      <Textarea rows="3" bind:value={ingCharacter} placeholder="A woman with long wavy blonde hair and bangs, dark lipstick, tattoos on both forearms, a faded black oversized t-shirt." /></Field>
+    <Field label="Szene (Englisch: Bild, Kamera, Licht, Ton)">
+      <Textarea rows="4" bind:value={ingScene} placeholder="cinematic medium close-up of the woman from the reference sheet in a dim rehearsal room, looking into the camera, static camera, warm lamp light, quiet room tone, no speech." /></Field>
+    <div class={grid}>
+      <Field label="Länge">
+        <Select bind:value={ingFrames}>{#each ING_LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</Select></Field>
+      <Field label="Format">
+        <Select bind:value={ingOrient}>{#each Object.entries(ING_SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</Select></Field>
+      <Field label="Name"><Input bind:value={ingName} /></Field>
+      <Field label="Seed (leer = zufällig)"><Input type="number" min="0" bind:value={ingSeed} /></Field>
     </div>
     {#if ingProblem && (n || ingScene)}<Note tone="warn">{ingProblem}</Note>{/if}
-    <div><button type="button" class="btn primary" disabled={!!ingProblem || busy} onclick={startIngredients}>{running ? "In Warteschlange legen" : "Clip aus Bogen erzeugen"}</button></div>
-  </section>
-  <section class="stack">
-    <h2>Stil-Clip (H3 Style Transfer, experimentell)</h2>
-    <p class="muted small">Nimmt das <b>eine</b> oben gewählte Bild als Stilvorlage (Bild 1) und erzeugt aus deiner Inhaltsbeschreibung einen kurzen Clip im Stil dieses Bildes (Style-Transfer-LoRA hinter der Turbo-LoRA, 8 Schritte, mit Ton). Wähle eine Stilvorlage, die der Figur im Inhalt <b>nicht</b> ähnelt, sonst gehen Merkmale der Vorlage in den Clip über (im Test auch Gegenstände). Die Freigabe bleibt bei dir. Im Test bei Aquarell-Stil deutlich, bei Anime-Stil kaum stärker als ohne die LoRA.</p>
-    <label class="field"><span>Stil-Stichworte (Englisch)</span>
-      <input class="input" bind:value={styWords} placeholder="airy anime watercolor, soft washes, pale pastel colors." /></label>
-    <label class="field"><span>Inhalt (Englisch, im Format [Shot 1] …)</span>
-      <textarea rows="4" bind:value={styContent} placeholder="[Shot 1] A wide shot captures a young man in a red jacket walking a brown dog along a path in a sunny summer park. The camera pans to follow him."></textarea></label>
-    <div class="form-grid">
-      <label class="field"><span>Länge</span>
-        <select bind:value={styFrames}>{#each STY_LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</select></label>
-      <label class="field"><span>Format</span>
-        <select bind:value={styOrient}>{#each Object.entries(STY_SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</select></label>
-      <label class="field"><span>Name</span><input class="input" bind:value={styName} /></label>
-      <label class="field"><span>Seed (leer = zufällig)</span><input class="input" type="number" min="0" bind:value={stySeed} /></label>
+    <div><Button variant="primary" disabled={!!ingProblem || busy} onclick={startIngredients}>{running ? "In Warteschlange legen" : "Clip aus Bogen erzeugen"}</Button></div>
+  </Section>
+
+  <Section title="Stil-Clip (H3 Style Transfer, experimentell)">
+    <p class={small}>Nimmt das <b>eine</b> oben gewählte Bild als Stilvorlage (Bild 1) und erzeugt aus deiner Inhaltsbeschreibung einen kurzen Clip im Stil dieses Bildes (Style-Transfer-LoRA hinter der Turbo-LoRA, 8 Schritte, mit Ton). Wähle eine Stilvorlage, die der Figur im Inhalt <b>nicht</b> ähnelt, sonst gehen Merkmale der Vorlage in den Clip über (im Test auch Gegenstände). Die Freigabe bleibt bei dir. Im Test bei Aquarell-Stil deutlich, bei Anime-Stil kaum stärker als ohne die LoRA.</p>
+    <Field label="Stil-Stichworte (Englisch)">
+      <Input bind:value={styWords} placeholder="airy anime watercolor, soft washes, pale pastel colors." /></Field>
+    <Field label="Inhalt (Englisch, im Format [Shot 1] …)">
+      <Textarea rows="4" bind:value={styContent} placeholder="[Shot 1] A wide shot captures a young man in a red jacket walking a brown dog along a path in a sunny summer park. The camera pans to follow him." /></Field>
+    <div class={grid}>
+      <Field label="Länge">
+        <Select bind:value={styFrames}>{#each STY_LENGTHS as [f, l] (f)}<option value={f}>{l} ({f} Bilder)</option>{/each}</Select></Field>
+      <Field label="Format">
+        <Select bind:value={styOrient}>{#each Object.entries(STY_SIZES) as [k, v] (k)}<option value={k}>{v[2]}</option>{/each}</Select></Field>
+      <Field label="Name"><Input bind:value={styName} /></Field>
+      <Field label="Seed (leer = zufällig)"><Input type="number" min="0" bind:value={stySeed} /></Field>
     </div>
     {#if styProblem && (styWords || styContent)}<Note tone="warn">{styProblem}</Note>{/if}
-    <div><button type="button" class="btn primary" disabled={!!styProblem || busy} onclick={startStyle}>{running ? "In Warteschlange legen" : "Stil-Clip erzeugen"}</button></div>
-  </section>
-  <section class="stack">
-    <h2>Clip nachbearbeiten (48 Bilder/s, doppelte Größe)</h2>
-    <p class="muted small">Nimmt einen fertigen Clip aus der Galerie (Projekt „video“), verdoppelt die Bildrate (RIFE) und die Größe (NVIDIA RTX VSR), Ton bleibt. Dauert etwa 1 Minute, läuft als eigener Auftrag (die Modelle werden vorher entladen, sonst reicht der Arbeitsspeicher nicht). Das Original bleibt unverändert.</p>
-    <div class="row">
-      <select bind:value={postClip} aria-label="Clip zum Nachbearbeiten" onfocus={loadClips}>
+    <div><Button variant="primary" disabled={!!styProblem || busy} onclick={startStyle}>{running ? "In Warteschlange legen" : "Stil-Clip erzeugen"}</Button></div>
+  </Section>
+
+  <Section title="Clip nachbearbeiten (48 Bilder/s, doppelte Größe)">
+    <p class={small}>Nimmt einen fertigen Clip aus der Galerie (Projekt „video“), verdoppelt die Bildrate (RIFE) und die Größe (NVIDIA RTX VSR), Ton bleibt. Dauert etwa 1 Minute, läuft als eigener Auftrag (die Modelle werden vorher entladen, sonst reicht der Arbeitsspeicher nicht). Das Original bleibt unverändert.</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <Select class="min-w-64" bind:value={postClip} aria-label="Clip zum Nachbearbeiten" onfocus={loadClips}>
         {#each clips as c (c.path)}<option value={c.path}>{c.name.replace(".png", "")}{c.status === "approved" ? " ✓" : ""}</option>{/each}
         {#if !clips.length}<option value="">Noch kein Clip im Projekt „video“</option>{/if}
-      </select>
-      <button type="button" class="btn" disabled={!postClip || busy} onclick={startPost}>{running ? "In Warteschlange legen" : "Nachbearbeiten"}</button>
+      </Select>
+      <Button disabled={!postClip || busy} onclick={startPost}>{running ? "In Warteschlange legen" : "Nachbearbeiten"}</Button>
     </div>
-  </section>
+  </Section>
   {#if store.job.state !== "idle"}<JobPanel />{/if}
-</div>
+</Page>
 
 {#if picking}<RefPicker onclose={() => (picking = false)} />{/if}
-
-<style>
-  .page { max-width: 820px; }
-  .refs { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .ref { display: grid; gap: 0.35rem; width: 9rem; }
-  .thumb { position: relative; aspect-ratio: 1; background: var(--surface-2, #0001); border-radius: 0.5rem; overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .num { position: absolute; top: 0.25rem; left: 0.25rem; background: #000a; color: #fff; border-radius: 0.5rem; padding: 0 0.4rem; font-size: 0.8rem; }
-  .add { display: grid; place-items: center; gap: 0.25rem; width: 9rem; aspect-ratio: 1; border: 1px dashed currentColor; border-radius: 0.5rem; background: none; color: inherit; opacity: 0.8; cursor: pointer; }
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
-</style>

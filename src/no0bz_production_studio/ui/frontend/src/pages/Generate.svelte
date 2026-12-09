@@ -1,19 +1,25 @@
 <script>
-  import { post, refImage } from "../lib/api.js";
-  import { roleLabel, usable } from "../lib/labels.js";
   import { tick } from "svelte";
-  import { checkSize } from "../lib/sizes.js";
-  import { api } from "../lib/api.js";
-  import { store, form, generate, requestBody, startsNow } from "../lib/store.svelte.js";
-  import JobPanel from "../components/JobPanel.svelte";
-  import SizePicker from "../components/SizePicker.svelte";
-  import Icon from "../components/Icon.svelte";
-  import Mark from "../components/Mark.svelte";
-  import Note from "../components/Note.svelte";
-  import Segmented from "../components/Segmented.svelte";
-  import SceneTools from "../components/SceneTools.svelte";
-  import LoraPicker from "../components/LoraPicker.svelte";
-  import RefPicker from "../overlays/RefPicker.svelte";
+  import { api, post, refImage } from "@lib/api.js";
+  import { roleLabel, usable } from "@lib/labels.js";
+  import { checkSize } from "@lib/sizes.js";
+  import { store, form, generate, requestBody, startsNow } from "@lib/store.svelte.js";
+  import Icon from "@ui/Icon.svelte";
+  import Badge from "../ui/Badge.svelte";
+  import Button from "../ui/Button.svelte";
+  import Card from "../ui/Card.svelte";
+  import Checkbox from "../ui/Checkbox.svelte";
+  import Field from "../ui/Field.svelte";
+  import Input from "../ui/Input.svelte";
+  import Note from "../ui/Note.svelte";
+  import Segmented from "../ui/Segmented.svelte";
+  import Select from "../ui/Select.svelte";
+  import Textarea from "../ui/Textarea.svelte";
+  import JobPanel from "../generate/JobPanel.svelte";
+  import LoraPicker from "../generate/LoraPicker.svelte";
+  import RefPicker from "../generate/RefPicker.svelte";
+  import SceneTools from "../generate/SceneTools.svelte";
+  import SizePicker from "../generate/SizePicker.svelte";
 
   let picking = $state(false);
   let pickingPose = $state(false);
@@ -48,6 +54,7 @@
   const sizeIgnored = $derived(!!workflow && workflow.size_from !== "format");
   const sizeProblem = $derived(form.quality === "custom" && !sizeIgnored ? checkSize(form.width, form.height, store.formats.limits, expert) : null);
   const blocked = $derived(sizeProblem?.tone === "bad" || !!lockedReason);
+
   // Testmodus: Modelle, die zur Zahl der Referenzen passen
   let candidates = $state.raw([]);
   let candidateError = $state("");
@@ -65,7 +72,7 @@
   const testLabel = $derived(`Testauftrag mit ${form.testPick.length} ${form.testPick.length === 1 ? "Modell" : "Modellen"}`);
   const counts = $derived(Array.from({ length: maxCount }, (_, i) => [i + 1, String(i + 1)]));
 
-  /** Nur was Prompt oder Workflow beeinflusst, macht die Vorschau ungültig. */
+  /** Nur was Prompt oder Workflow beeinflusst, macht die Vorschau ungueltig. */
   function promptInputs({ count, seed, project, name, vars, ...rest }) {
     return JSON.stringify(rest);
   }
@@ -123,262 +130,231 @@
       jobBox?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
     }
   }
+  const mainLabel = $derived(
+    running ? "Auftrag läuft …" : !direct ? (store.queue.paused ? "Warteschlange pausiert" : "Aufträge warten")
+      : form.test ? testLabel : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`
+  );
 </script>
 
 {#snippet option(w)}
   <option value={w.id} disabled={!usable(w)}>{w.id} ({w.refs.max} Ref., {w.mode}{w.experimental ? ", experimentell" : ""}{usable(w) ? "" : `, ab ${w.min_vram_gb} GB VRAM`})</option>
 {/snippet}
 
-<header class="toolbar"><h1>Erzeugen</h1></header>
+<div class="mx-auto flex max-w-[88rem] flex-col gap-6">
+  <header>
+    <h1 class="text-3xl font-semibold tracking-tight">Erzeugen</h1>
+    <p class="text-muted">Referenzen und Szene wählen, prüfen, erzeugen. Nichts wird automatisch freigegeben.</p>
+  </header>
 
-<div class="cols">
-  <div class="stack main">
-    <section class="stack">
-      <div class="row between">
-        <h2>Referenzen</h2>
-        {#if form.refs.length}<span class="muted small">Die Reihenfolge bestimmt Bild 1, 2, …</span>{/if}
-      </div>
-      <div class="refs">
-        {#each form.refs as r, i (r.id)}
-          {@const ref = known.get(r.id)}
-          <article class="ref">
-            <div class="thumb">
-              {#if ref}<img src={refImage(r.id)} alt="" />{/if}
-              <span class="num">{i + 1}</span>
-            </div>
-            <div class="stack body">
-              <div class="title">
-                <b title={r.name}>{r.name}</b>
-                <button type="button" class="btn quiet icon" aria-label="{r.name} nach vorn" title="Nach vorn" disabled={i === 0} onclick={() => move(i, -1)}><Icon name="left" size={16} /></button>
-                <button type="button" class="btn quiet icon" aria-label="{r.name} nach hinten" title="Nach hinten" disabled={i === form.refs.length - 1} onclick={() => move(i, 1)}><Icon name="right" size={16} /></button>
-                <button type="button" class="btn quiet icon" aria-label="{r.name} aus der Szene entfernen" title="Entfernen" onclick={() => form.refs.splice(i, 1)}><Icon name="x" size={16} /></button>
+  <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+    <!-- Linke Spalte: Referenzen, Szene, Vorschau -->
+    <div class="flex min-w-0 flex-col gap-6">
+      <Card class="flex flex-col gap-4 p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-[15px] font-semibold">Referenzen</h2>
+          {#if form.refs.length}<span class="text-[12.5px] text-muted">Die Reihenfolge bestimmt Bild 1, 2, …</span>{/if}
+        </div>
+        <div class="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
+          {#each form.refs as r, i (r.id)}
+            {@const ref = known.get(r.id)}
+            <article class="flex animate-[rise_220ms_var(--ease-out-soft)] flex-col overflow-hidden rounded-2xl border border-line bg-bg/40">
+              <div class="relative h-48 bg-mat">
+                {#if ref}<img src={refImage(r.id)} alt="" class="size-full object-contain" />{/if}
+                <span class="absolute top-2.5 left-2.5 grid size-7 place-items-center rounded-full bg-accent text-[13px] font-bold text-on-accent shadow">{i + 1}</span>
               </div>
-              <div class="form-grid">
-                <label class="field"><span>Rolle</span>
-                  <select bind:value={r.role}>{#each store.info.roles as role}<option value={role}>{roleLabel(role)}</option>{/each}</select>
-                </label>
-                <label class="field"><span>Name (optional)</span><input class="input" bind:value={r.label} /></label>
+              <div class="flex flex-col gap-2.5 p-3">
+                <div class="flex items-center gap-0.5">
+                  <b class="min-w-0 flex-1 truncate font-medium" title={r.name}>{r.name}</b>
+                  <Button size="sm" variant="ghost" class="!size-8 !p-0" aria-label="{r.name} nach vorn" title="Nach vorn" disabled={i === 0} onclick={() => move(i, -1)}><Icon name="left" size={16} /></Button>
+                  <Button size="sm" variant="ghost" class="!size-8 !p-0" aria-label="{r.name} nach hinten" title="Nach hinten" disabled={i === form.refs.length - 1} onclick={() => move(i, 1)}><Icon name="right" size={16} /></Button>
+                  <Button size="sm" variant="ghost" class="!size-8 !p-0 hover:!text-bad" aria-label="{r.name} aus der Szene entfernen" title="Entfernen" onclick={() => form.refs.splice(i, 1)}><Icon name="x" size={16} /></Button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <Field label="Rolle"><Select bind:value={r.role}>{#each store.info.roles as role}<option value={role}>{roleLabel(role)}</option>{/each}</Select></Field>
+                  <Field label="Name (optional)"><Input bind:value={r.label} /></Field>
+                </div>
+                {#if !ref}<Note tone="bad">Datei nicht mehr vorhanden, vielleicht verschoben. Bitte entfernen und neu auswählen.</Note>{/if}
               </div>
-              {#if !ref}
-                <Note tone="bad">Datei nicht mehr vorhanden, vielleicht verschoben. Bitte entfernen und neu auswählen.</Note>
-              {/if}
-            </div>
-          </article>
-        {/each}
-        <button type="button" class="add" onclick={() => (picking = true)}>
-          <Icon name="plus" size={22} />
-          <b>{form.refs.length ? "Weitere Referenz" : "Referenz auswählen"}</b>
-          {#if !form.refs.length}<span class="muted small">Ohne Referenz entsteht das Bild nur aus dem Text.</span>{/if}
-        </button>
-      </div>
-    </section>
-
-    {#if needsPose && !form.test}
-      <section class="stack" aria-labelledby="pose-h">
-        <h2 id="pose-h">Pose-Quelle</h2>
-        {#if poseSource}
-          <article class="ref posebox">
-            <div class="thumb"><img src={refImage(poseSource.id)} alt="" /><span class="num">1</span></div>
-            <div class="stack body">
-              <b title={poseSource.name}>{poseSource.name}</b>
-              <p class="muted small">Foto mit einer sichtbaren Person. Das Studio erzeugt daraus beim Start die Pose-Map (Workflow pose.extract.1) und nutzt sie als Bild 1. Die Referenz oben ist Bild 2.</p>
-              <div class="row">
-                <button type="button" class="btn" onclick={() => (pickingPose = true)}>Anderes Foto</button>
-                <button type="button" class="btn quiet" onclick={() => (form.poseSource = null)}>Entfernen</button>
-              </div>
-            </div>
-          </article>
-        {:else}
-          <button type="button" class="add" onclick={() => (pickingPose = true)}>
+            </article>
+          {/each}
+          <button type="button" class="flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong p-4 text-center text-muted transition-[background-color,border-color,color] duration-150 hover:border-accent hover:bg-accent-soft hover:text-fg" onclick={() => (picking = true)}>
             <Icon name="plus" size={22} />
-            <b>Foto als Pose-Quelle wählen</b>
-            <span class="muted small">Alternativ: fertige Pose-Map als Bild 1 und Person als Bild 2 oben auswählen.</span>
+            <b class="font-medium text-fg">{form.refs.length ? "Weitere Referenz" : "Referenz auswählen"}</b>
+            {#if !form.refs.length}<span class="text-[12.5px]">Ohne Referenz entsteht das Bild nur aus dem Text.</span>{/if}
           </button>
-        {/if}
-      </section>
-    {/if}
+        </div>
+      </Card>
 
-    <section class="stack">
-      <h2><label for="scene">Szene</label></h2>
-      <textarea id="scene" rows="7" bind:value={form.scene} placeholder="Beschreibe die Szene. Englisch funktioniert am besten."></textarea>
-      <SceneTools />
-      <div class="checks">
-        <label class="check"><input type="checkbox" bind:checked={form.single} /><span>Nur referenzierte Personen<small>Keine weiteren Personen im Bild</small></span></label>
-        <label class="check"><input type="checkbox" bind:checked={form.realism} /><span>Realismus-Modus<small>Hängt den Anti-Filter-Text an</small></span></label>
-        <label class="check"><input type="checkbox" bind:checked={form.raw} /><span>Prompt unverändert<small>Zum Beispiel für Kamera-LoRAs</small></span></label>
-        <label class="check"><input type="checkbox" bind:checked={form.nsfw} /><span>Erwachsenen-Inhalt (NSFW)<small>Nur mit erfundenen Erwachsenen: Karte mit Alter ab 18 und Herkunft „Erfundene Figur“. Mit Fotos realer Personen und mit Kinder-/Jugend-Karten nie. Auch Stichwörter im Text werden geprüft.</small></span></label>
-      </div>
-    </section>
-
-    {#if preview || previewError || previewing}
-      <section class="stack" bind:this={previewBox} aria-live="polite">
-        <div class="row between">
-          <h2>Prompt-Vorschau</h2>
-          <div class="row">
-            {#if stale}<Mark icon="alert" tone="warn" label="Eingaben geändert, Vorschau veraltet" />{/if}
-            <button type="button" class="btn quiet" aria-expanded={previewOpen} aria-controls="prompt-preview" onclick={() => (previewOpen = !previewOpen)}>
-              <Icon name={previewOpen ? "up" : "down"} size={16} />{previewOpen ? "Einklappen" : "Ausklappen"}
+      {#if needsPose && !form.test}
+        <Card class="flex flex-col gap-4 p-5" aria-labelledby="pose-h">
+          <h2 id="pose-h" class="text-[15px] font-semibold">Pose-Quelle</h2>
+          {#if poseSource}
+            <article class="flex max-w-md gap-4">
+              <div class="relative size-28 flex-none overflow-hidden rounded-xl bg-mat"><img src={refImage(poseSource.id)} alt="" class="size-full object-contain" /><span class="absolute top-1.5 left-1.5 grid size-6 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">1</span></div>
+              <div class="flex min-w-0 flex-col gap-2">
+                <b class="truncate font-medium" title={poseSource.name}>{poseSource.name}</b>
+                <p class="text-[12.5px] text-muted">Foto mit einer sichtbaren Person. Das Studio erzeugt daraus beim Start die Pose-Map (Workflow pose.extract.1) und nutzt sie als Bild 1. Die Referenz oben ist Bild 2.</p>
+                <div class="flex gap-2"><Button size="sm" onclick={() => (pickingPose = true)}>Anderes Foto</Button><Button size="sm" variant="ghost" onclick={() => (form.poseSource = null)}>Entfernen</Button></div>
+              </div>
+            </article>
+          {:else}
+            <button type="button" class="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-line-strong p-5 text-center text-muted transition-colors duration-150 hover:border-accent hover:bg-accent-soft hover:text-fg" onclick={() => (pickingPose = true)}>
+              <Icon name="plus" size={22} />
+              <b class="font-medium text-fg">Foto als Pose-Quelle wählen</b>
+              <span class="text-[12.5px]">Alternativ: fertige Pose-Map als Bild 1 und Person als Bild 2 oben auswählen.</span>
             </button>
-            <button type="button" class="btn quiet icon" aria-label="Prompt-Vorschau schließen" title="Schließen" onclick={closePreview}><Icon name="x" size={16} /></button>
-          </div>
-        </div>
-        <div class="stack" id="prompt-preview" hidden={!previewOpen}>
-        {#if previewing}
-          <p class="muted">Wird erstellt …</p>
-        {:else if previewError}
-          <Note tone="bad">{previewError}</Note>
-        {:else}
-          <div class="prose" class:dim={stale}>{preview.prompt}</div>
-          <p class="muted small">
-            Workflow <span class="mono">{preview.workflow}</span>, {preview.n_refs_needed} Referenz(en),
-            {preview.size[0] ? `${preview.size[0]} × ${preview.size[1]} px` : "Größe folgt der ersten Referenz"}
-          </p>
-          {#if !stale && preview.n_refs_needed !== form.refs.length + (poseSource ? 1 : 0)}
-            <Note tone="warn">Dieser Workflow braucht genau {preview.n_refs_needed} Referenz(en), ausgewählt: {form.refs.length + (poseSource ? 1 : 0)}{poseSource ? " (inkl. Pose-Quelle)" : ""}.</Note>
           {/if}
-          {#each preview.warnings as w}<Note tone="warn">{w}</Note>{/each}
-          {#each preview.tips as t}<Note>{t}</Note>{/each}
-        {/if}
+        </Card>
+      {/if}
+
+      <Card class="flex flex-col gap-4 p-5">
+        <h2 class="text-[15px] font-semibold"><label for="scene">Szene</label></h2>
+        <Textarea id="scene" rows="7" bind:value={form.scene} placeholder="Beschreibe die Szene. Englisch funktioniert am besten." />
+        <SceneTools />
+        <div class="grid gap-x-6 sm:grid-cols-2">
+          <Checkbox bind:checked={form.single} label="Nur referenzierte Personen" hint="Keine weiteren Personen im Bild" />
+          <Checkbox bind:checked={form.realism} label="Realismus-Modus" hint="Hängt den Anti-Filter-Text an" />
+          <Checkbox bind:checked={form.raw} label="Prompt unverändert" hint="Zum Beispiel für Kamera-LoRAs" />
+          <Checkbox bind:checked={form.nsfw} label="Erwachsenen-Inhalt (NSFW)" hint="Nur mit erfundenen Erwachsenen: Karte mit Alter ab 18 und Herkunft „Erfundene Figur“. Mit Fotos realer Personen und mit Kinder-/Jugend-Karten nie. Auch Stichwörter im Text werden geprüft." />
         </div>
-      </section>
-    {/if}
+      </Card>
+
+      {#if preview || previewError || previewing}
+        <div bind:this={previewBox} aria-live="polite"><Card class="flex flex-col gap-3 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-[15px] font-semibold">Prompt-Vorschau</h2>
+            <div class="flex items-center gap-1">
+              {#if stale}<Badge tone="warn"><Icon name="alert" size={12} />Eingaben geändert, Vorschau veraltet</Badge>{/if}
+              <Button size="sm" variant="ghost" aria-expanded={previewOpen} aria-controls="prompt-preview" onclick={() => (previewOpen = !previewOpen)}><Icon name={previewOpen ? "up" : "down"} size={16} />{previewOpen ? "Einklappen" : "Ausklappen"}</Button>
+              <Button size="sm" variant="ghost" class="!size-8 !p-0" aria-label="Prompt-Vorschau schließen" title="Schließen" onclick={closePreview}><Icon name="x" size={16} /></Button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-3" id="prompt-preview" hidden={!previewOpen}>
+            {#if previewing}
+              <p class="text-muted">Wird erstellt …</p>
+            {:else if previewError}
+              <Note tone="bad">{previewError}</Note>
+            {:else}
+              <div class="max-w-[78ch] rounded-xl bg-bg p-3.5 text-[13.5px] [overflow-wrap:anywhere] whitespace-pre-wrap transition-opacity {stale ? 'opacity-55' : ''}">{preview.prompt}</div>
+              <p class="text-[12.5px] text-muted">
+                Workflow <span class="font-mono">{preview.workflow}</span>, {preview.n_refs_needed} Referenz(en),
+                {preview.size[0] ? `${preview.size[0]} × ${preview.size[1]} px` : "Größe folgt der ersten Referenz"}
+              </p>
+              {#if !stale && preview.n_refs_needed !== form.refs.length + (poseSource ? 1 : 0)}
+                <Note tone="warn">Dieser Workflow braucht genau {preview.n_refs_needed} Referenz(en), ausgewählt: {form.refs.length + (poseSource ? 1 : 0)}{poseSource ? " (inkl. Pose-Quelle)" : ""}.</Note>
+              {/if}
+              {#each preview.warnings as w}<Note tone="warn">{w}</Note>{/each}
+              {#each preview.tips as t}<Note>{t}</Note>{/each}
+            {/if}
+          </div>
+        </Card></div>
+      {/if}
+    </div>
+
+    <!-- Rechte Spalte: Einstellungen und Start -->
+    <aside class="flex flex-col gap-4 rounded-2xl border border-line bg-surface/90 p-5 shadow-glow xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto">
+      <h2 class="text-[15px] font-semibold">Einstellungen</h2>
+      <Field label="Engine">
+        <Select value={form.engine} onchange={(e) => setEngine(e.currentTarget.value)}>
+          {#each Object.entries(store.info.engines) as [k, v]}<option value={k}>{v}</option>{/each}
+        </Select>
+      </Field>
+      <Field label="Workflow">
+        <Select value={form.workflow} onchange={(e) => setWorkflow(e.currentTarget.value)}>
+          <option value="">Automatisch (nach Anzahl der Referenzen)</option>
+          {#each groups as [engine, list] (engine)}
+            {#if expert}
+              <optgroup label={engine}>{#each list as w (w.id)}{@render option(w)}{/each}</optgroup>
+            {:else}
+              {#each list as w (w.id)}{@render option(w)}{/each}
+            {/if}
+          {/each}
+        </Select>
+      </Field>
+      {#if lockedReason}<Note tone="bad">{lockedReason}</Note>{/if}
+      {#if locked.length}
+        <details>
+          <summary class="cursor-pointer py-1 text-[13px] text-muted hover:text-accent">{locked.length === 1 ? "1 Workflow gesperrt" : `${locked.length} Workflows gesperrt`}</summary>
+          <dl class="mt-2 grid grid-cols-[minmax(96px,34%)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[12.5px]">{#each locked as w (w.id)}<dt class="font-mono text-muted">{w.id}</dt><dd class="[overflow-wrap:anywhere]">{w.reason}</dd>{/each}</dl>
+        </details>
+      {/if}
+      {#if workflow}
+        {#if workflow.experimental}<Badge tone="warn" class="self-start"><Icon name="alert" size={12} />Experimentell, noch ungetestet</Badge>{/if}
+        <p class="text-[12.5px] text-muted">{workflow.description}</p>
+        {#each workflow.vars as v (v)}
+          <Field label={v}><Input class="font-mono" bind:value={form.vars[v]} /></Field>
+        {/each}
+        {#each extraVars as v (v)}
+          <Field label="{v} (Standard {workflow.defaults[v]})"><Input class="font-mono" bind:value={form.vars[v]} /></Field>
+        {/each}
+        {#if workflow.lora_slot}<LoraPicker workflowId={workflow.id} />{/if}
+      {/if}
+
+      <Checkbox bind:checked={form.test} label="Testmodus: mehrere Modelle" hint="Derselbe Auftrag mit allen gewählten Modellen, gleicher Seed, ein Bild je Modell. Zählt als ein Auftrag, mehrere Testaufträge werden nach Modell sortiert." />
+      {#if form.test}
+        <div class="flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-xl border border-line bg-bg/40 p-3">
+          {#if candidateError}<Note tone="bad">{candidateError}</Note>{/if}
+          <div class="flex gap-1">
+            <Button size="sm" variant="ghost" onclick={() => (form.testPick = usableCandidates.map((c) => c.id))}>Alle verwendbaren</Button>
+            <Button size="sm" variant="ghost" onclick={() => (form.testPick = [])}>Keins</Button>
+          </div>
+          {#each usableCandidates as c (c.id)}
+            <Checkbox label={c.id} hint="{c.label}{c.experimental ? ', experimentell' : ''}{c.tested ? '' : ', ungetestet'}" class="py-0.5 [&_span]:font-mono [&_span]:text-[13px] [&_small]:font-sans"
+              checked={form.testPick.includes(c.id)}
+              onchange={(e) => (form.testPick = e.currentTarget.checked ? [...form.testPick, c.id] : form.testPick.filter((x) => x !== c.id))} />
+          {:else}
+            <p class="text-[12.5px] text-muted">Zu {form.refs.length} Referenz(en) passt kein verwendbares Modell.</p>
+          {/each}
+          {#if candidates.length > usableCandidates.length}
+            <details>
+              <summary class="cursor-pointer py-1 text-[12.5px] text-muted hover:text-accent">{candidates.length - usableCandidates.length} nicht verwendbar</summary>
+              <dl class="mt-2 grid grid-cols-[minmax(96px,34%)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[12.5px]">{#each candidates.filter((c) => !c.usable) as c (c.id)}<dt class="font-mono text-muted">{c.id}</dt><dd class="[overflow-wrap:anywhere]">{c.reason}</dd>{/each}</dl>
+            </details>
+          {/if}
+          {#if form.testPick.length}<p class="text-[12.5px] text-muted">Pro Modell bis zu ca. 5 Minuten. Ergebnisse tauchen einzeln in der Galerie auf; trage Erkenntnisse in docs/knowledge/modelltests.md ein.</p>{/if}
+        </div>
+      {/if}
+
+      <SizePicker problem={sizeProblem} fromReference={sizeIgnored} />
+
+      {#if maxCount <= 4}
+        <Segmented label="Anzahl Bilder" value={form.count} onchange={(v) => (form.count = v)} options={counts} />
+      {:else}
+        <Field label="Anzahl Bilder (1 bis {maxCount})">
+          <Input type="number" min="1" max={maxCount} step="1" value={form.count}
+            onchange={(e) => {
+              form.count = Math.min(maxCount, Math.max(1, Math.round(Number(e.currentTarget.value) || 1)));
+              e.currentTarget.value = form.count;
+            }} />
+        </Field>
+      {/if}
+      <Field label="Seed (leer = zufällig)"><Input type="number" class="font-mono" step="1" min="0" bind:value={form.seed} /></Field>
+      <div class="grid grid-cols-2 gap-3">
+        <Field label="Projekt"><Input bind:value={form.project} /></Field>
+        <Field label="Name"><Input bind:value={form.name} /></Field>
+      </div>
+
+      <!-- Aktionen: am Handy fest ueber der unteren Leiste -->
+      <div class="sticky bottom-0 z-10 -mx-5 -mb-5 grid grid-cols-[auto_1fr] gap-2 border-t border-line bg-surface/95 p-4 backdrop-blur max-md:fixed max-md:inset-x-0 max-md:mx-0 max-md:mb-0 max-md:bottom-[calc(4.2rem+env(safe-area-inset-bottom))] max-md:rounded-t-2xl">
+        <Button class="order-last" disabled={previewing || sizeProblem?.tone === "bad"} onclick={showPreview}>Prompt-Vorschau</Button>
+        <Button class="order-last" variant={direct ? "secondary" : "primary"} disabled={store.starting || blocked || (!direct && full)} onclick={generate}>In Warteschlange legen</Button>
+        <Button class="col-span-2 !h-11" variant={direct ? "primary" : "secondary"} disabled={!direct || store.starting || blocked} onclick={start}>{mainLabel}</Button>
+      </div>
+
+      {#if store.queue.queued.length || store.queue.paused}
+        <Note tone={store.queue.paused || full ? "warn" : ""}>
+          {full ? "Die Warteschlange ist voll" : "In der Warteschlange"}: {store.queue.queued.length} von {store.queue.max}.
+          {#if store.queue.paused}Sie ist pausiert, neue Aufträge starten erst nach dem Fortsetzen.{/if}
+          <a class="underline" href="#/warteschlange">Ansehen</a>
+        </Note>
+      {/if}
+      {#if !store.info.comfy.ok}<Note tone="warn">ComfyUI ist nicht erreichbar. Du kannst es unter <a class="underline" href="#/system">System</a> starten. Die Vorschau funktioniert trotzdem.</Note>{/if}
+      <p class="text-[12.5px] leading-snug text-muted">Ein Klick legt genau einen Auftrag an. Läuft und wartet nichts, startet er auch über „In Warteschlange legen“ sofort, außer sie ist pausiert. Deine Eingaben bleiben für den nächsten Auftrag stehen. Nichts wird automatisch wiederholt oder freigegeben.{expert ? " Der Experten-Modus ist an." : ""}</p>
+    </aside>
   </div>
 
-  <aside class="stack settings">
-    <h2>Einstellungen</h2>
-    <label class="field"><span>Engine</span>
-      <select value={form.engine} onchange={(e) => setEngine(e.currentTarget.value)}>
-        {#each Object.entries(store.info.engines) as [k, v]}<option value={k}>{v}</option>{/each}
-      </select>
-    </label>
-    <label class="field"><span>Workflow</span>
-      <select value={form.workflow} onchange={(e) => setWorkflow(e.currentTarget.value)}>
-        <option value="">Automatisch (nach Anzahl der Referenzen)</option>
-        {#each groups as [engine, list] (engine)}
-          {#if expert}
-            <optgroup label={engine}>{#each list as w (w.id)}{@render option(w)}{/each}</optgroup>
-          {:else}
-            {#each list as w (w.id)}{@render option(w)}{/each}
-          {/if}
-        {/each}
-      </select>
-    </label>
-    {#if lockedReason}<Note tone="bad">{lockedReason}</Note>{/if}
-    {#if locked.length}
-      <details>
-        <summary>{locked.length === 1 ? "1 Workflow gesperrt" : `${locked.length} Workflows gesperrt`}</summary>
-        <dl class="facts">{#each locked as w (w.id)}<dt class="mono">{w.id}</dt><dd>{w.reason}</dd>{/each}</dl>
-      </details>
-    {/if}
-    {#if workflow}
-      {#if workflow.experimental}<Mark icon="alert" tone="warn" label="Experimentell, noch ungetestet" />{/if}
-      <p class="muted small">{workflow.description}</p>
-      {#each workflow.vars as v (v)}
-        <label class="field"><span class="mono">{v}</span><input class="input" bind:value={form.vars[v]} /></label>
-      {/each}
-      {#each extraVars as v (v)}
-        <label class="field"><span><span class="mono">{v}</span> (Standard {workflow.defaults[v]})</span><input class="input" bind:value={form.vars[v]} /></label>
-      {/each}
-      {#if workflow.lora_slot}<LoraPicker workflowId={workflow.id} />{/if}
-    {/if}
-    <label class="check"><input type="checkbox" bind:checked={form.test} /><span>Testmodus: mehrere Modelle<small>Derselbe Auftrag mit allen gewählten Modellen, gleicher Seed, ein Bild je Modell. Zählt als ein Auftrag, mehrere Testaufträge werden nach Modell sortiert.</small></span></label>
-    {#if form.test}
-      <div class="stack testbox">
-        {#if candidateError}<Note tone="bad">{candidateError}</Note>{/if}
-        <div class="row">
-          <button type="button" class="btn quiet" onclick={() => (form.testPick = usableCandidates.map((c) => c.id))}>Alle verwendbaren</button>
-          <button type="button" class="btn quiet" onclick={() => (form.testPick = [])}>Keins</button>
-        </div>
-        {#each usableCandidates as c (c.id)}
-          <label class="check">
-            <input type="checkbox" checked={form.testPick.includes(c.id)}
-              onchange={(e) => (form.testPick = e.currentTarget.checked ? [...form.testPick, c.id] : form.testPick.filter((x) => x !== c.id))} />
-            <span class="mono">{c.id}<small>{c.label}{c.experimental ? ", experimentell" : ""}{c.tested ? "" : ", ungetestet"}</small></span>
-          </label>
-        {:else}
-          <p class="muted small">Zu {form.refs.length} Referenz(en) passt kein verwendbares Modell.</p>
-        {/each}
-        {#if candidates.length > usableCandidates.length}
-          <details><summary class="small">{candidates.length - usableCandidates.length} nicht verwendbar</summary>
-            <dl class="facts">{#each candidates.filter((c) => !c.usable) as c (c.id)}<dt class="mono">{c.id}</dt><dd>{c.reason}</dd>{/each}</dl>
-          </details>
-        {/if}
-        {#if form.testPick.length}<p class="muted small">Pro Modell bis zu ca. 5 Minuten. Ergebnisse tauchen einzeln in der Galerie auf; trage Erkenntnisse in docs/knowledge/modelltests.md ein.</p>{/if}
-      </div>
-    {/if}
-    <SizePicker problem={sizeProblem} fromReference={sizeIgnored} />
-    {#if maxCount <= 4}
-      <Segmented label="Anzahl Bilder" value={form.count} onchange={(v) => (form.count = v)} options={counts} />
-    {:else}
-      <label class="field"><span>Anzahl Bilder (1 bis {maxCount})</span>
-        <input class="input" type="number" min="1" max={maxCount} step="1" value={form.count}
-          onchange={(e) => {
-            form.count = Math.min(maxCount, Math.max(1, Math.round(Number(e.currentTarget.value) || 1)));
-            e.currentTarget.value = form.count;
-          }} />
-      </label>
-    {/if}
-    <label class="field"><span>Seed (leer = zufällig)</span><input class="input mono" type="number" step="1" min="0" bind:value={form.seed} /></label>
-    <div class="form-grid">
-      <label class="field"><span>Projekt</span><input class="input" bind:value={form.project} /></label>
-      <label class="field"><span>Name</span><input class="input" bind:value={form.name} /></label>
-    </div>
-    <div class="actions">
-      <button type="button" class="btn" disabled={previewing || sizeProblem?.tone === "bad"} onclick={showPreview}>Prompt-Vorschau</button>
-      <button type="button" class="btn" class:primary={!direct} disabled={store.starting || blocked || (!direct && full)} onclick={generate}>In Warteschlange legen</button>
-      <button type="button" class="btn main-action" class:primary={direct} disabled={!direct || store.starting || blocked} onclick={start}>
-        {running ? "Auftrag läuft …" : !direct ? (store.queue.paused ? "Warteschlange pausiert" : "Aufträge warten") : form.test ? testLabel : form.count === 1 ? "1 Bild erzeugen" : `${form.count} Bilder erzeugen`}
-      </button>
-    </div>
-    {#if store.queue.queued.length || store.queue.paused}
-      <Note tone={store.queue.paused || full ? "warn" : ""}>
-        {full ? "Die Warteschlange ist voll" : "In der Warteschlange"}: {store.queue.queued.length} von {store.queue.max}.
-        {#if store.queue.paused}Sie ist pausiert, neue Aufträge starten erst nach dem Fortsetzen.{/if}
-        <a href="#/warteschlange">Ansehen</a>
-      </Note>
-    {/if}
-    {#if !store.info.comfy.ok}<Note tone="warn">ComfyUI ist nicht erreichbar. Du kannst es unter <a href="#/system">System</a> starten. Die Vorschau funktioniert trotzdem.</Note>{/if}
-    <p class="muted small">Ein Klick legt genau einen Auftrag an. Läuft und wartet nichts, startet er auch über „In Warteschlange legen“ sofort, außer sie ist pausiert. Deine Eingaben bleiben für den nächsten Auftrag stehen. Nichts wird automatisch wiederholt oder freigegeben.{expert ? " Der Experten-Modus ist an." : ""}</p>
-  </aside>
+  {#if job.state !== "idle"}<div class="scroll-mt-6 max-md:pb-32" bind:this={jobBox}><JobPanel /></div>{/if}
 </div>
-
-{#if job.state !== "idle"}<div class="jobbox" bind:this={jobBox}><JobPanel /></div>{/if}
 
 {#if picking}<RefPicker onclose={() => (picking = false)} />{/if}
 {#if pickingPose}<RefPicker pose onclose={() => (pickingPose = false)} />{/if}
-
-<style>
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); gap: 40px; align-items: start; }
-  .main { gap: 32px; }
-  .between { justify-content: space-between; }
-  .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .ref { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
-  .thumb { position: relative; height: 200px; background: var(--mat); }
-  .thumb img { width: 100%; height: 100%; object-fit: contain; }
-  .num { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: rgb(13 14 15 / 0.82); color: #fff; font-weight: 650; }
-  .body { padding: 8px 12px 12px; gap: 8px; }
-  .title { display: flex; align-items: center; }
-  .title b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .title .btn.icon { width: 32px; min-height: 32px; }
-  .posebox { max-width: 360px; }
-  .add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 148px; padding: 16px; border: 1px dashed var(--field); border-radius: var(--r); background: none; cursor: pointer; text-align: center; transition: background var(--ease); }
-  .add:hover { background: var(--surface); }
-  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; }
-  .dim { opacity: 0.55; }
-  .testbox { flex: none; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); max-height: 260px; overflow-y: auto; }
-  .settings { position: sticky; top: 88px; max-height: calc(100dvh - 104px); overflow-y: auto; gap: 14px; padding: 18px 18px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-  .settings > :last-child { padding-bottom: 18px; }
-  .actions { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 12px 0; background: var(--surface); }
-  .actions .btn { padding-inline: 8px; }
-  .main-action { grid-column: 1 / -1; order: -1; }
-  .jobbox { scroll-margin-top: 48px; }
-  @media (max-width: 1000px) {
-    .cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .settings { position: static; max-height: none; overflow: visible; }
-  }
-  @media (max-width: 760px) {
-    .refs { grid-template-columns: minmax(0, 1fr); }
-    .settings { padding: 16px 14px 0; }
-    .actions { bottom: calc(62px + env(safe-area-inset-bottom)); }
-  }
-</style>
