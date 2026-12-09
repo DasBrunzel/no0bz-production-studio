@@ -240,6 +240,13 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     face_lock, face_holder = threading.Lock(), {}
 
     def run_job(req, on_progress, on_result, cancelled):
+        try:  # Bildmodell der Textpruefung aus dem Grafikspeicher nehmen, bevor ComfyUI ihn braucht
+            vm = (settings_store.load().get("qc_vision_model") or "")
+            if vm:
+                from ..qc.checks import unload_vision
+                unload_vision(settings_store.load()["ollama_url"], vm)
+        except Exception:
+            pass
         if getattr(req, "kind", None) == "face_fix":
             return run_face_fix(req, on_progress, on_result, cancelled)
         if getattr(req, "kind", None) == "clip_face_fix":

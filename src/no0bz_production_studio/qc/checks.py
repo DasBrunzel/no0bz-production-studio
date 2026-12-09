@@ -145,10 +145,28 @@ def _loopback(url: str) -> bool:
         return False
 
 
+VISION_KEEP_ALIVE = "10m"   # so lange bleibt das Bildmodell nach einer Pruefung geladen (schnellere Folgepruefungen)
+
+
+def unload_vision(url: str, model: str) -> bool:
+    """Entlaedt das Bildmodell aus dem Grafikspeicher (Ollama keep_alive 0). Nur Loopback; Fehler werden ignoriert. True = Anfrage kam an."""
+    import json
+    import urllib.request
+    if not model or not _loopback(url):
+        return False
+    try:
+        req = urllib.request.Request(url.rstrip("/") + "/api/generate", json.dumps({"model": model, "keep_alive": 0}).encode(), {"Content-Type": "application/json"})
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=3):
+            return True
+    except Exception:
+        return False
+
+
 def vision_text(path, url: str, model: str, timeout: float = 150) -> list[str] | None:
     """Text im Bild per lokalem Vision-Sprachmodell (Ollama). Gibt die gefundenen Texte zurueck (leer = keiner) oder None, wenn das
     Modell nicht erreichbar ist oder keine lesbare Antwort liefert. Das Bild geht nur an eine Loopback-Adresse; das Modell wird danach
-    sofort entladen (keep_alive 0), damit der Grafikspeicher fuer ComfyUI frei bleibt."""
+    nach VISION_KEEP_ALIVE entladen; beim Start eines ComfyUI-Auftrags entlaedt das Studio es sofort (`unload_vision`), damit der
+    Grafikspeicher frei ist."""
     import base64
     import io
     import json
@@ -163,7 +181,7 @@ def vision_text(path, url: str, model: str, timeout: float = 150) -> list[str] |
             im = im.resize((round(im.width * s), round(im.height * s)))
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=92)
-    body = {"model": model, "stream": False, "keep_alive": 0, "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 3000},
+    body = {"model": model, "stream": False, "keep_alive": VISION_KEEP_ALIVE, "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 3000},
             "messages": [{"role": "user", "content": VISION_PROMPT, "images": [base64.b64encode(buf.getvalue()).decode()]}]}
     try:
         req = urllib.request.Request(url.rstrip("/") + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})

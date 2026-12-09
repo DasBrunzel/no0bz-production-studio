@@ -8,6 +8,9 @@
 ### Added (2026-12-09, CachyOS, QC Text mit Bildmodell)
 - QC „Text“ optional über ein lokales Vision-Modell (Ollama, `qwen3-vl:4b`): Einstellung `qc_vision_model` (Einstellungen → Sprache und Erkennung), Bilder nur an Loopback, Modell wird nach jeder Prüfung entladen, Rückfall auf Tesseract. API `/api/llm/status` liefert `qc_vision_model`, `vision_models`, `vision_reachable`. 3 neue Tests (Scheinserver), 351 ok; Messwerte in `docs/knowledge/modelltests.md`.
 
+### Changed (2026-12-09, CachyOS, Bildmodell geladen lassen)
+- Das Bildmodell der Textprüfung bleibt 10 Minuten geladen (`keep_alive`), Folgeprüfungen 2–4 s statt 5–31 s; beim Start eines Auftrags (`run_job`) wird es automatisch entladen (`unload_vision`, nur Loopback). Test mit Scheinserver, 352 ok; real mit `ollama ps` geprüft.
+
 ### Changed (2026-12-09, CachyOS, QC Text)
 - QC-Prüfung „Text“: zweiter Durchgang mit 3×3 vergrößerten Kacheln, wenn das Ganzbild nichts findet. Gemessen an Requisiten-/Orte-Testbildern und 30 echten Bildern; Einzelbuchstaben und verzerrte Schilderschrift bleiben unerkannt (Lockerung ergab Fehlalarme), Details in `docs/QC_ERWEITERT.md`.
 

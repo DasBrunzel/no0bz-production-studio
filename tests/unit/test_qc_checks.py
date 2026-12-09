@@ -259,7 +259,7 @@ class TestVisionText(unittest.TestCase):
             url, seen = self._server('```json\n{"text_found": true, "items": ["A", "A", "EXIT"]}\n```')
             r = c.check_text(p, {"url": url, "model": "qwen3-vl:4b"})
             self.assertEqual((r["status"], r["words"], r["method"]), (c.UNSURE, ["A", "EXIT"], "vision"))
-            self.assertEqual(seen[0]["keep_alive"], 0)           # Grafikspeicher sofort wieder frei
+            self.assertEqual(seen[0]["keep_alive"], c.VISION_KEEP_ALIVE)   # bleibt geladen, bis ein ComfyUI-Auftrag es entlaedt
             self.assertEqual(len(seen[0]["messages"][0]["images"]), 1)
             url2, _ = self._server('{"text_found": false, "items": []}')
             r2 = c.check_text(p, {"url": url2, "model": "m"})
@@ -275,6 +275,14 @@ class TestVisionText(unittest.TestCase):
             self.assertIsNone(c.vision_text(p, "http://127.0.0.1:9", "m"))   # nicht erreichbar
             r = c.check_text(p, {"url": "http://127.0.0.1:9", "model": "m"})
             self.assertNotEqual(r.get("method"), "vision")
+
+    def test_unload_sends_keep_alive_zero_only_to_loopback(self):
+        url, seen = self._server("{}")
+        self.assertTrue(c.unload_vision(url, "qwen3-vl:4b"))
+        self.assertEqual((seen[0]["model"], seen[0]["keep_alive"]), ("qwen3-vl:4b", 0))
+        self.assertFalse(c.unload_vision("http://203.0.113.5:11434", "m"))
+        self.assertFalse(c.unload_vision(url, ""))
+        self.assertFalse(c.unload_vision("http://127.0.0.1:9", "m"))   # nicht erreichbar: kein Fehler
 
     def test_setting_rejects_cloud_model(self):
         from no0bz_production_studio.errors import StudioError

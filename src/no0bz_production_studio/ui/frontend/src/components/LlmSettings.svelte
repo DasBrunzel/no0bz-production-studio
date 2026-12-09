@@ -122,6 +122,6 @@
         {#each [...new Set([...(s.qc_vision_model ? [s.qc_vision_model] : []), ...s.vision_models])] as m (m)}<option value={m}>{m}{s.vision_reachable && !s.vision_models.includes(m) ? " (nicht installiert)" : ""}</option>{/each}
       </select>
     </label>
-    <p class="muted small">{#if !s.vision_reachable}Der lokale Ollama (<span class="mono">{s.vision_url}</span>) antwortet nicht: <span class="mono">ollama serve</span> starten. {/if}Ein Modell mit Bildverständnis (z. B. <span class="mono">qwen3-vl:4b</span>) findet Schrift auf Schildern und Einzelbuchstaben besser als Tesseract, braucht aber 2 bis 17 Sekunden je Bild und Grafikspeicher: ComfyUI dabei beenden. Die Bilder gehen nur an diesen Rechner.</p>
+    <p class="muted small">{#if !s.vision_reachable}Der lokale Ollama (<span class="mono">{s.vision_url}</span>) antwortet nicht: <span class="mono">ollama serve</span> starten. {/if}Ein Modell mit Bildverständnis (z. B. <span class="mono">qwen3-vl:4b</span>) findet Schrift auf Schildern und Einzelbuchstaben besser als Tesseract, braucht aber 2 bis 17 Sekunden je Bild und rund 4 GB Grafikspeicher. Das Modell bleibt 10 Minuten geladen und wird beim Start eines ComfyUI-Auftrags automatisch entladen; ComfyUI nicht gleichzeitig mit einer laufenden Prüfung benutzen. Die Bilder gehen nur an diesen Rechner.</p>
   </div>
 {/if}
