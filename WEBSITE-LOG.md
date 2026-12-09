@@ -850,3 +850,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Windows-Befund bleibt unerklärt, der damalige Prompt liegt nicht mehr vor.
 - Entscheidungen: Prompt unverändert; bei Gelegenheit auf Windows gegenprüfen.
 - Bildvorschläge: die Reihe der vier Close-ups (`closeups_jessy_v01_halb.png`).
+
+## 2026-12-09 – Text auf Requisiten: Verneinung wirkte falsch herum
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI (mit Freigabe gestartet und beendet), Flux 2 Klein 9B
+- Ergebnis: Der Prompt-Zusatz „no text“ ließ auf Kassette, Flasche und Buch in 5 von 8 Bildern Buchstaben erscheinen. Die positive Beschreibung „unprinted blank surfaces“ ergab in 16 Testbildern keinen einzigen Buchstaben und ist jetzt die Vorlage für Requisiten.
+- Schwierigkeiten: Die eigene Texterkennung übersah die einzelnen großen Buchstaben, erst die Sichtprobe zeigte den Unterschied.
+- Entscheidungen: Nur die Requisiten-Vorlage geändert; die Orte-Vorlage hat dieselbe Verneinung und wird erst nach einem Test angefasst.
+- Bildvorschläge: Kontaktbogen mit den drei Prompt-Varianten (`kontaktbogen_A_B_C.png`).

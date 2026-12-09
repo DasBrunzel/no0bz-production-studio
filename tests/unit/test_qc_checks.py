@@ -210,3 +210,13 @@ class TestCompressionAndText(unittest.TestCase):
             areas = [x["area"] for x in c.quality_check(p)["checks"]]
             self.assertIn("Kompression", areas)
             self.assertIn("Text", areas)
+
+
+class TestPropsTemplate(unittest.TestCase):
+    def test_props_template_has_no_text_negation(self):
+        """Die Negation "no text" erzeugte im Test Buchstaben auf den Gegenstaenden (docs/knowledge/modelltests.md, 2026-12-09)."""
+        from no0bz_production_studio.modules.props import MODULE
+        t = MODULE["prompt_template"].lower()
+        self.assertNotIn("no text", t)
+        self.assertIn("unprinted", t)
+        self.assertIn("{scene}", t)
