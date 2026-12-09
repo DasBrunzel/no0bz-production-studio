@@ -98,7 +98,10 @@ class RegistryTests(Base):
     def test_symlinked_studio_dir_refused(self):
         target = self.t / "anderswo"
         target.mkdir()
-        (self.proj / "reference_studio").symlink_to(target)
+        try:
+            (self.proj / "reference_studio").symlink_to(target)
+        except OSError as e:  # Windows ohne Entwicklermodus/Admin: kein Symlink-Recht (WinError 1314)
+            self.skipTest(f"Symlinks nicht erlaubt: {e}")
         with self.assertRaises(StudioError):
             pr.connect(self.pp)
 
@@ -114,7 +117,7 @@ class SyncTests(Base):
         it2 = self.item("b", fmt="9:16", color=(99, 0, 0))
         plan, res = self.run_plan([it, it2])
         self.assertEqual(res["failed"], [])
-        names = sorted(str(p.relative_to(self.sd)) for p in self.sd.rglob("*") if p.is_file())
+        names = sorted(p.relative_to(self.sd).as_posix() for p in self.sd.rglob("*") if p.is_file())
         self.assertIn("approved/16x9/proj_2026-12-06_a_v01.png", names)
         self.assertIn("approved/9x16/proj_2026-12-06_b_v01.png", names)
         self.assertIn("scenes/proj_2026-12-06_a_v01.txt", names)
