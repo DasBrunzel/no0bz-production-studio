@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, neue Oberfläche: Seite Galerie)
+- `frontend-next`: Seite Galerie (Raster, Filter, Mehrfachauswahl, Export- und Bereitstellungs-Dialog, Papierkorb); Vergleichen verweist vorerst auf die bisherige Oberfläche. Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
+
 ### Added (2026-12-09, CachyOS, neue Oberfläche: Ansicht Ergebnis)
 - `frontend-next`: Detailansicht Ergebnis (Prüfen, Freigeben/Ablehnen nur per Klick, Notiz, Gesichtsmetrik und -vergleich, Qualitätsprüfung, Referenz ablegen, Papierkorb) mit Vollbild-Bühne, Blättern und Tastenhilfe; neue Bausteine `Viewer`, `Stage`, `ShortcutHelp`, `Facts`, `Section`, `Mark`, `Dialog` mit `full`. Gesichtskorrektur-Dialog und Vergleichsansicht fehlen noch (Link zur bisherigen Oberfläche). Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
 

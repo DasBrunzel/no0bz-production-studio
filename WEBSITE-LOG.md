@@ -898,3 +898,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der Dialog zum Korrigieren von Gesichtern und die Vergleichsansicht fehlen noch und verweisen auf die bisherige Oberfläche. Getestet wurde an einer Kopie von drei Bildern, damit keine echte Freigabe verändert wird; viele Funktionen der Ansicht blieben dabei ungeprüft.
 - Entscheidungen: Freigeben und Ablehnen bleiben ohne Tastenkürzel, auch in der neuen Ansicht.
 - Bildvorschläge: Ergebnisansicht alt und neu nebeneinander; Handy-Ansicht mit Entscheidungsleiste.
+
+## 2026-12-09 – Neue Oberfläche: Seite „Galerie“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Die Galerie ist in der neuen Oberfläche nachgebaut: Bildraster mit Statusmarken, Filter, Mehrfachauswahl mit schwebender Aktionsleiste, Export und Bereitstellung im Produktionsprojekt mit Vorschau. Ein Probelauf an einer Kopie von drei Bildern bestätigte Auswahl, Filter, Export und die Handy-Ansicht.
+- Schwierigkeiten: Die Vergleichsansicht fehlt noch und verweist auf die bisherige Oberfläche; Bereitstellen und Papierkorb blieben ungetestet, damit keine echten Daten verändert werden.
+- Entscheidungen: Zielprojekt wird bei der Bereitstellung bewusst nicht vorausgewählt; Papierkorb statt Löschen.
+- Bildvorschläge: Galerie alt und neu nebeneinander; Auswahlleiste mit zwei markierten Bildern.
