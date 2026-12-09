@@ -930,3 +930,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Referenzordner gehören nicht zur Testkopie, deshalb wurde nur lesend geprüft; Anlegen und Löschen blieben ungetestet. Die Kartenansicht fehlt noch und verweist auf die bisherige Oberfläche.
 - Entscheidungen: Keine Schreibtests an echten Referenzordnern.
 - Bildvorschläge: Kartei alt und neu nebeneinander; Handy-Ansicht mit Reitern.
+
+## 2026-12-09 – Neue Oberfläche: Ansichten „Karte“ und „Referenz“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Die Kartenansicht ist nachgebaut: große Bühne mit Vorschauleiste, Kartenangaben, Bearbeiten, Hochladen, Dateiverwaltung (verschieben, umbenennen, Papierkorb) und Bildinfos. Dazu die einfache Ansicht für Bilder ohne Kartenordner.
+- Schwierigkeiten: Weil die Referenzordner echte Daten sind, wurde nur lesend getestet; alle Schreibaktionen sind ungeprüft.
+- Entscheidungen: Keine Schreibtests an echten Referenzdaten; Prüfung der Schreibaktionen nur mit eigener Testkarte, wenn der Benutzer das möchte.
+- Bildvorschläge: Kartenansicht alt und neu nebeneinander.

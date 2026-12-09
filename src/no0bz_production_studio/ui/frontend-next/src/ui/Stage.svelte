@@ -3,7 +3,7 @@
   import { ui } from "@lib/ui.svelte.js";
   import Icon from "@old/components/Icon.svelte";
   import Button from "./Button.svelte";
-  let { src, alt, zoomed = $bindable(false), onprev, onnext, position = "", overlay } = $props();
+  let { src, alt, zoomed = $bindable(false), onprev, onnext, position = "", overlay, strip } = $props();
   $effect(() => {
     src;
     zoomed = false;
@@ -22,6 +22,7 @@
       </div>
     {/key}
   </div>
+  {#if strip}{@render strip()}{/if}
   <div class="flex items-center gap-1 px-3 py-2">
     {#if onprev || onnext}
       <Button variant="ghost" size="icon" aria-label="Vorheriges Bild" disabled={!onprev} onclick={onprev}><Icon name="left" /></Button>

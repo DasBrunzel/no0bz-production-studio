@@ -19,6 +19,8 @@
   import OverlayFallback from "./ui/OverlayFallback.svelte";
   import ShortcutHelp from "./ui/ShortcutHelp.svelte";
   import ResultView from "./result/ResultView.svelte";
+  import CardView from "./kartei/CardView.svelte";
+  import RefView from "./kartei/RefView.svelte";
   import CompareView from "./result/CompareView.svelte";
   import "@lib/facefix.svelte.js"; // meldet fertige Korrekturen auf jeder Seite (wie in der bisherigen Oberflaeche)
 
@@ -116,7 +118,11 @@
     <ResultView path={route.params.ergebnis} />
   {:else if route.params.vergleich && route.params.mit}
     <CompareView a={route.params.vergleich} b={route.params.mit} />
-  {:else if route.params.vergleich || route.params.karte || route.params.ansicht}
+  {:else if route.params.karte}
+    {#key route.params.karte}<CardView key={route.params.karte} image={route.params.bild} />{/key}
+  {:else if route.params.ansicht}
+    <RefView id={route.params.ansicht} />
+  {:else if route.params.vergleich}
     {#key location.hash}<OverlayFallback hash={location.hash} />{/key}
   {/if}
 {/if}
