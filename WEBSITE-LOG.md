@@ -874,3 +874,19 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das Modell denkt immer nach und gab bei belebten Bildern zunächst leere Antworten (Token-Limit); ein knapper Prompt und ein größeres Budget lösten das. Es braucht 2 bis 31 Sekunden je Bild und teilt sich den Grafikspeicher mit ComfyUI.
 - Entscheidungen: Standard bleibt aus; Bilder gehen nur an den lokalen Ollama, nie an den Text-Server im Heimnetz; Ergebnis bleibt ein Hinweis.
 - Bildvorschläge: Einstellungsseite „Sprache und Erkennung“ mit dem neuen Feld.
+
+## 2026-12-09 – Neue Oberfläche entsteht neben der alten
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Vite 8, Tailwind CSS 4, pytest, Browser-Pane
+- Ergebnis: Die Studio-Oberfläche bekommt einen modernen Neubau, der unter `/next/` neben der bisherigen läuft (gleicher Server, gleiche Daten). Fertig ist das Fundament: Farb- und Formensprache, Seitenleiste, Befehlspalette (Strg+K), neue Startseite mit Auslastungsbalken und Lade-Platzhaltern; Handy-Layout geprüft.
+- Schwierigkeiten: Die Logik der alten Oberfläche (Zustand, API, Adressen) wird mitbenutzt statt kopiert; das hält das Verhalten gleich, koppelt aber beide Fassungen.
+- Entscheidungen: Neubau daneben statt Umbau, damit Fehler den Betrieb nicht treffen; Tailwind 4 ohne fertige UI-Bibliothek; Freigeben und Ablehnen bleiben ohne Tastenkürzel, auch in der Befehlspalette; umgeschaltet wird erst nach Abnahme.
+- Bildvorschläge: Startseite alt und neu nebeneinander (dunkel und hell), Befehlspalette.
+
+## 2026-12-09 – Neue Oberfläche: Seite „Erzeugen“
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Die wichtigste Seite des Studios ist in der neuen Oberfläche nachgebaut: Referenzen als Karten mit Nummern, Szene mit Übersetzen und Verbessern, Prompt-Vorschau, Einstellungen in einer festen Seitenleiste, Auftragsanzeige mit Zwischenbild. Am Handy liegen die Start-Knöpfe fest über der unteren Leiste. Ein Probelauf mit echten Daten (ohne ComfyUI) zeigte Auswahl, Vorschau und beide Breiten.
+- Schwierigkeiten: Die Detailansicht zum Prüfen und Freigeben fehlt noch; ein Klick auf ein fertiges Bild verweist deshalb auf die bisherige Oberfläche. Das Erzeugen selbst wurde nicht getestet, weil ComfyUI aus war.
+- Entscheidungen: Zustand und Startlogik bleiben aus der bisherigen Oberfläche, damit sich beide gleich verhalten; Freigabe nur per Klick.
+- Bildvorschläge: Erzeugen alt und neu nebeneinander; Referenzauswahl; Handy-Ansicht mit fester Aktionsleiste.

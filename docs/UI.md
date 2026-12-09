@@ -5,6 +5,9 @@
 - Start: `scripts/linux/start.sh` bzw. `scripts/windows/start.ps1` (Port aus `config/local.toml` `[ui] port`, Standard 8765). Bindet nur an `127.0.0.1`; zusaetzlich lehnt die App fremde `Host`-/`Origin`-Header ab (Schutz gegen DNS-Rebinding/CSRF aus dem Browser).
 - Die UI startet/beendet ComfyUI nicht, sie nutzt nur dessen HTTP-API ueber den vorhandenen `ComfyClient`.
 
+## Neue Oberfläche (im Aufbau)
+Siehe `docs/FRONTEND_NEXT.md` (läuft unter `/next/`, die folgende Beschreibung gilt für die bisherige Oberfläche).
+
 ## Frontend (seit 2026-11-30: Svelte 5 + Vite)
 - **Begruendung:** Svelte wird beim Bauen zu kleinem JavaScript (ca. 136 kB, 47 kB gzip) und braucht keine Laufzeitbibliothek vom CDN. Kein Tailwind, keine UI-Bibliothek, eigenes CSS. Pakete: `vite`, `svelte`, `@sveltejs/vite-plugin-svelte`, `@fontsource-variable/inter` (exakte Versionen in `package.json`/`package-lock.json`). Inter liegt lokal im Build (SIL OFL, `Inter-LICENSE.txt`).
 - **Quellcode:** `src/no0bz_production_studio/ui/frontend/` (`src/lib` Zustand, API, Adressen; `src/components` Bausteine; `src/pages` Seiten; `src/overlays` Detailansichten und Dialoge; `src/app.css` Farben, Schrift, Grundelemente). Dateien in `static/` **nie von Hand aendern**: Der Build leert den Ordner vorher.

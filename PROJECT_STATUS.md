@@ -2,6 +2,10 @@
 
 Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI)
 
+## Neue Oberfläche im Aufbau (2026-12-09, CachyOS)
+- Auf Wunsch des Benutzers entsteht ein modernes Frontend **neben** dem bisherigen: `ui/frontend-next/` (Svelte 5, Vite 8, **Tailwind 4**, keine UI-Bibliothek), erreichbar unter `/next/`; die bisherige Oberfläche bleibt Standard unter `/`. Doku, Aufbau, Bauen und **Paritäts-Checkliste: `docs/FRONTEND_NEXT.md`**.
+- **Fertig:** Fundament (Tokens, Bausteine, Seitenleiste, Befehlspalette, Darstellungswechsel), Seite Start, **Seite Erzeugen** (ohne Detailansichten: Ergebnis/Karte/Vergleich öffnen vorerst in der bisherigen Oberfläche; nicht mit echtem Auftrag getestet, ComfyUI war aus). Im Browser-Pane geprüft (dunkel/hell, 375 px, Palette); 51 UI-Tests ok. **Offen:** übrige Seiten und Overlays (Checkliste in `docs/FRONTEND_NEXT.md`), Umschalten erst nach Abnahme durch den Benutzer, Windows ungetestet. **Skills:** `frontend-design` (vorhanden) fürs Design, `web-design-guidelines` (skills.sh, noch nicht installiert) als spätere Prüfung.
+
 ## Workflow-Schwächen (2026-12-09, CachyOS)
 - **Doppelte Person (Qwen):** Vorschau-Hinweis eingebaut (zwei Personenbilder desselben Ordners bei Qwen/Qwen 2.1). Erkennung nur über den Ordner, nicht über das Gesicht; ohne ComfyUI-Lauf getestet (Unit-Test).
 - **`h3.charsheet_closeups.2`:** nicht geändert. Der Windows-Test meldete Ausschnitte bis zur Nase, die CachyOS-Tests (2026-12-01, 12-06) lieferten brauchbare Kopf-Close-ups (vorn 0,80/0,68) und vier Ausdrücke; **Nachtest auf CachyOS mit dem Editor-Prompt: Kopf und Schultern vollständig in allen vier Ansichten, nichts abgeschnitten** (Prompt unverändert gelassen). Der Windows-Befund ließ sich nicht nachstellen; vermutlich älterer Prompt ohne Rahmenvorgabe, unbelegt, bei Gelegenheit auf Windows gegenprüfen.

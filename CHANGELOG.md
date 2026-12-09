@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, neue Oberfläche: Seite Erzeugen)
+- `frontend-next`: Seite Erzeugen (alle Funktionen der bisherigen Seite), neue Formular-Bausteine (`ui/Field`, `Input`, `Select`, `Textarea`, `Checkbox`, `Segmented`, `Note`, `Dialog`), `generate/` (Referenzauswahl, Szene-Werkzeuge, LoRAs, Größe, Auftragsanzeige) und ein Ersatzdialog für noch nicht gebaute Detailansichten. Abweichungen und Prüfstand in `docs/FRONTEND_NEXT.md`. Neu gebaut in `ui/static-next/`.
+
+### Added (2026-12-09, CachyOS, neue Oberfläche im Aufbau)
+- `ui/frontend-next/` (Svelte 5, Vite 8, Tailwind 4) neben der bisherigen Oberfläche; Build in `ui/static-next/`, Auslieferung unter `/next/` (`ui/app.py`: zusätzlicher Mount, nur wenn der Ordner existiert; `index.html` ohne Cache). Die bisherige Oberfläche unter `/` ist unverändert. Fundament: Design-Tokens, Bausteine, Seitenleiste, Befehlspalette (Strg+K), Startseite neu; übrige Seiten verweisen auf die bisherige Oberfläche. Logik (`lib/`) wird aus dem alten Frontend mitbenutzt. Neuer Test in `tests/unit/test_ui.py` (51 ok). Details und Paritäts-Checkliste: `docs/FRONTEND_NEXT.md`. Neue Entwicklungsabhängigkeiten nur im neuen Ordner: `tailwindcss` und `@tailwindcss/vite` 4.3.5.
+
 ### Added (2026-12-09, CachyOS, Workflow-Schwächen)
 - Vorschau-Hinweis bei Qwen/Qwen 2.1: zwei Personenbilder aus demselben Ordner (also dieselbe Person) → Warnung, dass die Person oft doppelt erscheint (bekannt aus `qwen21.edit_lora.2`); Test in `tests/unit/test_ui.py`, 347 ok. Der Close-up-Prompt von `h3.charsheet_closeups.2` wurde nicht geändert (siehe PROJECT_STATUS), Text auf Requisiten bleibt offen.
 

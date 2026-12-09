@@ -1,0 +1,49 @@
+# Neue Oberfläche (`frontend-next`, im Aufbau)
+
+Stand 2026-12-09 (CachyOS). Die bisherige Oberfläche (`ui/frontend/`, `ui/static/`) bleibt unverändert die Standardansicht unter `/`. Die neue entsteht daneben und läuft unter **`/next/`** (gleicher Server, gleiche API, gleiche Daten).
+
+## Warum daneben statt umbauen
+- Fehler im Neubau betreffen den laufenden Betrieb nicht; man kann jederzeit zurück.
+- Beide Fassungen lassen sich nebeneinander öffnen und vergleichen.
+- Umgeschaltet wird erst nach Abnahme durch den Benutzer. Die alte Fassung wird nie ohne Freigabe entfernt.
+
+## Aufbau
+- Quellcode: `src/no0bz_production_studio/ui/frontend-next/`, Build: `ui/static-next/` (mitversioniert, wie `static/`; nicht von Hand ändern).
+- **Technik:** Svelte 5, Vite 8, **Tailwind CSS 4** (Tokens als CSS-Variablen in `src/app.css`, per `@theme` als Klassen verfügbar). Keine UI-Bibliothek.
+- **Logik wird mitbenutzt, nicht kopiert:** `@lib` zeigt auf `frontend/src/lib` (API-Client, Store, Router, Modulliste, Tastenkürzel), `@old` auf `frontend/src`. So verhalten sich beide Fassungen gleich; nur Darstellung und Bedienung sind neu. Folge: Wer `frontend/src/lib` ändert, ändert beide Fassungen.
+- Design-Tokens: dieselben Farben wie bisher als Ausgangspunkt (Bernstein-Akzent, Dunkel/Hell, gleicher Speicherschlüssel `studio-theme`), dazu größere Radien, weiche Schatten, leichter Farbschleier, Seitenwechsel-Animation (`prefers-reduced-motion` wird beachtet).
+- Bausteine in `src/ui/` (Button, Card, Badge, Meter, Skeleton, Toasts, Confirm, Login), Rahmen in `src/shell/` (Seitenleiste, Befehlspalette, Darstellungsschalter), Seiten in `src/pages/`.
+- Seiten melden sich in `src/modules/index.js` an (`registerPage`, wie bisher). **Seiten ohne neue Fassung zeigen einen Hinweis mit Link zur bisherigen Oberfläche.**
+
+## Bauen und Entwickeln
+```bash
+cd src/no0bz_production_studio/ui/frontend-next
+npm ci --ignore-scripts   # einmalig
+npm run build             # schreibt nach ../static-next
+npm run dev               # nur 127.0.0.1:5174, leitet /api an Port 8765 (STUDIO_API ändert das Ziel)
+```
+Der Dev-Server arbeitet wie bei der bisherigen Oberfläche mit den echten Daten des Studios. `STUDIO_UI_OUT=<Ordner>` baut anderswohin. Der Server liefert `/next/` nur aus, wenn `static-next/` existiert.
+
+## Schon vorhanden (Fundament)
+- Navigation: schwebende Seitenleiste (Desktop), Symbolleiste (Tablet), obere und untere Leiste (Handy), Auftragsfortschritt und ComfyUI-Status darin.
+- Befehlspalette (Strg+K oder `/`): Seiten finden, Darstellung wechseln, zur bisherigen Oberfläche. **Bewusst ohne Freigeben/Ablehnen** (nur per Klick, siehe Projektregel).
+- Seite **Start** neu gebaut (Auftrag, Kennzahlen, letzte Bilder und Karteien, Systemauslastung mit Balken, Lade-Platzhalter).
+- Anmeldung für Netzzugriff, Meldungen, Rückfragen (native `<dialog>`).
+
+## Paritäts-Checkliste (umgeschaltet wird erst, wenn alles abgehakt ist)
+Seiten: [x] Start · [x] Erzeugen (mit Abweichungen, siehe unten) · [ ] Warteschlange · [ ] Galerie · [ ] Kartei · [ ] Referenzen · [ ] Charakter · [ ] Video · [ ] Requisit · [ ] Ort · [ ] Einstellungen · [ ] System
+Overlays: [ ] Ergebnis · [ ] Karte · [ ] Vergleich · [ ] Referenz · [ ] Tastenhilfe
+Querschnitt: [ ] Hilfe „?“ und Bildtasten (`lib/keys.js`) · [ ] Korrektur-Meldungen (`lib/facefix.svelte.js`) · [ ] Konsole · [ ] ungespeicherte Eingaben (`mayLeave`) bei allen Seiten
+
+## Seite Erzeugen (2026-12-09)
+Neu gebaut in `src/pages/Generate.svelte` mit `src/generate/` (Referenzauswahl, Szene-Werkzeuge, LoRA-Auswahl, Größenwahl, Auftragsanzeige) und neuen Formular-Bausteinen in `src/ui/` (Field, Input, Select, Textarea, Checkbox, Segmented, Note, Dialog). Alle Funktionen der bisherigen Seite sind übernommen: Referenzen wählen, ordnen, Rolle und Name, Pose-Quelle, Szene mit Übersetzen/Verbessern, vier Optionen, Prompt-Vorschau (mit „veraltet“-Hinweis), Engine/Workflow, gesperrte Workflows, Workflow-Variablen, LoRAs, Testmodus, Größe, Anzahl, Seed, Projekt/Name, Warteschlange/Starten, Auftragsanzeige mit Zwischenbild und Abbruch. Zustand und Start-Logik bleiben die des bisherigen Frontends (`lib/store.svelte.js`).
+**Abweichungen (bewusst, später nachziehen):**
+- Detailansichten (Ergebnis, Karte, Vergleich, Referenz) fehlen noch: Ein Klick auf ein fertiges Bild öffnet einen Dialog mit Link zur selben Ansicht in der bisherigen Oberfläche (`ui/OverlayFallback.svelte`). Freigeben und Ablehnen laufen also vorerst dort.
+- Szene-Werkzeuge: Ist der Übersetzer nicht eingerichtet, gibt es nur einen Hinweis mit Link zu Einstellungen statt der Einrichtung im Block (`ModelSetup`).
+- Gesichtskorrektur-Ergebnis in der Auftragsanzeige: nur ein Hinweis statt der Messwert-Tabelle (`FixValues`).
+- Tastenhilfe „?“ und Bildtasten gibt es in der neuen Oberfläche noch nicht.
+
+## Geprüft (2026-12-09)
+Build ohne Fehler, `pytest tests/unit/test_ui.py` 51 ok (neuer Test: `/next/` neben `/`). Im Browser-Pane mit echten Daten (nur lesende Abrufe, ComfyUI nicht gestartet): Start dunkel und hell, Befehlspalette (Suche, Eingabetaste, Darstellungswechsel), 375 px ohne Überlauf, Platzhalterseite, bisherige Oberfläche unter `/` unverändert erreichbar, keine Konsolenfehler.
+**Erzeugen (2026-12-09, Browser-Pane, echte Daten, ComfyUI aus, kein Auftrag gestartet):** Referenzauswahl (zwei Bilder gewählt, Nummern, Fertig), Reihenfolge-Karten, Szene eintragen, Prompt-Vorschau (qwen.multiref.2, 1280 × 720), zweispaltig bei 1440 px mit fester Einstellungsleiste, 375 px ohne Überlauf mit fester Aktionsleiste über der Navigation, Ersatzdialog für Detailansichten. **Nicht geprüft:** tatsächliches Erzeugen und Einreihen (kein ComfyUI), Testmodus, LoRA-Auswahl, Pose-Quelle, Übersetzen/Verbessern, Auftragsanzeige mit laufendem Auftrag, Experten-Modus.
+**Nicht geprüft (Fundament):** Anmeldung (Netzzugriff), Rückfrage-Dialog, Meldungen, Tastaturbedienung der Palette über Pfeile, Screenreader, Windows.
