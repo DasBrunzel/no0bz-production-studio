@@ -19,7 +19,7 @@ from .errors import StudioError, WorkflowError
 from . import ingredients_sheet as ing
 from .formats import resolve_size
 from .loras import MAX_USER_LORAS, LoraCatalog, norm as lora_norm
-from .ref_video import add_to_workflow as add_video_refs, check_video, prepare as prepare_video
+from .ref_video import add_to_workflow as add_video_refs, check_video, fit_clip, probe as probe_video, prepare as prepare_video
 from .results import ResultStore, sha256_file
 from .roles import REALISM_SUFFIX, Reference, build_prompt, filter_words
 from .workflows import WorkflowRegistry
@@ -159,6 +159,9 @@ class Engine:
         for v in req.videos:
             check_video(v)
         merged_vars = {**spec.defaults, **(req.vars or {})}
+        if spec.data.get("source_fit") and req.source_video:  # Groesse und Laenge aus dem Quellclip (Deblur), nicht aus Vorgaben
+            pi = probe_video(req.source_video)
+            merged_vars.update(fit_clip(pi["w"], pi["h"], pi["secs"], pi["fps"]))
         missing_vars = [v for v in spec.vars if v not in merged_vars]
         if missing_vars:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")

@@ -793,6 +793,7 @@
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
     "h3.ref2video_hd_a.9",
+    "ltx.deblur.1",
     "ltx.ingredients.2",
     "ltx.ingredients.3",
     "ltx.ingredients.4"
@@ -835,6 +836,7 @@
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
     "h3.ref2video_hd_a.9",
+    "ltx.deblur.1",
     "ltx.ingredients.2",
     "ltx.ingredients.3",
     "ltx.ingredients.4"
@@ -877,6 +879,7 @@
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
     "h3.ref2video_hd_a.9",
+    "ltx.deblur.1",
     "ltx.ingredients.2",
     "ltx.ingredients.3",
     "ltx.ingredients.4"
@@ -919,6 +922,7 @@
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
     "h3.ref2video_hd_a.9",
+    "ltx.deblur.1",
     "ltx.ingredients.2",
     "ltx.ingredients.3",
     "ltx.ingredients.4"
@@ -961,6 +965,7 @@
     "h3.ref2video_hd_a.7",
     "h3.ref2video_hd_a.8",
     "h3.ref2video_hd_a.9",
+    "ltx.deblur.1",
     "ltx.ingredients.2",
     "ltx.ingredients.3",
     "ltx.ingredients.4"
@@ -1225,6 +1230,16 @@
     "ltx.ingredients.2",
     "ltx.ingredients.3",
     "ltx.ingredients.4"
+   ]
+  },
+  {
+   "file": "ltx-2.3-22b-ic-lora-deblur-0.9.safetensors",
+   "folder": "loras",
+   "kind": "manual",
+   "license": "LTX-2 Community License (Lightricks), Text nicht gelesen",
+   "note": "Gesperrt bei Hugging Face (Zustimmung des Benutzers noetig): https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Deblur . Datei 906071437 Byte, SHA-256 lokal berechnet: dcdd73b57c2c4d5f5bc6535e825f4758b654a583bc991caa50c6809b6990b4ab. Braucht den Custom Node ComfyUI-LTXVideo.",
+   "workflows": [
+    "ltx.deblur.1"
    ]
   }
  ]

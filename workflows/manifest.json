@@ -6742,6 +6742,87 @@
     "FRAMES"
    ],
    "license_note": "MiniMax H3 Community License (Civitai-Seite nennt Ausschluss EU, UK, Korea, USA); LTX-2.3: Lizenz der Modellkarte pruefen"
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
+   "tested": "2026-12-09",
+   "outputs": [
+    "images",
+    "video"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "ltx.deblur.1",
+   "engine": "ltx",
+   "file": "ltx/ltx_deblur_1.json",
+   "description": "LTX-2.3 IC-LoRA Deblur: schaerft einen unscharfen Studio-Clip (source_video). Groesse und Laenge richten sich nach dem Clip (Seiten Vielfache von 32, hoechstens 768x448 bzw. 448x768, hoechstens 97 Bilder = 4 s, Bildrate 24); der Ton wird neu erzeugt, nicht uebernommen. Im Test ca. 40 % der Originalschaerfe, Details werden erfunden (z. B. Schmuck fehlt). Prompt beschreibt die Szene, Zusatz 'sharp focus, crisp detail'. Braucht den Custom Node ComfyUI-LTXVideo. Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "workflow",
+   "source_video": true,
+   "source_fit": true,
+   "force_raw_prompt": true,
+   "free_before": true,
+   "vars": [
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "defaults": {
+    "VID_W": 768,
+    "VID_H": 448,
+    "FRAMES": 73
+   },
+   "ref_label": "<Picture {n}>",
+   "models": [
+    "LTX2.3/ltx-2.3-22b-distilled-1.1_transformer_only_int8_convrot.safetensors",
+    "gemma_3_12B_it_fp8_scaled.safetensors",
+    "ltx-2.3_text_projection_bf16.safetensors",
+    "LTX23_video_vae_bf16.safetensors",
+    "LTX23_audio_vae_bf16.safetensors",
+    "ltx-2.3-22b-ic-lora-deblur-0.9.safetensors"
+   ],
+   "nodes": [
+    "CFGGuider",
+    "CLIPTextEncode",
+    "CreateVideo",
+    "DualCLIPLoader",
+    "EmptyLTXVLatentVideo",
+    "GetVideoComponents",
+    "ImageFromBatch",
+    "KSamplerSelect",
+    "LTXAddVideoICLoRAGuide",
+    "LTXICLoRALoaderModelOnly",
+    "LTXVAudioVAEDecode",
+    "LTXVConcatAVLatent",
+    "LTXVConditioning",
+    "LTXVCropGuides",
+    "LTXVEmptyLatentAudio",
+    "LTXVSeparateAVLatent",
+    "LoadVideo",
+    "ManualSigmas",
+    "RandomNoise",
+    "ResizeImageMaskNode",
+    "SamplerCustomAdvanced",
+    "SaveImage",
+    "SaveVideo",
+    "UNETLoader",
+    "VAEDecodeTiled",
+    "VAELoader"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "VIDEO",
+    "VID_W",
+    "VID_H",
+    "FRAMES"
+   ],
+   "license_note": "LTX-2 Community License (Lightricks), Text nicht gelesen; Deblur-LoRA nur mit Hugging-Face-Zustimmung des Benutzers geladen"
   }
  ]
 }

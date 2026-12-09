@@ -1,6 +1,9 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopieren aus anderer ComfyUI)
+Zuletzt aktualisiert: 2026-12-09 (CachyOS, LTX Deblur als Studio-Workflow)
+
+## LTX Deblur als Studio-Workflow (2026-12-09, CachyOS)
+- `ltx.deblur.1` ist eingebaut (Auftrag des Benutzers nach dem Test): Seite Video → „Unscharfen Clip schärfen“, Clip aus der Galerie wählen, Szene (Englisch) beschreiben. Größe und Länge richten sich nach dem Clip (24 Bilder/s Pflicht, höchstens 768×448 bzw. hochkant, höchstens 4 s). Echter Lauf über die Studio-API 87 s, 359 Tests grün, Oberfläche im Browser geprüft. Grenzen wie im Test: ca. 40 % der Originalschärfe, Details erfunden, Ton neu. Offen: Test mit echtem Defokus/Bewegungsunschärfe, Lizenztext, Windows.
 
 ## LTX Deblur getestet (2026-12-09, CachyOS)
 - LoRA `ltx-2.3-22b-ic-lora-deblur-0.9` (vom Benutzer abgelegt, lokaler HF-Token lieferte 401, SHA-256 nur lokal) mit dem freigegebenen Node `ComfyUI-LTXVideo`: absichtlich unscharfer Clip (gblur σ=4), 3 Seeds, je 69 s, VRAM 7,6 GB, RAM frei ≥ 13,9 GB. Schärfe ca. 5 → 15 (Original 39), Gesichtsähnlichkeit 0,88–0,89 gegen das Original (unscharf 0,80–0,87), Details wie Nasenring fehlen. **brauchbar mit Grenzen**, kein Studio-Workflow. Ingredients war bereits erledigt. Offen: echter optischer Defokus, Bewegungsunschärfe, Lizenztext, `stop.sh` ist ein Platzhalter (Neustart je Lauf von Hand). Skript `scripts/ltx_deblur_test.py`, Belege `Bilder/Data/h3_civitai_tests/ltx_deblur_2026-12-09/`.

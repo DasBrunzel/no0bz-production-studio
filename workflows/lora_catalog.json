@@ -931,6 +931,30 @@
    "content": "neutral",
    "selectable": false,
    "needs": []
+  },
+  {
+   "file": "ltx-2.3-22b-ic-lora-deblur-0.9.safetensors",
+   "base": "ltx23",
+   "base_quant": "distilled 1.1 int8 convrot",
+   "type": "video-ic",
+   "trigger": "Prompt: Szene beschreiben, Zusatz 'sharp focus, crisp detail'",
+   "strength": {
+    "default": 1.0,
+    "min": 0,
+    "max": 1.0,
+    "tested": 1.0
+   },
+   "license": "LTX-2 Community License (Lightricks, gesperrt/gated), Text nicht gelesen",
+   "commercial": null,
+   "source": "huggingface Lightricks/LTX-2.3-22b-IC-LoRA-Deblur (vom Benutzer nach Zustimmung abgelegt, 906071437 B)",
+   "sha256": "dcdd73b57c2c4d5f5bc6535e825f4758b654a583bc991caa50c6809b6990b4ab",
+   "conflicts": [],
+   "notes": "Fest im Studio-Workflow ltx.deblur.1 (Seite Video), nicht frei waehlbar. Test 2026-12-09: Schaerfe ca. 5 -> 15 (Original 39), Gesichtsaehnlichkeit 0,88-0,89, Details werden erfunden. Hash lokal, gegen Hugging Face nicht pruefbar.",
+   "test_status": "getestet",
+   "test_date": "2026-12-09",
+   "content": "neutral",
+   "selectable": false,
+   "needs": []
   }
  ]
 }

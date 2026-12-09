@@ -970,3 +970,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die LoRA liegt bei Hugging Face hinter einer Zustimmung; der Download scheiterte, der Benutzer legte die Datei selbst ab. Das Stopp-Skript ist noch ein Platzhalter.
 - Entscheidungen: brauchbar mit Grenzen, kein Studio-Workflow, bis Bedarf besteht.
 - Bildvorschläge: Kontaktbogen Original / unscharf / drei Deblur-Seeds (Bild 36).
+
+## 2026-12-09 – LTX Deblur als Studio-Workflow
+- System: CachyOS Linux, RTX 3060 Ti 8 GB
+- Werkzeuge: Claude Code, ComfyUI mit ComfyUI-LTXVideo, ffmpeg, unittest, Svelte/Vite
+- Ergebnis: Der zuvor nur per Skript getestete Deblur-Ablauf läuft jetzt als Workflow im Studio. Auf der Seite Video wählt man einen Clip aus der Galerie, beschreibt die Szene, und das Studio berechnet Größe und Länge aus dem Clip. Lauf über die Studio-API: 87 s für 49 Bilder bei 768×448.
+- Schwierigkeiten: Die LoRA bringt nur etwa 40 % der Originalschärfe zurück und erfindet Details; der Ton wird neu erzeugt. Clips mit 48 Bildern/s werden abgelehnt, weil das Modell mit 24 rechnet.
+- Entscheidungen: Größe und Länge aus dem Quellclip statt fester Vorgaben; Hinweis in der Oberfläche auf die Grenzen; als experimentell gekennzeichnet.
+- Bildvorschläge: Screenshot des Abschnitts „Unscharfen Clip schärfen“; Vorher-Nachher-Kontaktbogen (`kontaktbogen_bild36.png` aus dem Test).

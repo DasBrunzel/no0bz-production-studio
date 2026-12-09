@@ -35,12 +35,14 @@ def check_video(path) -> Path:
 
 
 def probe(path) -> dict:
-    r = subprocess.run([tool("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+    r = subprocess.run([tool("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate:format=duration",
                         "-of", "json", str(path)], capture_output=True, text=True)
     try:
         d = json.loads(r.stdout)
-        return {"w": int(d["streams"][0]["width"]), "h": int(d["streams"][0]["height"]), "secs": float(d["format"]["duration"])}
-    except (ValueError, KeyError, IndexError):
+        n, _, dn = str(d["streams"][0].get("r_frame_rate", "0/1")).partition("/")
+        fps = float(n) / float(dn or 1) if float(dn or 1) else 0.0
+        return {"w": int(d["streams"][0]["width"]), "h": int(d["streams"][0]["height"]), "secs": float(d["format"]["duration"]), "fps": fps}
+    except (ValueError, KeyError, IndexError, ZeroDivisionError):
         raise StudioError(f"{Path(path).name} ist kein lesbares Video.")
 
 
@@ -48,6 +50,21 @@ def target_size(w: int, h: int, area: int) -> tuple[int, int]:
     """Seitenverhaeltnis von w:h beibehalten, Flaeche ca. `area`, beide Seiten Vielfache von 32 (mindestens 64)."""
     k = (area / (w * h)) ** 0.5
     return max(64, round(w * k / 32) * 32), max(64, round(h * k / 32) * 32)
+
+
+def fit_clip(w: int, h: int, secs: float, fps: float, max_w: int = 768, max_h: int = 448, max_frames: int = 97) -> dict:
+    """Groesse und Laenge fuer die LTX-Nachbearbeitung (Deblur): Seitenverhaeltnis bleibt, Seiten durch 32 teilbar und
+    hoechstens max_w x max_h (hochkant: getauscht), Bilder 8*k+1 (hoechstens max_frames). Nur 24-fps-Clips (LTX-Takt)."""
+    if abs(fps - 24.0) > 0.5:
+        raise StudioError(f"Der Clip hat {fps:.0f} Bilder/s; die LTX-Nachbearbeitung rechnet mit 24. Den Clip vor der 48-fps-Nachbearbeitung verwenden.")
+    mw, mh = (max_w, max_h) if w >= h else (max_h, max_w)
+    k = min(mw / w, mh / h)
+    tw, th = max(64, int(w * k) // 32 * 32), max(64, int(h * k) // 32 * 32)
+    n = int(secs * 24 + 0.5)
+    frames = min(max_frames, (n - 1) // 8 * 8 + 1)
+    if frames < 25:
+        raise StudioError("Der Clip ist zu kurz (mindestens 1,1 s).")
+    return {"VID_W": tw, "VID_H": th, "FRAMES": frames}
 
 
 def prepare(src, dst, max_secs: float = 12.0, area: int = 640 * 352) -> dict:

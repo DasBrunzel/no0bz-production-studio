@@ -23,6 +23,13 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-09 – LTX-2.3 IC-LoRA Deblur 0.9 – Studio-Workflow `ltx.deblur.1` (Nachtrag)
+- System: CachyOS
+- Setup: gleiche LoRA und Einstellungen wie im Test darunter, jetzt als Workflow `workflows/ltx/ltx_deblur_1.json` (Manifest `ltx.deblur.1`, Engine `ltx`, `source_video`, `source_fit`). Größe und Länge werden aus dem Quellclip berechnet (Seiten durch 32 teilbar, höchstens 768×448 bzw. hochkant, Bilder 8k+1, höchstens 97); nur 24-Bilder/s-Clips, andere werden mit Klartext abgelehnt. Die Seite Video hat den Abschnitt „Unscharfen Clip schärfen“.
+- Ergebnis: Lauf über Studio-API mit dem Studio-Clip `studio_test_bogen_v01` (nicht unscharf, nur Funktionsprüfung): 87 s, Ausgabe 768×448, 49 Bilder, 24/s, Ton neu erzeugt; Vorschaubild, Clip und Protokoll (Quelle mit SHA-256) im Ergebnisordner. Qualität nicht neu bewertet; es gelten die Werte des Tests darunter.
+- Empfehlung: nur für unscharfe 24-fps-Clips; nicht auf 48-fps-Nachbearbeitung anwenden (Reihenfolge: erst schärfen, dann nachbearbeiten).
+- Belege: `Bilder/Data/video/2026-12-09/studio_test_deblur_v01.*` (gitignoriert), Tests `tests/unit/test_deblur.py`.
+
 ### 2026-12-09 – LTX-2.3 IC-LoRA Deblur 0.9 (distilled 1.1 int8) – unscharfen Clip schärfen
 - System: CachyOS
 - Setup: `ltx-2.3-22b-ic-lora-deblur-0.9.safetensors` (906071437 B, SHA-256 dcdd73b5…b4ab lokal berechnet; gegen Hugging Face nicht prüfbar, gesperrtes Repo; Datei vom Benutzer abgelegt, weil der lokale Token 401 lieferte), Stärke 1,0, Guide-Stärke 1,0, `latent_downscale_factor` aus dem Loader, 8 Schritte, CFG 1, euler_ancestral_cfg_pp, 768×448, 73 Bilder, 24/s, `--lowvram`. Eingang: Ingredients-Clip `ing_landscape_3_v01` mit ffmpeg `gblur=sigma=4` (Defokus-Ersatz, nur ein Unschärfegrad). Aufbau nach dem Lightricks-Beispiel V2V (kein Deblur-Beispiel im Paket), Skript `scripts/ltx_deblur_test.py`; Prompt beschreibt die Szene („sharp focus, crisp detail“). Seeds 1–3.

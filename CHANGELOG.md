@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, LTX Deblur als Studio-Workflow)
+- Workflow `ltx.deblur.1` (`workflows/ltx/ltx_deblur_1.json`, Engine `ltx`): schärft einen unscharfen Studio-Clip mit der Deblur-LoRA. Neues Manifest-Feld `source_fit`: Größe und Länge kommen aus dem Quellclip (`ref_video.fit_clip`, `probe` liefert jetzt auch die Bildrate). Katalogeinträge (LoRA, manuelles Modell), Seite Video: Abschnitt „Unscharfen Clip schärfen“. 8 neue Tests (`tests/unit/test_deblur.py`), insgesamt 359.
+
 ### Added (2026-12-09, CachyOS, LTX Deblur)
 - `scripts/ltx_deblur_test.py`: Testskript für die LTX-2.3-IC-LoRA Deblur (Clip → Clip, distilled int8). Ergebnis im Eintrag von `docs/knowledge/modelltests.md`; kein Studio-Workflow, kein Katalogeintrag.
 

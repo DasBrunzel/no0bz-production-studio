@@ -83,6 +83,28 @@
     n < 2 || n > 4 ? "Für den Referenzbogen 2 bis 4 Bilder oben wählen (am besten zwei Nahaufnahmen und ein bis zwei Oberkörper)." : !ingWf ? `Workflow ltx.ingredients.${n} fehlt (Studio neu starten?).`
       : !usable(ingWf) ? `ltx.ingredients.${n}: ${ingWf.reason || "nicht verfügbar"}` : !ingScene.trim() ? "Szene fehlt." : ""
   );
+  let dbClip = $state("");
+  let dbPrompt = $state("");
+  let dbName = $state("");
+  let dbSeed = $state("");
+  const dbWf = $derived(store.workflows.find((w) => w.id === "ltx.deblur.1"));
+  const dbProblem = $derived(
+    !dbWf ? "Workflow ltx.deblur.1 fehlt (Studio neu starten?)." : !usable(dbWf) ? `ltx.deblur.1: ${dbWf.reason || "nicht verfügbar"}` : !(dbClip || postClip) ? "Keinen Clip gewählt." : !dbPrompt.trim() ? "Szenenbeschreibung fehlt." : ""
+  );
+  async function startDeblur() {
+    busy = true;
+    try {
+      const src = dbClip || postClip;
+      const base = (clips.find((c) => c.path === src)?.name || "clip").replace(/_v\d+\.png$/, "");
+      const r = await post("/api/generate", { scene: `${dbPrompt.trim().replace(/[.,\s]+$/, "")}, sharp focus, crisp detail`, refs: [], fmt: "16:9", engine: "ltx", workflow_id: "ltx.deblur.1",
+        project: "video", name: dbName.trim() || `${base}_scharf`, seed: dbSeed === "" ? null : Number(dbSeed), count: 1, raw_prompt: true, module: "video", source: src });
+      toast(r.state === "queued" ? `In der Warteschlange auf Platz ${r.position}.` : "Schärfen gestartet.");
+      await watch();
+    } catch (e) {
+      fail(e);
+    }
+    busy = false;
+  }
   const styWf = $derived(store.workflows.find((w) => w.id === "h3.style_transfer.1"));
   const styProblem = $derived(
     n !== 1 ? "Für den Stil-Clip genau ein Stilbild oben wählen." : !styWf ? "Workflow h3.style_transfer.1 fehlt (Studio neu starten?)."
@@ -152,6 +174,7 @@
     try {
       clips = (await api("/api/results")).filter((r) => r.video && r.project === "video" && !r.workflow.startsWith("video.post"));
       if (!postClip && clips.length) postClip = clips[0].path;
+      if (!dbClip && clips.length) dbClip = clips[0].path;
     } catch {
       /* ältere Server kennen die Liste nicht */
     }
@@ -347,6 +370,23 @@
     </div>
     {#if styProblem && (styWords || styContent)}<Note tone="warn">{styProblem}</Note>{/if}
     <div><Button variant="primary" disabled={!!styProblem || busy} onclick={startStyle}>{running ? "In Warteschlange legen" : "Stil-Clip erzeugen"}</Button></div>
+  </Section>
+
+  <Section title="Unscharfen Clip schärfen (LTX Deblur, experimentell)">
+    <p class={small}>Nimmt einen fertigen, unscharfen Clip (24 Bilder/s) aus der Galerie (Projekt „video“) und rechnet ihn mit der Deblur-LoRA neu. Größe und Länge richten sich nach dem Clip (höchstens 768 × 448 bzw. hochkant, höchstens 4 s; der Rest wird abgeschnitten). Im Test kommt etwa 40 % der Originalschärfe zurück, Gesicht und Bildaufbau bleiben, aber Details werden erfunden (kleiner Schmuck fehlt) und der Ton wird neu erzeugt. Dauert etwa 1 bis 2 Minuten, die Modelle werden vorher entladen. Das Original bleibt unverändert.</p>
+    <Field label="Clip">
+      <Select class="min-w-64" bind:value={dbClip} aria-label="Clip zum Schärfen" onfocus={loadClips}>
+        {#each clips as c (c.path)}<option value={c.path}>{c.name.replace(".png", "")}{c.status === "approved" ? " ✓" : ""}</option>{/each}
+        {#if !clips.length}<option value="">Noch kein Clip im Projekt „video“</option>{/if}
+      </Select></Field>
+    <Field label="Szene (Englisch: was im Clip zu sehen ist; „sharp focus, crisp detail“ wird angehängt)">
+      <Textarea rows="3" bind:value={dbPrompt} placeholder="a woman with long blonde hair looks into the camera in a dim rehearsal room, warm lamp light." /></Field>
+    <div class={grid}>
+      <Field label="Name"><Input bind:value={dbName} placeholder="Clipname_scharf" /></Field>
+      <Field label="Seed (leer = zufällig)"><Input type="number" min="0" bind:value={dbSeed} /></Field>
+    </div>
+    {#if dbProblem && dbPrompt}<Note tone="warn">{dbProblem}</Note>{/if}
+    <div><Button variant="primary" disabled={!!dbProblem || busy} onclick={startDeblur}>{running ? "In Warteschlange legen" : "Clip schärfen"}</Button></div>
   </Section>
 
   <Section title="Clip nachbearbeiten (48 Bilder/s, doppelte Größe)">
