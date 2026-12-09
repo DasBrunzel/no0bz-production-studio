@@ -4,7 +4,7 @@ Zuletzt aktualisiert: 2026-12-08 (Windows 11, Modell-Download mit HF-Token, Kopi
 
 ## Workflow-Schwächen (2026-12-09, CachyOS)
 - **Doppelte Person (Qwen):** Vorschau-Hinweis eingebaut (zwei Personenbilder desselben Ordners bei Qwen/Qwen 2.1). Erkennung nur über den Ordner, nicht über das Gesicht; ohne ComfyUI-Lauf getestet (Unit-Test).
-- **`h3.charsheet_closeups.2`:** nicht geändert. Der Windows-Test meldete Ausschnitte bis zur Nase, die CachyOS-Tests (2026-12-01, 12-06) lieferten brauchbare Kopf-Close-ups (vorn 0,80/0,68) und vier Ausdrücke; der Widerspruch ist ungeklärt und bräuchte einen Lauf mit denselben Quellbildern auf beiden Systemen, ein Prompt-Umbau ohne Lauf wäre geraten.
+- **`h3.charsheet_closeups.2`:** nicht geändert. Der Windows-Test meldete Ausschnitte bis zur Nase, die CachyOS-Tests (2026-12-01, 12-06) lieferten brauchbare Kopf-Close-ups (vorn 0,80/0,68) und vier Ausdrücke; **Nachtest auf CachyOS mit dem Editor-Prompt: Kopf und Schultern vollständig in allen vier Ansichten, nichts abgeschnitten** (Prompt unverändert gelassen). Der Windows-Befund ließ sich nicht nachstellen; vermutlich älterer Prompt ohne Rahmenvorgabe, unbelegt, bei Gelegenheit auf Windows gegenprüfen.
 - **Text auf Requisiten:** offen; die neue QC-Prüfung „Text“ meldet Textreste im Ergebnis, verhindert sie aber nicht.
 
 ## QC-Lücken (2026-12-09, CachyOS)

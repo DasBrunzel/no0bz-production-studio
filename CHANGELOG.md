@@ -5,6 +5,9 @@
 ### Added (2026-12-09, CachyOS, Workflow-Schwächen)
 - Vorschau-Hinweis bei Qwen/Qwen 2.1: zwei Personenbilder aus demselben Ordner (also dieselbe Person) → Warnung, dass die Person oft doppelt erscheint (bekannt aus `qwen21.edit_lora.2`); Test in `tests/unit/test_ui.py`, 347 ok. Der Close-up-Prompt von `h3.charsheet_closeups.2` wurde nicht geändert (siehe PROJECT_STATUS), Text auf Requisiten bleibt offen.
 
+### Tested (2026-12-09, CachyOS, Close-ups)
+- `h3.charsheet_closeups.2` mit dem Editor-Prompt (Jessy, 3072x768): vollständige Köpfe, Windows-Befund „bis zur Nase“ nicht reproduzierbar; Eintrag in `docs/knowledge/modelltests.md`.
+
 ### Tested (2026-12-09, CachyOS)
 - `h3.style_transfer.1` mit Anime-Vorlage (73 Bilder, ca. 70 s): Stil deutlich übernommen, Haarmerkmale der Vorlage gehen über; Eintrag in `docs/knowledge/modelltests.md`.
 

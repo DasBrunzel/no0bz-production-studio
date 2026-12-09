@@ -146,6 +146,14 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 - Empfehlung: `flux2.*` unter Windows freigegeben (multiref.4 und lora_t2i.0 sind damit erstmals gelaufen, bleiben als experimentell markiert).
 - Belege: `Data/wintest_flux2/2026-12-08/` (lokal, nicht im Repo).
 
+### 2026-12-09 – `h3.charsheet_closeups.2` – Nachtest auf CachyOS (Widerspruch zum Windows-Befund „Ausschnitte bis zur Nase“)
+- System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI (mit Freigabe gestartet und beendet), Aufruf über die Studio-API mit dem Prompt `character_editor.build_prompt("closeups")` (der des Charakter-Editors, enthält „head and shoulders with space above the head …“), Bild 1 = `JESSY_ganzkoerper`, Bild 2 = `Jessy Fraser: Charakterbogen`, 3072x768, REFSIZE match, Seed 7.
+- Ergebnis: **gut.** Alle vier Ansichten zeigen Kopf mit vollständigem Haaransatz und Schultern (nichts abgeschnitten): vorn, Dreiviertel, Profil, hinten ohne Gesicht; Piercing, Muttermale, Halstattoo, blonde Wellen mit dunklem Ansatz stimmen mit dem Bogen überein. Keine Warnungen. Gesichtsähnlichkeit nicht gemessen.
+- Stärken / Schwächen: Der Windows-Befund lässt sich mit dem Studio-Prompt nicht nachstellen; die wahrscheinlichste Erklärung ist ein älterer oder kürzerer Prompt ohne die Rahmenvorgabe („space above the head, wide enough …“), das ist aber nicht belegt (Windows-Prompt und -Quellbilder nicht verglichen). Ein Lauf, ein Seed, eine Person.
+- Laufzeit / VRAM: 193 s Auftragsdauer laut Protokoll (Modell bereits geladen), kein OOM.
+- Empfehlung: Prompt unverändert lassen; Windows-Befund bei nächster Gelegenheit dort mit dem Editor-Prompt gegenprüfen.
+- Belege: `Bilder/Data/closeup_nachtest/2026-12-09/closeups_jessy_v01.png` (+ `_halb.png`), lokal, nicht im Repo.
+
 ### 2026-12-09 – H3 Stil-Clip (`h3.style_transfer.1`) – Nachtest mit Anime-Vorlage
 - System: CachyOS, RTX 3060 Ti (8 GB), echtes ComfyUI (mit Freigabe über die Oberfläche gestartet), Aufruf über den Abschnitt „Stil-Clip“ der Seite Video.
 - Setup: wie im Aquarell-Test, 672x384, 73 Bilder, Vorlage `stilreferenz_anime_park_v01.png` (Anime, Herbstpark, blonde Leserin), Stichworte „cel-shaded anime, clean lines, vivid saturated colors.“, Inhalt „young woman in a green coat walking a small white dog along a path in an autumn park, camera pans“, Seed 2073779049.

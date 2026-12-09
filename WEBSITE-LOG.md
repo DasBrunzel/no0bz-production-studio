@@ -842,3 +842,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Haarfarbe und -länge der Vorlage gehen auf die neue Figur über, wie schon beim Aquarell-Test.
 - Entscheidungen: Workflow bleibt experimentell; Hinweis, Vorlage mit passender Figur zu wählen.
 - Bildvorschläge: Kontaktbogen Clip neben Anime-Vorlage (`stil_anime_kontakt_v01.png`).
+
+## 2026-12-09 – Close-ups gegengeprüft
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI (mit Freigabe gestartet und beendet)
+- Ergebnis: Die vier Close-ups (vorn, Dreiviertel, Profil, hinten) einer Testfigur zeigen vollständige Köpfe mit Schultern; ein früherer Befund „Ausschnitte nur bis zur Nase“ aus dem Windows-Test ließ sich mit dem Prompt des Charakter-Editors nicht nachstellen.
+- Schwierigkeiten: Der Windows-Befund bleibt unerklärt, der damalige Prompt liegt nicht mehr vor.
+- Entscheidungen: Prompt unverändert; bei Gelegenheit auf Windows gegenprüfen.
+- Bildvorschläge: die Reihe der vier Close-ups (`closeups_jessy_v01_halb.png`).
