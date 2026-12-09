@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-09, CachyOS, neue Oberfläche: Referenzen, Charakter, Requisit, Ort, Video, Einstellungen, System, Gesicht korrigieren)
+- `frontend-next`: alle übrigen Seiten und der Dialog „Gesicht korrigieren“ nachgebaut; Checkliste der Parität vollständig. Neue Bausteine `Page`, `Switch`, `Progress`, `Pre`. Schreibaktionen sind nicht an echten Daten geprüft. Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
+
 ### Added (2026-12-09, CachyOS, neue Oberfläche: Ansichten Karte und Referenz)
 - `frontend-next`: Kartenansicht (Bilder, Angaben, Bearbeiten, Upload, Dateiverwaltung, Papierkorb, Bildinfos) und Referenzansicht; `Stage` mit Bildleiste. Schreibaktionen sind nicht an echten Daten geprüft. Details: `docs/FRONTEND_NEXT.md`.
 

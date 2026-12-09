@@ -1,6 +1,5 @@
 <script>
   // Gesichter erkennen, Charakteren zuordnen und vergleichen. Nur ein Hinweis, keine Freigabe.
-  // Das Starten einer Gesichtskorrektur (Dialog) gibt es hier noch nicht: Link zur bisherigen Oberflaeche.
   import { tick } from "svelte";
   import { api, explain, post, qs } from "@lib/api.js";
   import { isModelFolder, num, similarity } from "@lib/labels.js";
@@ -13,12 +12,14 @@
   import Mark from "../ui/Mark.svelte";
   import Note from "../ui/Note.svelte";
   import Section from "../ui/Section.svelte";
+  import FaceFixDialog from "./FaceFixDialog.svelte";
   import Select from "../ui/Select.svelte";
 
   let { path, saved, faces = $bindable(), assign = $bindable(), active = $bindable(), onsaved } = $props();
   let busy = $state(""); // "" | "detect" | "compare"
   let error = $state("");
   let list = $state();
+  let fixing = $state.raw(null); // { path, index, key, title, result } fuer den Korrektur-Dialog
   const FIX_STATES = {
     queued: { icon: "pending", tone: "warn", label: "wartet in der Warteschlange" },
     running: { icon: "pending", tone: "warn", label: "läuft" },
@@ -35,7 +36,6 @@
   const named = $derived(Object.entries(assign).filter(([, key]) => known.has(key)).map(([i, key]) => ({ index: Number(i), key })));
   const resultFor = (i) => results.find((r) => r.index === i && r.key === assign[i]);
   const compact = (o) => JSON.stringify(Object.entries(o || {}).filter(([, v]) => v).sort());
-  const oldView = $derived(`../${location.hash}`);
 
   $effect(() => {
     unsaved.faces = shown && compact(assign) !== compact(saved?.faces_assigned);
@@ -44,6 +44,7 @@
   $effect(() => {
     path;
     error = "";
+    fixing = null;
   });
   // Klick auf einen Rahmen im Bild springt zur passenden Auswahl.
   $effect(() => {
@@ -138,6 +139,8 @@
           </label>
           {#if r}{@render detail(r)}
           {:else if f.size_px < 110}<Note tone="warn">Nur {f.size_px} px groß. Unter 110 px ist der Vergleich unzuverlässig.</Note>{/if}
+          <div><Button disabled={!known.has(assign[f.index]) || busy === "compare"} title={known.has(assign[f.index]) ? undefined : "Ordne dem Gesicht zuerst einen Charakter zu"}
+            onclick={() => (fixing = { path, index: f.index, key: assign[f.index], title: people.find((c) => c.key === assign[f.index]).title, result: r })}><Icon name="face" size={16} />Gesicht korrigieren …</Button></div>
         </div>
       {/each}
     </div>
@@ -147,7 +150,6 @@
       <Button variant="ghost" disabled={busy === "compare"} onclick={hide}>Markierungen ausblenden</Button>
     </div>
     <p class="text-[12.5px] text-muted">Zuordnung und Werte werden beim Vergleichen gespeichert. Ab 0,50 passt es, 0,35 bis 0,50 ist unsicher, darunter weicht es ab. Die Entscheidung triffst du.</p>
-    <p class="text-[12.5px] text-muted">Eine Gesichtskorrektur startest du vorerst in der bisherigen Oberfläche: <a class="underline" href={oldView}>dieses Bild dort öffnen</a>.</p>
   {/if}
   {#each mine as f (f.id)}
     {@const state = fixState(f)}
@@ -161,3 +163,7 @@
     </div>
   {/each}
 </Section>
+
+{#if fixing && fixing.path === path}
+  <FaceFixDialog path={fixing.path} index={fixing.index} cardKey={fixing.key} title={fixing.title} result={fixing.result} onclose={() => (fixing = null)} />
+{/if}

@@ -938,3 +938,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Weil die Referenzordner echte Daten sind, wurde nur lesend getestet; alle Schreibaktionen sind ungeprüft.
 - Entscheidungen: Keine Schreibtests an echten Referenzdaten; Prüfung der Schreibaktionen nur mit eigener Testkarte, wenn der Benutzer das möchte.
 - Bildvorschläge: Kartenansicht alt und neu nebeneinander.
+
+## 2026-12-09 – Neue Oberfläche: alle restlichen Seiten
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte 5, Tailwind CSS 4, Vite 8, Browser-Pane
+- Ergebnis: Referenzen, Charakter, Requisit, Ort, Video, Einstellungen, System und der Dialog „Gesicht korrigieren“ sind in der neuen Oberfläche nachgebaut. Damit ist die Paritäts-Checkliste vollständig; die bisherige Oberfläche bleibt bis zur Abnahme der Standard.
+- Schwierigkeiten: Referenzordner sind echte Daten und ComfyUI blieb aus, deshalb wurde nur lesend geprüft (Rendern, Dialoge öffnen, 375 px ohne Überlauf). Schreibaktionen, Starten von Aufträgen, Downloads und Aufräumen sind ungeprüft.
+- Entscheidungen: Logik aus dem bisherigen Frontend wird per Alias weiterverwendet, nur die Darstellung ist neu; Umschalten erst nach Freigabe durch den Benutzer.
+- Bildvorschläge: Einstellungen und System alt und neu nebeneinander; Video-Seite auf dem Handy.
