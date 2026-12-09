@@ -6,6 +6,9 @@ import Gallery from "../pages/Gallery.svelte";
 import Queue from "../pages/Queue.svelte";
 import Kartei from "../pages/Kartei.svelte";
 import References from "../pages/References.svelte";
+import CharacterHub from "../pages/CharacterHub.svelte";
+import PropMaker from "../pages/PropMaker.svelte";
+import LocationMaker from "../pages/LocationMaker.svelte";
 
 registerPage("home", "start", Home);
 registerPage("reference", "erzeugen", Generate);
@@ -13,3 +16,6 @@ registerPage("reference", "galerie", Gallery);
 registerPage("reference", "warteschlange", Queue);
 registerPage("reference", "kartei", Kartei);
 registerPage("reference", "referenzen", References);
+registerPage("character", "charakter", CharacterHub);
+registerPage("props", "requisit-erzeugen", PropMaker);
+registerPage("locations", "ort-erzeugen", LocationMaker);

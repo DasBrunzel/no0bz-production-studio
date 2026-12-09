@@ -1,0 +1,5 @@
+<script>
+  import Maker from "./Maker.svelte";
+</script>
+
+<Maker moduleId="props" />
