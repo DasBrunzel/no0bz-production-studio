@@ -74,13 +74,15 @@ class ApiTests(unittest.TestCase):
         self.store = SettingsStore(self.tmp / "ui_settings.json")
         self.c = TestClient(create_app(s, client=FakeClient(), settings_store=self.store, cache_dir=self.tmp / "cache"))
 
-    def test_new_frontend_next_to_old(self):
-        # Die neue Oberflaeche liegt unter /next/, die bisherige bleibt unter / (je eigene index.html).
-        old, new = self.c.get("/"), self.c.get("/next/")
-        self.assertEqual((old.status_code, new.status_code), (200, 200))
+    def test_new_frontend_is_default_old_is_fallback(self):
+        # Standard ist die neue Oberflaeche unter /, die bisherige liegt als Rueckfall unter /alt/ (je eigene index.html).
+        new, old = self.c.get("/"), self.c.get("/alt/")
+        self.assertEqual((new.status_code, old.status_code), (200, 200))
         self.assertNotEqual(old.text, new.text)
-        self.assertIn("neue Oberfläche", new.text)
         self.assertEqual(new.headers["cache-control"], "no-cache")
+        self.assertEqual(old.headers["cache-control"], "no-cache")
+        moved = self.c.get("/next/", follow_redirects=False)  # alte Lesezeichen
+        self.assertEqual((moved.status_code, moved.headers["location"]), (307, "/"))
         self.assertEqual(self.c.get("/api/status").status_code, 200)  # gleiche API fuer beide
 
     def test_status_and_refs(self):

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-09, CachyOS, neue Oberfläche wird Standard)
+- Die neue Oberfläche wird unter `/` ausgeliefert, die bisherige als Rückfall unter `/alt/`; `/next/` leitet auf `/` um. Details: `docs/FRONTEND_NEXT.md`.
+
 ### Added (2026-12-09, CachyOS, neue Oberfläche: Referenzen, Charakter, Requisit, Ort, Video, Einstellungen, System, Gesicht korrigieren)
 - `frontend-next`: alle übrigen Seiten und der Dialog „Gesicht korrigieren“ nachgebaut; Checkliste der Parität vollständig. Neue Bausteine `Page`, `Switch`, `Progress`, `Pre`. Schreibaktionen sind nicht an echten Daten geprüft. Details und Prüfstand: `docs/FRONTEND_NEXT.md`.
 

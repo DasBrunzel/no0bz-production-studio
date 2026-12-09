@@ -15,7 +15,7 @@
     { label: "Dunkle Darstellung", hint: "Darstellung", icon: "moon", run: () => setTheme("dark") },
     { label: "Helle Darstellung", hint: "Darstellung", icon: "sun", run: () => setTheme("light") },
     { label: "Darstellung folgt dem System", hint: "Darstellung", icon: "screen", run: () => setTheme("system") },
-    { label: "Bisherige Oberfläche öffnen", hint: "Wechseln", icon: "external", href: "../" },
+    { label: "Bisherige Oberfläche öffnen", hint: "Wechseln", icon: "external", href: "alt/" },
   ]);
   const shown = $derived(items.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(term.trim().toLowerCase())));
   $effect(() => { term; sel = 0; });

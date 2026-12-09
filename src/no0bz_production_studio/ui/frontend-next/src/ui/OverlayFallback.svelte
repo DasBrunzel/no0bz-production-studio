@@ -13,7 +13,7 @@
     <p class="text-muted">Die Detailansicht (Prüfen, Freigeben, Vergleichen) ist in der neuen Oberfläche noch nicht gebaut. In der bisherigen Oberfläche öffnet sie sich unverändert.</p>
     <div class="flex justify-end gap-2">
       <Button variant="ghost" onclick={closeOverlay}>Schließen</Button>
-      <Button variant="primary" href="../{hash}">In der bisherigen Oberfläche öffnen</Button>
+      <Button variant="primary" href="alt/{hash}">In der bisherigen Oberfläche öffnen</Button>
     </div>
   </div>
 </Dialog>

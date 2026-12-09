@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -321,7 +321,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             if not auth.valid(request.cookies.get("studio_session")):
                 return JSONResponse({"detail": "Anmeldung erforderlich."}, status_code=401)
         resp = await call_next(request)
-        if path in ("/", "/index.html", "/next", "/next/", "/next/index.html"):
+        if path in ("/", "/index.html", "/alt", "/alt/", "/alt/index.html"):
             resp.headers["Cache-Control"] = "no-cache"  # index.html immer neu pruefen, damit nach Updates nie ein alter Stand haengt
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "DENY")
@@ -2597,10 +2597,16 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
                 out.append({"id": it.id, "new_id": it.id, "ok": False, "error": getattr(e, "detail", None) or str(e)})
         return out
 
-    # Neue Oberflaeche (im Aufbau) unter /next/, die bisherige bleibt unter / die Standardansicht.
-    if STATIC_NEXT.is_dir():
-        app.mount("/next", StaticFiles(directory=STATIC_NEXT, html=True), name="static-next")
-    app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
+    # Standard ist die neue Oberflaeche (static-next) unter /; die bisherige bleibt als Rueckfall unter /alt/.
+    # /next/ leitet fuer alte Lesezeichen auf / um.
+    @app.get("/next", include_in_schema=False)
+    @app.get("/next/", include_in_schema=False)
+    def next_moved():
+        return RedirectResponse("/")
+
+    if STATIC.is_dir():
+        app.mount("/alt", StaticFiles(directory=STATIC, html=True), name="static-alt")
+    app.mount("/", StaticFiles(directory=STATIC_NEXT if STATIC_NEXT.is_dir() else STATIC, html=True), name="static")
     return app
 
 

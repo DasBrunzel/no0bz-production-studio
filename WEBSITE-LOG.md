@@ -946,3 +946,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Referenzordner sind echte Daten und ComfyUI blieb aus, deshalb wurde nur lesend geprüft (Rendern, Dialoge öffnen, 375 px ohne Überlauf). Schreibaktionen, Starten von Aufträgen, Downloads und Aufräumen sind ungeprüft.
 - Entscheidungen: Logik aus dem bisherigen Frontend wird per Alias weiterverwendet, nur die Darstellung ist neu; Umschalten erst nach Freigabe durch den Benutzer.
 - Bildvorschläge: Einstellungen und System alt und neu nebeneinander; Video-Seite auf dem Handy.
+
+## 2026-12-09 – Neue Oberfläche ist jetzt Standard
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, FastAPI, Vite 8, Browser-Pane
+- Ergebnis: Nach der Abnahme liefert das Studio die neue Oberfläche unter der Hauptadresse aus; die bisherige bleibt als Rückfall unter „/alt/“ erreichbar, alte Lesezeichen auf „/next/“ werden umgeleitet.
+- Schwierigkeiten: Keine; relative Pfade im Build machten das Verschieben der Adressen unkompliziert.
+- Entscheidungen: Die alte Oberfläche bleibt vorerst bestehen und wird erst später entfernt.
+- Bildvorschläge: Neue Startseite als Titelbild.

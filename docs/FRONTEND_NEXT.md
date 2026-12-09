@@ -84,3 +84,6 @@ Neu in `src/result/CompareView.svelte` (Dialog `full`, Bausteine `Segmented`, `B
 
 ## Stand der Parität
 Alle Seiten und Overlays der bisherigen Oberfläche sind in `/next/` nachgebaut; die Checkliste oben ist vollständig. Offen ist die **Abnahme durch den Benutzer** und danach die Entscheidung, wann `/next/` zum Standard unter `/` wird. Windows ist ungetestet.
+
+## Umstellung auf Standard (2026-12-09)
+Auf Wunsch des Benutzers nach der Abnahme: die neue Oberfläche (`static-next/`) wird jetzt unter **`/`** ausgeliefert, die bisherige (`static/`) bleibt als Rückfall unter **`/alt/`**; `/next/` leitet auf `/` um (alte Lesezeichen). Beide nutzen dieselbe API. Angepasst: Mounts in `ui/app.py`, Links „Bisherige Oberfläche öffnen“ (zeigen auf `alt/`), Neustart-Weiterleitung nach Portwechsel (neu: `/`, alt: `/alt/`), Test `test_new_frontend_is_default_old_is_fallback`. Quellordner und Build-Ziele sind unverändert (`frontend-next` → `static-next`, `frontend` → `static`). Geprüft: `/` zeigt die neue, `/alt/` die alte Oberfläche, `/next/` leitet um, 51 UI-Tests ok. Die alte Oberfläche kann später entfernt werden, wenn kein Rückfall mehr gebraucht wird.

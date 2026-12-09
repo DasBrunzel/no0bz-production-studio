@@ -104,7 +104,7 @@
     const there = `${location.protocol}//${location.hostname}:${saved.ui_port}`;
     await pause(3000); // der alte Prozess antwortet noch kurz
     for (const end = Date.now() + 60000; Date.now() < end; await pause(700)) {
-      if (there !== here && (await reachable(there))) return location.replace(`${there}/next/#/einstellungen`);
+      if (there !== here && (await reachable(there))) return location.replace(`${there}/#/einstellungen`);
       try {
         if ((await fetch("/api/status", { cache: "no-store" })).ok) return location.reload();
       } catch {}
