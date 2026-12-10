@@ -92,6 +92,43 @@ Für Familiengeschichten, Märchen, Animation. Umgesetzt (Stand siehe oben).
 ## Idee 2: Videoeditor (weite Zukunft)
 Eingebauter KI-Videoeditor; Backend (Generierung, Clips) wäre teilweise vorhanden. Vormerken für Phase 6, nicht planen.
 
+### Recherche OpenShot (2026-12-10, nur gelesen; Entscheidung: OpenShot-Anbindung verworfen)
+- OpenShot 4.3 (openshot-qt, GPL-3) spricht einen ComfyUI-Server über HTTP und Websocket an (Einstellung „ComfyUI URL“, `src/classes/comfy_client.py`).
+  25 feste API-Workflow-Vorlagen liegen in `src/comfyui/*.json`. OpenShot erkennt Ein- und Ausgabe-Nodes am Typ (LoadImage/LoadVideo/SaveVideo …),
+  setzt die Datei und den Prompt ein und importiert das Ergebnis als neue Datei ins Projekt. Aufrufbar ist das über Kontextmenüs („Create with AI“, „Enhance with AI“).
+- Modelle: SDXL Base und Refiner (txt2img/img2img), Wan 2.2 TI2V 5B und umt5-xxl fp8 (Text/Bild zu Video), Wan 2.1 VACE 1.3B (Video zu Video), SAM2.1
+  (Objekte maskieren, weichzeichnen, hervorheben), RealESRGAN x4 (Upscale), RIFE 4.7 (Zwischenbilder), Whisper large-v3/medium (Untertitel als SRT), TransNetV2 (Szenenschnitte),
+  Stable Audio Open und ACE-Step 1.5 (Audio/Musik), Depth/Lineart über controlnet_aux.
+- Custom Nodes: controlnet_aux, Frame-Interpolation, VideoHelperSuite, Video-Segmentation, Whisper, OpenShot-ComfyUI. OpenShot empfiehlt mindestens 12 GB VRAM und 64 GB RAM;
+  laut OpenShot-Doku reichen 8 GB VRAM nicht.
+- Lokal vorhanden (Projekt-ComfyUI plus MiniMax-Modellordner): nur controlnet_aux, Frame-Interpolation (rife49 statt rife47) und RealESRGAN x2 statt x4. Alles andere fehlt.
+- **Was davon für uns interessant ist** (alles nur Ideen, nichts geladen; vor Tests `docs/knowledge/modelltests.md` prüfen, Downloads freigabepflichtig):
+  - **Untertitel per Whisper:** Aus der Tonspur eines Clips oder Songs eine SRT-Datei erzeugen, die mit an Resolve übergeben wird. Für Musikvideos auch als Liedtext mit Zeitstempeln
+    für den Schnitt nutzbar. Läuft auch ohne ComfyUI (z. B. faster-whisper); medium reicht vermutlich auf 8 GB.
+  - **Szenenschnitt-Erkennung (TransNetV2):** erkennt Schnitte in fertigen oder fremden Videos. Nutzen: lange Clips automatisch in Einzelszenen zerlegen,
+    Referenzbilder aus Videos ziehen (je Szene ein Standbild als Location-/Charakter-Referenz).
+  - **Zwischenbilder (RIFE):** Clips flüssiger machen oder verlangsamen (2x/4x), z. B. 16-fps-Videomodelle auf 32 fps. Haben wir schon (Frame-Interpolation mit rife49), also sofort testbar.
+  - **Video-Upscale (RealESRGAN Bild für Bild):** einfacher als SeedVR2, dafür weniger zeitlich stabil. Wir haben RealESRGAN x2. Vergleich mit SeedVR2 an einem Testclip.
+  - **Masken im Video (SAM2.1 mit Klickpunkten):** Objekt oder Person per Klick über den ganzen Clip verfolgen, dann weichzeichnen, hervorheben oder als Maske für
+    Video-Korrekturen nutzen. Passt zu unserer Segment-Korrektur bei Bildern (dort schon per Klick). Braucht SAM2-Nodes und -Modelle (klein bis mittel).
+  - **Tiefen-/Linienbilder aus Video (controlnet_aux):** als Steuerung für Video-zu-Video (Bewegung übernehmen, Stil ändern). controlnet_aux ist installiert.
+  - **Video zu Video mit Wan 2.1 VACE 1.3B:** klein genug für 8 GB; Stil- oder Figurenwechsel in einem vorhandenen Clip. Zu prüfen gegen unsere vorhandene Video-Umgebung.
+  - **Musik/Audio (ACE-Step 1.5, Stable Audio Open):** Platzhaltermusik oder Geräusche für Entwürfe. Niedrige Priorität.
+  - **Bedienidee:** KI-Werkzeuge direkt im Rechtsklick-Menü einer Datei („Mit KI verbessern …“), passend nach Dateityp (Bild, Video, Audio) gefiltert. Ergebnis wird immer
+    eine neue Datei mit fortlaufender Nummer, das Original bleibt unverändert. Das passt zu unseren Regeln (Originale nie überschreiben, alles behalten).
+  - **Technik:** OpenShot erkennt Ein- und Ausgänge eines Workflows automatisch am Node-Typ, statt sie pro Workflow fest einzutragen. Könnte das Einbinden neuer Workflows
+    in unsere Engine vereinfachen. Außerdem passt OpenShot die SAM2-Stapelgröße an Auflösung und Speicher an (gegen Speicherfehler bei langen Clips).
+
+### Übergabe an DaVinci Resolve Studio (Idee, 2026-12-10)
+**Entscheidung des Benutzers (2026-12-10):** Mit Weg A (Timeline-Datei) beginnen, Weg B (Scripting-API) später als Komfort-Knopf ergänzen.Statt eines eigenen Editors: Knopf „An Resolve übergeben“ für freigegebene Bilder und Clips einer Produktion. Lokal ist Resolve Studio 21.0.2 installiert (`/opt/resolve`).
+- **Weg A, Timeline-Datei (bevorzugt, ohne laufendes Resolve):** Das Studio schreibt eine OpenTimelineIO-Datei (`.otio`) oder FCPXML mit Clips, Reihenfolge,
+  Bildrate und Auflösung (16:9 oder 9:16), dazu Marker und Notizen (z. B. Prompt, Seed, Kartei). In Resolve geht das über „Datei → Importieren → Timeline“.
+  Läuft auch unter Windows. Für OTIO gibt es eine Python-Bibliothek (neue Abhängigkeit, freigabepflichtig); FCPXML ginge auch ohne Abhängigkeit.
+- **Weg B, Scripting-API (Komfort, nur Resolve Studio):** `DaVinciResolveScript` (Python) kann ein Projekt anlegen (`CreateProject`), Medien importieren (`ImportMedia`),
+  eine Timeline bauen (`CreateTimelineFromClips`/`ImportTimelineFromFile`), Marker, Clipfarben und Metadaten setzen. Resolve muss dabei laufen, und externer Zugriff muss in den
+  Resolve-Einstellungen erlaubt sein (Sicherheitsfrage, nur lokal). Pfade über `RESOLVE_SCRIPT_API`/`RESOLVE_SCRIPT_LIB`, also in `config/local.toml`.
+- Originaldateien werden nur verlinkt, nicht kopiert oder verändert. Noch nichts gebaut oder getestet.
+
 ## Beobachtungen aus dem Ausprobieren (2026-11-30)
 Alles noch nicht umgesetzt. Anmerkungen in Klammern sind Einschätzungen, keine Entscheidungen.
 
