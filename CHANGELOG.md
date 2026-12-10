@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Klick-Test neuer Prompt)
+- `POST /api/qc/clean-text`: Vermerk `qc_text_fix` speichert zusätzlich den verwendeten `prompt`, damit nachvollziehbar ist, mit welcher Anweisung ein Bild entstand. Unit-Test `test_qc_clean_text_queues_job_and_keeps_original` angepasst. Klick-Test des neuen Prompts (nur Hauptzeile): „JAZZ NIGHT“ genau einmal, Fußzeile bleibt, Originalgröße, außerhalb der Maske pixelgleich, 57 s.
+
 ### Fixed (2026-12-10, CachyOS, doppelter Wunschtext)
 - `qc/checks.py` `text_clean_prompt`: Ersetzen-Prompt ändert nur noch die **Hauptzeile** je Objekt („Replace only the main headline on each poster … All other text on the poster stays exactly as it is“) statt „all lettering“. Ursache des doppelten „JAZZ NIGHT“: Im 1.2.0-Ausschnitt sind Überschrift und Fußzeile des Plakats groß lesbar, „all lettering“ ersetzte beide (5 von 5 Seeds; 1.1.0 mit bytegleicher Maske nie). Neuer Prompt: 6 von 7 Läufen genau einmal, Schärfe unverändert. Unit-Test `test_text_clean_prompt` erweitert. Wirkt nach Neustart des Studios.
 

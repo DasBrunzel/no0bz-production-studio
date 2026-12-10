@@ -1124,3 +1124,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der erste Lauf über die Oberfläche hatte den Fehler zufällig nicht gezeigt; erst die Seed-Reihe mit gleicher Maske in alter und neuer Version trennte Zufall, Maske und Ausschnitt. Eine Prompt-Fassung mit „nur einmal schreiben“ machte es nicht besser, sondern setzte den Text klein als Unterzeile.
 - Entscheidungen: Prompt geändert statt Workflow, weil die Maske nachweislich gleich war und der schärfere Ausschnitt erhalten bleiben soll; Restfälle werden mit einem anderen Seed wiederholt.
 - Bildvorschläge: Bogen „alte Version oben, neue unten“ mit vier Seeds (doppeltes JAZZ NIGHT); Bogen mit neuem Prompt; Plakatausschnitt mit 1 gegen 8 Treffer.
+
+## 2026-12-10 – Neuer Ersetzen-Prompt in der Oberfläche bestätigt
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-Oberfläche im Browserfenster der App, ComfyUI (Qwen-Image-Edit 2511, SAM3), Python mit OpenCV für die Messung
+- Ergebnis: Ein Klick-Lauf mit dem neuen Prompt schrieb „JAZZ NIGHT“ genau einmal als Überschrift, die übrige Plakatschrift blieb, der Rest des Bildes pixelgenau. Der Vermerk am Originalbild nennt jetzt auch die Anweisung, mit der das neue Bild entstand.
+- Schwierigkeiten: Das laufende Studio lädt geänderten Code nicht nach; für den Test musste es neu gestartet werden.
+- Entscheidungen: Prompt im Vermerk speichern, damit spätere Vergleiche alter und neuer Ergebnisse nachvollziehbar bleiben.
+- Bildvorschläge: Plakatausschnitt vorher/nachher (Original, alter Prompt mit doppeltem Text, neuer Prompt).

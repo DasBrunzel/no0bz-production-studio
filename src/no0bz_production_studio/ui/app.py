@@ -2606,7 +2606,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         what = f"Schrift auf {segment} " + (f"durch \"{text}\" ersetzen" if text else "entfernen")
         job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "qwen", "scene": what, "format": req.fmt,
                                "refs": 1, "name": req.name, "project": req.project, "module": module, "cards": []})
-        reviews.set_extra(f.path, "qc_text_fix", {"job": job["id"], "segment": segment, "text": text, "max_objects": f.max_objects})
+        reviews.set_extra(f.path, "qc_text_fix", {"job": job["id"], "segment": segment, "text": text, "max_objects": f.max_objects, "prompt": scene})
         return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
 
     face_dl = {"running": False, "error": None}

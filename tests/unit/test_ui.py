@@ -305,7 +305,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(item["summary"]["workflow"], "qwen.segment_clean.1")
         self.assertIn('"CAFE LUNA"', item["summary"]["scene"])
         review = self.c.get("/api/result", params={"path": path}).json()["review"]
-        self.assertEqual(review["qc_text_fix"], {"job": job["job"], "segment": "shop sign", "text": "CAFE LUNA", "max_objects": 8})
+        from no0bz_production_studio.qc.checks import text_clean_prompt
+        self.assertEqual(review["qc_text_fix"], {"job": job["job"], "segment": "shop sign", "text": "CAFE LUNA", "max_objects": 8,
+                                                 "prompt": text_clean_prompt("shop sign", "CAFE LUNA")})   # nachvollziehbar, welcher Prompt lief
+        self.assertIn("main headline", review["qc_text_fix"]["prompt"])
         self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
 

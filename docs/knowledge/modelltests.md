@@ -23,6 +23,14 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Qwen-Image-Edit 2511 + SAM3 (`qwen.segment_clean.1` 1.2.0) – neuer Ersetzen-Prompt per Klick über die Oberfläche
+- System: CachyOS
+- Setup: Studio neu gestartet (lädt den neuen Prompt), ComfyUI über `POST /api/comfy/start` (Freigabe des Benutzers), danach `/api/comfy/stop`. Galerie → `orte_text_test/2026-12-10/B_fhd_strasse_v01.png` → Abschnitt „Schrift entfernen oder ersetzen“: `poster`, „JAZZ NIGHT“, **1 Treffer**, „Weiter“ → „Ja, starten“. Seed vom Studio gewürfelt (1130052429). Neu: Der Vermerk `qc_text_fix` speichert auch den Prompt.
+- Ergebnis: **gut.** Vermerk enthält `prompt`: „Replace only the main headline on each poster with the text "JAZZ NIGHT" … All other text on the poster stays exactly as it is. …“ (Auftrag `81d5acb1`). „JAZZ NIGHT“ steht **genau einmal** oben statt der Überschrift, die **Fußzeile „Ivmvern Cnro Nov.“ bleibt**. Ausgabe `B_fhd_strasse_schrift_v05.png` 1920×1072, außerhalb der Maske 0 abweichende Pixel (gesamt 95,2 % gleich); Maske wie im ersten Klick-Lauf (74 133 px, gleiche Box). Laplace im Plakat 2064 (Original 3077, alter Prompt per Klick 2088). Original-PNG und `.json` prüfsummengleich.
+- Laufzeit / VRAM: 57 s (mit Laden der Modelle); kein OOM.
+- Empfehlung: neuer Prompt bestätigt; mit den Skriptläufen jetzt 7 von 8 Läufen genau einmal.
+- Belege: `Bilder/Data/orte_text_test/2026-12-10/B_fhd_strasse_schrift_v05.png`, `Bilder/Data/orte_text_test/treffer_echt_2026-12-10/n1_ui_prompt2_*` (Maske, Rohbild, Plakatausschnitt) (gitignoriert).
+
 ### 2026-12-10 – Qwen-Image-Edit 2511 + SAM3 (`qwen.segment_clean.1` 1.2.0) – neuer Ersetzen-Prompt gegen doppelten Text (Gegenprobe)
 - System: CachyOS
 - Setup: wie die Seed-Reihe darunter (gleiches Bild, `poster`, „JAZZ NIGHT“, Schwelle 0,5), nur `qc.checks.text_clean_prompt` geändert. Seeds 1–5 mit 1 Treffer, Seeds 2–3 mit 8 Treffern, je Fassung.
