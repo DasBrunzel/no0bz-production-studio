@@ -1002,3 +1002,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ganz ohne Vorlage wirkte der Stil, brachte aber Tisch, dunklen Hintergrund und eine Signatur ins Bild; eine kürzere Vorlage war unzuverlässig.
 - Entscheidungen: Umschaltung nur bei LoRAs vom Typ „Stil“ (Detail-LoRAs behalten die Foto-Vorlage); Orte unverändert.
 - Bildvorschläge: Kontaktbogen Laterne – Foto-Vorlage gegen Stil-Vorlage mit Arcane, Pixel Art und Aquarell.
+
+## 2026-12-10 – MiniMax H3 Image für Text zu Bild
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI, Studio-API, eingebauter Browser, Python (pytest, Pillow), nvidia-smi
+- Ergebnis: H3 Image war im Studio bisher nur mit Referenzbildern nutzbar. Ein neuer Workflow ohne Referenz macht das Modell auf „Text zu Bild“, bei Requisiten und Orten wählbar. Die Bilder sind fotografisch und sauber; nach dem ersten Laden braucht ein Bild nur 5–9 Sekunden.
+- Schwierigkeiten: Eine Detailvorgabe (Riss im Glas einer Laterne) setzte H3 nicht um. Die erste Beschriftung „langsam“ stimmte nicht und wurde nach der Messung geändert.
+- Entscheidungen: als experimentell markiert; keine LoRA-Wahl, solange keine passende Stil-LoRA im Katalog steht.
+- Bildvorschläge: Leuchtturm im Vergleich H3 Image gegen FLUX.2 Klein 9B; Screenshot der Modellauswahl auf „Text zu Bild“.

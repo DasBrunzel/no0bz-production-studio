@@ -11,6 +11,8 @@ export const T2I_MODELS = [
   { id: "krea2", label: "Krea 2 Turbo", plain: null, lora: "krea2.lora_t2i.0", hint: "Experimentell. Stil-LoRAs mit Trigger am Ende des Prompts." },
   { id: "sdxl", label: "NoobAI-XL (SDXL, Anime/Comic)", plain: null, lora: "sdxl.noobai.t2i.1",
     hint: "Experimentell. Prompt am besten als Tag-Liste, z. B. „lantern, brass, masterpiece, best quality“." },
+  { id: "h3image", label: "MiniMax H3 Image (fotografisch)", plain: "h3image.text_to_image", lora: null,
+    hint: "Experimentell. Keine frei wählbaren LoRAs. Erster Lauf lädt das Modell (ca. 45 s), danach wenige Sekunden. MiniMax H3 Community License." },
 ];
 
 const find = (workflows, id) => (id ? workflows.find((w) => w.id === id && usable(w)) : undefined);

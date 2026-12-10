@@ -265,6 +265,11 @@ class StudioApiTests(unittest.TestCase):
         pv = self.c.post("/api/preview", json=t2i)
         self.assertEqual(pv.status_code, 200, pv.text)
         self.assertEqual(pv.json()["prompt"], "a lighthouse at dusk")
+        # H3 Image ohne Referenz (Text zu Bild): Workflow ohne Bildeingang, hd-Groesse
+        h3 = {"scene": "a lighthouse at dusk", "module": "t2i", "engine": "h3image", "workflow_id": "h3image.text_to_image", "fmt": "16:9"}
+        pv = self.c.post("/api/preview", json=h3)
+        self.assertEqual(pv.status_code, 200, pv.text)
+        self.assertEqual(pv.json()["prompt"], "a lighthouse at dusk")
 
     def test_test_candidates_and_test_job(self):
         cand = self.c.get("/api/test/candidates?refs=0").json()

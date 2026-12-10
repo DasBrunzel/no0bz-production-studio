@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, H3 Image ohne Referenz)
+- Workflow `h3image.text_to_image` (MiniMax H3 Image ohne Referenzbild, experimentell) und Modell „MiniMax H3 Image“ in der Auswahl von Text zu Bild, Requisit und Ort (ohne LoRA-Slot). Test ergänzt.
+
 ### Fixed (2026-12-10, CachyOS, Stil-LoRA bei Requisiten)
 - Requisit mit Stil-LoRA: Die Foto-Vorlage des Moduls überstimmte den Stil. Neues Modulfeld `style_prompt_template`, das bei einer aktiven LoRA vom Katalog-Typ `style` statt `prompt_template` gilt; Requisit hat eine Stil-Vorlage. Die Oberfläche zeigt unter „So wird dein Text ergänzt“ die jeweils gültige Vorlage. Test ergänzt.
 

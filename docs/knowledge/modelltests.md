@@ -23,6 +23,14 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – MiniMax H3 Image ohne Referenz – Workflow `h3image.text_to_image`
+- System: CachyOS
+- Setup: neuer Workflow `workflows/h3/h3_image_text_to_image.json`, abgeleitet aus `h3image.multiref.1` ohne LoadImage/Skalierung und ohne Bildeingang am Knoten `MiniMaxH3ImageConditioning` (laut Knotenbeschreibung Text-zu-Bild ohne Bilder), INT8 ConvRot, 6 Schritte, cfg 1, euler/simple, Größe `hd`. Über die Studio-API: Leuchtturm 16:9 (Seeds 424242 und 7, Modul `t2i`), Laterne 1:1 als Requisit (Modul `props`, Foto-Vorlage).
+- Ergebnis: gut – alle 3 Läufe ohne Fehler. Leuchtturm fotografisch, sauber, natürliches Licht, auf Augenhöhe mit Klein 9B (eigene Bildgestaltung, je Seed andere Komposition). Laterne: saubere Produktaufnahme vor Grau, aber der verlangte **Riss im Glas fehlt** (Klein 9B zeigte ihn).
+- Laufzeit / VRAM: 43 s beim ersten Lauf (Modell laden), danach 5,4 s (1536×864) und 8,6 s (1280×1280) laut ComfyUI; VRAM-Spitze 7581 MiB, RAM frei mindestens 7,7 GB. Ohne Referenzen also deutlich schneller als H3 mit Referenzen (multiref.2 auf Windows 120 s) und schneller als Klein 9B (22–32 s).
+- Empfehlung: als experimentelles Modell auf „Text zu Bild“, Requisit und Ort einsetzbar; kein LoRA-Slot (keine passende Stil-LoRA im Katalog). Feine Detailvorgaben (Risse, Beschädigungen) nicht immer umgesetzt. Nur 3 Bilder, Windows ungetestet.
+- Belege: `Bilder/Data/t2i/2026-12-10/h3_0*`, `Bilder/Data/requisiten/2026-12-10/h3_03_laterne_v01.*` (gitignoriert).
+
 ### 2026-12-10 – Requisit-Vorlage mit Stil-LoRA – warum der Stil nicht wirkte
 - System: CachyOS
 - Setup: Laterne „weathered brass lantern with a cracked glass“, 1:1, Seeds 424242 und 7, LoRAs Stärke 1,0: Dever Arcane (`flux2_9b.lora_t2i.0`), Limbicnation Pixel Art (`flux2.lora_t2i.0`), airy anime watercolor (`krea2.lora_t2i.0`). Varianten: A Requisit-Vorlage, Trigger in der Mitte; B Vorlage mit Trigger am Ende; C Vorlage ohne „sharp focus, product photo“; D ohne Vorlage; G Stil-Vorlage „A single …, stylized illustration, isolated object centered on a plain light-grey background, no people, no hands, minimalist plain design with smooth unprinted blank surfaces“ (Trigger vorn); H kurze Vorlage „isolated on a plain light-grey background“.
