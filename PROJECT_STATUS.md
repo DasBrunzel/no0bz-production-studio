@@ -1,13 +1,18 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, LoRA-Paket des Benutzers)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Erwachsenen-LoRAs getestet)
+
+## Erwachsenen-LoRAs mit passendem Prompt getestet (2026-12-10, CachyOS)
+- Auftrag: die sieben `adult`-LoRAs mit Erwachsenen-Prompt prüfen. Nur Karte Jessy Fraser (29, `fictional`) erfüllt die Inhaltsregeln; jeder Auftrag lief vorher durch `content_policy.check_request`. ComfyUI für den Test gestartet und wieder beendet; 34 Läufe ohne Fehler (Identity Turbo 128–157 s, Raw 222–237 s).
+- **Befund:** Die Identity-LoRA übernimmt Kleidung aus dem Personen-Referenzbild (Ganzkörper: alles bekleidet, Porträt: Shirt bleibt). Einzig **NSFW-Helper +4** setzt den Prompt voll um (Körperbau dann schlanker als die Referenz); HMNSFW teilweise; Mystic und nud3 ohne sichtbare Wirkung; Khyle und Snegovski bringen ihren Stil (vor allem auf Raw), Linestyle kaum. Katalog und `docs/knowledge/modelltests.md` ergänzt.
+- Raw-identity_lora ist damit erstmals gelaufen (7 Läufe). **Offen:** Wirkung ohne Identity-Sperre (Text zu Bild) ist nach den Inhaltsregeln nicht erzeugbar; je Variante ein Seed; Windows ungetestet. Entscheidung des Benutzers möglich: Mystic/nud3 aus der Auswahl nehmen, Linestyle nicht empfehlen.
 
 ## LoRA-Paket des Benutzers (2026-12-10, CachyOS)
 - Auftrag: LoRAs aus `~/Downloads/neue_loras*` einbauen und testen. 29 LoRAs kopiert (Originale bleiben), Katalog mit Trigger/Stärke/Quelle/SHA-256, alle 29 je einmal getestet (37 Läufe ohne Fehler, ComfyUI mit Freigabe gestartet und wieder beendet). Details `docs/knowledge/modelltests.md`, Bestand `docs/LORA_INVENTAR.md` Abschnitt 4.
 - Neu: Inhaltsklasse `adult` (nur mit Haken NSFW, `docs/CONTENT_POLICY.md`), LoRA-Slot bei `h3image.text_to_image`, Workflows `krea2(.raw).identity_lora.2`, Skript `scripts/lora_batch_test.py`; 390 Tests grün (ein einzelner, nicht wiederholbarer Fehlschlag in einem Lauf, danach zweimal grün).
 - **Befund:** Stil-LoRAs Khyle und Linestyle zeigten bei harmlosem Prompt ungefragt Nacktheit, Snegovski stark sexualisiert → als `adult` eingestuft (Benutzer kann anders entscheiden).
 - **Krea 2 Anime (auf Wunsch des Benutzers, 2026-12-10):** `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB, keine LoRA, sondern Turbo-Fine-Tune) als Engine `krea2_anime` / Workflow `krea2_anime.text_to_image` eingebaut, 4 Läufe ok (32–40 s), Anime-Look nur auf Verlangen im Prompt. Windows: Modell fehlt dort.
-- **Offen:** `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet; Raw-identity_lora und Windows ungetestet; Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser fehlt.
+- **Offen:** `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet; Windows ungetestet (Raw-identity_lora seit dem Erwachsenen-LoRA-Test gelaufen); Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser fehlt.
 
 ## Krea 2 Raw als Bildmodell (2026-12-10, CachyOS)
 - Auftrag des Benutzers: Krea 2 ohne Turbo bei Erzeugen, Requisit, Ort und Text zu Bild. `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, Prüfsumme ok) ins Studio-ComfyUI geladen (allgemeine Download-Freigabe). Neu: Engine `krea2_raw`, Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, LoRA-Slot optional) und `krea2_raw.identity_edit.2` (Hinweis des Benutzers: Identity-Edit-LoRA ist auf Raw trainiert), Manifestfeld `max_edge` (Raw höchstens 1024 px je Seite). 370 Tests grün.

@@ -1059,4 +1059,4 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Neue Inhaltsklasse für Erwachsenen-LoRAs – nur wählbar, wenn ein Auftrag ausdrücklich Erwachsenen-Inhalt mit erfundenen erwachsenen Figuren ist; auffällige Stil-LoRAs dort eingeordnet. Jugendfreigegebene Workflows bekommen nie einen LoRA-Slot (per Test abgesichert).
 - Bildvorschläge: Kontaktbogen „ohne LoRA“ gegen Sumi-Neon, Amion und 2000er-Cartoon (Nachtmarkt-Motiv); Vorher/Nachher Flyaways-Regler (Ausschnitt Haare im Gegenlicht).
 - Nachtrag: Das vermeintliche 13,5-GB-„LoRA“ wurde auf Wunsch als eigenes Bildmodell „Krea 2 Anime“ eingebaut (Prüfsumme gegen die Angabe der Modellseite geprüft): sauberes Cel-Shading bei Anime-Prompts, so schnell wie Krea 2 Turbo; bei Foto-Prompts bleibt es fotografisch.
-
+- Nachtrag: Die als Erwachsenen-LoRAs eingestuften Dateien wurden nach den Inhaltsregeln des Studios nachgetestet und im Katalog bewertet; dabei zeigte sich, dass die Identity-LoRA Kleidung aus dem Referenzbild stark festhält.

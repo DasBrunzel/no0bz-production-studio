@@ -23,6 +23,21 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Sieben Erwachsenen-LoRAs (`content: adult`, Krea 2) – Wirkung mit Erwachsenen-Prompt
+- System: CachyOS
+- Setup: nur über `krea2.identity_lora.2` (Turbo) und `krea2_raw.identity_lora.2` (Raw), denn Erwachsenen-Inhalt verlangt eine Personen-Referenz mit Karte und die Text-zu-Bild-Workflows haben keine Referenz. Person: Karte Jessy Fraser (29, Herkunft `fictional`, einzige passende Karte); Szene: leeres Schlafzimmer (eigens mit Turbo erzeugt). Jeder Auftrag vorher durch `content_policy.check_request(nsfw_flag=True, module_policy="mixed")` (alle 34 erlaubt; Gegenprobe mit Ortsbild als Person abgelehnt). Prompt nennt ausdrücklich eine erwachsene Frau, 29 Jahre (künstlerischer Akt). Seed 424242, 9:16, BOOST 4, aligned. Aufbau N: Ganzkörper-Referenz (Turbo 10 Läufe, Raw 5); Vorversuch 3 Läufe (Porträt BOOST 4/2, Ganzkörper BOOST 2); Aufbau P: Porträt-Referenz und Prompt „hat das Shirt ausgezogen“ (Turbo 10, Raw 2); Zusatz 3 Läufe. Gesichtsähnlichkeit: InsightFace (`qc.face.FaceEngine`) gegen `JESSY_portrait.png`.
+- Ergebnis: **34 Läufe ohne Fehler.** Hauptbefund: **Die Identity-LoRA übernimmt Kleidung, die im Personen-Referenzbild sichtbar ist.** Mit Ganzkörper-Referenz waren alle 15 Bilder (mit und ohne LoRA, Turbo und Raw) vollständig bekleidet; mit Porträt-Referenz blieb das Shirt bei fast allen, nur die Bildteile außerhalb der Referenz folgten dem Prompt. Ref-Boost 2 änderte daran nichts.
+  - **NSFW-Helper-Regler:** −1 und +2 ohne sichtbare Wirkung, +3 teilweise, **+4 als einziges LoRA vollständige Umsetzung des Prompts** (auch gegen das Shirt der Referenz). Anatomie bei dieser Auflösung ohne grobe Fehler; Körperbau aber deutlich schlanker als die Referenz, Bein-Tattoos teils weg. Gesicht 0,68 (ohne LoRA 0,66).
+  - **HMNSFW AIO:** teilweise Wirkung (wie Regler +3), 1,2 kaum anders als 1,0; Körperbau schlanker; Gesicht 0,55/0,54 (sinkt).
+  - **Mystic XXX v4:** kein sichtbarer Unterschied zu „ohne“ (beide Aufbauten); Gesicht 0,68.
+  - **nud3 (BetterNudes):** 0,8 und 1,0 auf Turbo, 0,8 auf Raw: kein sichtbarer Unterschied zu „ohne“.
+  - **Khyle (1,2):** Comic-Stil kommt durch (Raw deutlich, Turbo mit Porträt deutlich, mit Ganzkörper kaum), Prompt teilweise; Gesicht Turbo 0,65, Raw 0,33. **Snegovski (1,0):** Cel-Shading deutlich (Raw stark), Prompt teilweise; Gesicht Turbo 0,62, Raw 0,22. **Linestyle (1,0):** Stil kaum sichtbar, auf Raw Gesicht stark verfremdet (0,10).
+  - Nebenbefunde: Turbo stellte die Person mehrmals auf das Bett bzw. schwebend davor (Platzierungsfehler, auch ohne LoRA); Raw mit Ganzkörper-Referenz sehr kleine Gesichter (58–87 px), Ähnlichkeit dort 0,10–0,48 und unsicher.
+- Stärken / Schwächen: je Variante ein Seed, eine Person, ein Motiv. Die eigentliche Wirkung ohne Identity-Sperre (reiner Text zu Bild) ist nach den Inhaltsregeln im Studio nicht erzeugbar und daher nicht getestet; Mystic und nud3 können dort anders wirken.
+- Laufzeit / VRAM: Turbo Identity 128–157 s, Raw Identity 222–237 s (9:16), Szene Turbo 46 s; kein OOM.
+- Empfehlung: Für Erwachsenen-Bilder im Studio **NSFW-Helper +4 (Turbo, Porträt-Referenz)**; dabei Körperbau prüfen. HMNSFW nur mit Grenzen. Mystic und nud3 bringen in den Identity-Workflows nichts. Stil: Khyle und Snegovski auf Raw (kosten Gesichtsähnlichkeit), Linestyle nicht. Personen-Referenz ohne sichtbare Kleidung würde helfen, gibt es aber für keine passende Karte.
+- Belege: `Bilder/Data/nsfwtest_2026-12-10/2026-12-10/{S,NT,NR,PT,PR,PX}_*_v01.png`, Protokoll `Bilder/Data/nsfwtest_2026-12-10/lora_batch.json`, Vorversuch `Bilder/Data/nsfwtest_pilot_2026-12-10/` (gitignoriert, nur lokal).
+
 ### 2026-12-10 – Krea 2 Bartablo Voltage Anime v0.1 (Krea-2-Turbo-Fine-Tune, fp8 scaled) – Text zu Bild (`krea2_anime.text_to_image`)
 - System: CachyOS
 - Setup: `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled.safetensors` (13,5 GB, Civitai, vom Benutzer geladen, SHA-256 gleich Civitai-Angabe), Encoder/VAE wie Turbo; 10 Schritte, CFG 1, Sampler `er_sde`, simple (Vorgabe des Autors). `scripts/lora_batch_test.py`, Seed 424242, gleiche Prompts wie im LoRA-Paket-Test (Nachtmarkt 9:16, Porträt 9:16, Leuchtturm 16:9), einmal mit Sumi-Neon-LoRA 0,9.

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Erwachsenen-LoRAs getestet)
+- Die sieben `adult`-LoRAs mit Erwachsenen-Prompt getestet (34 Läufe über `krea2(.raw).identity_lora.2`, nur erfundene erwachsene Karte, jeder Auftrag durch `content_policy.check_request`); Katalog `strength.tested` und `notes` ergänzt, Ergebnisse in `docs/knowledge/modelltests.md`. Befund: Die Identity-LoRA übernimmt Kleidung aus dem Referenzbild; wirksam ist vor allem der NSFW-Helper bei +4.
+
 ### Added (2026-12-10, CachyOS, Krea 2 Anime)
 - Bildmodell **Krea 2 Anime** (Bartablo Voltage Anime v0.1, Krea-2-Turbo-Fine-Tune, 13,5 GB, aus dem Download des Benutzers kopiert, Prüfsumme wie bei Civitai): Engine `krea2_anime`, Workflow `krea2_anime.text_to_image` (10 Schritte, CFG 1, ER SDE, LoRA-Slot Basis `krea2`), wählbar bei Requisit, Ort und Text zu Bild. 4 echte Läufe ohne Fehler, 391 Tests grün.
 
