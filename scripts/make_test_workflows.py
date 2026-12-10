@@ -400,6 +400,7 @@ def main():
               models=["seedvr2_3b_int8_convrot.safetensors", "seedvr2_ema_vae_fp16.safetensors"],
               nodes=["UNETLoader", "VAELoader", "LoadImage", "ImageScaleBy", "SeedVR2Preprocess", "VAEEncodeTiled", "SeedVR2Conditioning", "KSampler", "VAEDecodeTiled", "SeedVR2PostProcessing", "SaveImage"],
               inputs=["SEED", "REF1"], ref_label="image {n}", min_vram_gb=8, license_note="SeedVR2-Lizenz pruefen")
+    su.pop("faces_same_person", None)  # Kopie vom Charakterbogen: Hochskalieren zeigt keine Ansichten derselben Person
     add("h3.charsheet_closeups.2", su)
     cu = json.loads(json.dumps(ids["h3.charsheet.1"]))
     cu.update(id="h3.charsheet_closeups.2", file="h3/h3_charsheet_closeups_2.json", refs={"min": 2, "max": 2},

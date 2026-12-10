@@ -1140,3 +1140,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die bisherigen Ablehnungen hatten weder Notiz noch Grund, die Prüfungen ließen sich deshalb nicht an echten Fehlern einstellen.
 - Entscheidungen: Feste Liste statt Freitext, damit die Auswertung zählbar bleibt; Freigabe und Ablehnung bleiben reine Klicks ohne Tastenkürzel; Gründe gelten nur für Ablehnungen und bleiben in der Historie erhalten.
 - Bildvorschläge: Ergebnisansicht mit ausgewählten Stichwort-Chips über dem Notizfeld.
+
+## 2026-12-10 – Zwei Fehlalarme der Qualitätskontrolle behoben
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python-Unittests, InsightFace (Gesichtserkennung auf der CPU), CLIP, Tesseract, eigenes Messskript an den vorhandenen Ergebnissen
+- Ergebnis: Die Formatprüfung meldet keine falschen Abweichungen mehr bei Workflows, die ihre Bildgröße selbst festlegen (Video-Standbilder, Pose-Karten, Charakterbögen, Hochskalieren, Edits): Aus 53 Fehlalarmen wurden 0, echte Formatfehler bei normalen Bildern werden weiter gemeldet. Die Gesichtsprüfung vergleicht bei Charakterbögen nicht mehr den Hinterkopf der Rückansicht, sondern das passende Gesicht: Der betroffene Bogen steigt von 0,03 auf 0,85, alle anderen 199 Werte bleiben gleich.
+- Schwierigkeiten: Im Bestand gibt es keine Szenen mit mehreren Personen und Charakter-Referenz; das Risiko, dass eine fremde Hauptperson durchrutscht, ließ sich deshalb nur mit künstlichen Tests und einer Gegenprobe mit fremden Gesichtern prüfen. Das Messskript hätte bei einer zweiten Messung am selben Tag alle Bilder übersprungen; das wurde mit behoben.
+- Entscheidungen: Ausnahmen stehen als Eigenschaft im Workflow-Verzeichnis statt als Namensliste im Code. „Bestes Gesicht“ gilt nur für Bögen, in denen alle Gesichter dieselbe Person zeigen; in normalen Szenen zählt weiter die größte sicher erkannte Person.
+- Bildvorschläge: Charakterbogen mit markierter Rückansicht (früher gewählt) und Vorderansicht (jetzt gewählt); Tabelle Formatprüfung vorher/nachher.
+

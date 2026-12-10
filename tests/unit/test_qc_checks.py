@@ -45,6 +45,41 @@ class FormatTests(unittest.TestCase):
             self.assertEqual(c.check_format(p, fmt="frei")["status"], c.SKIPPED)
             self.assertEqual(c.check_format(p)["status"], c.SKIPPED)
 
+    def test_format_size_from_workflow(self):
+        """Workflows mit eigener Ausgabegroesse (Manifest `size_from` != "format") werden nicht gegen das Format geprueft."""
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "sheet.png"
+            _noise(p, (1536, 768))  # z. B. Charakterbogen 2:1, Sidecar nennt trotzdem 16:9
+            for src in ("reference1", "workflow"):
+                r = c.check_format(p, fmt="16:9", size_from=src)
+                self.assertEqual(r["status"], c.SKIPPED)
+                self.assertEqual(r["size_from"], src)
+                self.assertIn("Format gilt hier nicht", r["hint"])
+            # normale Workflows und unbekannte Workflows: echte Formatfehler werden weiter gemeldet
+            self.assertEqual(c.check_format(p, fmt="16:9", size_from="format")["status"], c.DEVIATION)
+            self.assertEqual(c.check_format(p, fmt="16:9", size_from=None)["status"], c.DEVIATION)
+            self.assertEqual(c.check_format(p, fmt="16:9")["status"], c.DEVIATION)
+            q = Path(t) / "ok.png"
+            _noise(q, (1280, 720))
+            self.assertEqual(c.check_format(q, fmt="16:9", size_from="format")["status"], c.OK)
+            rep = c.quality_check(p, fmt="16:9", size_from="workflow")
+            self.assertEqual([x["status"] for x in rep["checks"] if x["area"] == "Ausgabeformat"], [c.SKIPPED])
+
+    def test_manifest_size_from(self):
+        """Das Manifest kennt fuer jeden Workflow `size_from`; der Sidecar-Eintrag findet den Workflow."""
+        from no0bz_production_studio.workflows import WorkflowRegistry
+        reg = WorkflowRegistry(Path(__file__).resolve().parents[2] / "workflows")
+        self.assertTrue(all(s.size_from in ("format", "reference1", "workflow") for s in reg.specs))
+        self.assertEqual(reg.spec_for({"workflow": {"id": "h3.charsheet.1"}}).size_from, "reference1")
+        self.assertEqual(reg.spec_for({"workflow": {"id": "ltx.ingredients.3"}}).size_from, "workflow")
+        self.assertEqual(reg.spec_for({"workflow": {"id": "flux2_9b.text_to_image"}}).size_from, "format")
+        self.assertIsNone(reg.spec_for({"workflow": {"id": "gibt.es.nicht"}}))
+        self.assertIsNone(reg.spec_for({}))
+        self.assertTrue(reg.get("h3.charsheet.1").data.get("faces_same_person"))
+        self.assertTrue(reg.get("h3.charsheet_closeups.2").data.get("faces_same_person"))
+        self.assertFalse(reg.get("seedvr2.upscale.1").data.get("faces_same_person"))
+        self.assertEqual({s.id for s in reg.specs if s.data.get("faces_same_person")}, {"h3.charsheet_closeups.2", "h3.charsheet.1"})
+
 
 class DefectTests(unittest.TestCase):
     def test_sharp_vs_blurred_vs_flat(self):

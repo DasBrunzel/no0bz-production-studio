@@ -81,6 +81,12 @@ class WorkflowRegistry:
                 return s
         raise WorkflowError(f"Unbekannter Workflow '{wf_id}'. Bekannt: {', '.join(s.id for s in self.specs)}")
 
+    def spec_for(self, meta: dict) -> "WorkflowSpec | None":
+        """Workflow eines Ergebnisses laut Sidecar (`workflow.id`), oder None, wenn unbekannt (alter/entfernter Workflow)."""
+        wf = (meta or {}).get("workflow")
+        wf_id = wf.get("id") if isinstance(wf, dict) else wf
+        return next((s for s in self.specs if s.id == wf_id), None) if isinstance(wf_id, str) else None
+
     def select(self, engine: str, mode: str, n_refs: int) -> WorkflowSpec:
         for s in self.specs:
             if s.engine == engine and s.mode == mode and s.data["refs"]["min"] <= n_refs <= s.data["refs"]["max"]:

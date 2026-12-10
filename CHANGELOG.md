@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-10, CachyOS, QC-Fehlalarme Format und Gesicht)
+- `qc/checks.py` `check_format`: neuer Parameter `size_from` (Manifest-Eigenschaft des Workflows). Workflows mit eigener Ausgabegröße (`reference1`, `workflow`: Video-Standbilder, Pose-Karten, Charakterbögen, Hochskalieren, Edits) → „nicht geprüft“ mit Hinweis statt „weicht ab“; `format` und unbekannte Workflows werden wie bisher geprüft. Aufrufer `POST /api/qc/check` und `scripts/qc_eval_real.py`. Nachmessung: 53 „weicht ab“ → 0, 454 ok, 76 nicht geprüft.
+- `qc/face.py`: Gesichtswahl nimmt das größte Gesicht mit Erkennungswert ≥ 0,65 (`MIN_DET_SCORE`, `pick_face`); bei Workflows mit `faces_same_person` (Charakterbogen, Close-ups) das Gesicht mit der höchsten mittleren Ähnlichkeit. Ergebnis zusätzlich mit `face_index`, `face_px`, `face_det`, `face_rule`. Charakterbogen mit Hinterkopf als größtem „Gesicht“: 0,03 → 0,85; alle anderen 199 Werte unverändert. Begründung `docs/QC_FACE.md`.
+
+### Added (2026-12-10, CachyOS, QC-Fehlalarme Format und Gesicht)
+- `workflows/manifest.json`: Eigenschaft `faces_same_person` für `h3.charsheet.1` und `h3.charsheet_closeups.2`; `WorkflowRegistry.spec_for(meta)` findet den Workflow eines Ergebnisses aus dem Sidecar.
+- Tests: `tests/unit/test_qc_face_pick.py`, Formatfälle und Manifest-Prüfung in `tests/unit/test_qc_checks.py`, `--neu`-Dateiname in `tests/unit/test_qc_eval_reasons.py`.
+
+### Changed (2026-12-10, CachyOS, QC-Fehlalarme Format und Gesicht)
+- `scripts/qc_eval_real.py --neu` legt immer eine freie neue Datei an (`rohdaten_<Datum>_2.jsonl` usw.), statt eine vorhandene Datei vom selben Tag weiterzuführen (das hätte alle Bilder übersprungen); Fortsetzen geht ohne `--neu`. Gesichtszeile der Rohdaten mit `det` und `rule`.
+
 ### Added (2026-12-10, CachyOS, Ablehnungsgründe)
 - Ergebnisansicht: „Ablehnungsgrund“ als anklickbare Stichwörter (Mehrfachauswahl, freiwillig: Text, unscharf, Gesicht falsch, abgeschnitten, Hände/Anatomie, Ort falsch, Kleidung falsch, Objekt falsch, Stil, Belichtung, Geschmack, Sonstiges) neben der freien Notiz; gespeichert nur beim Klick auf „Ablehnen“, keine Tastenkürzel.
 - `review.py`: `REJECT_REASONS`, Feld `reasons` in `.review.json` (und im Historien-Eintrag der Ablehnung); `POST /api/review` nimmt `reasons` an und weist unbekannte Stichwörter mit 400 ab. Bei Freigabe/„ungeprüft“ wird das Feld geleert. Alte Dateien ohne Feld liefern `reasons: []`.

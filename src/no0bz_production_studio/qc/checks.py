@@ -32,11 +32,25 @@ def _gray(path, max_side: int = 1024):
         return np.asarray(im, dtype=np.float32)
 
 
-def check_format(path, width: int | None = None, height: int | None = None, fmt: str | None = None) -> dict:
-    """Seitenverhaeltnis gegen den Auftrag (Breite/Hoehe) oder gegen ein Format wie "16:9"."""
+SIZE_FROM_HINT = {
+    "reference1": "Dieser Workflow übernimmt die Größe von Referenzbild 1 oder legt sie selbst fest; das gewählte Format gilt hier nicht.",
+    "workflow": "Dieser Workflow legt seine Ausgabegröße selbst fest (z. B. Video, Bogen, Stilübertragung); das gewählte Format gilt hier nicht.",
+}
+
+
+def check_format(path, width: int | None = None, height: int | None = None, fmt: str | None = None,
+                 size_from: str | None = None) -> dict:
+    """Seitenverhaeltnis gegen den Auftrag (Breite/Hoehe) oder gegen ein Format wie "16:9".
+
+    `size_from` ist die gleichnamige Eigenschaft des Workflows im Manifest. Nur bei "format" (oder unbekannt)
+    richtet sich die Ausgabe nach dem gewaehlten Format; sonst ist das Format im Sidecar nur der Standardwert der
+    Oberflaeche und wird nicht geprueft (Messung 2026-12-10: alle 53 Abweichungen kamen von solchen Workflows)."""
     from PIL import Image
     with Image.open(path) as im:
         w, h = im.size
+    if size_from and size_from != "format":
+        return _row("Ausgabeformat", SKIPPED, SIZE_FROM_HINT.get(size_from, "Dieser Workflow legt seine Ausgabegröße selbst fest."),
+                    size=[w, h], size_from=size_from)
     want = None
     if width and height:
         want = width / height
@@ -416,9 +430,10 @@ def check_reference(embedder, generated, references: list[dict]) -> list[dict]:
     return rows
 
 
-def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None, face_engine=None, vision: dict | None = None) -> dict:
+def quality_check(generated, references: list[dict] | None = None, embedder=None, width=None, height=None, fmt=None, face_engine=None, vision: dict | None = None,
+                  size_from: str | None = None) -> dict:
     """Gesamtbericht ohne Gesichtsmetrik: Format, Bildfehler, Referenzvergleiche. Kein Eingriff, keine Freigabe."""
-    checks = [check_format(generated, width, height, fmt), *check_defects(generated), check_compression(generated), check_text(generated, vision), check_composition(generated, face_engine)]
+    checks = [check_format(generated, width, height, fmt, size_from), *check_defects(generated), check_compression(generated), check_text(generated, vision), check_composition(generated, face_engine)]
     refs = [r for r in (references or []) if r.get("role") != "character"]
     if refs and embedder is None:
         checks += [_row("Referenz", SKIPPED, "Bilderkennung (CLIP) nicht eingerichtet.", role=r.get("role"), name=r.get("name") or Path(r["path"]).stem) for r in refs]

@@ -46,5 +46,21 @@ class QcEvalReasonsTests(unittest.TestCase):
         json.dumps(s)  # muss als JSON speicherbar bleiben
 
 
+class QcEvalNewFileTests(unittest.TestCase):
+    def test_neu_never_reuses_existing_file(self):
+        import datetime
+        import tempfile
+        ev = load_script()
+        day = datetime.date(2026, 12, 10)
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            self.assertEqual(ev.new_raw_file(out, day).name, "rohdaten_2026-12-10.jsonl")
+            (out / "rohdaten_2026-12-10.jsonl").write_text("{}\n")
+            self.assertEqual(ev.new_raw_file(out, day).name, "rohdaten_2026-12-10_2.jsonl")
+            (out / "rohdaten_2026-12-10_2.jsonl").write_text("")
+            self.assertEqual(ev.new_raw_file(out, day).name, "rohdaten_2026-12-10_3.jsonl")
+            self.assertEqual((out / "rohdaten_2026-12-10.jsonl").read_text(), "{}\n")
+
+
 if __name__ == "__main__":
     unittest.main()

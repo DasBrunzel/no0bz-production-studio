@@ -1,6 +1,14 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Ablehnungsgründe als Stichwörter)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, QC-Fehlalarme Format und Gesicht behoben)
+
+## QC-Fehlalarme Format und Gesicht behoben (2026-12-10, CachyOS)
+- Folgeaufgaben aus „QC an echten Ergebnissen gemessen“. Keine Installation, kein Download, ComfyUI nicht benutzt; Bilder, Sidecars und Bewertungen nur gelesen.
+- **Format:** Zielformat kam nur aus dem Sidecar (`format`, Standardwert der Oberfläche). Jetzt entscheidet die vorhandene Manifest-Eigenschaft `size_from`: nur `format` (oder unbekannter Workflow) wird geprüft, `reference1`/`workflow` → „nicht geprüft“ mit Hinweis. Nachmessung (`--neu`, 530 Ergebnisse): „weicht ab“ 53 → **0**, 454 ok, 76 nicht geprüft.
+- **Gesicht:** Standard jetzt größtes Gesicht mit Erkennungswert ≥ 0,65; Bögen (neue Manifest-Eigenschaft `faces_same_person`) nehmen das Gesicht mit der höchsten mittleren Ähnlichkeit. „Bestes Gesicht“ bewusst nicht als Standard, weil es in Szenen eine kleine passende Nebenfigur statt einer fremden Hauptperson werten würde (Gegenprobe mit 111 Bildern fremder Personen: kein Unterschied, aber keine passende Szene im Bestand). Nachmessung: 156/37/7 → **157/37/6** (passt/unsicher/weicht ab), einzige Änderung der Bogen 0,03 → 0,85. Begründung `docs/QC_FACE.md`.
+- `qc_eval_real.py --neu` legt jetzt immer eine neue Datei an (hier `rohdaten_2026-12-10_2.jsonl`; die Datei vom Vormittag wäre sonst weitergeführt und alles übersprungen worden).
+- **Tests:** 416 Unit-Tests grün (`tests/unit`). Oberfläche nicht geändert (Anzeige „größtes … px“ bleibt richtig); Klick-Test der Prüfung im laufenden Studio nicht gemacht (Studio muss für den neuen Code neu gestartet werden).
+- **Offen:** Gegen die tatsächlich erwartete Größe bei `reference1` wird nicht geprüft (hängt von Referenz und Variablen ab). Szenen mit mehreren Personen und Charakter-Referenz fehlen im Bestand; Windows ungetestet.
 
 ## Ablehnungsgründe als Stichwörter (2026-12-10, CachyOS)
 - Ziel: Datengrundlage für Trefferquoten der QC-Prüfungen (bisher 9 Ablehnungen ohne Notiz, siehe „QC an echten Ergebnissen gemessen“).
@@ -20,7 +28,7 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, Ablehnungsgründe als Stichwörter)
 - **Datensatz:** 527 Ergebnisse gemessen (38 NSFW nur gezählt). Nur 9 Ablehnungen und 3 Freigaben, **keine Notizen**; die Ablehnungen zeigen keinen technischen Fehler (Variantenwahl). Trefferquoten deshalb nur für Text messbar (Prompt-Testsätze: Tesseract 2/17, Vision 17/17, je 0/19 Fehlalarme); für alle Prüfungen wurden die Meldungen im Gesamtbestand gesichtet.
 - **Geändert:** Ortsvergleich nimmt das Maximum aus Gesamtbild und bestem Ausschnitt (Person im Vordergrund drückte den Wert am richtigen Ort auf 0,60–0,81). Passende Paare: „weicht ab“ 11 → 3 von 29; fremde Paare (203): 0 „passt“, 3 „unsicher“ (andere U-Bahnsteige). Hinweis der Schärfeprüfung nennt glatte Flächen/flache Stile. Unit-Test ergänzt; 401 Tests grün.
 - **Unverändert (begründet):** Schärfe (14/14 Meldungen bei Standbildern Fehlalarme durch glatte Flächen, aber keine Schwelle oder Kachelmessung trennt), Belichtung (1 Fehlalarm), Kompression (2 Fehlalarme = 0,4 %), Text-Tesseract (Strichmuster-Filter wäre ein Nullsummenspiel), Komposition (0 Meldungen, kein echtes Fehlerbild), Gesicht.
-- **Offen / Folgeaufgaben:** Formatprüfung meldet alle Workflows mit eigener Ausgabegröße (53 Fälle: Video, Pose, Bögen, Edits); Gesichtsmetrik wählt bei Charakterbögen den Hinterkopf als größtes Gesicht (1 Fall); Anatomie, Frisur, doppelte Person, echte Bandnamen erkennt keine Prüfung. **Bitte an den Benutzer:** beim Ablehnen ein Stichwort notieren (Text, unscharf, Gesicht falsch, abgeschnitten, Hände/Anatomie, Ort, Kleidung, Stil, Geschmack); mit ca. 20 Fällen je Stichwort lässt sich nachmessen.
+- **Offen / Folgeaufgaben:** Formatprüfung meldet alle Workflows mit eigener Ausgabegröße (53 Fälle: Video, Pose, Bögen, Edits) und Gesichtsmetrik wählt bei Charakterbögen den Hinterkopf als größtes Gesicht (1 Fall) – **beide behoben 2026-12-10**, siehe oben; Anatomie, Frisur, doppelte Person, echte Bandnamen erkennt keine Prüfung. **Bitte an den Benutzer:** beim Ablehnen ein Stichwort notieren (Text, unscharf, Gesicht falsch, abgeschnitten, Hände/Anatomie, Ort, Kleidung, Stil, Geschmack); mit ca. 20 Fällen je Stichwort lässt sich nachmessen.
 
 ## Nachtest schwacher Stil-LoRAs (2026-12-10, CachyOS)
 - Auftrag: Amano, JoeyRex, Marathon (Krea 2 Turbo) und h3paint (H3) gründlich testen, damit der Benutzer über den Verbleib entscheiden kann. Mit Freigabe ComfyUI über das Studio gestartet und wieder beendet; 99 Läufe ohne Fehler (3 Seeds × 0,7/1,0/1,4 und ohne LoRA, Figur und Ort, dazu Marathon mit Sci-Fi-Motiv). Kontaktbögen und CLIP-Abstand unter `Bilder/Data/stiltest_2026-12-10/` (lokal), Details `docs/knowledge/modelltests.md`.

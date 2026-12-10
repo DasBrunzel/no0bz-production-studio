@@ -137,7 +137,8 @@ def main(argv=None) -> int:
         if a.cmd == "qc-face":
             from .qc.face import FaceEngine, verdict
             r = FaceEngine().compare(a.generated, a.ref, any_face=a.any_face)
-            print(f"Gesichter im Ergebnis: {r['faces_in_generated']} (groesstes: {r['largest_face_px']} px)")
+            print(f"Gesichter im Ergebnis: {r['faces_in_generated']} (groesstes: {r['largest_face_px']} px, "
+                  f"verglichen: {r['face_px']} px, Erkennungswert {r['face_det']})")
             if r.get("hint"):
                 print(f"HINWEIS: {r['hint']}")
             for e in r["references"]:

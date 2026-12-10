@@ -14,8 +14,8 @@ Aufruf:
   .venv/bin/python scripts/qc_eval_real.py --summary-only
   .venv/bin/python scripts/qc_eval_real.py --neu
 `--neu` misst alle Bilder frisch (z. B. nach einer Aenderung an `qc/checks.py`) und schreibt in eine neue Datei
-`rohdaten_<Datum>.jsonl`; aeltere Rohdaten bleiben erhalten. Ein abgebrochener Lauf vom selben Tag setzt dort fort.
-Ohne `--neu` wird die neueste Rohdaten-Datei weitergefuehrt. Tabelle und Zusammenfassung tragen dieselbe Endung.
+`rohdaten_<Datum>.jsonl` (gibt es die schon, `rohdaten_<Datum>_2.jsonl` usw.); aeltere Rohdaten bleiben erhalten.
+Ohne `--neu` wird die neueste Rohdaten-Datei weitergefuehrt (so setzt auch ein abgebrochener `--neu`-Lauf fort). Tabelle und Zusammenfassung tragen dieselbe Endung.
 `--vision` nur, wenn ein lokaler Ollama (Loopback) laeuft und das Modell schon vorhanden ist (keine Installation).
 """
 import argparse
@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from no0bz_production_studio.qc import checks  # noqa: E402
 from no0bz_production_studio.review import REJECT_REASONS  # noqa: E402
+from no0bz_production_studio.workflows import WorkflowRegistry  # noqa: E402
 
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -81,10 +82,33 @@ def collect(data: Path):
     return items, nsfw
 
 
+def new_raw_file(out: Path, day) -> Path:
+    """Freie neue Rohdaten-Datei fuer `--neu`: rohdaten_<Datum>.jsonl, bei einem zweiten Lauf am selben Tag _2, _3 ...
+    Vorhandene Dateien werden nie weitergefuehrt oder ueberschrieben (ein abgebrochener Lauf setzt ohne `--neu` fort)."""
+    base = f"rohdaten_{day.isoformat()}"
+    raw, n = out / f"{base}.jsonl", 1
+    while raw.exists():
+        n += 1
+        raw = out / f"{base}_{n}.jsonl"
+    return raw
+
+
+_REGISTRY = None
+
+
+def workflow_spec(meta: dict):
+    """Workflow laut Sidecar aus workflows/manifest.json (fuer `size_from` und `faces_same_person`), sonst None."""
+    global _REGISTRY
+    if _REGISTRY is None:
+        _REGISTRY = WorkflowRegistry(ROOT / "workflows")
+    return _REGISTRY.spec_for(meta)
+
+
 def measure(img: Path, meta: dict, emb, fe, vision) -> dict:
     row = {}
     t = time.time()
-    row["format"] = checks.check_format(img, fmt=meta.get("format"))
+    spec = workflow_spec(meta)
+    row["format"] = checks.check_format(img, fmt=meta.get("format"), size_from=spec.size_from if spec else None)
     row["sharp"], row["exposure"] = checks.check_defects(img)
     row["compression"] = checks.check_compression(img)
     row["text"] = checks.check_text(img)
@@ -104,8 +128,9 @@ def measure(img: Path, meta: dict, emb, fe, vision) -> dict:
     chars = [r["path"] for r in refs if r["role"] == "character"]
     if chars and fe is not None:
         try:
-            res = fe.compare(str(img), chars)
-            row["face"] = {"mean": res["mean_similarity"], "faces": res["faces_in_generated"], "px": res["largest_face_px"]}
+            res = fe.compare(str(img), chars, same_person=bool(spec and spec.data.get("faces_same_person")))
+            row["face"] = {"mean": res["mean_similarity"], "faces": res["faces_in_generated"], "px": res["face_px"],
+                           "det": res["face_det"], "rule": res["face_rule"]}
         except Exception as e:
             row["face"] = {"error": str(e)[:200]}
     row["seconds"] = round(time.time() - t, 1)
@@ -179,7 +204,7 @@ def main():
     out = data / "qc_eval"
     out.mkdir(exist_ok=True)
     if o.neu:
-        raw = out / f"rohdaten_{datetime.date.today().isoformat()}.jsonl"
+        raw = new_raw_file(out, datetime.date.today())
     else:
         known = sorted(out.glob("rohdaten*.jsonl"), key=lambda f: f.stat().st_mtime)
         raw = known[-1] if known else out / "rohdaten.jsonl"

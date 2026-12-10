@@ -2679,7 +2679,8 @@
    "license_note": "MiniMax H3 Community License",
    "free_before": true,
    "youth_safe": true,
-   "youth_only": true
+   "youth_only": true,
+   "faces_same_person": true
   },
   {
    "version": "1.0.0",
@@ -2746,7 +2747,8 @@
    "license_note": "MiniMax H3 Community License",
    "free_before": true,
    "youth_safe": true,
-   "youth_only": true
+   "youth_only": true,
+   "faces_same_person": true
   },
   {
    "version": "1.0.0",

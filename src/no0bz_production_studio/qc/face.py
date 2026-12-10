@@ -17,6 +17,9 @@ def models_present(model: str = "buffalo_l") -> bool:
 
 
 MIN_FACE_PX = 110  # darunter fallen die Aehnlichkeitswerte erfahrungsgemaess deutlich ab
+# Erkennungswert, ab dem ein Gesicht als "groesstes Gesicht" zaehlt (2026-12-10: Hinterkopf einer Rueckansicht 0,60;
+# kleinster Wert eines echten groessten Gesichts in 200 Ergebnissen 0,67, Median 0,89). Siehe docs/QC_FACE.md.
+MIN_DET_SCORE = 0.65
 
 
 @dataclass
@@ -61,28 +64,53 @@ class FaceEngine:
         out = [Face(f.normed_embedding, tuple(float(x) for x in f.bbox), float(f.det_score)) for f in self._load().get(img)]
         return sorted(out, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]), reverse=True)
 
-    def compare(self, generated: str, references: list[str], any_face: bool = False) -> dict:
+    def compare(self, generated: str, references: list[str], any_face: bool = False, same_person: bool = False) -> dict:
         """Aehnlichkeit des Ergebnisses zu jeder Referenz.
 
-        Standard: nur das groesste Gesicht des Ergebnisses. any_face=True: bestes Gesicht von allen
-        (fuer Szenen mit mehreren Personen).
+        Standard: das groesste Gesicht mit ausreichendem Erkennungswert (`MIN_DET_SCORE`); erreicht keines
+        den Wert, das groesste ueberhaupt. same_person=True (Workflow-Eigenschaft `faces_same_person`, z. B.
+        Charakterbogen mit Vorder-, Seiten- und Rueckansicht): das Gesicht mit der hoechsten mittleren
+        Aehnlichkeit zu allen Referenzen. any_face=True: je Referenz das beste Gesicht von allen (Szenen mit
+        mehreren Personen, Haken in der Oberflaeche). Begruendung: docs/QC_FACE.md.
         """
         gen = self.faces(generated)
-        pick = gen if any_face else gen[:1]
+        ref_faces = [self.faces(ref) for ref in references]
+        idx = pick_face(gen, [rf[0].embedding for rf in ref_faces if rf], same_person) if gen else None
+        rule = "jedes" if any_face else ("bestes" if same_person else "groesstes")
         result = {"generated": str(generated), "faces_in_generated": len(gen), "references": [],
-                  "largest_face_px": round(max(gen[0].bbox[2] - gen[0].bbox[0], gen[0].bbox[3] - gen[0].bbox[1])) if gen else 0}
-        if gen and result["largest_face_px"] < MIN_FACE_PX:
-            result["hint"] = (f"Gesicht nur {result['largest_face_px']} px gross: Vergleich unzuverlaessig "
+                  "largest_face_px": _px(gen[0]) if gen else 0, "face_px": _px(gen[idx]) if gen else 0,
+                  "face_index": idx, "face_det": round(gen[idx].det_score, 3) if gen else None, "face_rule": rule}
+        if gen and result["face_px"] < MIN_FACE_PX:
+            result["hint"] = (f"Gesicht nur {result['face_px']} px gross: Vergleich unzuverlaessig "
                               "(Werte fallen bei kleinen Gesichtern ab).")
-        for ref in references:
-            rf = self.faces(ref)
+        pick = gen if any_face else gen[idx:idx + 1] if gen else []
+        for ref, rf in zip(references, ref_faces):
             entry = {"reference": str(ref), "faces_in_reference": len(rf), "similarity": None}
-            if gen and rf:
-                entry["similarity"] = round(max(cosine(g.embedding, r.embedding) for g in pick for r in rf[:1]), 4)
+            if pick and rf:
+                entry["similarity"] = round(max(cosine(g.embedding, rf[0].embedding) for g in pick), 4)
             result["references"].append(entry)
         sims = [r["similarity"] for r in result["references"] if r["similarity"] is not None]
         result["mean_similarity"] = round(sum(sims) / len(sims), 4) if sims else None
         return result
+
+
+def _px(f: Face) -> int:
+    return round(max(f.bbox[2] - f.bbox[0], f.bbox[3] - f.bbox[1]))
+
+
+def pick_face(faces: list[Face], ref_embeddings: list, same_person: bool = False, min_det: float = None) -> int:
+    """Index des zu vergleichenden Gesichts in `faces` (nach Flaeche absteigend sortiert, wie `FaceEngine.faces`).
+
+    Standard: das groesste Gesicht mit Erkennungswert >= min_det (sonst das groesste). same_person: das Gesicht
+    mit der hoechsten mittleren Aehnlichkeit zu den Referenzen; nur fuer Bilder, in denen alle Gesichter dieselbe
+    Person zeigen sollen, weil es in einer Szene sonst eine kleine passende Nebenfigur statt der Hauptperson waehlt.
+    """
+    if not faces:
+        raise ValueError("keine Gesichter")
+    if same_person and ref_embeddings:
+        return max(range(len(faces)), key=lambda i: sum(cosine(faces[i].embedding, e) for e in ref_embeddings))
+    min_det = MIN_DET_SCORE if min_det is None else min_det
+    return next((i for i, f in enumerate(faces) if f.det_score >= min_det), 0)
 
 
 def verdict(sim, thresholds=(0.35, 0.5)) -> str:

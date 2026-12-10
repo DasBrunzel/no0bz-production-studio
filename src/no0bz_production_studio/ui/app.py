@@ -1221,7 +1221,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         from ..qc.face import FaceEngine, verdict
         with face_lock:
             fe = face_holder.setdefault("e", FaceEngine())
-            res = fe.compare(str(p), chars, any_face=q.any_face)
+            spec = registry.spec_for(meta)
+            res = fe.compare(str(p), chars, any_face=q.any_face, same_person=bool(spec and spec.data.get("faces_same_person")))
         res["verdict"] = verdict(res["mean_similarity"])
         res["any_face"] = q.any_face
         for e in res["references"]:
@@ -2524,7 +2525,9 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         # config/local.toml: Bilder verlassen den Rechner nicht.
         vision = {"url": cfg["ollama_url"], "model": cfg["qc_vision_model"]} if cfg["qc_vision_model"] else None
         with face_lock:
-            res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"), face_engine=_face_engine() if fe_ok else None, vision=vision)
+            spec = registry.spec_for(meta)
+            res = checks.quality_check(str(p), refs, emb, fmt=meta.get("format"), face_engine=_face_engine() if fe_ok else None, vision=vision,
+                                       size_from=spec.size_from if spec else None)
         res["missing_references"] = len([r for r in meta.get("references", []) if r.get("file") and not Path(r["file"]).is_file()])
         reviews.set_extra(rel, "qc_check", res)
         return res
