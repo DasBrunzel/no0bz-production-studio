@@ -3,6 +3,7 @@
   import { api, post, refImage } from "@lib/api.js";
   import { roleLabel, usable } from "@lib/labels.js";
   import { checkSize } from "@lib/sizes.js";
+  import VarField from "../generate/VarField.svelte";
   import { store, form, generate, requestBody, startsNow } from "@lib/store.svelte.js";
   import Icon from "@ui/Icon.svelte";
   import Badge from "../ui/Badge.svelte";
@@ -285,13 +286,13 @@
         </details>
       {/if}
       {#if workflow}
-        {#if workflow.experimental}<Badge tone="warn" class="self-start"><Icon name="alert" size={12} />Experimentell, noch ungetestet</Badge>{/if}
+        {#if workflow.experimental}<Badge tone="warn" class="self-start"><Icon name="alert" size={12} />{workflow.tested ? `Experimentell, getestet ${workflow.tested}` : "Experimentell, noch ungetestet"}</Badge>{/if}
         <p class="text-[12.5px] text-muted">{workflow.description}</p>
         {#each workflow.vars as v (v)}
-          <Field label={v}><Input class="font-mono" bind:value={form.vars[v]} /></Field>
+          <VarField name={v} ui={workflow.var_ui?.[v]} vars={form.vars} />
         {/each}
         {#each extraVars as v (v)}
-          <Field label="{v} (Standard {workflow.defaults[v]})"><Input class="font-mono" bind:value={form.vars[v]} /></Field>
+          <VarField name={v} ui={workflow.var_ui?.[v]} fallback={workflow.defaults[v]} vars={form.vars} />
         {/each}
         {#if workflow.lora_slot}<LoraPicker workflowId={workflow.id} />{/if}
       {/if}

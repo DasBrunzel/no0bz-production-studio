@@ -25,7 +25,7 @@ from ..loras import norm as lora_norm
 from .. import content_policy, face_fix, hf_token, model_catalog, model_copy, modules as modreg, trash, config_edit, prompt_assistant, translate as tr
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
-from ..errors import ComfyConnectionError, StudioError
+from ..errors import ComfyConnectionError, StudioError, WorkflowError
 from ..formats import cap_edge, resolve_size
 from ..jobs import JobManager, TestBatch
 from ..joblog import JobLog
@@ -411,7 +411,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             need = w.data.get("min_vram_gb", 8)
             ok = ex or vram + 0.5 >= need
             out.append({"id": w.id, "engine": w.engine, "mode": w.mode, "refs": w.data["refs"], "vars": w.vars,
-                        "defaults": w.defaults, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
+                        "defaults": w.defaults, "var_ui": w.data.get("var_ui") or {}, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
                         "size_from": w.size_from, "max_edge": w.data.get("max_edge"), "min_vram_gb": need, "lora_slot": w.data.get("lora_slot"), "needs": w.data.get("needs") or [], "experimental": bool(w.data.get("experimental")),
                         "available": ok,
                         "reason": None if ok else f"Braucht ca. {need:g} GB VRAM (erkannt: {vram:g} GB). Experten-Modus schaltet alles frei."})
@@ -778,6 +778,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
     def ensure_allowed(spec, req=None):
         """Modul-Richtlinie (youth_safe) und VRAM pruefen; VRAM-Sperre nur im Normalmodus."""
         if req is not None:
+            try:
+                spec.check_vars({**spec.defaults, **(getattr(req, "vars", None) or {})})
+            except WorkflowError as e:
+                raise StudioError(str(e))
             minors = any(r.role == "character" and cards.age_mode_of(Path(r.path)) == "minor" for r in req.refs) \
                 or bool(req.pose_source and cards.age_mode_of(Path(req.pose_source)) == "minor")
             if module_policy(req.module, internal=True) == "sfw_only" or minors:

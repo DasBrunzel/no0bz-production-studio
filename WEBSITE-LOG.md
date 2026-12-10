@@ -1042,3 +1042,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein Bild, das per Klick in der Oberfläche gestartet wurde, brachte das Testskript durcheinander (es wartete auf den falschen Auftrag); das Skript prüft jetzt die Auftragsliste.
 - Entscheidungen: Ref-Boost bleibt 4 (die Empfehlung 2 des LoRA-Autors war hier schlechter), Platzierung bleibt „aligned“; beides ist als Variable einstellbar.
 - Bildvorschläge: sechs Fischer nebeneinander (Raw vielfältig, Turbo gleich); Leuchtturm vorher / Winternacht Turbo / Winternacht Raw; Fischer mit und ohne Mann im Hintergrund.
+
+## 2026-12-10 – Statistik statt Einzelbild: Krea 2 Raw gegen Turbo
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI (Krea 2 Raw/Turbo), Studio-API, InsightFace, CLIP, eingebauter Browser, Svelte/Vite
+- Ergebnis: Mit 24 weiteren Läufen (bis zu sechs Seeds je Variante) sind die Eindrücke jetzt belegt: Raw liefert messbar vielfältigere Bilder, Turbo trifft Personen im Mittel besser, der Regler „Ref-Boost“ ist mit 4 besser als mit 2, und die neue Platzierung „neben das Szenenbild“ bringt keinen klaren Vorteil. Die Einstellungen sind in der Oberfläche jetzt verständliche Auswahlfelder statt Codewörter.
+- Schwierigkeiten: Einzelne Seeds streuen stark (Raw 0,49 bis 0,73 Ähnlichkeit) – ein einzelnes Bild hätte zu falschen Schlüssen geführt.
+- Entscheidungen: Standardwerte unverändert; Hinweise in der Oberfläche nennen die Testergebnisse.
+- Bildvorschläge: sechs Fischer Raw gegen sechs Fischer Turbo; Screenshot der neuen Felder „Platzierung der Person“ und „Ref-Boost“.

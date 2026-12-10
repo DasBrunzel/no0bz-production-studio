@@ -1,13 +1,14 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Krea 2 Raw als Bildmodell)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Krea 2 Raw, Bedienung und Statistik)
 
 ## Krea 2 Raw als Bildmodell (2026-12-10, CachyOS)
 - Auftrag des Benutzers: Krea 2 ohne Turbo bei Erzeugen, Requisit, Ort und Text zu Bild. `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, Prüfsumme ok) ins Studio-ComfyUI geladen (allgemeine Download-Freigabe). Neu: Engine `krea2_raw`, Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, LoRA-Slot optional) und `krea2_raw.identity_edit.2` (Hinweis des Benutzers: Identity-Edit-LoRA ist auf Raw trainiert), Manifestfeld `max_edge` (Raw höchstens 1024 px je Seite). 370 Tests grün.
 - Mit Freigabe ComfyUI gestartet und beendet: 7 Läufe über die Studio-API ohne Fehler (150–260 s je Bild, Identity Raw 315 s gegen Turbo 140 s). Sehr natürlicher Foto-Look, Stil-LoRA wirkt; Gesichtsähnlichkeit Identity Raw 0,50 (Gesicht nur 108 px) gegen Turbo 0,71. Details `docs/knowledge/modelltests.md`.
 - **Node-Update (mit Freigabe):** `comfyui-krea2edit` 1.2.3 → 2.0.0 (Sicherung `~/no0bz-reference-studio-comfyui/backup/`), Variable `PLACE` in beiden Identity-Workflows. Vergleich: aligned bleibt besser (Turbo 0,71 unverändert, beside 0,61; Raw 0,49 / 0,37), Standard bleibt aligned.
 - **Offene Tests erledigt (2026-12-10):** 20 Läufe ohne Fehler. Raw sehr vielfältig je Seed, Turbo fast gleich; Ref-Boost 4 bleibt (2 schlechter); beside hilft nur Turbo beim starken Umstellen; neue Workflows `krea2.general_edit.2` / `krea2_raw.general_edit.2` (Entfernen und Winternacht sauber, LoRA ins Studio kopiert); Klick-Test auf allen vier Seiten ok, Größenhinweis für `max_edge` auf „Erzeugen“ ergänzt. Details `docs/knowledge/modelltests.md`.
-- Offen: Windows (Raw-Modell und General-Edit-LoRA dort noch nicht vorhanden); Statistik mit mehr Seeds; `PLACE`/`BOOST` sind in der Oberfläche freie Textfelder (keine Auswahlliste).
+- **Bedienung und Statistik erledigt (2026-12-10):** `var_ui` im Manifest → Auswahlliste „Platzierung der Person“ und Zahlenfeld „Ref-Boost“ auf „Erzeugen“, Werte serverseitig geprüft (im Browser geprüft). Statistik (24 weitere Läufe, 4–6 Seeds): Raw vielfältiger (CLIP 0,785 gegen 0,879), Turbo Identity 0,651 gegen Raw 0,607, BOOST 4 besser als 2 (je 4 von 5 Seeds), beside ohne klaren Vorteil. Details `docs/knowledge/modelltests.md`.
+- Offen: Windows (macht der Benutzer später; Raw-Modell und General-Edit-LoRA dort noch nicht vorhanden).
 
 ## Schrift auf Orten entfernen/ersetzen (2026-12-10, CachyOS)
 - Vom Benutzer gewählt („Was als nächstes?“). Neu: Workflow `qwen.segment_clean.1` (SAM3-Maske + Qwen-Edit nur im Maskenbereich, experimentell), API `POST /api/qc/clean-text`, Abschnitt „Schrift entfernen oder ersetzen“ in der Qualitätsprüfung des Ergebnis-Dialogs (nur nach Bestätigung, neues ungeprüftes Bild). Doku `docs/QC_ERWEITERT.md`.

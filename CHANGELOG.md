@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Bedienung Workflow-Variablen)
+- Manifestfeld `var_ui`: Workflow-Variablen bekommen auf „Erzeugen“ eine Auswahlliste (`choices`) oder ein Zahlenfeld (`type: number`, `min`/`max`/`step`) mit deutscher Beschriftung und Hinweis statt eines freien Textfelds (`generate/VarField.svelte`). Das Studio prüft die Werte vor dem Auftrag (`WorkflowSpec.check_vars`, auch in der Vorschau). Genutzt für Platzierung und Ref-Boost der Krea-Edit-Workflows.
+- Abzeichen „Experimentell“ zeigt das Testdatum statt „noch ungetestet“, wenn der Workflow getestet ist.
+- Statistik mit 24 weiteren Läufen in `docs/knowledge/modelltests.md`. Tests ergänzt (371 grün).
+
 ### Added (2026-12-10, CachyOS, Krea 2 offene Tests)
 - Workflows `krea2.general_edit.2` und `krea2_raw.general_edit.2` (General-Edit-LoRA v2, Bearbeitung per Anweisung, 1 Referenz, experimentell); LoRA aus der alten Installation ins Studio kopiert, Katalogeinträge ergänzt.
 - Variable `BOOST` (Ref-Boost, Standard 4) in den Krea-Identity- und General-Edit-Workflows.

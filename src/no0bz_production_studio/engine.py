@@ -166,6 +166,7 @@ class Engine:
         missing_vars = [v for v in spec.vars if v not in merged_vars]
         if missing_vars:
             raise WorkflowError(f"Fuer {spec.id} fehlen Variablen: {', '.join(missing_vars)}")
+        spec.check_vars(merged_vars)
         self.preflight(spec)
         user_loras, lora_warnings = self.check_loras(spec, req)
         chain = None

@@ -27,6 +27,24 @@ class WorkflowSpec:
     defaults = property(lambda s: s.data.get("defaults", {}))
     n_refs = property(lambda s: s.data["refs"]["max"])
 
+    def check_vars(self, values: dict) -> None:
+        """Prueft Variablen gegen `var_ui` im Manifest (Auswahlliste `choices`, Zahl mit `min`/`max`)."""
+        for k, ui in (self.data.get("var_ui") or {}).items():
+            if k not in values:
+                continue
+            v, label = values[k], ui.get("label", k)
+            if ui.get("choices"):
+                allowed = [c["value"] for c in ui["choices"]]
+                if v not in allowed:
+                    raise WorkflowError(f"{label}: '{v}' ist nicht erlaubt. Moeglich: {', '.join(allowed)}")
+            elif ui.get("type") == "number":
+                try:
+                    f = float(v)
+                except (TypeError, ValueError):
+                    raise WorkflowError(f"{label}: '{v}' ist keine Zahl.")
+                if f != f or ("min" in ui and f < ui["min"]) or ("max" in ui and f > ui["max"]):
+                    raise WorkflowError(f"{label}: {v} liegt ausserhalb von {ui.get('min')} bis {ui.get('max')}.")
+
     def render(self, values: dict) -> dict:
         """Ersetzt {{NAME}}. Zahlen bleiben Zahlen, Texte werden JSON-sicher eingesetzt."""
         text = self.path.read_text(encoding="utf-8")

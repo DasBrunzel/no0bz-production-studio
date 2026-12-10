@@ -113,6 +113,19 @@ class TestWorkflows(unittest.TestCase):
             self.assertIn("version", s.data)
             self.assertTrue(s.models)
 
+    def test_var_ui_checks(self):
+        spec = self.reg.get("krea2.identity_edit.2")
+        ok = {**spec.defaults}
+        spec.check_vars(ok)  # Standardwerte sind gueltig
+        spec.check_vars({**ok, "PLACE": "beside (right of target)", "BOOST": "2.5"})
+        for bad in ({"PLACE": "irgendwo"}, {"BOOST": 0.5}, {"BOOST": 9}, {"BOOST": "viel"}):
+            with self.assertRaises(WorkflowError, msg=str(bad)):
+                spec.check_vars({**ok, **bad})
+        for s in self.reg.specs:  # jede Auswahlliste enthaelt den Standardwert
+            for k, ui in (s.data.get("var_ui") or {}).items():
+                if ui.get("choices") and k in s.defaults:
+                    self.assertIn(s.defaults[k], [c["value"] for c in ui["choices"]], s.id)
+
     def test_numbers_stay_numbers(self):
         wf = self.reg.get("qwen.multiref.2").render(
             {"PROMPT": "x", "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "REF1": "a", "REF2": "b"})

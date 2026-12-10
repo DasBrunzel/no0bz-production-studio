@@ -1245,6 +1245,30 @@
    "defaults": {
     "PLACE": "aligned (trained)",
     "BOOST": 4.0
+   },
+   "var_ui": {
+    "PLACE": {
+     "label": "Platzierung der Person",
+     "hint": "„Auf das Szenenbild“ ist Standard. „Neben das Szenenbild“ lässt die Person freier umstellen; in den Tests (4 Seeds) ohne klaren Vorteil bei der Gesichtsähnlichkeit.",
+     "choices": [
+      {
+       "value": "aligned (trained)",
+       "label": "Auf das Szenenbild (Standard)"
+      },
+      {
+       "value": "beside (right of target)",
+       "label": "Neben das Szenenbild (freier umstellen)"
+      }
+     ]
+    },
+    "BOOST": {
+     "label": "Ref-Boost (Treue zur Referenz)",
+     "type": "number",
+     "min": 1.0,
+     "max": 8.0,
+     "step": 0.5,
+     "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
+    }
    }
   },
   {
@@ -1303,6 +1327,30 @@
    "defaults": {
     "PLACE": "aligned (trained)",
     "BOOST": 4.0
+   },
+   "var_ui": {
+    "PLACE": {
+     "label": "Platzierung der Person",
+     "hint": "„Auf das Szenenbild“ ist Standard. „Neben das Szenenbild“ lässt die Person freier umstellen; in den Tests (4 Seeds) ohne klaren Vorteil bei der Gesichtsähnlichkeit.",
+     "choices": [
+      {
+       "value": "aligned (trained)",
+       "label": "Auf das Szenenbild (Standard)"
+      },
+      {
+       "value": "beside (right of target)",
+       "label": "Neben das Szenenbild (freier umstellen)"
+      }
+     ]
+    },
+    "BOOST": {
+     "label": "Ref-Boost (Treue zur Referenz)",
+     "type": "number",
+     "min": 1.0,
+     "max": 8.0,
+     "step": 0.5,
+     "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
+    }
    }
   },
   {
@@ -1353,8 +1401,17 @@
    "experimental": true,
    "min_vram_gb": 8,
    "defaults": {
-    "PLACE": "aligned (trained)",
     "BOOST": 4.0
+   },
+   "var_ui": {
+    "BOOST": {
+     "label": "Ref-Boost (Treue zur Referenz)",
+     "type": "number",
+     "min": 1.0,
+     "max": 8.0,
+     "step": 0.5,
+     "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
+    }
    }
   },
   {
@@ -1405,8 +1462,17 @@
    "experimental": true,
    "min_vram_gb": 8,
    "defaults": {
-    "PLACE": "aligned (trained)",
     "BOOST": 4.0
+   },
+   "var_ui": {
+    "BOOST": {
+     "label": "Ref-Boost (Treue zur Referenz)",
+     "type": "number",
+     "min": 1.0,
+     "max": 8.0,
+     "step": 0.5,
+     "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
+    }
    }
   },
   {

@@ -277,6 +277,10 @@ class StudioApiTests(unittest.TestCase):
         self.assertEqual(pv.json()["size"], [1024, 576])
         sty = {**raw, "loras": [{"file": "krea2_style_airy_anime_watercolor.safetensors", "strength": 1.0, "enabled": True}]}
         self.assertEqual(self.c.post("/api/preview", json=sty).status_code, 200)
+        # /api/workflows liefert var_ui (Auswahl/Zahl) und max_edge an die Oberflaeche
+        wfs = {w["id"]: w for w in self.c.get("/api/workflows").json()}
+        self.assertEqual(wfs["krea2.identity_edit.2"]["var_ui"]["BOOST"]["type"], "number")
+        self.assertEqual(wfs["krea2_raw.text_to_image"]["max_edge"], 1024)
 
     def test_test_candidates_and_test_job(self):
         cand = self.c.get("/api/test/candidates?refs=0").json()

@@ -23,6 +23,19 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Krea 2 Raw/Turbo – Statistik mit mehr Seeds (Vielfalt, Ref-Boost, Platzierung beim Umstellen)
+- System: CachyOS
+- Setup: 24 weitere Läufe über die Studio-API (Aufbauten wie im Eintrag darunter), zusammen mit den früheren Läufen ausgewertet. (T) Fischer-Prompt 9:16, je 6 Seeds (1–5, 424242) für `krea2_raw.text_to_image` und `krea2.lora_t2i.0` ohne LoRA; Vielfalt = mittlere paarweise CLIP-Bildähnlichkeit (Studio-Klassifikator, ViT-B/32 ONNX), niedriger = vielfältiger. (I) Identity Wiese, je 5 Seeds (1–4, 424242), BOOST 4 und 2, Turbo und Raw. (R) Umstellen auf den U-Bahnsteig mit Turbo, je 4 Seeds (1–3, 424242), aligned und beside. Gesichtsähnlichkeit InsightFace gegen `JESSY_portrait`; Auswertungsskript im Sitzungs-Scratchpad.
+- Ergebnis: **gut belegt** – alle 24 Läufe ohne Fehler.
+  - Vielfalt: Raw 0,785 (0,695–0,854), Turbo 0,879 (0,818–0,914) → **Raw deutlich vielfältiger** (Sichtprüfung bestätigt: Turbo fast immer dieselbe Komposition).
+  - Identity Turbo: BOOST 4 Mittel 0,651 ± 0,047 (Gesicht 153 px), BOOST 2 0,630 ± 0,037; paarweise je Seed ist 4 in 4 von 5 Fällen besser (Mittel +0,02).
+  - Identity Raw: BOOST 4 0,607 ± 0,091 (122 px), BOOST 2 0,553 ± 0,056 (103 px); 4 in 4 von 5 Fällen besser (Mittel +0,05). Raw streut stärker (0,49–0,73) und liegt im Mittel unter Turbo; Turbo ist bei 3 von 5 Seeds besser.
+  - Umstellen Turbo: aligned 0,448 ± 0,076, beside 0,470 ± 0,092; beside nur in 2 von 4 Seeds besser → **kein klarer Unterschied**.
+- Stärken / Schwächen: nur ein Motiv je Aufbau, 4–6 Seeds; Gesichter teils klein (Raw ~100–130 px), Werte dort unsicherer.
+- Laufzeit / VRAM: wie zuvor (Raw t2i ~150 s, Turbo ~40 s, Identity Turbo ~135 s / Raw ~320 s); kein OOM.
+- Empfehlung: Standard bleibt BOOST 4 und Platzierung „aligned“ (beide Hinweise in der Oberfläche angepasst). Raw für Varianten, Turbo für Personentreue.
+- Belege: `Bilder/Data/default/2026-12-10/kreaStat_{T,I,R}_v*.png` (gitignoriert).
+
 ### 2026-12-10 – Krea 2 Raw/Turbo – offene Tests: Seeds, Ref-Boost, „beside“ beim Umstellen, General-Edit-LoRA v2, Klick-Test
 - System: CachyOS
 - Setup: Studio-API `/api/generate` (Skript im Sitzungs-Scratchpad), Node-Paket `comfyui-krea2edit` 2.0.0. (A) Fischer-Prompt 9:16, Raw (`krea2_raw.text_to_image`) Seeds 1/2 (+424242 aus dem Raw-Test), Turbo (`krea2.lora_t2i.0` ohne LoRA) Seeds 1/2/424242. (B) Identity Wiese wie zuvor, BOOST 4 gegen 2, Seeds 424242 und 1, Turbo und Raw. (C) starkes Umstellen: Szene = Raw-U-Bahnsteig (`Bilder/orte/TEST_ubahnsteig_kreaRaw.png`), Person = `JESSY_portrait` (nur Kopf), „sits on a bench …, seen from the side, full body, long dark wool coat …“, 16:9, aligned gegen beside. (D) neue Workflows `krea2.general_edit.2` / `krea2_raw.general_edit.2` (General-Edit-LoRA v2, aus der alten Installation ins Studio kopiert, `cmp` ok): Fischerbild „Remove the man in the background on the left“, Leuchtturm „Make it a snowy winter night …“. Dazu ein Bild per Klick auf „Erzeugen“ (Engine Krea 2 Raw, ohne Referenz). Gesichtsähnlichkeit InsightFace gegen `JESSY_portrait`.

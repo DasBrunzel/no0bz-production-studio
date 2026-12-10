@@ -75,7 +75,7 @@
    ],
    "ref_boost": {{BOOST}},
    "fit_mode": "fit",
-   "ref_position": "{{PLACE}}",
+   "ref_position": "aligned (trained)",
    "vae": [
     "3",
     0
