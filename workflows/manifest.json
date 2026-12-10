@@ -1194,7 +1194,7 @@
    "mode": "generate",
    "version": "1.0.0",
    "file": "krea/krea2_identity_edit_2.json",
-   "description": "Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch (z. B. 'Replace the woman with this person. Keep pose, framing and background.'). Ref-Boost 4, 10 Schritte, CFG 1. Experimentell.",
+   "description": "Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch (z. B. 'Replace the woman with this person. Keep pose, framing and background.'). Ref-Boost 4, 10 Schritte, CFG 1. Experimentell. Platzierung der Person ueber PLACE: 'aligned (trained)' (Standard) oder 'beside (right of target)' (Node-Paket comfyui-krea2edit >= 2.0.0).",
    "refs": {
     "min": 2,
     "max": 2
@@ -1241,7 +1241,10 @@
    "experimental": true,
    "min_vram_gb": 8,
    "youth_safe": true,
-   "youth_only": true
+   "youth_only": true,
+   "defaults": {
+    "PLACE": "aligned (trained)"
+   }
   },
   {
    "id": "krea2_raw.identity_edit.2",
@@ -1249,7 +1252,7 @@
    "mode": "generate",
    "version": "1.0.0",
    "file": "krea/krea2_raw_identity_edit_2.json",
-   "description": "Krea 2 Raw (ohne Turbo) + Identity-Edit-LoRA v2 (conradlocke, auf Raw trainiert), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch. Ref-Boost 4, 20 Schritte, CFG 3 (Gegenprompt mit Bild), hoechstens 1024 px je Seite. Experimentell.",
+   "description": "Krea 2 Raw (ohne Turbo) + Identity-Edit-LoRA v2 (conradlocke, auf Raw trainiert), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch. Ref-Boost 4, 20 Schritte, CFG 3 (Gegenprompt mit Bild), hoechstens 1024 px je Seite. Experimentell. Platzierung der Person ueber PLACE: 'aligned (trained)' (Standard) oder 'beside (right of target)' (Node-Paket comfyui-krea2edit >= 2.0.0).",
    "refs": {
     "min": 2,
     "max": 2
@@ -1295,7 +1298,10 @@
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
    "min_vram_gb": 8,
-   "max_edge": 1024
+   "max_edge": 1024,
+   "defaults": {
+    "PLACE": "aligned (trained)"
+   }
   },
   {
    "id": "h3image.multiref.2",

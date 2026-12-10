@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Krea-2-Nodes 2.0.0)
+- Studio-ComfyUI: Node-Paket `comfyui-krea2edit` mit Freigabe von 1.2.3 auf 2.0.0 aktualisiert (alte Version gesichert). `krea2.identity_edit.2` und `krea2_raw.identity_edit.2` haben die Variable `PLACE` (Platzierung der Person: `aligned (trained)` Standard, `beside (right of target)`). Echter Vergleich in `docs/knowledge/modelltests.md`; Standard unverändert.
+
 ### Added (2026-12-10, CachyOS, Krea 2 Raw)
 - Bildmodell **Krea 2 Raw** (Grundmodell ohne Turbo, `krea2_raw_fp8_scaled.safetensors` von Comfy-Org/Krea-2, 13,1 GB, mit Prüfsumme ins Studio-ComfyUI geladen): Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, optionaler LoRA-Slot Basis `krea2`) und `krea2_raw.identity_edit.2` (Identity-Edit-LoRA v2, 2 Referenzen, 20 Schritte, CFG 3), beide experimentell. Neue Engine `krea2_raw` auf „Erzeugen“; Modell „Krea 2 Raw“ bei Text zu Bild, Requisit und Ort.
 - Manifestfeld `max_edge` (größte Kantenlänge, `formats.cap_edge`): Raw rechnet höchstens 1024 px je Seite. Tests ergänzt (370 grün), 7 echte Läufe ohne Fehler (`docs/knowledge/modelltests.md`).

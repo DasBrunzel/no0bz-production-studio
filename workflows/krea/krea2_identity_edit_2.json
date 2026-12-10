@@ -111,6 +111,8 @@
    "ref_boost": 4.0,
    "ref_boost_a": 1.0,
    "fit_mode": "fit",
+   "ref_position": "{{PLACE}}",
+   "ref_position_a": "aligned (trained)",
    "vae": [
     "3",
     0

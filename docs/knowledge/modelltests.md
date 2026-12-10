@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Krea 2 Identity Edit V2 mit Node-Paket `comfyui-krea2edit` 2.0.0 – Platzierung „aligned“ gegen „beside“ (Turbo und Raw)
+- System: CachyOS
+- Setup: Node-Paket mit Freigabe des Benutzers von 1.2.3 auf **v2.0.0** (13ef60f, wie unter Windows) aktualisiert, alte Version gesichert unter `~/no0bz-reference-studio-comfyui/backup/comfyui-krea2edit_1.2.3_2026-12-10`; keine neuen Python-Pakete. Neue Variable `PLACE` in `krea2.identity_edit.2` und `krea2_raw.identity_edit.2` (→ `ref_position` der Person; Szene fest `aligned (trained)`). Studio-API, Seed 424242, 3:4, Bild 1 = `wiese_ohne_person`, Bild 2 = `JESSY_ganzkoerper`, Prompt wie im Raw-Test (Eintrag unten). Gesichtsähnlichkeit InsightFace gegen `JESSY_portrait`.
+- Ergebnis: **aligned bleibt Standard.** Turbo aligned 0,71 (162 px) – gleich wie mit 1.2.3 (0,71), also kein Rückschritt durch das Update; Turbo beside 0,61 (141 px); Raw aligned 0,49 (108 px, vorher 0,50); Raw beside 0,37 (115 px). Alle vier ohne Fehler.
+- Stärken / Schwächen: „beside“ lockert die Bildaufteilung (Raw: Person seitlich versetzt, leicht gedreht, Füße knapp am Rand), kostet aber Gesichtsähnlichkeit. Bei diesem Test steht die Person in der Referenz schon frontal und ganz im Bild, „beside“ hat hier also wenig zu gewinnen; Nutzen bei stärkerem Umstellen (andere Pose, Ausschnitt) nicht getestet.
+- Laufzeit / VRAM: Turbo 140 s / 130 s, Raw 325 s / 320 s (960×1280 bzw. 768×1024), kein OOM.
+- Empfehlung: `PLACE` auf `aligned (trained)` lassen; `beside (right of target)` nur ausprobieren, wenn die Person stark umgestellt werden soll. Ein Seed, ein Motiv.
+- Belege: `Bilder/Data/default/2026-12-10/kreaPlace_test_v01..v04.png` (gitignoriert).
+
 ### 2026-12-10 – Krea 2 Raw (ohne Turbo, fp8 scaled) – Text zu Bild, Requisit, Ort und Identity Edit V2 (`krea2_raw.*`)
 - System: CachyOS
 - Setup: `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, SHA-256 geprüft), Text-Encoder `qwen3vl_4b_fp8_scaled`, VAE `qwen_image_vae` wie bei Turbo. Workflow `krea2_raw.text_to_image`: 52 Schritte, CFG 3,5, euler/simple, leerer Gegenprompt (CLIPTextEncode), Größe auf höchstens 1024 px je Seite begrenzt (Manifest `max_edge`, Vorgabe der ComfyUI-Doku). `krea2_raw.identity_edit.2`: wie `krea2.identity_edit.2` (Identity-Edit-LoRA v2, auf Raw trainiert, Ref-Boost 4, Gegenprompt mit Bild, Node-Paket `comfyui-krea2edit` 1.2.3), aber Raw, 20 Schritte, CFG 3,0 (Empfehlung des LoRA-Autors für Raw bei General Edit). Studio-API `/api/generate`, Seed 424242, je 1 Bild: (1) Leuchtturm 16:9, (2) dito + airy anime watercolor 1,0, (3) alter Fischer 9:16, (4) Requisit Messinglaterne 1:1 (Modul `props`), (5) Ort leerer U-Bahnsteig 16:9 (Modul `locations`), (6) Vergleich `krea2.identity_edit.2` (Turbo) und (7) `krea2_raw.identity_edit.2`, je Bild 1 = `wiese_ohne_person`, Bild 2 = `JESSY_ganzkoerper`, 3:4, raw_prompt „Place this person in the meadow, standing full body …“.

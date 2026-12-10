@@ -1026,3 +1026,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Raw verträgt höchstens 1024 Pixel je Seite. Dafür bekam das Studio eine allgemeine Größenbegrenzung je Workflow. Mit Referenz waren die Gesichter dadurch klein und die gemessene Ähnlichkeit niedriger als bei Turbo.
 - Entscheidungen: Raw bleibt experimentell; für Personen mit Referenz bleibt Turbo die Empfehlung. Das Identity-Edit-LoRA ist laut Autor auf Raw trainiert und lief dort ohne Anpassung.
 - Bildvorschläge: leerer U-Bahnsteig (Raw); Leuchtturm Foto gegen Aquarell-LoRA; Jessy auf der Wiese Turbo gegen Raw.
+
+## 2026-12-10 – Krea-Erweiterung auf Version 2 aktualisiert
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI (Krea 2 Turbo und Raw, Identity-Edit-LoRA v2), Studio-API, InsightFace, git
+- Ergebnis: Die ComfyUI-Erweiterung für das Krea-Identity-LoRA ist auf Version 2 aktualisiert. Sie erlaubt, eine Person „neben“ statt „auf“ das Szenenbild zu legen, damit sie freier umgestellt werden kann. Im Vergleich blieb die bisherige Einstellung besser bei der Gesichtsähnlichkeit, deshalb bleibt sie Standard; die neue ist als Option wählbar.
+- Schwierigkeiten: keine; das Update ist abwärtskompatibel, die alten Ergebnisse ließen sich genau reproduzieren.
+- Entscheidungen: Alte Version gesichert statt gelöscht; neue Platzierung nur als Option.
+- Bildvorschläge: Vier Bilder nebeneinander (Turbo/Raw, „auf“/„neben“).
