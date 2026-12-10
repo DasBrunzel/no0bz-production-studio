@@ -72,6 +72,7 @@
   const textRow = $derived(result?.checks?.find((c) => c.area === "Text"));
   let txSegment = $state("lettering, shop sign, text");
   let txText = $state("");
+  let txMax = $state(8);
   let txConfirming = $state(false);
   let txBusy = $state(false);
   let txStarted = $state("");
@@ -79,6 +80,7 @@
     path;
     txSegment = "lettering, shop sign, text";
     txText = "";
+    txMax = 8;
     txConfirming = false;
     txStarted = "";
   });
@@ -86,7 +88,7 @@
     const p = path;
     txBusy = true;
     try {
-      const r = await post("/api/qc/clean-text", { path: p, segment: txSegment, text: txText });
+      const r = await post("/api/qc/clean-text", { path: p, segment: txSegment, text: txText, max_objects: txMax });
       if (p === path) {
         txStarted = r.state === "queued" ? "Der Lauf wartet in der Warteschlange." : "Der Lauf läuft.";
         txConfirming = false;
@@ -153,12 +155,18 @@
         <Field label="Neuer Text (leer lassen = Schrift entfernen)">
           <Input maxlength="40" bind:value={txText} oninput={() => (txConfirming = false)} />
         </Field>
+        <Field label="Wie viele Treffer je Stichwort? (1 = nur der deutlichste, schärfer; 8 = alle Schilder im Bild)">
+          <Select value={txMax} onchange={(e) => { txMax = Number(e.currentTarget.value); txConfirming = false; }}>
+            {#each [1, 2, 3, 4, 5, 6, 7, 8] as n}<option value={n}>{n}</option>{/each}
+          </Select>
+        </Field>
+        <p class="text-[12.5px] text-muted">Qwen bearbeitet einen Ausschnitt um alle Treffer. Liegen sie nah beieinander (z. B. ein Plakat), bleibt der Bereich fast so scharf wie das Bild; liegen sie quer über das Bild verteilt, wird er etwas weicher.</p>
         {#if txStarted}<Note tone="ok">{txStarted} Das neue Bild erscheint unter Ergebnisse als „ungeprüft“.</Note>{/if}
         {#if !txConfirming}
           <div><Button disabled={!txSegment.trim() || txBusy} onclick={() => (txConfirming = true)}>Weiter</Button></div>
         {:else}
           <Note tone="warn">
-            Soll die Schrift auf „{txSegment.trim()}“ {txText.trim() ? `durch „${txText.trim()}“ ersetzt` : "entfernt"} werden? Nur der erkannte Bereich ändert sich; die Maske kann mehrere Schilder treffen oder danebenliegen, bitte das Ergebnis prüfen.
+            Soll die Schrift auf „{txSegment.trim()}“{txMax > 1 ? ` (bis zu ${txMax} Treffer je Stichwort)` : " (je Stichwort nur der deutlichste Treffer)"} {txText.trim() ? `durch „${txText.trim()}“ ersetzt` : "entfernt"} werden? Nur der erkannte Bereich ändert sich; die Maske kann mehrere Schilder treffen oder danebenliegen, bitte das Ergebnis prüfen.
           </Note>
           <div class="grid grid-cols-2 gap-2">
             <Button disabled={txBusy} onclick={() => (txConfirming = false)}>Abbrechen</Button>

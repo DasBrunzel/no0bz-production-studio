@@ -273,7 +273,20 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(post(segment="  ").status_code, 400)
         self.assertEqual(post(segment="x" * 61).status_code, 400)
         self.assertEqual(post(text="x" * 41).status_code, 400)
+        self.assertEqual(post(max_objects=0).status_code, 400)        # Treffer je Stichwort: 1 bis 8
+        self.assertEqual(post(max_objects=9).status_code, 400)
         self.assertEqual(self.c.post("/api/qc/clean-text", json={"path": "../x.png"}).status_code, 400)
+
+    def test_qc_clean_text_segment_var_per_max_objects(self):
+        # Standard 8 Treffer je Stichwort; bei 1 nur das Stichwort ohne ":1" (ComfyUI reicht ":1" sonst wörtlich weiter).
+        path = self._qc_fix_result(with_ref=False)
+        self.c.post("/api/queue/pause", json={})
+        with mock.patch.object(JobManager, "start", autospec=True, side_effect=JobManager.start) as start:
+            for kw in ({}, {"max_objects": 1}, {"max_objects": 3}):
+                r = self.c.post("/api/qc/clean-text", json={"path": path, "segment": "poster, sign", **kw})
+                self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual([c.args[1].vars["SEGMENT"] for c in start.call_args_list], ["poster:8, sign:8", "poster, sign", "poster:3, sign:3"])
+        self.assertEqual(self.c.get("/api/result", params={"path": path}).json()["review"]["qc_text_fix"]["max_objects"], 3)
 
     def test_qc_clean_text_youth_module_refused(self):
         path = self._qc_fix_result(module="character_youth")
@@ -292,7 +305,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(item["summary"]["workflow"], "qwen.segment_clean.1")
         self.assertIn('"CAFE LUNA"', item["summary"]["scene"])
         review = self.c.get("/api/result", params={"path": path}).json()["review"]
-        self.assertEqual(review["qc_text_fix"], {"job": job["job"], "segment": "shop sign", "text": "CAFE LUNA"})
+        self.assertEqual(review["qc_text_fix"], {"job": job["job"], "segment": "shop sign", "text": "CAFE LUNA", "max_objects": 8})
         self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
 

@@ -1093,3 +1093,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Keine neuen Erweiterungen installiert, sondern die schon vorhandenen Ausschnitt-/Zurücksetz-Knoten genutzt; die neue Version bleibt Standard, weil sie nie schlechter ist.
 - Bildvorschläge: Streifen Original / vorher / nachher am Plakat „JAZZ NIGHT“ (`vergleich_poster_n1_1treffer.png`), Parkbank-Szene Buch → rote Tasse.
 
+## 2026-12-10 – Trefferzahl auch bei der Schrift-Korrektur wählbar
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte/Vite, pytest, eingebauter Browser der Claude-Desktop-App (ohne ComfyUI)
+- Ergebnis: Bei „Schrift entfernen oder ersetzen“ lässt sich jetzt wählen, wie viele Treffer je Stichwort bearbeitet werden. Mit einem Treffer (z. B. ein Plakat mit neuem Titel) bleibt der bearbeitete Ausschnitt klein und das Ergebnis scharf; Standard bleibt „alle Schilder im Bild“.
+- Schwierigkeiten: keine; der Klick-Test lief mit angehaltener Warteschlange, der Testauftrag wurde danach entfernt.
+- Entscheidungen: Standard 8 beibehalten, damit sich am gewohnten „Schrift überall entfernen“ nichts ändert; die Rückfrage nennt die gewählte Trefferzahl.
+- Bildvorschläge: Ausschnitt des Abschnitts „Schrift entfernen oder ersetzen“ mit der neuen Auswahl und der Rückfrage.
+

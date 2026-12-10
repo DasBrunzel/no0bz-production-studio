@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Trefferwahl Schrift-Korrektur)
+- „Schrift entfernen oder ersetzen“: Auswahl „Wie viele Treffer je Stichwort?“ (1–8, Standard 8) in der Oberfläche, `max_objects` in `POST /api/qc/clean-text` (geprüft, im Vermerk `qc_text_fix`). Mit 1 Treffer bleibt der Ausschnitt klein und der Bereich scharf (siehe Segment-Workflows 1.2.0). Unit-Test `test_qc_clean_text_segment_var_per_max_objects`, Klick-Test im Browser.
+
 ### Changed (2026-12-10, CachyOS, Segment-Workflows 1.2.0)
 - `qwen.segment_clean.1` und `qwen.segment_swap` 1.2.0: Qwen bearbeitet nur noch einen **Ausschnitt** um die SAM3-Maske (Rand `context_factor` 1,5 + 64 px, ca. 1 MP) statt des ganzen Bildes; `AUSBOSS_NODES_CropForInpaint` / `AUSBOSS_NODES_StitchInpaint` (AusBoss 2.30, bereits installiert) ersetzen `GetImageSize`, `ImageScale`, `ImageBlur`, `ImageToMask`, `ImageCompositeMasked`. Ausgabe weiter in Originalgröße, außerhalb der Maske pixelgleich; leere Maske gibt das Original unverändert zurück. Gemessen: Plakat mit 1 Treffer Laplace-Varianz 885 → 2445 (Original 3114); weit verteilte Treffer ohne Gewinn.
 - `scripts/segment_clean_test.py`: Optionen `--swap` (Segment-Swap), `--tag`, `--workflows` (A/B gegen eine alte Workflow-Version).

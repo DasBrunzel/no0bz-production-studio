@@ -2575,13 +2575,16 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         path: str                 # Ergebnis mit Schrift (wird nie veraendert; es entsteht ein neues Bild)
         segment: str = "lettering, shop sign, text"  # Stichwoerter fuer die SAM3-Maske (Komma-getrennt, je bis 8 Treffer)
         text: str = ""            # leer = Schrift entfernen, sonst genau dieser Text
+        max_objects: int = 8      # hoechstens so viele Treffer je Stichwort (1-8); 1 = kleiner Ausschnitt, schaerfer (Test 2026-12-10)
         seed: int | None = None
 
     @app.post("/api/qc/clean-text")
     def qc_clean_text(f: QcTextIn):
         """Korrekturlauf nach Bestaetigung des Benutzers: Schrift auf einem Bildteil (Schild, Plakat ...) entfernen oder durch einen
         gewuenschten Text ersetzen (Workflow qwen.segment_clean.1, nur im Maskenbereich). Ergebnis ist ein neues, ungeprueftes Bild."""
-        from ..qc.checks import mask_terms, sam3_mask_prompt, text_clean_prompt
+        from ..qc.checks import MASK_MAX_OBJECTS, mask_terms, sam3_mask_prompt, text_clean_prompt
+        if not 1 <= f.max_objects <= MASK_MAX_OBJECTS:
+            raise StudioError(f"Anzahl der Treffer je Stichwort: 1 bis {MASK_MAX_OBJECTS}.")
         p = reviews.resolve(f.path)
         meta = reviews._read(reviews.sidecar(p))
         segment = ", ".join(mask_terms(f.segment))
@@ -2597,13 +2600,13 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         spec = registry.get("qwen.segment_clean.1")
         req = GenerationRequest(scene=scene, refs=refs, fmt=meta.get("format") if meta.get("format") in formats.RATIOS else "16:9", quality="standard",
                                 engine="qwen", mode=spec.mode, workflow_id=spec.id, project=p.relative_to(reviews.root).parts[0],
-                                name=p.stem.rsplit("_v", 1)[0] + "_schrift", seed=f.seed, count=1, vars={"SEGMENT": sam3_mask_prompt(segment)},
+                                name=p.stem.rsplit("_v", 1)[0] + "_schrift", seed=f.seed, count=1, vars={"SEGMENT": sam3_mask_prompt(segment, f.max_objects)},
                                 raw_prompt=True, expert=expert(), nsfw=bool(meta.get("nsfw")), module=module)
         ensure_allowed(spec, req)
         what = f"Schrift auf {segment} " + (f"durch \"{text}\" ersetzen" if text else "entfernen")
         job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "qwen", "scene": what, "format": req.fmt,
                                "refs": 1, "name": req.name, "project": req.project, "module": module, "cards": []})
-        reviews.set_extra(f.path, "qc_text_fix", {"job": job["id"], "segment": segment, "text": text})
+        reviews.set_extra(f.path, "qc_text_fix", {"job": job["id"], "segment": segment, "text": text, "max_objects": f.max_objects})
         return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
 
     face_dl = {"running": False, "error": None}
