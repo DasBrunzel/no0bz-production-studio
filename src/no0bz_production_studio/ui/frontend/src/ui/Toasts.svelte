@@ -1,8 +1,12 @@
 <script>
   import { ui, closeToast } from "@lib/ui.svelte.js";
   import Icon from "@ui/Icon.svelte";
+  // owner: Kennung des Fensters, in dem der Bereich steckt (null = Seite).
+  let { owner = null } = $props();
+  const shown = $derived((ui.dialogs.at(-1) ?? null) === owner);
 </script>
 
+{#if shown}
 <div class="pointer-events-none fixed bottom-24 left-1/2 z-50 flex w-[min(480px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2 lg:bottom-6" role="status" aria-live="polite">
   {#each ui.toasts as t (t.id)}
     <div class="pointer-events-auto flex animate-[pop_180ms_var(--ease-out-soft)] items-start gap-3 rounded-2xl border border-line-strong bg-raised/95 py-3 pr-2 pl-4 shadow-glow backdrop-blur">
@@ -17,3 +21,4 @@
     </div>
   {/each}
 </div>
+{/if}

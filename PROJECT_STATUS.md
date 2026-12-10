@@ -1,6 +1,11 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Erwachsenen-LoRAs getestet)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Aufräumblock)
+
+## Aufräumblock (2026-12-10, CachyOS)
+- Vom Benutzer gewählt. (1) **Doppelte Meldung behoben:** Seite (`App.svelte`) und jedes Fenster (`Dialog.svelte`) zeichneten einen eigenen Meldungsbereich; jetzt nur das oberste Fenster bzw. die Seite (`ui.dialogs`). Im Browser geprüft: Ergebnis-Dialog offen → ein Bereich, echte Meldung einmal; nach dem Schließen wieder der Bereich der Seite; keine Konsolenfehler. (2) **LoRA-Auswahl mit Haken NSFW per Klick geprüft** (Krea 2 Turbo, `krea2.identity_lora.2`): ohne Haken 24 LoRAs, mit Haken 28 (Khyle, Snegovski, HMNSFW, NSFW-Helper mit Marke „Erwachsenen-Inhalt“); gewählte Khyle fällt beim Abwählen heraus und kommt nicht von selbst zurück, eine normale LoRA bleibt gewählt. Kein Fehler, keine Änderung. (3) Escape-Warnung in `tests/unit/test_model_paths.py` behoben. 392 Tests grün.
+- Nebenwirkung des Tests: Knopf „Messen“ am Bild `nsfwtest_2026-12-10/…/PR_ohne_v01.png` hat den Gesichtswert in dessen `review.json` gespeichert (Status bleibt „ungeprüft“).
+- Nächste Kandidaten: Schrift-Korrektur in Originalgröße und mehr Treffer bei `qwen.segment_swap` (braucht ComfyUI), schwache Stil-LoRAs mit mehr Seeds.
 
 ## Erwachsenen-LoRAs mit passendem Prompt getestet (2026-12-10, CachyOS)
 - Auftrag: die sieben `adult`-LoRAs mit Erwachsenen-Prompt prüfen. Nur Karte Jessy Fraser (29, `fictional`) erfüllt die Inhaltsregeln; jeder Auftrag lief vorher durch `content_policy.check_request`. ComfyUI für den Test gestartet und wieder beendet; 34 Läufe ohne Fehler (Identity Turbo 128–157 s, Raw 222–237 s).
@@ -12,7 +17,7 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, Erwachsenen-LoRAs getestet)
 - Neu: Inhaltsklasse `adult` (nur mit Haken NSFW, `docs/CONTENT_POLICY.md`), LoRA-Slot bei `h3image.text_to_image`, Workflows `krea2(.raw).identity_lora.2`, Skript `scripts/lora_batch_test.py`; 390 Tests grün (ein einzelner, nicht wiederholbarer Fehlschlag in einem Lauf, danach zweimal grün).
 - **Befund:** Stil-LoRAs Khyle und Linestyle zeigten bei harmlosem Prompt ungefragt Nacktheit, Snegovski stark sexualisiert → als `adult` eingestuft (Benutzer kann anders entscheiden).
 - **Krea 2 Anime (auf Wunsch des Benutzers, 2026-12-10):** `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB, keine LoRA, sondern Turbo-Fine-Tune) als Engine `krea2_anime` / Workflow `krea2_anime.text_to_image` eingebaut, 4 Läufe ok (32–40 s), Anime-Look nur auf Verlangen im Prompt. Windows: Modell fehlt dort.
-- **Offen:** `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet; Windows ungetestet (Raw-identity_lora seit dem Erwachsenen-LoRA-Test gelaufen); Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser fehlt.
+- **Offen:** `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet; Windows ungetestet (Raw-identity_lora seit dem Erwachsenen-LoRA-Test gelaufen); Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser **erledigt 2026-12-10** (siehe Aufräumblock).
 
 ## Krea 2 Raw als Bildmodell (2026-12-10, CachyOS)
 - Auftrag des Benutzers: Krea 2 ohne Turbo bei Erzeugen, Requisit, Ort und Text zu Bild. `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, Prüfsumme ok) ins Studio-ComfyUI geladen (allgemeine Download-Freigabe). Neu: Engine `krea2_raw`, Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, LoRA-Slot optional) und `krea2_raw.identity_edit.2` (Hinweis des Benutzers: Identity-Edit-LoRA ist auf Raw trainiert), Manifestfeld `max_edge` (Raw höchstens 1024 px je Seite). 370 Tests grün.
@@ -25,7 +30,7 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, Erwachsenen-LoRAs getestet)
 ## Schrift auf Orten entfernen/ersetzen (2026-12-10, CachyOS)
 - Vom Benutzer gewählt („Was als nächstes?“). Neu: Workflow `qwen.segment_clean.1` (SAM3-Maske + Qwen-Edit nur im Maskenbereich, experimentell), API `POST /api/qc/clean-text`, Abschnitt „Schrift entfernen oder ersetzen“ in der Qualitätsprüfung des Ergebnis-Dialogs (nur nach Bestätigung, neues ungeprüftes Bild). Doku `docs/QC_ERWEITERT.md`.
 - Mit Freigabe ComfyUI gestartet und wieder beendet: 4 Ortsbilder über die API und ein Lauf per Klick, 43–73 s je Lauf, ohne Fehler; 368 Tests grün. **Befund:** SAM3 liefert je Stichwort nur einen Treffer, erst „Stichwort:8“ mit „lettering, shop sign, text“ erfasst die großen Ladenschilder; dann ist die Schrift weg und „CAFE LUNA“ wird sauber geschrieben (auf allen erkannten Schildern). Details `docs/knowledge/modelltests.md`.
-- Offen: nur 4 Bilder; Kreidetafeln/Plattenhüllen nur teilweise; Ausgabe 1 MP statt Originalgröße; `qwen.segment_swap` hat dieselbe 1-Treffer-Grenze (nicht geändert); Windows ungetestet; Toast „Schrift-Korrektur gestartet“ erschien im Browser doppelt (zwei Statusbereiche, nicht untersucht).
+- Offen: nur 4 Bilder; Kreidetafeln/Plattenhüllen nur teilweise; Ausgabe 1 MP statt Originalgröße; `qwen.segment_swap` hat dieselbe 1-Treffer-Grenze (nicht geändert); Windows ungetestet; Toast „Schrift-Korrektur gestartet“ erschien im Browser doppelt (**behoben 2026-12-10**, siehe Aufräumblock).
 
 ## Modell- und LoRA-Wahl echt getestet (2026-12-10, CachyOS)
 - Mit Freigabe des Benutzers ComfyUI gestartet (danach beendet): 11 Aufträge über die Studio-API (Text zu Bild mit Klein 9B/4B, Krea 2, NoobAI-XL je mit/ohne LoRA, ein Requisit, ein Ort), alle ohne Fehler, Protokoll vollständig. Details: `docs/knowledge/modelltests.md`.

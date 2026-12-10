@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-10, CachyOS, Aufräumblock)
+- Meldungen erschienen bei offenem Fenster doppelt (z. B. „Schrift-Korrektur gestartet“ im Ergebnis-Dialog): Seite und jedes Fenster hatten einen eigenen Meldungsbereich. Jetzt zeigt nur das oberste Fenster (oder ohne Fenster die Seite) Meldungen an (`ui.dialogs`, `Toasts owner`).
+- `tests/unit/test_model_paths.py`: Raw-Strings statt ungültiger Escape-Sequenz (`SyntaxWarning` weg).
+- Klick-Test der LoRA-Auswahl mit Haken NSFW im Browser nachgeholt (keine Codeänderung nötig).
+
 ### Removed (2026-12-10, CachyOS, auf Wunsch des Benutzers)
 - LoRAs Mystic XXX v4, nud3 (BetterNudes) und Linestyle entfernt: Kopien im Studio-LoRA-Ordner gelöscht (Originale bleiben im Download-Ordner des Benutzers), Katalogeinträge entfernt, damit gelten sie als „nicht freigegeben“. Test `test_removed_by_user_not_released` ergänzt.
 

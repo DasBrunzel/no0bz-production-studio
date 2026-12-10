@@ -1060,3 +1060,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Bildvorschläge: Kontaktbogen „ohne LoRA“ gegen Sumi-Neon, Amion und 2000er-Cartoon (Nachtmarkt-Motiv); Vorher/Nachher Flyaways-Regler (Ausschnitt Haare im Gegenlicht).
 - Nachtrag: Das vermeintliche 13,5-GB-„LoRA“ wurde auf Wunsch als eigenes Bildmodell „Krea 2 Anime“ eingebaut (Prüfsumme gegen die Angabe der Modellseite geprüft): sauberes Cel-Shading bei Anime-Prompts, so schnell wie Krea 2 Turbo; bei Foto-Prompts bleibt es fotografisch.
 - Nachtrag: Die als Erwachsenen-LoRAs eingestuften Dateien wurden nach den Inhaltsregeln des Studios nachgetestet und im Katalog bewertet; dabei zeigte sich, dass die Identity-LoRA Kleidung aus dem Referenzbild stark festhält.
+
+## 2026-12-10 – Aufräumblock: doppelte Meldungen, LoRA-Auswahl, Testwarnung
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Svelte/Vite, pytest, Browser-Vorschau des Studios (ohne ComfyUI)
+- Ergebnis: Meldungen erscheinen bei offenem Fenster nur noch einmal; die Auswahl der Erwachsenen-LoRAs per Klick geprüft (Liste nur mit Haken, gewählte Erwachsenen-LoRA fällt beim Abwählen des Hakens heraus, normale LoRAs bleiben); eine Python-Warnung in den Tests beseitigt. 392 Tests grün.
+- Schwierigkeiten: Die Ursache der doppelten Meldung lag nicht in der Schrift-Korrektur selbst, sondern darin, dass Seite und Fenster je einen eigenen Meldungsbereich zeichneten.
+- Entscheidungen: Ein Stapel offener Fenster bestimmt, wo Meldungen erscheinen – immer im obersten, damit sie über dem abgedunkelten Hintergrund lesbar bleiben.
+- Bildvorschläge: Ergebnis-Dialog mit einer einzelnen Meldung unten in der Mitte.

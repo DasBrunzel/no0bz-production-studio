@@ -25,7 +25,7 @@ class SubfolderModelNameTests(unittest.TestCase):
         return sent[0]["1"]["inputs"]["name"]
 
     def test_windows_server_gets_backslash(self):
-        self.assertEqual(self.queued(["sub\m.safetensors"], "sub/m.safetensors"), "sub\m.safetensors")
+        self.assertEqual(self.queued([r"sub\m.safetensors"], "sub/m.safetensors"), r"sub\m.safetensors")
 
     def test_posix_server_and_unknown_unchanged(self):
         self.assertEqual(self.queued(["sub/m.safetensors"], "sub/m.safetensors"), "sub/m.safetensors")

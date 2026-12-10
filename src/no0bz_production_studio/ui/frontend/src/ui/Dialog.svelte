@@ -1,9 +1,16 @@
 <script>
   // Fenster ueber der Seite (native <dialog>: Fokusfalle und Esc kommen vom Browser).
   import Toasts from "./Toasts.svelte";
+  import { untrack } from "svelte";
+  import { ui } from "@lib/ui.svelte.js";
   let { label, wide = false, full = false, onclose, onkeydown, children } = $props();
   let el;
   let pressedOutside = false;
+  const id = Symbol("dialog");
+  $effect(() => {
+    untrack(() => (ui.dialogs = [...ui.dialogs, id]));
+    return () => untrack(() => (ui.dialogs = ui.dialogs.filter((d) => d !== id)));
+  });
   $effect(() => {
     el.showModal();
     if (full) el.focus(); // kein Knopf im Fokus, sonst loest die Leertaste ihn aus
@@ -31,5 +38,5 @@
   onclick={(e) => { if (pressedOutside && e.target === el) onclose(); }}
 >
   <div class={full ? "h-full max-md:h-auto max-md:min-h-full" : "p-5 sm:p-6"}>{@render children()}</div>
-  <Toasts />
+  <Toasts owner={id} />
 </dialog>
