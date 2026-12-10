@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Segment-Workflows 1.2.0)
+- `qwen.segment_clean.1` und `qwen.segment_swap` 1.2.0: Qwen bearbeitet nur noch einen **Ausschnitt** um die SAM3-Maske (Rand `context_factor` 1,5 + 64 px, ca. 1 MP) statt des ganzen Bildes; `AUSBOSS_NODES_CropForInpaint` / `AUSBOSS_NODES_StitchInpaint` (AusBoss 2.30, bereits installiert) ersetzen `GetImageSize`, `ImageScale`, `ImageBlur`, `ImageToMask`, `ImageCompositeMasked`. Ausgabe weiter in Originalgröße, außerhalb der Maske pixelgleich; leere Maske gibt das Original unverändert zurück. Gemessen: Plakat mit 1 Treffer Laplace-Varianz 885 → 2445 (Original 3114); weit verteilte Treffer ohne Gewinn.
+- `scripts/segment_clean_test.py`: Optionen `--swap` (Segment-Swap), `--tag`, `--workflows` (A/B gegen eine alte Workflow-Version).
+
+### Tests (2026-12-10, CachyOS, Segment-Workflows 1.2.0)
+- Neu `tests/unit/test_segment_crop.py` (Verdrahtung Maske → Ausschnitt → Qwen → Stitch, Knotenliste = Datei), `test_segment_workflows_keep_original_size` angepasst. 399 Tests grün.
+
 ### Changed (2026-12-10, CachyOS, Segment-Workflows)
 - `qwen.segment_clean.1` und `qwen.segment_swap` (1.1.0): Ergebnis in **Originalgröße** statt 1 MP. SAM3 maskiert das Original, das Qwen-Ergebnis wird auf Originalgröße skaliert und nur im Maskenbereich ins Original gesetzt (außerhalb pixelgleich). Neue Knoten `GetImageSize`, `ImageScale`.
 - Korrekturlauf (Segment-Swap): `max_objects` (1–8) in `POST /api/qc/fix` und Auswahl „Wie viele Treffer je Stichwort?“ in der Oberfläche.

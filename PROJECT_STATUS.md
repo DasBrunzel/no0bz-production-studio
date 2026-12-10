@@ -1,6 +1,11 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Segment-Workflows in Originalgröße)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Segment-Workflows 1.2.0 mit Ausschnitt)
+
+## Segment-Workflows 1.2.0: Ausschnitt statt Gesamtbild (2026-12-10, CachyOS)
+- Vom Benutzer gewählt (Ausschnitt-Weg). `qwen.segment_clean.1` und `qwen.segment_swap` 1.2.0: SAM3 maskiert das Original, `AUSBOSS_NODES_CropForInpaint` schneidet den Bereich um alle Treffer mit Rand aus (ca. 1 MP), Qwen bearbeitet nur diesen Ausschnitt, `AUSBOSS_NODES_StitchInpaint` setzt ihn nur im Maskenbereich zurück. Keine Installation (AusBoss 2.30 seit 2026-12-01 vorhanden). Leere Maske → Original unverändert (offline geprüft). 399 Tests grün (ein einmaliger, nicht wiederholbarer Fehlschlag in `test_qc_checks`, danach zweimal grün).
+- Mit Freigabe ComfyUI über das Studio gestartet und beendet, 7 Läufe ohne Fehler (44–60 s, wie 1.1.0). **Befund:** Plakat mit 1 Treffer deutlich schärfer (Laplace-Varianz 885 → 2445, Original 3114); bei Treffern quer über das Bild („lettering, shop sign, text“ mit 8 Treffern, „poster:8“) ist der gemeinsame Ausschnitt fast das ganze Bild → kein Gewinn, so weich wie 1.1.0. 1.2.0 bleibt Standard. Details `docs/knowledge/modelltests.md`.
+- Offen: „Schrift entfernen oder ersetzen“ schickt immer bis zu 8 Treffer je Stichwort; für einen Wunschtext auf einem Plakat wäre eine Trefferwahl (wie beim Swap) sinnvoll. Getrennte Ausschnitte je Treffer nicht gebaut (bräuchte mehrere Läufe). Windows: AusBoss-Nodes dort nicht geprüft. Je ein Seed.
 
 ## Segment-Workflows: Originalgröße und mehrere Treffer (2026-12-10, CachyOS)
 - Vom Benutzer gewählt (Punkt 4). `qwen.segment_clean.1` und `qwen.segment_swap` (1.1.0) liefern jetzt die **Originalgröße**: SAM3 auf dem Original, Qwen-Edit weiter 1 MP, hochskaliert und nur im Maskenbereich ins Original gesetzt. Swap-Korrektur mit wählbarer Trefferzahl (`max_objects` 1–8, Oberfläche). Fehler gefunden und behoben: `chair:1` fand nichts (ComfyUI reicht das Suffix weiter), jetzt ohne `:1`. 393 Tests grün.

@@ -1084,3 +1084,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Den an ComfyUI gehenden Maskentext zeigt die Warteschlange nicht an; dafür gibt es jetzt einen eigenen automatischen Test.
 - Entscheidungen: Ohne ComfyUI getestet, die Warteschlange dafür angehalten und der Testauftrag danach wieder entfernt.
 - Bildvorschläge: Ausschnitt der Rückfrage „chair (bis zu 3 Treffer)“ im Ergebnis-Dialog.
+
+## 2026-12-10 – Korrektur im Ausschnitt statt im ganzen Bild
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI-API (Qwen-Image-Edit 2511, SAM3, AusBoss-Nodes „Crop For Inpaint“/„Stitch Inpaint“), Python, OpenCV, pytest
+- Ergebnis: Die Korrekturläufe „Schrift entfernen/ersetzen“ und „Objekt ersetzen“ schneiden jetzt nur den Bereich um die Maske (mit Rand) aus und lassen das Bearbeitungsmodell darauf arbeiten. Bei einem einzelnen Plakat ist der neue Titel deutlich schärfer als vorher (Kantenschärfe fast wie im Original); außerhalb der Maske bleibt jedes Pixel gleich, die Laufzeit ist unverändert.
+- Schwierigkeiten: Liegen die Treffer quer über das Bild verteilt (Schilder links und rechts), umfasst der gemeinsame Ausschnitt fast das ganze Bild – dann bringt der Umbau nichts. Der Schärfevergleich per Zahl ist schwierig, wenn sich der Inhalt ändert (entfernte Schrift hat weniger Kanten); deshalb A/B-Läufe mit gleicher Maske und gleichem Seed plus Sichtvergleich.
+- Entscheidungen: Keine neuen Erweiterungen installiert, sondern die schon vorhandenen Ausschnitt-/Zurücksetz-Knoten genutzt; die neue Version bleibt Standard, weil sie nie schlechter ist.
+- Bildvorschläge: Streifen Original / vorher / nachher am Plakat „JAZZ NIGHT“ (`vergleich_poster_n1_1treffer.png`), Parkbank-Szene Buch → rote Tasse.
+
