@@ -97,7 +97,8 @@ class Engine:
         v = {**spec.defaults, **(req.vars or {})}
         if v.get("LORA") and float(v.get("STRENGTH", 1) or 0) != 0:
             fixed.append(v["LORA"])  # die ueber die Variable LORA gewaehlte Stil-LoRA gilt als fest
-        return self.catalog.validate_selection(slot["base"], picks, fixed=fixed, commercial=req.commercial, available=self.available_loras())
+        return self.catalog.validate_selection(slot["base"], picks, fixed=fixed, commercial=req.commercial, available=self.available_loras(),
+                                               nsfw=bool(req.nsfw))
 
     def extract_pose(self, req: GenerationRequest, on_progress=None, cancelled=None) -> tuple[GenerationRequest, dict]:
         """Schritt 1 der Verkettung: erzeugt aus `req.pose_source` mit pose.extract.1 die Pose-Map und setzt sie als Bild 1 vor `req.refs`.

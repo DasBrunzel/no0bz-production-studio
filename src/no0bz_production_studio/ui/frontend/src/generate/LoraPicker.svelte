@@ -3,6 +3,8 @@
   // Trigger-Woerter kommen nur per Klick in den Prompt, der Server prueft die Auswahl erneut.
   // `target`: Zustand mit { loras, scene, commercial } (Standard: Formular der Seite Erzeugen; Requisit/Ort/T2I haben ein eigenes).
   // `preselect`: Vorauswahl laut Manifest (slot.default) uebernehmen.
+  // Erwachsenen-LoRAs (content "adult") liefert der Server nur bei gesetztem Haken NSFW (`target.nsfw`); er prueft beim Erzeugen erneut.
+  import { untrack } from "svelte";
   import { api } from "@lib/api.js";
   import { form } from "@lib/store.svelte.js";
   import { toast } from "@lib/ui.svelte.js";
@@ -18,15 +20,17 @@
 
   $effect(() => {
     const id = workflowId;
-    target.loras = [];
-    catalog = { loras: [], max: 3 };
+    const nsfw = !!target.nsfw;
+    // Beim Umschalten von NSFW bleibt die bisherige Auswahl gleicher Dateien erhalten (neuer Workflow: frisch)
+    const keep = untrack(() => (catalog.workflow === id ? new Map(target.loras.map((p) => [p.file, p])) : new Map()));
+    if (!keep.size) target.loras = [];
     error = "";
-    api("/api/loras?workflow=" + encodeURIComponent(id)).then((c) => {
-      if (id !== workflowId) return;
-      catalog = c;
+    api("/api/loras?workflow=" + encodeURIComponent(id) + (nsfw ? "&nsfw=true" : "")).then((c) => {
+      if (id !== workflowId || nsfw !== !!target.nsfw) return;
+      catalog = { ...c, workflow: id };
       // Vorauswahl laut Manifest (slot.default): nur sichtbar vorbelegt, der Benutzer kann sie abwaehlen (ausser bei Pflicht-Slot)
-      const pre = new Map((preselect ? c.slot?.default || [] : []).map((d) => [d.file, d.strength]));
-      target.loras = c.loras.map((l) => ({ file: l.file, type: l.type, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default }));
+      const pre = new Map((preselect && !keep.size ? c.slot?.default || [] : []).map((d) => [d.file, d.strength]));
+      target.loras = c.loras.map((l) => keep.get(l.file) ?? { file: l.file, type: l.type, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default });
     }).catch((e) => (error = e.message));
   });
 
@@ -73,6 +77,7 @@
               <Badge tone={l.test_status === "getestet" ? "ok" : "warn"}><Icon name={l.test_status === "getestet" ? "check" : "alert"} size={12} />{label(l)}</Badge>
               {#if l.commercial === true}<Badge><Icon name="check" size={12} />kommerziell erlaubt</Badge>
               {:else}<Badge tone={target.commercial ? "bad" : "warn"}><Icon name="alert" size={12} />{l.commercial === false ? "nicht kommerziell" : "Lizenz unbekannt"}</Badge>{/if}
+              {#if l.content === "adult"}<Badge tone="warn"><Icon name="alert" size={12} />Erwachsenen-Inhalt</Badge>{/if}
               {#if l.installed === false}<Badge tone="bad"><Icon name="alert" size={12} />Datei fehlt in ComfyUI</Badge>{/if}
             </div>
             {#if p.enabled}

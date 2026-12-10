@@ -1102,7 +1102,7 @@
    "mode": "generate",
    "version": "1.0.0",
    "file": "h3/h3_image_text_to_image.json",
-   "description": "MiniMax H3 Image (INT8 ConvRot) Text-zu-Bild ohne Referenz; Groessen muessen durch 32 teilbar sein (hd). Experimentell.",
+   "description": "MiniMax H3 Image (INT8 ConvRot) Text-zu-Bild ohne Referenz; Groessen muessen durch 32 teilbar sein (hd). Stil-LoRAs optional ueber den LoRA-Slot (hoechstens 2, 8-GB-Grenze). Experimentell.",
    "refs": {
     "min": 0,
     "max": 0
@@ -1119,6 +1119,7 @@
     "CLIPLoader",
     "ConditioningZeroOut",
     "KSampler",
+    "LoraLoaderModelOnly",
     "MiniMaxH3ImageConditioning",
     "SaveImage",
     "UNETLoader",
@@ -1138,7 +1139,14 @@
    "license_note": "MiniMax H3 Community License (Region-/Nutzungsbedingungen pruefen)",
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": true,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "lora_slot": {
+    "base": "h3_image",
+    "after_node": "1",
+    "max": 2,
+    "required": false,
+    "default": []
+   }
   },
   {
    "id": "h3image.multiref.1",
@@ -1272,6 +1280,94 @@
    }
   },
   {
+   "id": "krea2.identity_lora.2",
+   "engine": "krea2",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_identity_lora_2.json",
+   "description": "Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch (z. B. 'Replace the woman with this person. Keep pose, framing and background.'). Ref-Boost 4 (Variable BOOST), 10 Schritte, CFG 1.. Zusaetzlich frei waehlbare Krea-2-LoRAs ueber den LoRA-Slot (hinter der Identity-LoRA; Stil, Detail, Realismus; Erwachsenen-LoRAs nur mit Haken NSFW). Nicht fuer den Kinder-/Jugend-Modus. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_identity_edit_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "EmptySD3LatentImage",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "PLACE": "aligned (trained)",
+    "BOOST": 4.0
+   },
+   "var_ui": {
+    "PLACE": {
+     "label": "Platzierung der Person",
+     "hint": "„Auf das Szenenbild“ ist Standard. „Neben das Szenenbild“ lässt die Person freier umstellen; in den Tests (4 Seeds) ohne klaren Vorteil bei der Gesichtsähnlichkeit.",
+     "choices": [
+      {
+       "value": "aligned (trained)",
+       "label": "Auf das Szenenbild (Standard)"
+      },
+      {
+       "value": "beside (right of target)",
+       "label": "Neben das Szenenbild (freier umstellen)"
+      }
+     ]
+    },
+    "BOOST": {
+     "label": "Ref-Boost (Treue zur Referenz)",
+     "type": "number",
+     "min": 1.0,
+     "max": 8.0,
+     "step": 0.5,
+     "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
+    }
+   },
+   "lora_slot": {
+    "base": "krea2",
+    "after_node": "4",
+    "max": 2,
+    "required": false,
+    "default": []
+   }
+  },
+  {
    "id": "krea2_raw.identity_edit.2",
    "engine": "krea2_raw",
    "mode": "generate",
@@ -1351,6 +1447,95 @@
      "step": 0.5,
      "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
     }
+   }
+  },
+  {
+   "id": "krea2_raw.identity_lora.2",
+   "engine": "krea2_raw",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_raw_identity_lora_2.json",
+   "description": "Krea 2 Raw (ohne Turbo) + Identity-Edit-LoRA v2 (conradlocke, auf Raw trainiert), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch. Ref-Boost 4 (Variable BOOST), 20 Schritte, CFG 3 (Gegenprompt mit Bild), hoechstens 1024 px je Seite.. Zusaetzlich frei waehlbare Krea-2-LoRAs ueber den LoRA-Slot (hinter der Identity-LoRA; Stil, Detail, Realismus; Erwachsenen-LoRAs nur mit Haken NSFW). Nicht fuer den Kinder-/Jugend-Modus. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_raw_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_identity_edit_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "EmptySD3LatentImage",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "max_edge": 1024,
+   "defaults": {
+    "PLACE": "aligned (trained)",
+    "BOOST": 4.0
+   },
+   "var_ui": {
+    "PLACE": {
+     "label": "Platzierung der Person",
+     "hint": "„Auf das Szenenbild“ ist Standard. „Neben das Szenenbild“ lässt die Person freier umstellen; in den Tests (4 Seeds) ohne klaren Vorteil bei der Gesichtsähnlichkeit.",
+     "choices": [
+      {
+       "value": "aligned (trained)",
+       "label": "Auf das Szenenbild (Standard)"
+      },
+      {
+       "value": "beside (right of target)",
+       "label": "Neben das Szenenbild (freier umstellen)"
+      }
+     ]
+    },
+    "BOOST": {
+     "label": "Ref-Boost (Treue zur Referenz)",
+     "type": "number",
+     "min": 1.0,
+     "max": 8.0,
+     "step": 0.5,
+     "hint": "Höher = näher an der Referenz. Standard 4; in den Tests (5 Seeds) war 2 im Mittel schlechter."
+    }
+   },
+   "lora_slot": {
+    "base": "krea2",
+    "after_node": "4",
+    "max": 2,
+    "required": false,
+    "default": []
    }
   },
   {

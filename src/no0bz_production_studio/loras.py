@@ -15,6 +15,9 @@ from .errors import WorkflowError
 MAX_USER_LORAS = 3          # hoechstens 3 frei gewaehlte LoRAs je Auftrag (8-GB-VRAM)
 STRENGTH_SUM_WARN = 2.0     # Summe der Staerken: nur Warnung
 TEST_STATES = ("getestet", "ungetestet", "nicht_geeignet")
+# neutral = frei waehlbar; person/general = nur feste Workflows; adult = Erwachsenen-LoRA, nur mit Haken NSFW
+# (der Haken ist laut content_policy nur mit erfundenen erwachsenen Personen-Karten moeglich, docs/CONTENT_POLICY.md)
+CONTENTS = ("neutral", "person", "general", "adult")
 BASES = ("qwen_image_edit_2511", "qwen_image_2", "flux2_klein_4b", "flux2_klein_9b", "krea2", "h3_image", "h3_video", "ltx23", "wan22", "sdxl_illustrious")
 
 
@@ -39,7 +42,7 @@ class LoraEntry:
     notes: str = ""
     test_status: str = "ungetestet"
     test_date: str | None = None
-    content: str = "neutral"            # neutral | person
+    content: str = "neutral"            # siehe CONTENTS
     selectable: bool = False            # frei waehlbar im LORAS-Slot
     needs: tuple = ()                   # Voraussetzungen (z. B. pose_map)
 
@@ -55,6 +58,8 @@ def _entry(d: dict) -> LoraEntry:
         raise WorkflowError(f"LoRA-Katalog: ungueltiger test_status bei {d.get('file')}.")
     if d.get("base") not in BASES:
         raise WorkflowError(f"LoRA-Katalog: unbekannte Basis '{d.get('base')}' bei {d.get('file')}.")
+    if d.get("content", "neutral") not in CONTENTS:
+        raise WorkflowError(f"LoRA-Katalog: ungueltiger content bei {d.get('file')}.")
     com = d.get("commercial")
     if com not in (True, False, None):
         raise WorkflowError(f"LoRA-Katalog: commercial muss true, false oder null sein ({d.get('file')}).")
@@ -89,8 +94,10 @@ class LoraCatalog:
     def get(self, file: str) -> LoraEntry | None:
         return self.entries.get(norm(file))
 
-    def selectable_for(self, base: str) -> list[LoraEntry]:
-        return [e for e in self.entries.values() if e.base == base and e.selectable and e.content == "neutral"
+    def selectable_for(self, base: str, nsfw: bool = False) -> list[LoraEntry]:
+        """Frei waehlbare LoRAs einer Basis; Erwachsenen-LoRAs nur, wenn der Auftrag Erwachsenen-Inhalt ist."""
+        ok = ("neutral", "adult") if nsfw else ("neutral",)
+        return [e for e in self.entries.values() if e.base == base and e.selectable and e.content in ok
                 and e.test_status != "nicht_geeignet"]
 
     def unknown(self, files) -> list[str]:
@@ -105,11 +112,12 @@ class LoraCatalog:
         return row
 
     def validate_selection(self, base: str, picks: list[dict], fixed: list[str] = (), commercial: bool = False,
-                           available: set[str] | None = None) -> tuple[list[dict], list[str]]:
+                           available: set[str] | None = None, nsfw: bool = False) -> tuple[list[dict], list[str]]:
         """Prueft die frei gewaehlten LoRAs eines Auftrags. Gibt (bereinigte Auswahl, Warnungen) zurueck, sonst WorkflowError.
 
         `picks`: [{"file", "strength", "enabled"}]; ausgeschaltete Eintraege werden verworfen. `fixed`: feste Workflow-LoRAs (fuer Konfliktpruefung).
-        `available`: Dateien, die ComfyUI kennt (None = nicht pruefbar).
+        `available`: Dateien, die ComfyUI kennt (None = nicht pruefbar). `nsfw`: Auftrag ist Erwachsenen-Inhalt (schon nach
+        content_policy geprueft); nur dann sind Erwachsenen-LoRAs (content "adult") erlaubt.
         """
         on = [p for p in picks if p.get("enabled", True)]
         if len(on) > MAX_USER_LORAS:
@@ -129,7 +137,10 @@ class LoraCatalog:
                 raise WorkflowError(f"LoRA '{f}' ist fuer {e.base}, der Workflow nutzt {base}.")
             if e.test_status == "nicht_geeignet":
                 raise WorkflowError(f"LoRA '{f}' ist als nicht geeignet markiert.")
-            if e.content != "neutral":
+            if e.content == "adult" and not nsfw:
+                raise WorkflowError(f"LoRA '{f}' ist eine Erwachsenen-LoRA: nur mit Haken Erwachsenen-Inhalt (NSFW) und erfundenen "
+                                    "erwachsenen Personen-Karten (docs/CONTENT_POLICY.md).")
+            if e.content not in ("neutral", "adult"):
                 raise WorkflowError(f"LoRA '{f}' ist eine Personen-LoRA: nicht frei waehlbar (docs/CONTENT_POLICY.md).")
             if not e.selectable:
                 raise WorkflowError(f"LoRA '{f}' ist nur ueber ihren eigenen Workflow nutzbar" + (f" (braucht: {', '.join(e.needs)})." if e.needs else "."))

@@ -38,8 +38,8 @@ class TestCatalog(unittest.TestCase):
                 self.assertRegex(e.sha256, r"^[0-9a-f]{64}$", e.file)
             if e.test_status == "getestet":
                 self.assertTrue(e.test_date, e.file)
-            if e.selectable:
-                self.assertEqual(e.content, "neutral", e.file)
+            if e.selectable:  # frei waehlbar: neutral oder Erwachsenen-LoRA (nur mit Haken NSFW), nie Personen-LoRAs
+                self.assertIn(e.content, ("neutral", "adult"), e.file)
             for need in e.needs:
                 self.assertFalse(e.selectable, e.file)  # Voraussetzungen fehlen -> nie frei waehlbar
 
@@ -393,3 +393,69 @@ class FixedLorasTest(unittest.TestCase):
         self.assertNotIn("CIV_HighDetail__HighDetail.safetensors", fixed_loras(text))
         text2 = (root / "workflows/flux2/9b_text_to_image.json").read_text(encoding="utf-8")
         self.assertIn("CIV_HighDetail__HighDetail.safetensors", fixed_loras(text2))
+
+
+class TestNewLoras20261210(unittest.TestCase):
+    """LoRA-Paket vom 2026-12-10: Erwachsenen-Sperre, H3-Slot, Identity-LoRA-Workflows."""
+
+    ADULT = "krea2/Krea2_HMNSFW_AIO.safetensors"
+    STYLE = "krea2/sumi_neon_graffiti_krea2_v1.safetensors"
+
+    def setUp(self):
+        self.cat = loras.LoraCatalog.load(ROOT / "workflows")
+
+    def test_adult_only_with_nsfw(self):
+        with self.assertRaises(WorkflowError) as cm:
+            self.cat.validate_selection("krea2", [{"file": self.ADULT, "strength": 1.0}])
+        self.assertIn("Erwachsenen-LoRA", str(cm.exception))
+        out, _ = self.cat.validate_selection("krea2", [{"file": self.ADULT, "strength": 1.0}], nsfw=True)
+        self.assertEqual(out[0]["file"], self.ADULT)
+        # Personen-LoRAs bleiben auch mit NSFW gesperrt
+        with self.assertRaises(WorkflowError):
+            self.cat.validate_selection("krea2", [{"file": "krea2/krea2_identity_edit_v2.safetensors", "strength": 1}], nsfw=True)
+
+    def test_adult_listed_only_with_nsfw(self):
+        plain = {e.file for e in self.cat.selectable_for("krea2")}
+        adult = {e.file for e in self.cat.selectable_for("krea2", nsfw=True)}
+        self.assertIn(self.STYLE, plain)
+        self.assertNotIn(self.ADULT, plain)
+        self.assertIn(self.ADULT, adult)
+        self.assertTrue(all(self.cat.get(f).content == "neutral" for f in plain))
+
+    def test_new_entries_complete(self):
+        new = [e for e in self.cat.entries.values() if e.file.startswith(("krea2/", "minimax_h3/")) and e.selectable]
+        self.assertGreaterEqual(len(new), 29)
+        for e in new:
+            self.assertEqual(len(e.sha256 or ""), 64, e.file)
+            self.assertFalse(e.commercial, e.file)
+            self.assertLessEqual(e.strength["min"], e.strength["default"], e.file)
+            self.assertLessEqual(e.strength["default"], e.strength["max"], e.file)
+        self.assertEqual({e.file for e in new if e.content == "adult"},
+                         {self.ADULT, "krea2/krea2_nud3.safetensors", "krea2/MysticXXX_KREA2_v4.safetensors",
+                          "krea2/nsfw_helper_slider_loraholic.safetensors"})
+
+    def test_invalid_content_rejected(self):
+        with self.assertRaises(WorkflowError):
+            loras._entry({"file": "x.safetensors", "base": "krea2", "content": "irgendwas"})
+
+
+class TestNewSlots20261210(TestEngineLoras):
+    def test_h3_text_to_image_slot(self):
+        wf, meta = self.run_wf("h3image.text_to_image", [{"file": "minimax_h3/cinevivid_h3_v1.safetensors", "strength": 0.75}])
+        self.assertEqual(wf["lora_slot_1"]["inputs"]["model"], ["1", 0])
+        self.assertEqual(meta["loras"][0]["base"], "h3_image")
+
+    def test_identity_lora_workflows_not_youth(self):
+        for wid in ("krea2.identity_lora.2", "krea2_raw.identity_lora.2"):
+            d = self.reg.get(wid).data
+            self.assertFalse(d.get("youth_safe", False), wid)
+            self.assertEqual(d["lora_slot"]["after_node"], "4")
+        # die jugendfreigegebenen Identity-Workflows bleiben ohne Slot
+        self.assertNotIn("lora_slot", self.reg.get("krea2.identity_edit.2").data)
+
+    def test_adult_lora_needs_nsfw_in_engine(self):
+        from no0bz_production_studio.errors import WorkflowError as WE
+        with self.assertRaises(WE):
+            self.run_wf("krea2_raw.text_to_image", [{"file": TestNewLoras20261210.ADULT, "strength": 1.0}])
+        wf, meta = self.run_wf("krea2_raw.text_to_image", [{"file": TestNewLoras20261210.ADULT, "strength": 1.0}], nsfw=True)
+        self.assertEqual(meta["loras"][0]["file"], TestNewLoras20261210.ADULT)

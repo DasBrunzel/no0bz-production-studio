@@ -418,8 +418,10 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         return out
 
     @app.get("/api/loras")
-    def loras_for(workflow: str):
-        """Frei waehlbare LoRAs fuer einen Workflow mit `lora_slot` (nur Katalogeintraege der passenden Basis, freigegeben, ohne Personen-LoRAs)."""
+    def loras_for(workflow: str, nsfw: bool = False):
+        """Frei waehlbare LoRAs fuer einen Workflow mit `lora_slot` (nur Katalogeintraege der passenden Basis, freigegeben, ohne Personen-LoRAs).
+
+        Erwachsenen-LoRAs nur mit `nsfw=true`; der Server prueft beim Erzeugen erneut (Haken NSFW plus Inhaltsregeln)."""
         spec = registry.get(workflow)
         slot = spec.data.get("lora_slot")
         if not slot:
@@ -431,7 +433,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             pass
         fixed = {lora_norm(f) for f in fixed_loras(spec.path.read_text(encoding="utf-8"))}  # fest im Workflow: nicht doppelt anbieten
         rows = [{**e.public(), "installed": None if have is None else e.file in have}
-                for e in engine.catalog.selectable_for(slot["base"]) if e.file not in fixed]
+                for e in engine.catalog.selectable_for(slot["base"], nsfw=nsfw) if e.file not in fixed]
         return {"slot": slot, "loras": rows, "catalog_version": engine.catalog.version, "max": slot.get("max", 3)}
 
     @app.get("/api/nodes")
