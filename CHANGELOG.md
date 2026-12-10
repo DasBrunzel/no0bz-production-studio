@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Removed (2026-12-10, CachyOS, auf Wunsch des Benutzers)
+- LoRAs Mystic XXX v4, nud3 (BetterNudes) und Linestyle aus der Auswahl genommen (`selectable: false`, `test_status: nicht_geeignet`); Katalogeinträge und Dateien bleiben. Test `test_removed_by_user_not_selectable` ergänzt.
+
 ### Changed (2026-12-10, CachyOS, Erwachsenen-LoRAs getestet)
 - Die sieben `adult`-LoRAs mit Erwachsenen-Prompt getestet (34 Läufe über `krea2(.raw).identity_lora.2`, nur erfundene erwachsene Karte, jeder Auftrag durch `content_policy.check_request`); Katalog `strength.tested` und `notes` ergänzt, Ergebnisse in `docs/knowledge/modelltests.md`. Befund: Die Identity-LoRA übernimmt Kleidung aus dem Referenzbild; wirksam ist vor allem der NSFW-Helper bei +4.
 

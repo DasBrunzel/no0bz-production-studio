@@ -422,8 +422,16 @@ class TestNewLoras20261210(unittest.TestCase):
         self.assertIn(self.ADULT, adult)
         self.assertTrue(all(self.cat.get(f).content == "neutral" for f in plain))
 
+    def test_removed_by_user_not_selectable(self):
+        # 2026-12-10: auf Wunsch des Benutzers aus der Auswahl genommen (im Identity-Workflow ohne Wirkung bzw. Gesicht verfremdet)
+        for f in ("krea2/MysticXXX_KREA2_v4.safetensors", "krea2/Linestyle - Krea 2 v1.safetensors", "krea2/krea2_nud3.safetensors"):
+            self.assertFalse(self.cat.get(f).selectable, f)
+            self.assertNotIn(f, {e.file for e in self.cat.selectable_for("krea2", nsfw=True)})
+
     def test_new_entries_complete(self):
-        new = [e for e in self.cat.entries.values() if e.file.startswith(("krea2/", "minimax_h3/")) and e.selectable]
+        new = [e for e in self.cat.entries.values() if e.file.startswith(("krea2/", "minimax_h3/")) and e.test_status != "ungetestet"
+               and e.file not in ("krea2/krea2_identity_edit_v2.safetensors", "krea2/krea2_general_edit_v2.safetensors",
+                                  "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors")]
         self.assertGreaterEqual(len(new), 29)
         for e in new:
             self.assertEqual(len(e.sha256 or ""), 64, e.file)
