@@ -1,6 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Schrift-Korrektur: Trefferwahl und neuer Prompt per Klick getestet)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Ablehnungsgründe als Stichwörter)
+
+## Ablehnungsgründe als Stichwörter (2026-12-10, CachyOS)
+- Ziel: Datengrundlage für Trefferquoten der QC-Prüfungen (bisher 9 Ablehnungen ohne Notiz, siehe „QC an echten Ergebnissen gemessen“).
+- **Umgesetzt:** Ergebnisansicht zeigt unter „Ablehnungsgrund“ 12 feste Stichwörter als Chips (Mehrfachauswahl, freiwillig), gespeichert nur beim Klick auf „Ablehnen“ als `reasons` in `.review.json`; API prüft gegen `review.REJECT_REASONS`, unbekannte → 400. Freigabe leert das Feld, die Historie behält die Gründe. Alte Dateien ohne Feld funktionieren (`reasons: []`). `scripts/qc_eval_real.py` zählt Stichwörter und jede Prüfung je Stichwort (`grund:…`).
+- **Tests:** 406 Unit-Tests grün (`tests/unit`), Frontend gebaut; Klick-Test im Browserfenster an einer eigens angelegten grauen Testausgabe (Stichwörter wählen/abwählen, Ablehnen → `reasons` gespeichert, Freigeben → geleert, Ablehnen ohne Stichwort möglich, keine Konsolenfehler). Testausgabe danach entfernt; keine echte Bewertung verändert. `--summary-only` am Bestand: 9 Ablehnungen, alle noch ohne Stichwort.
+- **Offen:** Vergleichsansicht (zwei Bilder) hat noch keine Stichwörter; Windows ungetestet. Mit ca. 20 Ablehnungen je Stichwort nachmessen (`.venv/bin/python scripts/qc_eval_real.py`).
 
 ## Schrift entfernen oder ersetzen: Abschluss mit echten Läufen (2026-12-10, CachyOS)
 - Mit Freigabe ComfyUI über `POST /api/comfy/start` gestartet und über `/api/comfy/stop` beendet; 24 Läufe ohne Fehler (2 per Klick, 22 per Skript). Details `docs/knowledge/modelltests.md` (drei Einträge).

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Ablehnungsgründe)
+- Ergebnisansicht: „Ablehnungsgrund“ als anklickbare Stichwörter (Mehrfachauswahl, freiwillig: Text, unscharf, Gesicht falsch, abgeschnitten, Hände/Anatomie, Ort falsch, Kleidung falsch, Objekt falsch, Stil, Belichtung, Geschmack, Sonstiges) neben der freien Notiz; gespeichert nur beim Klick auf „Ablehnen“, keine Tastenkürzel.
+- `review.py`: `REJECT_REASONS`, Feld `reasons` in `.review.json` (und im Historien-Eintrag der Ablehnung); `POST /api/review` nimmt `reasons` an und weist unbekannte Stichwörter mit 400 ab. Bei Freigabe/„ungeprüft“ wird das Feld geleert. Alte Dateien ohne Feld liefern `reasons: []`.
+- `scripts/qc_eval_real.py`: Zusammenfassung zählt die Stichwörter (`reasons`, `rejected_without_reason`) und jede Prüfung je Stichwort (`grund:<Stichwort>`, `face_nach_grund`, `reference_nach_grund`).
+- Tests: Unit-Tests für Speicherung, Prüfung, alte Dateien, API, Gleichheit der Listen in Python und `labels.js` sowie die Auswertung im Skript (`tests/unit/test_qc_eval_reasons.py`); Klick-Test im Browser an einer eigenen Testausgabe.
+
 ### Changed (2026-12-10, CachyOS, Klick-Test neuer Prompt)
 - `POST /api/qc/clean-text`: Vermerk `qc_text_fix` speichert zusätzlich den verwendeten `prompt`, damit nachvollziehbar ist, mit welcher Anweisung ein Bild entstand. Unit-Test `test_qc_clean_text_queues_job_and_keeps_original` angepasst. Klick-Test des neuen Prompts (nur Hauptzeile): „JAZZ NIGHT“ genau einmal, Fußzeile bleibt, Originalgröße, außerhalb der Maske pixelgleich, 57 s.
 

@@ -95,6 +95,7 @@ class ReviewIn(BaseModel):
     path: str
     status: str | None = None   # None = nur die Notiz speichern
     note: str | None = None
+    reasons: list[str] | None = None   # Stichwoerter zur Ablehnung (review.REJECT_REASONS); None = unveraendert
 
 
 class PromoteIn(BaseModel):
@@ -1207,7 +1208,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
 
     @app.post("/api/review")
     def review(r: ReviewIn):
-        return reviews.set_status(r.path, r.status, r.note)
+        return reviews.set_status(r.path, r.status, r.note, r.reasons)
 
     @app.post("/api/qc")
     def qc(q: QcIn):

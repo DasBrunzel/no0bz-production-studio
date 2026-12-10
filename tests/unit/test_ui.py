@@ -63,6 +63,38 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(StudioError):
             self.rs.resolve("proj/2026-11-30/scene_v01.json")
 
+    def test_reject_reasons_stored_validated_and_cleared(self):
+        path = "proj/2026-11-30/scene_v01.png"
+        r = self.rs.set_status(path, "rejected", "", ["unscharf", "Text", "Text"])
+        self.assertEqual(r["reasons"], ["Text", "unscharf"])  # feste Reihenfolge, ohne Doppelte
+        rev = json.loads(self.img.with_suffix(".review.json").read_text())
+        self.assertEqual(rev["reasons"], ["Text", "unscharf"])
+        self.assertEqual(rev["history"][-1]["reasons"], ["Text", "unscharf"])
+        with self.assertRaises(StudioError):
+            self.rs.set_status(path, "rejected", None, ["kaputt"])
+        self.assertEqual(self.rs.item(self.img)["reasons"], ["Text", "unscharf"])  # nichts geaendert
+        self.assertEqual(self.rs.set_status(path, "rejected", None, [])["reasons"], [])  # ohne Stichwort erlaubt
+        self.rs.set_status(path, "rejected", None, ["Stil"])
+        r = self.rs.set_status(path, "approved")
+        self.assertEqual(r["reasons"], [])
+        rev = json.loads(self.img.with_suffix(".review.json").read_text())
+        self.assertNotIn("reasons", rev)
+        self.assertEqual(rev["history"][-2]["reasons"], ["Stil"])  # Historie bleibt
+
+    def test_old_review_file_without_reasons(self):
+        self.img.with_suffix(".review.json").write_text(json.dumps({"status": "rejected", "note": "alt"}))
+        it = self.rs.item(self.img)
+        self.assertEqual((it["status"], it["note"], it["reasons"]), ("rejected", "alt", []))
+        r = self.rs.set_status("proj/2026-11-30/scene_v01.png", "rejected", "alt", ["Geschmack"])
+        self.assertEqual(r["reasons"], ["Geschmack"])
+
+    def test_reasons_match_frontend_list(self):
+        import re
+        from no0bz_production_studio.review import REJECT_REASONS
+        js = (ROOT / "src/no0bz_production_studio/ui/frontend/src/lib/labels.js").read_text("utf-8")
+        line = re.search(r"export const REJECT_REASONS = \[(.*?)\];", js).group(1)
+        self.assertEqual(tuple(json.loads("[" + line + "]")), REJECT_REASONS)
+
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
@@ -375,6 +407,11 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
         self.assertEqual(self.c.post("/api/review", json={"path": path, "status": "rejected"}).json()["status"], "rejected")
         self.assertEqual(self.c.post("/api/review", json={"path": path, "status": "bogus"}).status_code, 400)
+        ok = self.c.post("/api/review", json={"path": path, "status": "rejected", "reasons": ["Ort falsch", "Belichtung"]})
+        self.assertEqual(ok.json()["reasons"], ["Ort falsch", "Belichtung"])
+        self.assertEqual(self.c.post("/api/review", json={"path": path, "status": "rejected", "reasons": ["egal"]}).status_code, 400)
+        self.assertEqual(self.c.post("/api/review", json={"path": path, "status": "rejected", "reasons": "Text"}).status_code, 422)
+        self.assertEqual(self.c.get("/api/result", params={"path": path}).json()["reasons"], ["Ort falsch", "Belichtung"])
         self.assertEqual(self.c.get("/api/result-image", params={"path": path, "thumb_": 1}).status_code, 200)
         self.assertEqual(self.c.post("/api/qc", json={"path": path}).status_code, 400)  # keine Charakter-Referenz
         self.assertEqual(self.c.get("/api/result-image", params={"path": "../x.png"}).status_code, 400)

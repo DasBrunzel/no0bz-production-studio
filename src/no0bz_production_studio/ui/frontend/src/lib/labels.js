@@ -4,6 +4,9 @@ export const STATUS = {
   rejected: { label: "abgelehnt", icon: "x", tone: "bad" },
 };
 
+/** Stichwörter zum Ablehnungsgrund; gleiche Liste wie review.REJECT_REASONS (Unit-Test prüft das). */
+export const REJECT_REASONS = ["Text", "unscharf", "Gesicht falsch", "abgeschnitten", "Hände/Anatomie", "Ort falsch", "Kleidung falsch", "Objekt falsch", "Stil", "Belichtung", "Geschmack", "Sonstiges"];
+
 const ROLES = { character: "Charakter", outfit: "Outfit", location: "Ort", object: "Objekt", lighting: "Licht", style: "Stil" };
 export const roleLabel = (r) => ROLES[r] || r;
 

@@ -1132,3 +1132,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Das laufende Studio lädt geänderten Code nicht nach; für den Test musste es neu gestartet werden.
 - Entscheidungen: Prompt im Vermerk speichern, damit spätere Vergleiche alter und neuer Ergebnisse nachvollziehbar bleiben.
 - Bildvorschläge: Plakatausschnitt vorher/nachher (Original, alter Prompt mit doppeltem Text, neuer Prompt).
+
+## 2026-12-10 – Ablehnungsgründe zum Anklicken
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, FastAPI, Svelte 5 (Vite-Build), Python-Unittests, Studio-Oberfläche im Browserfenster der App
+- Ergebnis: Wer ein Ergebnisbild ablehnt, kann jetzt mit einem Klick angeben, warum: zwölf feste Stichwörter wie „Text“, „unscharf“, „Gesicht falsch“ oder „Geschmack“, mehrere gleichzeitig, freiwillig und zusätzlich zur freien Notiz. Das Auswerteskript zählt, welche automatische Prüfung bei welchem Grund angeschlagen hat; daraus lassen sich später Trefferquoten der Qualitätskontrolle bestimmen.
+- Schwierigkeiten: Die bisherigen Ablehnungen hatten weder Notiz noch Grund, die Prüfungen ließen sich deshalb nicht an echten Fehlern einstellen.
+- Entscheidungen: Feste Liste statt Freitext, damit die Auswertung zählbar bleibt; Freigabe und Ablehnung bleiben reine Klicks ohne Tastenkürzel; Gründe gelten nur für Ablehnungen und bleiben in der Historie erhalten.
+- Bildvorschläge: Ergebnisansicht mit ausgewählten Stichwort-Chips über dem Notizfeld.

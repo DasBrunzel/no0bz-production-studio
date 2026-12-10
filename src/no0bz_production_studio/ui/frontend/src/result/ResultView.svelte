@@ -1,6 +1,6 @@
 <script>
   import { api, post, qs, resultImage, resultVideo } from "@lib/api.js";
-  import { AGE_HELP, HASH_SOURCE, STATUS, baseName, bytesLabel, isModelFolder, roleLabel, similarity, uniq } from "@lib/labels.js";
+  import { AGE_HELP, HASH_SOURCE, REJECT_REASONS, STATUS, baseName, bytesLabel, isModelFolder, roleLabel, similarity, uniq } from "@lib/labels.js";
   import { cardFor } from "@lib/targets.js";
   import { trashResults } from "@lib/trash.js";
   import { viewerKeys } from "@lib/keys.js";
@@ -30,6 +30,7 @@
   let d = $state.raw(null);
   let error = $state("");
   let note = $state("");
+  let reasons = $state([]); // Stichwörter zur Ablehnung, freiwillig
   let saving = $state(false);
   let copying = $state(false);
   let trashing = $state(false);
@@ -66,11 +67,12 @@
         if (p !== path) return;
         d = r;
         note = r.note || "";
+        reasons = [...(r.reasons || [])];
       })
       .catch((e) => p === path && (error = e.message));
   });
   $effect(() => {
-    unsaved.note = !!current && note !== (current.note || "");
+    unsaved.note = !!current && (note !== (current.note || "") || reasons.join("|") !== (current.reasons || []).join("|"));
     return () => (unsaved.note = false);
   });
 
@@ -96,10 +98,12 @@
     const p = path;
     saving = true;
     try {
-      const r = await post("/api/review", { path: p, status, note });
+      // Stichwörter gelten nur für die Ablehnung; bei Freigabe leert der Server sie.
+      const r = await post("/api/review", { path: p, status, note, ...(status === "rejected" ? { reasons } : {}) });
       if (p === path) {
         d = r;
         note = r.note || "";
+        reasons = [...(r.reasons || [])];
       }
       toast("Gespeichert: " + STATUS[status].label);
       refreshList();
@@ -117,8 +121,10 @@
       const r = await post("/api/qc", { path: p, any_face: anyFace, ref_ids: qcRef ? [qcRef] : [] });
       if (p === path) {
         const draft = note;
+        const picked = reasons;
         d = r;
         note = draft;
+        reasons = picked;
       }
       refreshList();
     } catch (e) {
@@ -158,6 +164,8 @@
     }
     copying = false;
   }
+
+  const toggleReason = (r) => (reasons = reasons.includes(r) ? reasons.filter((x) => x !== r) : REJECT_REASONS.filter((x) => x === r || reasons.includes(x)));
 
   function keys(e) {
     viewerKeys(e, { zoomed, prev: () => go(prev), next: () => go(next), toggleZoom: () => (zoomed = !zoomed) });
@@ -214,6 +222,16 @@
         <dt>Seed</dt><dd class="font-mono">{current.seed ?? "–"}</dd>
       </Facts>
       {#if !meta.face_fix}{#each current.warnings || [] as w}<Note tone="warn">{w}</Note>{/each}{/if}
+      <div class="flex flex-col gap-2" role="group" aria-label="Ablehnungsgrund">
+        <span class="text-[13px] font-semibold">Ablehnungsgrund <span class="font-normal text-muted">(freiwillig, mehrere möglich; wird nur beim Ablehnen gespeichert)</span></span>
+        <div class="flex flex-wrap gap-1.5">
+          {#each REJECT_REASONS as r}
+            {@const on = reasons.includes(r)}
+            <button type="button" aria-pressed={on} onclick={() => toggleReason(r)}
+              class="h-8 rounded-full border px-3 text-[13px] transition-colors duration-150 {on ? 'border-bad-fill bg-bad-fill text-white' : 'border-line bg-transparent hover:border-line-strong'}">{r}</button>
+          {/each}
+        </div>
+      </div>
       <Field label="Notiz (wird mit deiner Entscheidung unten gespeichert)"><Textarea rows="2" maxlength="2000" bind:value={note} /></Field>
     </Section>
 

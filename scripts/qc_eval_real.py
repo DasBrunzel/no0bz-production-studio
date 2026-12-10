@@ -5,7 +5,9 @@ Nur Lesen: Bilder, Sidecars und `.review.json` werden nie veraendert. Ergebnisse
 
 Rohdaten (mit Bildpfaden) gehen nach <data>/qc_eval/rohdaten.jsonl (lokal, nicht versioniert); bereits gemessene
 Bilder (gleicher Pfad, gleiche Aenderungszeit) werden beim naechsten Lauf uebersprungen. Die Zusammenfassung ohne
-Pfade steht in <data>/qc_eval/zusammenfassung.json und wird ausgegeben.
+Pfade steht in <data>/qc_eval/zusammenfassung.json und wird ausgegeben. Sie zaehlt die Ablehnungs-Stichwoerter aus
+der Oberflaeche (`reasons` in `.review.json`) und je Pruefung den Status gegen jedes Stichwort ("grund:<Stichwort>"),
+damit sich Trefferquoten bestimmen lassen (z. B. Pruefung "text" gegen Stichwort "Text").
 
 Aufruf:
   .venv/bin/python scripts/qc_eval_real.py [--data Bilder/Data] [--vision qwen3-vl:4b] [--no-face] [--no-clip]
@@ -26,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from no0bz_production_studio.qc import checks  # noqa: E402
+from no0bz_production_studio.review import REJECT_REASONS  # noqa: E402
 
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -113,7 +116,10 @@ def summarize(rows: list[dict], nsfw: int) -> dict:
     """Zaehlungen je Pruefung und Label, ohne Pfade."""
     from collections import Counter, defaultdict
     s = {"results": len(rows), "nsfw_skipped": nsfw, "review": Counter(r["review"] for r in rows),
-         "notes": sum(1 for r in rows if r.get("note")), "checks": {}}
+         "notes": sum(1 for r in rows if r.get("note")),
+         "reasons": Counter(x for r in rows for x in r.get("reasons") or []),
+         "rejected_without_reason": sum(1 for r in rows if r["review"] == "rejected" and not r.get("reasons")),
+         "checks": {}}
     for key in ("format", "sharp", "exposure", "compression", "text", "text_vision", "composition"):
         by = defaultdict(Counter)
         for r in rows:
@@ -122,22 +128,41 @@ def summarize(rows: list[dict], nsfw: int) -> dict:
                 by["review:" + r["review"]][r["m"][key]["status"]] += 1
                 if r.get("text_label"):
                     by["textlabel:" + r["text_label"]][r["m"][key]["status"]] += 1
+                for x in r.get("reasons") or []:
+                    by["grund:" + x][r["m"][key]["status"]] += 1
         s["checks"][key] = {k: dict(v) for k, v in by.items()}
-    ref = defaultdict(Counter)
+    ref, ref_by = defaultdict(Counter), defaultdict(Counter)
     for r in rows:
         for x in r["m"].get("reference", []):
             ref[x.get("role")][x["status"]] += 1
+            for g in r.get("reasons") or []:
+                ref_by[f"grund:{g}|{x.get('role')}"][x["status"]] += 1
     s["checks"]["reference"] = {k: dict(v) for k, v in ref.items()}
-    face = Counter()
+    s["checks"]["reference_nach_grund"] = {k: dict(v) for k, v in ref_by.items()}
+    face, face_by = Counter(), defaultdict(Counter)
     for r in rows:
         f = r["m"].get("face")
-        if f and f.get("mean") is not None:
+        if not f:
+            continue
+        if f.get("mean") is not None:
             v = f["mean"]
-            face["passt" if v >= 0.5 else ("unsicher" if v >= 0.35 else "weicht_ab")] += 1
-        elif f:
-            face["kein_gesicht"] += 1
+            st = "passt" if v >= 0.5 else ("unsicher" if v >= 0.35 else "weicht_ab")
+        else:
+            st = "kein_gesicht"
+        face[st] += 1
+        for g in r.get("reasons") or []:
+            face_by["grund:" + g][st] += 1
     s["checks"]["face"] = dict(face)
+    s["checks"]["face_nach_grund"] = {k: dict(v) for k, v in face_by.items()}
+    s["reasons"] = {k: s["reasons"][k] for k in REJECT_REASONS if s["reasons"][k]}
     return s
+
+
+def review_reasons(review: dict) -> list[str]:
+    """Stichwoerter nur bei abgelehnten Bildern; aeltere review.json ohne Feld -> []."""
+    if review.get("status") != "rejected":
+        return []
+    return [x for x in review.get("reasons") or [] if x in REJECT_REASONS]
 
 
 def main():
@@ -195,7 +220,7 @@ def main():
             rel = img.relative_to(data)
             r = {**r, "rel": str(rel), "project": rel.parts[0], "workflow": (meta.get("workflow") or {}).get("id"),
                  "review": review.get("status") or "unreviewed", "note": review.get("note") or "",
-                 "text_label": text_label(rel)}
+                 "reasons": review_reasons(review), "text_label": text_label(rel)}
             rows.append(r)
     # letzte Messung je Bild gewinnt
     latest = {}

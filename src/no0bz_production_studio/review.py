@@ -13,6 +13,20 @@ from .errors import StudioError
 STATUSES = ("unreviewed", "approved", "rejected")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_SUFFIXES = (".mp4", ".webm", ".mov")
+# Feste Stichwoerter fuer den Ablehnungsgrund (freiwillig, Mehrfachauswahl). Ausgewertet von scripts/qc_eval_real.py;
+# die Oberflaeche fuehrt dieselbe Liste in frontend/src/lib/labels.js (Test prueft die Gleichheit).
+REJECT_REASONS = ("Text", "unscharf", "Gesicht falsch", "abgeschnitten", "Hände/Anatomie", "Ort falsch",
+                  "Kleidung falsch", "Objekt falsch", "Stil", "Belichtung", "Geschmack", "Sonstiges")
+
+
+def clean_reasons(reasons) -> list[str]:
+    """Nur bekannte Stichwoerter, ohne Doppelte, in fester Reihenfolge; Unbekanntes ist ein Fehler."""
+    if not isinstance(reasons, (list, tuple)):
+        raise StudioError("Stichwörter müssen als Liste kommen.")
+    bad = [r for r in reasons if r not in REJECT_REASONS]
+    if bad:
+        raise StudioError(f"Unbekanntes Stichwort: {', '.join(map(str, bad))}. Erlaubt: {', '.join(REJECT_REASONS)}")
+    return [r for r in REJECT_REASONS if r in reasons]
 
 
 class ReviewStore:
@@ -58,6 +72,7 @@ class ReviewStore:
         out = {
             "path": self.rel(p), "name": p.name, "project": p.relative_to(self.root).parts[0],
             "status": rev.get("status", "unreviewed"), "note": rev.get("note", ""),
+            "reasons": [r for r in (rev.get("reasons") or []) if r in REJECT_REASONS],
             "engine": meta.get("engine"), "workflow": (meta.get("workflow") or {}).get("id"),
             "format": meta.get("format"), "seed": meta.get("seed"),
             "saved_at": meta.get("saved_at") or datetime.fromtimestamp(p.stat().st_mtime).isoformat(timespec="seconds"),
@@ -90,14 +105,27 @@ class ReviewStore:
         tmp.write_text(json.dumps(rev, indent=1, ensure_ascii=False), "utf-8")
         os.replace(tmp, f)
 
-    def set_status(self, rel: str, status: str | None, note: str | None = None) -> dict:
+    def set_status(self, rel: str, status: str | None, note: str | None = None, reasons: "list[str] | None" = None) -> dict:
+        """`reasons` = Stichwoerter zur Ablehnung; None laesst vorhandene stehen. Bei Freigabe/ungeprueft werden sie
+        geleert (sie bleiben in der Historie der Ablehnung erhalten)."""
         if status is not None and status not in STATUSES:
             raise StudioError(f"Ungueltiger Status '{status}'. Erlaubt: {', '.join(STATUSES)}")
+        if reasons is not None:
+            reasons = clean_reasons(reasons)
         p = self.resolve(rel)
         rev = self._read(self.review_file(p))
         if status is not None:  # nur Notiz speichern, wenn kein Status gesetzt wird
-            rev.setdefault("history", []).append({"status": status, "at": datetime.now().isoformat(timespec="seconds")})
+            entry = {"status": status, "at": datetime.now().isoformat(timespec="seconds")}
+            if status == "rejected" and reasons:
+                entry["reasons"] = reasons
+            rev.setdefault("history", []).append(entry)
             rev["status"] = status
+            if status != "rejected":
+                rev.pop("reasons", None)
+            elif reasons is not None:
+                rev["reasons"] = reasons
+        elif reasons is not None and rev.get("status") == "rejected":
+            rev["reasons"] = reasons
         else:
             rev.setdefault("status", "unreviewed")
         if note is not None:
