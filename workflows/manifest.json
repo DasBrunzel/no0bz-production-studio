@@ -1315,7 +1315,7 @@
     "VAEEncode",
     "VAELoader"
    ],
-   "tested": false,
+   "tested": "2026-12-10",
    "inputs": [
     "PROMPT",
     "SEED",

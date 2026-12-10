@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, LoRA-Paket des Benutzers)
+- 29 LoRAs aus dem Download-Ordner des Benutzers ins Studio-ComfyUI kopiert (`loras/krea2/`, `loras/minimax_h3/`) und mit Trigger, Stärke, Quelle (Civitai-API) und SHA-256 in `workflows/lora_catalog.json` eingetragen; alle 29 getestet.
+- Neue Inhaltsklasse `adult` im LoRA-Katalog: nur mit Haken Erwachsenen-Inhalt wählbar (`/api/loras?nsfw=true`, Engine prüft `req.nsfw`); Abzeichen „Erwachsenen-Inhalt“ in der LoRA-Auswahl, Auswahl bleibt beim Umschalten erhalten. Sieben LoRAs so eingestuft (vier NSFW-LoRAs, dazu Khyle, Linestyle, Snegovski nach dem Test).
+- LoRA-Slot für `h3image.text_to_image` (höchstens 2); neue Workflows `krea2.identity_lora.2` und `krea2_raw.identity_lora.2` (Identity Edit mit LoRA-Slot, nicht `youth_safe`).
+- Testskript `scripts/lora_batch_test.py` (Reihentest per JSON-Plan). Tests ergänzt (390 grün), u. a. „kein youth_safe-Workflow hat einen LoRA-Slot“.
+
 ### Changed (2026-12-10, CachyOS, Bedienung Workflow-Variablen)
 - Manifestfeld `var_ui`: Workflow-Variablen bekommen auf „Erzeugen“ eine Auswahlliste (`choices`) oder ein Zahlenfeld (`type: number`, `min`/`max`/`step`) mit deutscher Beschriftung und Hinweis statt eines freien Textfelds (`generate/VarField.svelte`). Das Studio prüft die Werte vor dem Auftrag (`WorkflowSpec.check_vars`, auch in der Vorschau). Genutzt für Platzierung und Ref-Boost der Krea-Edit-Workflows.
 - Abzeichen „Experimentell“ zeigt das Testdatum statt „noch ungetestet“, wenn der Workflow getestet ist.

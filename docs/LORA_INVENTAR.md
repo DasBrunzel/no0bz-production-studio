@@ -98,3 +98,18 @@ sind Personen-/Charakter-LoRAs (benannte Figuren): Einsatz nur nach `docs/CONTEN
 - Keine Dateien wurden veraendert; Hashes nicht berechnet (nur Header gelesen).
 - Die Studio-Verwaltung kennt LoRAs bisher nur ueber feste Workflow-Dateien und `models_catalog.json`; `cards.py` erkennt LoRAs grob am Modellnamen.
 - Lizenzfeld im Katalog ist teils "pruefen" (Krea-Style, Fast-LoRA, Identity-Edit): in der Verwaltung als Pflichtfeld nachziehen.
+
+## 4. Nachtrag 2026-12-10: LoRA-Paket des Benutzers (CachyOS)
+Quelle: Download-Ordner des Benutzers (je Unterordner `infos.txt` mit Civitai-Links), **kopiert** (Originale bleiben) nach
+`<install_dir>/models/loras/krea2/` (27 Dateien) und `.../minimax_h3/` (2 Dateien). Trigger, Stärken und Quellen aus der
+öffentlichen Civitai-API; alle Einträge mit SHA-256 in `workflows/lora_catalog.json`, `commercial: false` (Studio-Regel).
+- Krea 2 (Basis `krea2`, nutzbar in `krea2.lora_t2i.0`, `krea2_raw.text_to_image`, `krea2(.raw).identity_lora.2`):
+  Stile Amionstyle, 2000er-Cartoon, Astoro (lag im H3-Ordner, Header sagt Krea 2), Amano, Ashen Requiem, JoeyRex, Marathon, Sumi-Neon;
+  Regler SchmusRealism (Streaks, Fluffiness, Flyaways, Shininess, Skin), Detail-Slider, Realistic-Slider; Realismus Human Diversity,
+  Lenovo, NiceGirls, Realism Engine (LoKr), Realistic Snapshot (LoKr).
+- Erwachsenen-LoRAs (`content: adult`, nur mit Haken NSFW, siehe `docs/CONTENT_POLICY.md`): AIO NSFW, BetterNudes, Mystic XXX,
+  NSFW-Helper-Slider sowie nach dem Test die Stile Khyle, Linestyle (ungefragt nackt) und Snegovski (stark sexualisiert).
+- H3 Image (Basis `h3_image`, nutzbar in `h3image.text_to_image`): CineVivid, h3paint.
+- Nicht übernommen: `krea2_general_edit_v2` (identisch mit vorhandener Datei, gleiche Prüfsumme);
+  `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB) ist **keine LoRA**, sondern ein komplettes Krea-2-Turbo-Modell (Fine-Tune) – Einbau nur nach Entscheidung des Benutzers.
+- Testergebnisse: `docs/knowledge/modelltests.md` (Eintrag 2026-12-10 „LoRA-Paket“).

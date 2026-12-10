@@ -432,7 +432,10 @@ class TestNewLoras20261210(unittest.TestCase):
             self.assertLessEqual(e.strength["default"], e.strength["max"], e.file)
         self.assertEqual({e.file for e in new if e.content == "adult"},
                          {self.ADULT, "krea2/krea2_nud3.safetensors", "krea2/MysticXXX_KREA2_v4.safetensors",
-                          "krea2/nsfw_helper_slider_loraholic.safetensors"})
+                          "krea2/nsfw_helper_slider_loraholic.safetensors",
+                          # im Test 2026-12-10 ungefragt nackt bzw. stark sexualisiert
+                          "krea2/digitalIllustrationIn_Khyle_v1.safetensors", "krea2/Linestyle - Krea 2 v1.safetensors",
+                          "krea2/digitalIllustration_snegovski_v1.safetensors"})
 
     def test_invalid_content_rejected(self):
         with self.assertRaises(WorkflowError):
@@ -459,3 +462,8 @@ class TestNewSlots20261210(TestEngineLoras):
             self.run_wf("krea2_raw.text_to_image", [{"file": TestNewLoras20261210.ADULT, "strength": 1.0}])
         wf, meta = self.run_wf("krea2_raw.text_to_image", [{"file": TestNewLoras20261210.ADULT, "strength": 1.0}], nsfw=True)
         self.assertEqual(meta["loras"][0]["file"], TestNewLoras20261210.ADULT)
+
+    def test_no_youth_safe_workflow_has_lora_slot(self):
+        # frei waehlbare LoRAs (auch Erwachsenen-LoRAs) duerfen nie in jugendfreigegebene Workflows
+        bad = [s.id for s in self.reg.specs if s.data.get("youth_safe") and s.data.get("lora_slot")]
+        self.assertEqual(bad, [])

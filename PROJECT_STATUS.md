@@ -1,6 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Krea 2 Raw, Bedienung und Statistik)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, LoRA-Paket des Benutzers)
+
+## LoRA-Paket des Benutzers (2026-12-10, CachyOS)
+- Auftrag: LoRAs aus `~/Downloads/neue_loras*` einbauen und testen. 29 LoRAs kopiert (Originale bleiben), Katalog mit Trigger/Stärke/Quelle/SHA-256, alle 29 je einmal getestet (37 Läufe ohne Fehler, ComfyUI mit Freigabe gestartet und wieder beendet). Details `docs/knowledge/modelltests.md`, Bestand `docs/LORA_INVENTAR.md` Abschnitt 4.
+- Neu: Inhaltsklasse `adult` (nur mit Haken NSFW, `docs/CONTENT_POLICY.md`), LoRA-Slot bei `h3image.text_to_image`, Workflows `krea2(.raw).identity_lora.2`, Skript `scripts/lora_batch_test.py`; 390 Tests grün (ein einzelner, nicht wiederholbarer Fehlschlag in einem Lauf, danach zweimal grün).
+- **Befund:** Stil-LoRAs Khyle und Linestyle zeigten bei harmlosem Prompt ungefragt Nacktheit, Snegovski stark sexualisiert → als `adult` eingestuft (Benutzer kann anders entscheiden).
+- **Offen / Entscheidung des Benutzers:** `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB) ist keine LoRA, sondern ein komplettes Krea-2-Turbo-Modell – nicht eingebaut. `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet; Raw-identity_lora und Windows ungetestet; Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser fehlt.
 
 ## Krea 2 Raw als Bildmodell (2026-12-10, CachyOS)
 - Auftrag des Benutzers: Krea 2 ohne Turbo bei Erzeugen, Requisit, Ort und Text zu Bild. `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, Prüfsumme ok) ins Studio-ComfyUI geladen (allgemeine Download-Freigabe). Neu: Engine `krea2_raw`, Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, LoRA-Slot optional) und `krea2_raw.identity_edit.2` (Hinweis des Benutzers: Identity-Edit-LoRA ist auf Raw trainiert), Manifestfeld `max_edge` (Raw höchstens 1024 px je Seite). 370 Tests grün.

@@ -28,6 +28,13 @@ Karten-Angaben und an freigegebenen Workflows. Es gibt keinen Schalter und keine
    Beim Ablegen koennen Alter und Herkunft direkt in die Karte eingetragen werden.
 6. Das Modul eines Auftrags (`module`) bestimmt die Richtlinie; nicht verfuegbare/unbekannte Module werden abgelehnt.
 
+## Erwachsenen-LoRAs (seit 2026-12-10)
+Katalogfeld `content` in `workflows/lora_catalog.json`: `neutral` (frei waehlbar), `person`/`general` (nur feste Workflows),
+`adult` (Erwachsenen-LoRA). `adult`-LoRAs listet `/api/loras` nur mit `nsfw=true`, und die Engine nimmt sie nur an, wenn der Auftrag
+den Haken Erwachsenen-Inhalt traegt (`loras.validate_selection(..., nsfw=...)`). Der Haken selbst ist nur mit erfundenen erwachsenen
+Personen-Karten moeglich (Regel 4), daher gelten alle Regeln oben unveraendert. Workflows mit `youth_safe` haben keinen LoRA-Slot;
+die Identity-Workflows mit Slot (`krea2(.raw).identity_lora.2`) sind bewusst nicht `youth_safe`.
+
 ## Offene Grenzen (ehrlich)
 - Ob eine **Figur im Bild** kindlich wirkt, wird nicht erkannt. Gesperrt wird ueber Karten-Alter, Herkunft, Wortlisten und Workflow-Freigabe;
   ein eingetragenes Alter belegt nicht, dass die Figur im Bild erwachsen wirkt.

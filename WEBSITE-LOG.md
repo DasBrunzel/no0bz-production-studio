@@ -1050,3 +1050,12 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Einzelne Seeds streuen stark (Raw 0,49 bis 0,73 Ähnlichkeit) – ein einzelnes Bild hätte zu falschen Schlüssen geführt.
 - Entscheidungen: Standardwerte unverändert; Hinweise in der Oberfläche nennen die Testergebnisse.
 - Bildvorschläge: sechs Fischer Raw gegen sechs Fischer Turbo; Screenshot der neuen Felder „Platzierung der Person“ und „Ref-Boost“.
+
+## 2026-12-10 – 29 neue LoRAs für Krea 2 und MiniMax H3 eingebaut und getestet
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Python (Studio-Engine, eigenes Reihentest-Skript), ComfyUI-API, öffentliche Civitai-API (Trigger, Stärken, Lizenzen), Svelte/Vite
+- Ergebnis: 29 LoRAs (Stile, Hautregler, Realismus, Erwachsenen-LoRAs) im Studio-Katalog mit Prüfsumme, Trigger und Teststatus; 37 Testbilder ohne Fehler. Klare Gewinner: Sumi-Neon-Tusche, Amion-Anime, 2000er-Cartoon, CineVivid (H3) sowie Regler gegen abstehende Haare und für Hautstruktur.
+- Schwierigkeiten: Zwei Stil-LoRAs erzeugten bei einem harmlosen Prompt ungefragt Nacktheit; eine „LoRA“ war in Wahrheit ein komplettes 13,5-GB-Modell; eine Datei lag im falschen Ordner (Header-Prüfung deckte es auf).
+- Entscheidungen: Neue Inhaltsklasse für Erwachsenen-LoRAs – nur wählbar, wenn ein Auftrag ausdrücklich Erwachsenen-Inhalt mit erfundenen erwachsenen Figuren ist; auffällige Stil-LoRAs dort eingeordnet. Jugendfreigegebene Workflows bekommen nie einen LoRA-Slot (per Test abgesichert).
+- Bildvorschläge: Kontaktbogen „ohne LoRA“ gegen Sumi-Neon, Amion und 2000er-Cartoon (Nachtmarkt-Motiv); Vorher/Nachher Flyaways-Regler (Ausschnitt Haare im Gegenlicht).
+

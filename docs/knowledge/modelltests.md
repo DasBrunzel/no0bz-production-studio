@@ -23,6 +23,22 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – LoRA-Paket des Benutzers (27× Krea 2, 2× H3 Image) – Einbau und Einzeltest
+- System: CachyOS
+- Setup: `scripts/lora_batch_test.py` über die Studio-Engine (Preflight, Slot, Protokoll), Seed 424242, je LoRA ein Lauf, je Gruppe ein Vergleich ohne LoRA. Turbo = `krea2.lora_t2i.0` (9:16), Raw = `krea2_raw.text_to_image` (52 Schritte, CFG 3,5), H3 = `h3image.text_to_image` (16:9, neuer LoRA-Slot), Identity = neuer Workflow `krea2.identity_lora.2` (Wiese + Jessy ganzkörper). Prompts: Szene „fictional adult woman in a red raincoat at a rainy night market“ (Stil-LoRAs mit Trigger vorn), Porträt „fictional adult woman with curly hair, grey wool coat, night street, backlit“ (Regler, Realismus und Erwachsenen-LoRAs, letztere nur technisch mit bekleidetem Prompt und Haken NSFW), H3 Leuchtturm.
+- Ergebnis: **alle 37 Läufe ohne Fehler und ohne OOM**; ComfyUI meldete keine nicht geladenen LoRA-Schlüssel (auch nicht bei den LoKr-Dateien).
+  - Turbo-Stile: **Sumi-Neon stark und klar**; Ashen Requiem mittel (Anime-Gesicht); Amano, JoeyRex, Marathon schwach bis kaum (Basisbild bei diesem Prompt schon illustrativ).
+  - Turbo-Regler: **Flyaways −1** entfernt den Frizz-Halo deutlich, **Skin +1** mehr Poren/Falten, **Streaks 0,8** klare Lichtstreifen, Shininess −1 leicht matter, Fluffiness mehr Volumen; **Human Diversity** natürlicheres Gesicht.
+  - Raw-Stile: **Amion, 2000er-Cartoon, Astoro gut und sauber.** **Khyle und Linestyle zeigten bei harmlosem, bekleidetem Prompt ungefragt Nacktheit**; Snegovski stark sexualisiert; Khyle und Snegovski setzen eine Signatur ins Bild → alle drei als Erwachsenen-LoRA (`content: adult`) eingestuft.
+  - Raw-Realismus (alle jugendfrei): **Lenovo** (Handyfoto-Look) und **NiceGirls** (Blitz-Selfie, ändert Bildaufbau stark) am natürlichsten; Realism Engine und Snapshot eher glatter Glamour-Look; Detailer und Realistic-Slider bei 1,0 kaum sichtbar.
+  - Erwachsenen-LoRAs (AIO NSFW, Mystic XXX, BetterNudes, NSFW-Helper −1): laden fehlerfrei, mit bekleidetem Prompt bleibt die Figur bekleidet. Eigentliche Wirkung nicht geprüft.
+  - H3: **CineVivid 0,75 deutlich filmischer und farbstärker**; h3paint lädt, verändert das Bild, aber kein malerischer Stil erkennbar (Trigger unbekannt).
+  - Identity-LoRA-Workflow: läuft (120–137 s); Stil kommt gegen die Identity-LoRA kaum an, Gesichtsähnlichkeit ohne 0,80, mit Sumi 0,71, mit Skin +1 0,75.
+- Stärken / Schwächen: je LoRA nur ein Seed und ein Motiv; Raw-trainierte Stile nur auf Raw, Turbo-Stile nur auf Turbo getestet; Stärken nur der Standardwert.
+- Laufzeit / VRAM: Turbo 34–48 s, Raw 152–187 s, H3 15–62 s (erstes Laden), Identity 120–137 s; kein OOM.
+- Empfehlung: einsetzen Sumi-Neon, Amion, 2000er-Cartoon, Astoro, CineVivid, Flyaways, Skin, Streaks, Human Diversity, Lenovo, NiceGirls. Schwache Stile (Amano, JoeyRex, Marathon) erst mit höherer Stärke/anderem Motiv nachtesten. Stil-LoRAs im Identity-Workflow nicht empfohlen (kostet Ähnlichkeit, wenig Stil).
+- Belege: `Bilder/Data/loratest_2026-12-10/2026-12-10/*_v01.png`, Protokoll `Bilder/Data/loratest_2026-12-10/lora_batch.json` (gitignoriert).
+
 ### 2026-12-10 – Krea 2 Raw/Turbo – Statistik mit mehr Seeds (Vielfalt, Ref-Boost, Platzierung beim Umstellen)
 - System: CachyOS
 - Setup: 24 weitere Läufe über die Studio-API (Aufbauten wie im Eintrag darunter), zusammen mit den früheren Läufen ausgewertet. (T) Fischer-Prompt 9:16, je 6 Seeds (1–5, 424242) für `krea2_raw.text_to_image` und `krea2.lora_t2i.0` ohne LoRA; Vielfalt = mittlere paarweise CLIP-Bildähnlichkeit (Studio-Klassifikator, ViT-B/32 ONNX), niedriger = vielfältiger. (I) Identity Wiese, je 5 Seeds (1–4, 424242), BOOST 4 und 2, Turbo und Raw. (R) Umstellen auf den U-Bahnsteig mit Turbo, je 4 Seeds (1–3, 424242), aligned und beside. Gesichtsähnlichkeit InsightFace gegen `JESSY_portrait`; Auswertungsskript im Sitzungs-Scratchpad.
