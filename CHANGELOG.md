@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-10, CachyOS, Stil-LoRA bei Requisiten)
+- Requisit mit Stil-LoRA: Die Foto-Vorlage des Moduls überstimmte den Stil. Neues Modulfeld `style_prompt_template`, das bei einer aktiven LoRA vom Katalog-Typ `style` statt `prompt_template` gilt; Requisit hat eine Stil-Vorlage. Die Oberfläche zeigt unter „So wird dein Text ergänzt“ die jeweils gültige Vorlage. Test ergänzt.
+
 ### Fixed (2026-12-10, CachyOS, LoRA-Auswahl bei Stärke 0)
 - LoRAs, die eine Workflow-Vorlage nur mit Stärke 0 enthält (z. B. HighDetail im Klein-9B-LoRA-Workflow), gelten nicht mehr als „fest“ und sind in der LoRA-Auswahl wählbar (`fixed_loras` liest die Vorlage als JSON). Tests ergänzt bzw. angepasst.
 

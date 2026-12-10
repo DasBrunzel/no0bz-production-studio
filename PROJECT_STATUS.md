@@ -5,7 +5,8 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, echter Lauf der Modell- und LoRA-Wahl
 ## Modell- und LoRA-Wahl echt getestet (2026-12-10, CachyOS)
 - Mit Freigabe des Benutzers ComfyUI gestartet (danach beendet): 11 Aufträge über die Studio-API (Text zu Bild mit Klein 9B/4B, Krea 2, NoobAI-XL je mit/ohne LoRA, ein Requisit, ein Ort), alle ohne Fehler, Protokoll vollständig. Details: `docs/knowledge/modelltests.md`.
 - Korrigiert: HighDetail steht im Klein-9B-LoRA-Workflow auf Stärke 0 (unwirksam) und war trotzdem als „fest“ gesperrt; jetzt wählbar, echter Lauf ok, 363 Tests grün.
-- Offen: Stil-LoRA beim Requisit nicht sichtbar (Vorlage überstimmt den Stil, Prüfung offen); Schrift auf Orten (bekannt); Lauf auf Windows; Seite „Text zu Bild“ in der Oberfläche nur über die API getestet, nicht per Klick.
+- **Stil-LoRA beim Requisit behoben (2026-12-10):** Die Foto-Vorlage überstimmte den Stil; bei aktiver Stil-LoRA gilt jetzt `style_prompt_template` (Vergleichsläufe und Prüflauf über das Modul, Hinweis in der Oberfläche im Browser geprüft).
+- Offen: Schrift auf Orten (bekannt); Lauf auf Windows; Seite „Text zu Bild“ in der Oberfläche nur über die API getestet, nicht per Klick.
 
 ## Verwaister Charakter-Entwurf (2026-12-09, Windows 11)
 - Gemeldet vom Benutzer: Kachel „Jessy Fraser (fixiert)“ unter Charakter führte zu „Unbekannte Karte“ (Karte am 2026-12-02 in den Papierkorb gelegt, Entwurf blieb). Behoben: Kachel „(Karte gelöscht)“, Entwurf verwerfbar. Wirkt nach Neustart des Studios.

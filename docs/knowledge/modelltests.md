@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Requisit-Vorlage mit Stil-LoRA – warum der Stil nicht wirkte
+- System: CachyOS
+- Setup: Laterne „weathered brass lantern with a cracked glass“, 1:1, Seeds 424242 und 7, LoRAs Stärke 1,0: Dever Arcane (`flux2_9b.lora_t2i.0`), Limbicnation Pixel Art (`flux2.lora_t2i.0`), airy anime watercolor (`krea2.lora_t2i.0`). Varianten: A Requisit-Vorlage, Trigger in der Mitte; B Vorlage mit Trigger am Ende; C Vorlage ohne „sharp focus, product photo“; D ohne Vorlage; G Stil-Vorlage „A single …, stylized illustration, isolated object centered on a plain light-grey background, no people, no hands, minimalist plain design with smooth unprinted blank surfaces“ (Trigger vorn); H kurze Vorlage „isolated on a plain light-grey background“.
+- Ergebnis: Ursache gefunden. A, B, C: fotografische Laterne, Arcane nicht sichtbar (beide Seeds); die Position des Triggers ändert nichts, das Weglassen von „product photo“ allein auch nicht; der Rest der Vorlage („neutral … background, even soft lighting“) hält das Bild fotografisch. Pixel Art und Aquarell kamen mit der Vorlage nur schwach durch. D: Stil deutlich, aber dunkler Hintergrund, Tisch und Signatur – als Requisit unbrauchbar. G: Stil bei allen drei LoRAs und beiden Seeds klar, Hintergrund sauber, keine Schrift. H: unzuverlässig (Seed 7 wieder Foto).
+- Umgesetzt: Modulfeld `style_prompt_template` (Requisit), das der Server nimmt, sobald eine aktive LoRA mit Katalog-Typ `style` gewählt ist. Prüflauf über das Modul `props` (Trigger am Ende des Textes wie in der Oberfläche): Arcane (2 Seeds), Pixel Art, Aquarell mit Stil, ohne LoRA weiter Produktfoto.
+- Laufzeit / VRAM: Klein 9B 22–32 s, Klein 4B 6–14 s, Krea 2 44–54 s (1280×1280); kein OOM.
+- Empfehlung: Stil-LoRAs bei Requisiten nur mit der Stil-Vorlage. Orte nicht geändert (Wetplate wirkte dort schon).
+- Belege: `Bilder/Data/t2i/2026-12-10/stiltest_*`, `Bilder/Data/requisiten/2026-12-10/stiltest_*`, `Bilder/Data/requisiten/2026-12-10/stilvorlage_*` (gitignoriert).
+
 ### 2026-12-10 – Modell- und LoRA-Wahl (Text zu Bild, Requisit, Ort) – erster echter Lauf
 - System: CachyOS
 - Setup: Studio-API `/api/generate` (wie die Seiten „Text zu Bild“, „Requisit erzeugen“, „Ort erzeugen“), Format 16:9, Seed 424242, je 1 Bild. Prompt „a lighthouse on a cliff at dusk, dramatic clouds“ plus Stil bzw. Trigger; NoobAI-XL mit Tag-Liste. Workflows und LoRAs (Stärke 1,0, sofern nicht anders angegeben): (1) `flux2_9b.text_to_image` (fest RealSkin+HighDetail 0,7), (2) `flux2_9b.lora_t2i.0` + Dever Arcane, (3) `flux2.text_to_image`, (4) `flux2.lora_t2i.0` + Limbicnation Pixel Art, (5) `krea2.lora_t2i.0` ohne LoRA, (6) dito + airy anime watercolor, (7) `sdxl.noobai.t2i.1` ohne LoRA, (8) dito + Illustrious flat color v2, (9) Requisit (Modul `props`) Messinglaterne mit `flux2_9b.lora_t2i.0` + Arcane, (10) Ort (Modul `locations`) U-Bahnsteig mit `krea2.lora_t2i.0` + aged wetplate monochrome, (11) `flux2_9b.lora_t2i.0` + HighDetail 0,7 (nach der Korrektur unten).

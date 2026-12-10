@@ -719,6 +719,18 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             raise StudioError(f"Video-Referenz '{name}' nicht gefunden (zuerst hochladen).")
         return str(p)
 
+    def has_style_lora(loras) -> bool:
+        """Mindestens eine aktive LoRA (Staerke != 0) mit Katalog-Typ "style"."""
+        for x in loras or []:
+            e = engine.catalog.get(str(x.get("file", "")))
+            try:
+                s = float(x.get("strength", 1) or 0)
+            except (TypeError, ValueError):
+                s = 0
+            if e and e.type == "style" and x.get("enabled", True) and s != 0:
+                return True
+        return False
+
     def build_request(g: GenIn):
         if g.fmt not in formats.RATIOS:
             raise StudioError(f"Unbekanntes Format '{g.fmt}'.")
@@ -745,8 +757,11 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         if mod.get("no_persons"):
             if g.nsfw or any(r.role == "character" for r in refs):
                 raise StudioError(f"Im Modul '{mod['title']}' gibt es keine Personen-Referenzen und keinen Erwachsenen-Inhalt.")
-        if mod.get("prompt_template") and "{scene}" in mod["prompt_template"]:
-            scene = mod["prompt_template"].replace("{scene}", g.scene.strip())
+        tpl = mod.get("prompt_template")
+        if mod.get("style_prompt_template") and has_style_lora(g.loras):
+            tpl = mod["style_prompt_template"]  # Foto-Vorlage ueberstimmt Stil-LoRAs (modelltests.md, 2026-12-10)
+        if tpl and "{scene}" in tpl:
+            scene = tpl.replace("{scene}", g.scene.strip())
         mode = "generate"
         if g.workflow_id:
             mode = registry.get(g.workflow_id).mode

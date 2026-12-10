@@ -37,6 +37,9 @@
   const model = $derived(models.find((m) => m.id === modelId) || models[0]);
   const workflow = $derived(pickWorkflow(model, st.loras));
   const running = $derived(store.job.state === "running");
+  // mit aktiver Stil-LoRA nutzt der Server die Stil-Vorlage des Moduls (falls vorhanden)
+  const styleOn = $derived(st.loras.some((l) => l.enabled && l.type === "style" && Number(l.strength) !== 0));
+  const template = $derived((styleOn && mod?.style_prompt_template) || mod?.prompt_template);
 
   onMount(() => {
     fmt = mod?.default_format || "16:9";
@@ -93,10 +96,10 @@
     <p class="text-[12.5px] text-muted">Für dieses Modell gibt es keine frei wählbaren LoRAs.</p>
   {/if}
   {#if workflow}<p class="text-[12.5px] text-muted">Workflow: <span class="font-mono">{workflow.id}</span></p>{/if}
-  {#if mod?.prompt_template}
+  {#if template}
     <details>
-      <summary class="cursor-pointer py-1 hover:text-accent">So wird dein Text ergänzt</summary>
-      <p class="mt-2 font-mono text-[12.5px] text-muted">{mod.prompt_template}</p>
+      <summary class="cursor-pointer py-1 hover:text-accent">So wird dein Text ergänzt{styleOn && mod?.style_prompt_template ? " (Stil-Vorlage, weil eine Stil-LoRA aktiv ist)" : ""}</summary>
+      <p class="mt-2 font-mono text-[12.5px] text-muted">{template}</p>
     </details>
   {/if}
   <div>

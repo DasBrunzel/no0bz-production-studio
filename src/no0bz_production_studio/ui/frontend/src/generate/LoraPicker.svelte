@@ -26,7 +26,7 @@
       catalog = c;
       // Vorauswahl laut Manifest (slot.default): nur sichtbar vorbelegt, der Benutzer kann sie abwaehlen (ausser bei Pflicht-Slot)
       const pre = new Map((preselect ? c.slot?.default || [] : []).map((d) => [d.file, d.strength]));
-      target.loras = c.loras.map((l) => ({ file: l.file, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default }));
+      target.loras = c.loras.map((l) => ({ file: l.file, type: l.type, enabled: pre.has(l.file), strength: pre.get(l.file) ?? l.strength.default }));
     }).catch((e) => (error = e.message));
   });
 

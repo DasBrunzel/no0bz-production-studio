@@ -246,6 +246,15 @@ class StudioApiTests(unittest.TestCase):
         self.assertEqual(pv.status_code, 200, pv.text)
         self.assertEqual([x["file"] for x in pv.json()["loras"]], ["CIV_RealSkin__RealSkin.safetensors"])
         self.assertIn("no people", pv.json()["prompt"])
+        self.assertIn("product photo", pv.json()["prompt"])  # Detail-LoRA: Foto-Vorlage bleibt
+        # Stil-LoRA: Stil-Vorlage ohne Foto-Begriffe (sonst wirkt der Stil nicht, modelltests.md 2026-12-10)
+        sty = {**body, "loras": [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 1.0, "enabled": True}]}
+        p2 = self.c.post("/api/preview", json=sty).json()["prompt"]
+        self.assertIn("stylized illustration", p2)
+        self.assertNotIn("product photo", p2)
+        self.assertIn("alte Laterne", p2)
+        off = {**body, "loras": [{"file": "dever_arcane_f2k_9b.safetensors", "strength": 0, "enabled": True}]}
+        self.assertIn("product photo", self.c.post("/api/preview", json=off).json()["prompt"])  # Staerke 0 zaehlt nicht
         bad = {**body, "loras": [{"file": "illustrious_flat_color_v2.safetensors", "strength": 0.7, "enabled": True}]}
         self.assertEqual(self.c.post("/api/preview", json=bad).status_code, 400)
         # LoRA-Liste je Workflow nur mit passender Basis

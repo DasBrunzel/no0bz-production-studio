@@ -994,3 +994,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Beim Requisit war der gewählte Stil nicht zu sehen; der Ort zeigte wieder verzerrte Schrift auf einem Schild. Eine Detail-LoRA, die als fest eingebaut galt, stand im Workflow tatsächlich auf Stärke 0 und war deshalb in der Auswahl gesperrt.
 - Entscheidungen: LoRAs mit Stärke 0 gelten nicht mehr als fest und sind wählbar; Krea 2 und NoobAI-XL bleiben experimentell.
 - Bildvorschläge: Kontaktbogen der zehn Leuchtturm-, Laternen- und Bahnsteig-Bilder im Vergleich der Modelle.
+
+## 2026-12-10 – Stil-LoRAs bei Requisiten wirken jetzt
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI, Studio-API, eingebauter Browser, Python (pytest, Pillow)
+- Ergebnis: Eine gewählte Stil-LoRA war beim Requisit nicht zu sehen. Vergleichsläufe zeigten: Die Vorlage des Moduls (neutraler Hintergrund, weiches Licht, Produktfoto) hält das Bild fotografisch, egal wo der Stil-Trigger steht. Ist jetzt eine Stil-LoRA aktiv, nimmt das Studio eine eigene Stil-Vorlage; Arcane, Pixel Art und Aquarell kommen damit klar durch, der Hintergrund bleibt sauber.
+- Schwierigkeiten: Ganz ohne Vorlage wirkte der Stil, brachte aber Tisch, dunklen Hintergrund und eine Signatur ins Bild; eine kürzere Vorlage war unzuverlässig.
+- Entscheidungen: Umschaltung nur bei LoRAs vom Typ „Stil“ (Detail-LoRAs behalten die Foto-Vorlage); Orte unverändert.
+- Bildvorschläge: Kontaktbogen Laterne – Foto-Vorlage gegen Stil-Vorlage mit Arcane, Pixel Art und Aquarell.
