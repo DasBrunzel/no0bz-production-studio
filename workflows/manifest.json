@@ -1244,6 +1244,60 @@
    "youth_only": true
   },
   {
+   "id": "krea2_raw.identity_edit.2",
+   "engine": "krea2_raw",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_raw_identity_edit_2.json",
+   "description": "Krea 2 Raw (ohne Turbo) + Identity-Edit-LoRA v2 (conradlocke, auf Raw trainiert), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch. Ref-Boost 4, 20 Schritte, CFG 3 (Gegenprompt mit Bild), hoechstens 1024 px je Seite. Experimentell.",
+   "refs": {
+    "min": 2,
+    "max": 2
+   },
+   "size_from": "format",
+   "vars": [],
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_raw_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_identity_edit_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "EmptySD3LatentImage",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": "2026-12-10",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT",
+    "REF1",
+    "REF2"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "max_edge": 1024
+  },
+  {
    "id": "h3image.multiref.2",
    "engine": "h3image",
    "mode": "generate",
@@ -1782,7 +1836,7 @@
     "VAEDecode",
     "SaveImage"
    ],
-   "tested": false,
+   "tested": "2026-12-10",
    "inputs": [
     "PROMPT",
     "SEED",

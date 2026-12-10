@@ -200,6 +200,7 @@
     "krea2.weight_slider.0",
     "krea2.youth_photo_t2i.0",
     "krea2.youth_t2i.0",
+    "krea2_raw.identity_edit.2",
     "krea2_raw.text_to_image",
     "qwen.camera_angle",
     "qwen.edit.keep_size.2",
@@ -368,7 +369,8 @@
    "note": "",
    "workflows": [
     "krea2.identity_edit.2",
-    "krea2.identity_slider.2"
+    "krea2.identity_slider.2",
+    "krea2_raw.identity_edit.2"
    ],
    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/resolve/main/krea2_identity_edit_v2.safetensors",
    "page": "https://huggingface.co/conradlocke/krea2-identity-edit",
@@ -397,6 +399,7 @@
    "license": "Krea 2 Community License (LICENSE.pdf im HF-Repo krea/Krea-2-Turbo)",
    "note": "Krea 2 Raw (Grundmodell ohne Turbo), fp8 scaled, offiziell umgepackt von Comfy-Org.",
    "workflows": [
+    "krea2_raw.identity_edit.2",
     "krea2_raw.text_to_image"
    ],
    "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_raw_fp8_scaled.safetensors",
@@ -417,6 +420,7 @@
     "krea2.weight_slider.0",
     "krea2.youth_photo_t2i.0",
     "krea2.youth_t2i.0",
+    "krea2_raw.identity_edit.2",
     "krea2_raw.text_to_image"
    ]
   },

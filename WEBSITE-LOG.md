@@ -1018,3 +1018,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Maske traf zuerst nur ein kleines Schild. Ursache: SAM3 liefert in ComfyUI pro Stichwort nur einen Treffer; erst mit „Stichwort:8“ und den Stichwörtern „lettering, shop sign, text“ wurden auch die großen Ladenschilder erfasst. Die Erkennungsschwelle hatte keinen Einfluss.
 - Entscheidungen: nur nach Bestätigung, neues ungeprüftes Bild, keine Schleife; Wunschtext gilt für alle erkannten Schilder, deshalb dafür ein enges Stichwort wählen.
 - Bildvorschläge: Vorher/Nachher der Straße (Schrift entfernt, „CAFE LUNA“); Maske neben Ergebnis; Screenshot des Abschnitts „Schrift entfernen oder ersetzen“.
+
+## 2026-12-10 – Krea 2 Raw als weiteres Bildmodell
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI (Krea 2 Raw und Turbo, Identity-Edit-LoRA v2), Studio-API, InsightFace, Python (pytest), Svelte/Vite
+- Ergebnis: Neben Krea 2 Turbo steht jetzt das Grundmodell Krea 2 Raw zur Wahl: auf „Erzeugen“ (auch mit Referenzbild einer Person), bei Requisit, Ort und Text zu Bild. Die Bilder wirken sehr natürlich, fast wie Schnappschüsse; ein Bild dauert etwa zweieinhalb Minuten statt unter einer Minute mit Turbo.
+- Schwierigkeiten: Raw verträgt höchstens 1024 Pixel je Seite. Dafür bekam das Studio eine allgemeine Größenbegrenzung je Workflow. Mit Referenz waren die Gesichter dadurch klein und die gemessene Ähnlichkeit niedriger als bei Turbo.
+- Entscheidungen: Raw bleibt experimentell; für Personen mit Referenz bleibt Turbo die Empfehlung. Das Identity-Edit-LoRA ist laut Autor auf Raw trainiert und lief dort ohne Anpassung.
+- Bildvorschläge: leerer U-Bahnsteig (Raw); Leuchtturm Foto gegen Aquarell-LoRA; Jessy auf der Wiese Turbo gegen Raw.

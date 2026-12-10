@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Krea 2 Raw)
+- Bildmodell **Krea 2 Raw** (Grundmodell ohne Turbo, `krea2_raw_fp8_scaled.safetensors` von Comfy-Org/Krea-2, 13,1 GB, mit Prüfsumme ins Studio-ComfyUI geladen): Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, optionaler LoRA-Slot Basis `krea2`) und `krea2_raw.identity_edit.2` (Identity-Edit-LoRA v2, 2 Referenzen, 20 Schritte, CFG 3), beide experimentell. Neue Engine `krea2_raw` auf „Erzeugen“; Modell „Krea 2 Raw“ bei Text zu Bild, Requisit und Ort.
+- Manifestfeld `max_edge` (größte Kantenlänge, `formats.cap_edge`): Raw rechnet höchstens 1024 px je Seite. Tests ergänzt (370 grün), 7 echte Läufe ohne Fehler (`docs/knowledge/modelltests.md`).
+
 ### Added (2026-12-10, CachyOS, Schrift auf Orten)
 - Korrekturlauf „Schrift entfernen oder ersetzen“: neuer Workflow `qwen.segment_clean.1` (SAM3-Textmaske + Qwen-Edit nur im Maskenbereich, experimentell), API `POST /api/qc/clean-text {path, segment?, text?, seed?}`, Abschnitt im Block „Qualitätsprüfung“ des Ergebnis-Dialogs (nur nach Bestätigung, neues ungeprüftes Bild, Original bleibt; offen, wenn die Textprüfung „unsicher“ meldet). Standard-Stichwörter „lettering, shop sign, text“, je bis 8 Treffer.
 - Manifest-Feld `pick_output` (welches Ausgabebild das Ergebnis ist) statt fester Sonderregel für `qwen.segment_swap`. Testskript `scripts/segment_clean_test.py`. Tests ergänzt (368 grün).

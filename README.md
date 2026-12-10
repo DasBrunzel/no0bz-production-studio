@@ -5,7 +5,7 @@ Lokales KI-Bildproduktions-Studio auf Basis von [ComfyUI](https://github.com/com
 Das Studio läuft **lokal** (Oberfläche nur auf `127.0.0.1`, Netzzugriff ist standardmäßig aus). Es nimmt keine Bilder automatisch frei: jede Freigabe ist ein Klick des Benutzers.
 
 ## Funktionen (Stand 2026-12-07)
-- **Erzeugen** mit mehreren Referenzen, Rollen je Referenz, Prompt-Vorschau, Warteschlange, Fortschritt mit Live-Vorschau; Engines Qwen-Image-Edit, FLUX.2 Klein 4B/9B, MiniMax H3 Image, Krea 2, Qwen Image 2.1, SDXL (NoobAI-XL)
+- **Erzeugen** mit mehreren Referenzen, Rollen je Referenz, Prompt-Vorschau, Warteschlange, Fortschritt mit Live-Vorschau; Engines Qwen-Image-Edit, FLUX.2 Klein 4B/9B, MiniMax H3 Image, Krea 2 (Turbo und Raw), Qwen Image 2.1, SDXL (NoobAI-XL)
 - **Galerie und Freigabe**, Gesichtsmetrik (InsightFace), Bilderkennung (CLIP), Übersetzer und Prompt-Assistent
 - **Referenzen und Kartei** mit Charakter-, Orts- und Requisitenkarten
 - **Charakter-Editor**: Referenzpaket aus einem Foto oder einer Beschreibung, Upscale, Export

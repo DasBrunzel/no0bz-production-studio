@@ -1,6 +1,11 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Schrift auf Orten entfernen/ersetzen)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Krea 2 Raw als Bildmodell)
+
+## Krea 2 Raw als Bildmodell (2026-12-10, CachyOS)
+- Auftrag des Benutzers: Krea 2 ohne Turbo bei Erzeugen, Requisit, Ort und Text zu Bild. `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, Prüfsumme ok) ins Studio-ComfyUI geladen (allgemeine Download-Freigabe). Neu: Engine `krea2_raw`, Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, LoRA-Slot optional) und `krea2_raw.identity_edit.2` (Hinweis des Benutzers: Identity-Edit-LoRA ist auf Raw trainiert), Manifestfeld `max_edge` (Raw höchstens 1024 px je Seite). 370 Tests grün.
+- Mit Freigabe ComfyUI gestartet und beendet: 7 Läufe über die Studio-API ohne Fehler (150–260 s je Bild, Identity Raw 315 s gegen Turbo 140 s). Sehr natürlicher Foto-Look, Stil-LoRA wirkt; Gesichtsähnlichkeit Identity Raw 0,50 (Gesicht nur 108 px) gegen Turbo 0,71. Details `docs/knowledge/modelltests.md`.
+- Offen: Klick-Test in der Oberfläche; mehrere Seeds; Ref-Boost 2; `comfyui-krea2edit` ist 1.2.3, die V2-LoRAs verlangen laut Autor ≥ 2.0.0 (Update ändert ComfyUI, nur mit Freigabe); General-Edit-LoRA v2 liegt nur in der alten Installation; Windows (Modell dort noch nicht vorhanden).
 
 ## Schrift auf Orten entfernen/ersetzen (2026-12-10, CachyOS)
 - Vom Benutzer gewählt („Was als nächstes?“). Neu: Workflow `qwen.segment_clean.1` (SAM3-Maske + Qwen-Edit nur im Maskenbereich, experimentell), API `POST /api/qc/clean-text`, Abschnitt „Schrift entfernen oder ersetzen“ in der Qualitätsprüfung des Ergebnis-Dialogs (nur nach Bestätigung, neues ungeprüftes Bild). Doku `docs/QC_ERWEITERT.md`.
