@@ -1109,3 +1109,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Für Stiltests neutrale, fotografisch formulierte Motive nehmen; nichts entfernen – die Empfehlung (behalten/entfernen) geht an den Benutzer.
 - Bildvorschläge: Kontaktbogen JoeyRex (Figur, ohne LoRA gegen drei Stärken) und h3paint (Figur gegen Ort).
 
+## 2026-12-10 – Qualitätsprüfung an echten Ergebnissen gemessen
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, eigenes Messskript (Python, Pillow, NumPy), CLIP (ONNX, CPU), InsightFace (CPU), Tesseract, lokales Vision-Modell qwen3-vl:4b über Ollama (vorhanden, nur für den Lauf gestartet), Kontaktbögen zur Sichtung
+- Ergebnis: Alle Prüfungen liefen über 527 echte Ergebnisbilder (Erwachsenen-Inhalte nur gezählt). Der Ortsvergleich meldete bei Bildern mit Person am richtigen Ort fälschlich „weicht ab“; er nimmt jetzt den besten Bildausschnitt mit, was diese Fehlalarme von 11 auf 3 von 29 senkt, ohne fremde Orte durchzulassen. Bei der Texterkennung bestätigt sich das Vision-Modell (17 von 17 Testbildern mit Schrift erkannt, Tesseract 2 von 17); es findet auch Künstlersignaturen, die Stil-LoRAs ins Bild schreiben.
+- Schwierigkeiten: Es gab nur 9 abgelehnte Bilder ohne Notizen, und keines hatte einen erkennbaren technischen Fehler – echte Trefferquoten waren deshalb nur für Text messbar. Glatte Produktfotos gelten der Schärfeprüfung als unscharf; weder die Schwelle noch eine Messung in Bildausschnitten trennt das sauber.
+- Entscheidungen: Schwellen nur dort ändern, wo die Daten es klar stützen (nur der Ortsvergleich); alle übrigen bleiben und sind begründet dokumentiert. Künftig beim Ablehnen ein Stichwort notieren, damit genug echtes Fehlermaterial entsteht.
+- Bildvorschläge: Kontaktbogen „U-Bahnsteig-Referenz gegen Ergebnisse mit Person“ mit altem und neuem Ortswert; Gegenüberstellung glattes Produktfoto (Fehlalarm Schärfe) und weiches Video-Standbild.
+

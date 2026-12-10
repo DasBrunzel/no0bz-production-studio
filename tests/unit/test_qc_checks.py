@@ -126,6 +126,20 @@ class ReferenceTests(unittest.TestCase):
         mid = FakeEmbedder({"gen": [1, 0.55], "loc": [1, 0]})     # Kosinus ~0,876
         self.assertEqual(c.check_reference(mid, self.gen, refs)[0]["status"], c.UNSURE)
 
+    def test_location_uses_best_of_whole_and_tiles(self):
+        """Person im Vordergrund: Gesamtbild weicht ab, ein Ausschnitt zeigt den Ort (echte Messung 2026-12-10)."""
+        class TileEmbedder:
+            def embed(self, images):
+                if isinstance(images[0], (str, Path)):
+                    return np.array([[1.0, 0.0]])                      # Referenz
+                vecs = [[0.6, 0.8]] + [[0.0, 1.0]] * (len(images) - 1)   # Gesamtbild 0,60, Ausschnitte 0
+                vecs[3] = [0.95, 0.312]                                # ein Ausschnitt ~0,95
+                return np.array([np.array(v) / np.linalg.norm(v) for v in vecs])
+        r = c.check_reference(TileEmbedder(), self.gen, [{"role": "location", "path": str(self.loc)}])[0]
+        self.assertEqual(r["status"], c.OK)
+        self.assertEqual(r["method"], "clip-best")
+        self.assertGreater(r["similarity"], 0.9)
+
     def test_object_only_value(self):
         e = FakeEmbedder({"gen": [1, 0], "obj": [0, 1]})
         r = c.check_reference(e, self.gen, [{"role": "object", "path": str(self.obj)}])[0]

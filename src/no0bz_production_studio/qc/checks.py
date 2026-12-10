@@ -62,7 +62,8 @@ def check_defects(path) -> list[dict]:
     lap = g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]
     sharp = float(lap.var())
     if sharp < SHARP_LOW:
-        s1 = _row("Schaerfe", DEVIATION, "Das Bild wirkt sehr weich oder verwaschen.", value=round(sharp, 1))
+        s1 = _row("Schaerfe", DEVIATION, "Das Bild wirkt sehr weich oder verwaschen (glatte, einfarbige Flächen und flache Zeichenstile "
+                  "erreichen diesen Wert auch ohne Fehler).", value=round(sharp, 1))
     elif sharp < SHARP_UNSURE:
         s1 = _row("Schaerfe", UNSURE, "Das Bild ist eher weich (kann Absicht sein, z. B. Nebel oder Tiefenunschärfe).", value=round(sharp, 1))
     else:
@@ -307,12 +308,15 @@ def check_composition(path, face_engine=None) -> dict:
     return _row("Komposition", OK, "", faces=len(faces), cut=[])
 
 
-# Referenzvergleich per CLIP (Kosinus der Bildvektoren). Nur der Ortsvergleich ist kalibriert: gleiche Szene 0,89-0,99,
-# andere Szenen 0,50-0,79 (docs/QC_ERWEITERT.md). Objekt/Kleidung (Bestausschnitt) trennten im Test nicht
-# (passend 0,59, unpassend 0,49-0,64): Wert wird gezeigt, aber kein Urteil gefaellt.
+# Referenzvergleich per CLIP (Kosinus der Bildvektoren). Nur der Ortsvergleich ist kalibriert, seit 2026-12-10 an echten
+# Ergebnissen (docs/QC_ERWEITERT.md, "Messung an echten Ergebnissen"): Wert = Maximum aus Gesamtbild und bestem Ausschnitt,
+# weil eine Person im Vordergrund den Gesamtbild-Wert am richtigen Ort auf 0,60-0,81 drueckt (Ausschnitte 0,80-0,93).
+# Passende Paare 0,79-0,99 (29), fremde Orte 0,43-0,84 (203; ueber 0,80 nur andere U-Bahnsteige). Objekt/Kleidung
+# (Bestausschnitt) trennten im Test nicht (passend 0,59, unpassend 0,49-0,64): Wert wird gezeigt, aber kein Urteil gefaellt.
 CLIP_THRESHOLDS = {"location": (0.80, 0.88)}
 CLIP_VALUE_ONLY = {"object", "outfit"}
 TILE_ROLES = {"object", "outfit"}   # kleine Teile im Bild: bester Ausschnitt statt Gesamtbild
+BEST_OF_ROLES = {"location"}        # Maximum aus Gesamtbild und bestem Ausschnitt (Person verdeckt den Ort)
 SUGGESTION = {
     "location": "Den Ort gezielt per Inpainting korrigieren (Segment-Swap mit der Ort-Referenz); der Charakterbereich bleibt unverändert.",
     "object": "Das Objekt gezielt ersetzen (Segment-Swap, Stichwort = Objektname).",
@@ -382,8 +386,12 @@ def check_reference(embedder, generated, references: list[dict]) -> list[dict]:
                 gen_emb = embedder.embed(tiles)
             ref_emb = embedder.embed([r["path"]])[0]
             sims = gen_emb @ ref_emb
-            sim = float(sims[1:].max() if role in TILE_ROLES else sims[0])
-            method = "clip" + ("-tiles" if role in TILE_ROLES else "")
+            if role in TILE_ROLES:
+                sim, method = float(sims[1:].max()), "clip-tiles"
+            elif role in BEST_OF_ROLES:
+                sim, method = float(sims.max()), "clip-best"
+            else:
+                sim, method = float(sims[0]), "clip"
             if role in CLIP_VALUE_ONLY:
                 rows.append(_row("Referenz", SKIPPED, "Der Bildvergleich ist für kleine Objekte und Kleidung nicht belastbar; der Wert dient nur zur Information, bitte selbst prüfen.",
                                  similarity=round(sim, 4), method=method, **base))
