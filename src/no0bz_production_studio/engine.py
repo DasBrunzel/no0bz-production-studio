@@ -4,6 +4,7 @@ Keine automatischen Schleifen: ein Aufruf erzeugt hoechstens `count` Bilder (max
 jede Wiederholung ist eine bewusste Entscheidung des Benutzers.
 """
 import dataclasses
+import json
 import random
 import re
 import tempfile
@@ -317,8 +318,25 @@ LORA_CLASSES = ("LoraLoaderModelOnly", "LoraLoader")
 
 
 def fixed_loras(workflow_text: str) -> list[str]:
-    """Feste LoRA-Dateien einer Workflow-Vorlage (ohne Platzhalter), fuer die Konfliktpruefung."""
-    return sorted(set(re.findall(r'"lora_name"\s*:\s*"([^"{}]+)"', workflow_text)))
+    """Feste, wirksame LoRA-Dateien einer Workflow-Vorlage (ohne Platzhalter), fuer die Konfliktpruefung.
+
+    Knoten mit fester Staerke 0 sind unwirksam und zaehlen nicht als fest (die LoRA bleibt waehlbar)."""
+    try:
+        wf = json.loads(re.sub(r"(?<!\")\{\{\w+\}\}(?!\")", "1", workflow_text))  # unquotierte Platzhalter (Zahlen)
+    except ValueError:
+        return sorted(set(re.findall(r'"lora_name"\s*:\s*"([^"{}]+)"', workflow_text)))
+    out = set()
+    for node in (wf.values() if isinstance(wf, dict) else []):
+        if not isinstance(node, dict) or node.get("class_type") not in LORA_CLASSES:
+            continue
+        inp = node.get("inputs", {})
+        name, s = inp.get("lora_name"), inp.get("strength_model")
+        if not isinstance(name, str) or re.search(r"[{}]", name):
+            continue
+        if isinstance(s, (int, float)) and s == 0:
+            continue
+        out.add(name)
+    return sorted(out)
 
 
 def apply_lora_slot(wf: dict, slot: dict, picks: list[dict]) -> list[str]:

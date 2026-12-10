@@ -366,3 +366,22 @@ class LoraCatalogHelper:
     @staticmethod
     def cat():
         return loras.LoraCatalog.load(ROOT / "workflows")
+
+
+class FixedLorasTest(unittest.TestCase):
+    """fixed_loras: nur wirksame feste LoRAs zaehlen (Staerke 0 bleibt waehlbar)."""
+
+    def test_strength_zero_not_fixed(self):
+        from no0bz_production_studio.engine import fixed_loras
+        wf = {"1": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "a.safetensors", "strength_model": 0.7}},
+              "2": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "b.safetensors", "strength_model": 0.0}},
+              "3": {"class_type": "LoraLoaderModelOnly", "inputs": {"lora_name": "{{LORA}}", "strength_model": 1.0}}}
+        self.assertEqual(fixed_loras(json.dumps(wf)), ["a.safetensors"])
+
+    def test_klein9b_lora_t2i_highdetail_selectable(self):
+        from no0bz_production_studio.engine import fixed_loras
+        root = Path(__file__).resolve().parents[2]
+        text = (root / "workflows/flux2/9b_lora_t2i.json").read_text(encoding="utf-8")
+        self.assertNotIn("CIV_HighDetail__HighDetail.safetensors", fixed_loras(text))
+        text2 = (root / "workflows/flux2/9b_text_to_image.json").read_text(encoding="utf-8")
+        self.assertIn("CIV_HighDetail__HighDetail.safetensors", fixed_loras(text2))

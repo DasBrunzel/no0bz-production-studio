@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Modell- und LoRA-Wahl (Text zu Bild, Requisit, Ort) – erster echter Lauf
+- System: CachyOS
+- Setup: Studio-API `/api/generate` (wie die Seiten „Text zu Bild“, „Requisit erzeugen“, „Ort erzeugen“), Format 16:9, Seed 424242, je 1 Bild. Prompt „a lighthouse on a cliff at dusk, dramatic clouds“ plus Stil bzw. Trigger; NoobAI-XL mit Tag-Liste. Workflows und LoRAs (Stärke 1,0, sofern nicht anders angegeben): (1) `flux2_9b.text_to_image` (fest RealSkin+HighDetail 0,7), (2) `flux2_9b.lora_t2i.0` + Dever Arcane, (3) `flux2.text_to_image`, (4) `flux2.lora_t2i.0` + Limbicnation Pixel Art, (5) `krea2.lora_t2i.0` ohne LoRA, (6) dito + airy anime watercolor, (7) `sdxl.noobai.t2i.1` ohne LoRA, (8) dito + Illustrious flat color v2, (9) Requisit (Modul `props`) Messinglaterne mit `flux2_9b.lora_t2i.0` + Arcane, (10) Ort (Modul `locations`) U-Bahnsteig mit `krea2.lora_t2i.0` + aged wetplate monochrome, (11) `flux2_9b.lora_t2i.0` + HighDetail 0,7 (nach der Korrektur unten).
+- Ergebnis: brauchbar – alle 11 Aufträge ohne Fehler, Bilder in den richtigen Projektordnern (`t2i`, `requisiten`, `orte`), Protokoll mit LoRA, Stärke und Quelle „user“. Sichtprüfung: Pixel Art (4), Aquarell (6), Flat Color (8) und Wetplate (10) wirken deutlich; Arcane (2) nur mäßig (malerischer, kleine Figuren hinzugefügt); beim Requisit (9) wirkt Arcane **nicht** sichtbar (neutrale Produktaufnahme, Riss im Glas da), vermutlich überstimmt die Requisit-Vorlage den Stil. Klein 4B (3) zeigte zwei Leuchttürme. Ort (10) hat verzerrte Schrift auf dem Schild („NODBELY“, bekannte Schwäche der Orte).
+- Befund: Im Klein-9B-LoRA-Workflow steht HighDetail mit Stärke **0** (unwirksam, nur Anker für den LoRA-Slot), nicht „fest eingebaut“. Die LoRA-Auswahl blendete sie trotzdem als „fest“ aus. Korrigiert: `fixed_loras` zählt LoRAs mit Stärke 0 nicht mehr als fest; HighDetail ist dort jetzt wählbar (Lauf 11: wirkt, Bild fast gleich dem Standard-Workflow 1).
+- Laufzeit / VRAM: (1) 64 s inkl. Modellladen, (2) 32 s, (3) 16 s, (4) 6 s, (5) 44 s (1536×864), (6) 38 s, (7) 20 s, (8) 14 s, (9) 22 s, (10) 46 s, (11) 24 s; RTX 3060 Ti, kein OOM. VRAM nicht gemessen.
+- Empfehlung: Text zu Bild mit allen vier Modellen einsetzbar; Krea 2 und NoobAI-XL bleiben als experimentell markiert. Für Requisiten mit Stil-LoRA den Stil-Trigger stärker gewichten bzw. Vorlage prüfen (offen). Windows: Lauf dort weiter offen.
+- Belege: `Bilder/Data/{t2i,requisiten,orte}/2026-12-10/lorawahl_*` (gitignoriert).
+
 ### 2026-12-09 – LTX-2.3 IC-LoRA Deblur 0.9 – Studio-Workflow `ltx.deblur.1` (Nachtrag)
 - System: CachyOS
 - Setup: gleiche LoRA und Einstellungen wie im Test darunter, jetzt als Workflow `workflows/ltx/ltx_deblur_1.json` (Manifest `ltx.deblur.1`, Engine `ltx`, `source_video`, `source_fit`). Größe und Länge werden aus dem Quellclip berechnet (Seiten durch 32 teilbar, höchstens 768×448 bzw. hochkant, Bilder 8k+1, höchstens 97); nur 24-Bilder/s-Clips, andere werden mit Klartext abgelehnt. Die Seite Video hat den Abschnitt „Unscharfen Clip schärfen“.

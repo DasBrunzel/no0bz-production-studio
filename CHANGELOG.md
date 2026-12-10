@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-10, CachyOS, LoRA-Auswahl bei Stärke 0)
+- LoRAs, die eine Workflow-Vorlage nur mit Stärke 0 enthält (z. B. HighDetail im Klein-9B-LoRA-Workflow), gelten nicht mehr als „fest“ und sind in der LoRA-Auswahl wählbar (`fixed_loras` liest die Vorlage als JSON). Tests ergänzt bzw. angepasst.
+
+### Tested (2026-12-10, CachyOS, Modell- und LoRA-Wahl)
+- Erster echter Lauf von „Text zu Bild“, Requisit und Ort mit allen vier Modellen, mit und ohne LoRA: 11 Aufträge ohne Fehler. Details in `docs/knowledge/modelltests.md`.
+
 ### Fixed (2026-12-09, Windows 11, verwaister Charakter-Entwurf)
 - Wurde die Karte einer fixierten Figur in der Kartei gelöscht, zeigte die Seite Charakter weiter die Kachel „… (fixiert)“, die zu „Unbekannte Karte“ führte, und der Entwurf ließ sich nicht verwerfen. Entwürfe tragen jetzt `card_missing`; die Kachel heißt „(Karte gelöscht)“, öffnet den Entwurf und der lässt sich verwerfen. Test `test_orphan_draft_after_card_deleted`.
 

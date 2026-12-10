@@ -986,3 +986,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Der LoRA-Workflow für Klein 9B hat eine Detail-LoRA fest eingebaut; das Studio schaltet darum nur bei aktiver LoRA auf ihn um.
 - Entscheidungen: Die LoRA-Liste kommt aus dem bestehenden Katalog und zeigt nur LoRAs der Basis des gewählten Modells; die Prüfung bleibt auf dem Server.
 - Bildvorschläge: Screenshot der Seite „Requisit erzeugen“ mit aufgeklappter LoRA-Liste.
+
+## 2026-12-10 – Erster echter Lauf der Modell- und LoRA-Wahl
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI, Studio-API, Python (pytest, Pillow)
+- Ergebnis: Die am Vortag auf Windows gebaute Modell- und LoRA-Wahl lief erstmals mit ComfyUI: elf Bilder mit FLUX.2 Klein 9B/4B, Krea 2 und NoobAI-XL, jeweils mit und ohne Stil-LoRA, dazu je ein Requisit und ein Ort. Alle Aufträge liefen fehlerfrei, die Stil-LoRAs wirkten meist deutlich (Pixel Art, Aquarell, Flat Color, Wetplate).
+- Schwierigkeiten: Beim Requisit war der gewählte Stil nicht zu sehen; der Ort zeigte wieder verzerrte Schrift auf einem Schild. Eine Detail-LoRA, die als fest eingebaut galt, stand im Workflow tatsächlich auf Stärke 0 und war deshalb in der Auswahl gesperrt.
+- Entscheidungen: LoRAs mit Stärke 0 gelten nicht mehr als fest und sind wählbar; Krea 2 und NoobAI-XL bleiben experimentell.
+- Bildvorschläge: Kontaktbogen der zehn Leuchtturm-, Laternen- und Bahnsteig-Bilder im Vergleich der Modelle.
