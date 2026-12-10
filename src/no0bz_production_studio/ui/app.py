@@ -2532,6 +2532,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         path: str                 # Ergebnis, das korrigiert werden soll (wird nie veraendert; es entsteht ein neues Bild)
         ref_index: int            # Index in meta["references"] des Ergebnisses (nur Ort/Objekt/Kleidung)
         segment: str              # Text fuer die Segment-Maske (SAM3), z. B. "book" oder "wall"
+        max_objects: int = 1      # hoechstens so viele Treffer je Stichwort (1-8; SAM3 liefert sonst nur einen)
         seed: int | None = None
 
     @app.post("/api/qc/fix")
@@ -2549,9 +2550,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         ref_file = Path(rm.get("file") or "")
         if not ref_file.is_file():
             raise StudioError("Das Referenzbild liegt nicht mehr am gespeicherten Ort.")
-        segment = " ".join(f.segment.split()).strip("\"'")
-        if not segment or len(segment) > 60:
+        from ..qc.checks import MASK_MAX_OBJECTS, mask_terms, sam3_mask_prompt
+        segment = ", ".join(mask_terms(f.segment))
+        if not segment or len(f.segment) > 60:
             raise StudioError("Bitte angeben, was ersetzt werden soll (z. B. \"book\", hoechstens 60 Zeichen).")
+        if not 1 <= f.max_objects <= MASK_MAX_OBJECTS:
+            raise StudioError(f"Anzahl der Treffer je Stichwort: 1 bis {MASK_MAX_OBJECTS}.")
         module = meta.get("module") or "reference"
         refs = [Reference(path=str(p), role="location", name="Quelle"), Reference(path=str(ref_file), role=rm["role"], name=rm.get("name") or "")]
         scene = f"Replace the {segment} with the matching item from image 2. Keep everything else unchanged."
@@ -2559,12 +2563,12 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
         spec = registry.get("qwen.segment_swap")
         req = GenerationRequest(scene=scene, refs=refs, fmt=meta.get("format") if meta.get("format") in formats.RATIOS else "16:9", quality="standard",
                                 engine="qwen", mode=spec.mode, workflow_id=spec.id, project=p.relative_to(reviews.root).parts[0],
-                                name=p.stem.rsplit("_v", 1)[0] + "_korrektur", seed=f.seed, count=1, vars={"SEGMENT": segment},
+                                name=p.stem.rsplit("_v", 1)[0] + "_korrektur", seed=f.seed, count=1, vars={"SEGMENT": sam3_mask_prompt(segment, f.max_objects)},
                                 raw_prompt=True, expert=expert(), nsfw=bool(meta.get("nsfw")), module=module)
         ensure_allowed(spec, req)
         job = jobs.start(req, {"workflow": spec.id, "count": 1, "engine": "qwen", "scene": f"Korrektur: {segment} ersetzen", "format": req.fmt,
                                "refs": 2, "name": req.name, "project": req.project, "module": module, "cards": []})
-        reviews.set_extra(f.path, "qc_fix", {"job": job["id"], "segment": segment, "reference": rm.get("file"), "role": rm["role"]})
+        reviews.set_extra(f.path, "qc_fix", {"job": job["id"], "segment": segment, "max_objects": f.max_objects, "reference": rm.get("file"), "role": rm["role"]})
         return {"job": job["id"], "state": job.get("state", "running"), "position": job.get("position", 0)}
 
     class QcTextIn(BaseModel):

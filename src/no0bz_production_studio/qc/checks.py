@@ -261,8 +261,11 @@ def mask_terms(segment: str) -> list[str]:
 
 
 def sam3_mask_prompt(segment: str, max_objects: int = MASK_MAX_OBJECTS) -> str:
-    """Maskentext fuer SAM3: jedes Stichwort mit hoechstens `max_objects` Treffern, z. B. "sign:8, poster:8"."""
-    return ", ".join(f"{t}:{max_objects}" for t in mask_terms(segment))
+    """Maskentext fuer SAM3: jedes Stichwort mit hoechstens `max_objects` Treffern, z. B. "sign:8, poster:8".
+
+    Bei einem Treffer ohne ":1": ComfyUI reicht ein einzelnes "chair:1" sonst samt ":1" an den Text-Encoder weiter
+    (`sam3_clip.SAM3TokenizerWrapper`), und SAM3 findet nichts (Test 2026-12-10)."""
+    return ", ".join(t if max_objects == 1 else f"{t}:{max_objects}" for t in mask_terms(segment))
 
 
 def text_clean_prompt(segment: str, text: str = "") -> str:

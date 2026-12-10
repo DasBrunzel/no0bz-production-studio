@@ -39,6 +39,7 @@
   const fixable = $derived(refs.map((r, i) => ({ ...r, i })).filter((r) => ["location", "object", "outfit"].includes(r.role)));
   let fixIndex = $state(-1);
   let segment = $state("");
+  let maxObjects = $state(1);
   let confirming = $state(false);
   let fixBusy = $state(false);
   let started = $state("");
@@ -47,6 +48,7 @@
     path;
     fixIndex = -1;
     segment = "";
+    maxObjects = 1;
     confirming = false;
     started = "";
   });
@@ -54,7 +56,7 @@
     const p = path;
     fixBusy = true;
     try {
-      const r = await post("/api/qc/fix", { path: p, ref_index: chosen.i, segment });
+      const r = await post("/api/qc/fix", { path: p, ref_index: chosen.i, segment, max_objects: maxObjects });
       if (p === path) {
         started = r.state === "queued" ? "Die Korrektur wartet in der Warteschlange." : "Die Korrektur läuft.";
         confirming = false;
@@ -143,7 +145,7 @@
     <details open={textRow?.status === "unsicher"}>
       <summary class="cursor-pointer py-1 font-medium hover:text-accent">Schrift entfernen oder ersetzen</summary>
       <div class="mt-2 flex flex-col gap-3">
-        <p class="text-[12.5px] text-muted">Für verzerrte Schrift auf Schildern, Plakaten oder Bildschirmen: Der Bildteil wird erkannt (Maske), nur dort entfernt Qwen die Schrift oder schreibt deinen Text. Es entsteht ein neues, ungeprüftes Bild (etwa 1 Megapixel); dieses Bild bleibt unverändert. Etwa ein bis zwei Minuten.</p>
+        <p class="text-[12.5px] text-muted">Für verzerrte Schrift auf Schildern, Plakaten oder Bildschirmen: Der Bildteil wird erkannt (Maske), nur dort entfernt Qwen die Schrift oder schreibt deinen Text. Es entsteht ein neues, ungeprüftes Bild in Originalgröße (außerhalb des erkannten Bereichs pixelgleich); dieses Bild bleibt unverändert. Etwa ein bis zwei Minuten.</p>
         {#if saved?.qc_text_fix}<p class="text-[12.5px] text-muted">Zuletzt angefordert: „{saved.qc_text_fix.segment}“ {saved.qc_text_fix.text ? `mit Text „${saved.qc_text_fix.text}“` : "ohne Schrift"}.</p>{/if}
         <Field label="Wo steht die Schrift? (englische Stichwörter, mit Komma getrennt, z. B. lettering, shop sign, poster)">
           <Input maxlength="60" bind:value={txSegment} oninput={() => (txConfirming = false)} />
@@ -171,7 +173,7 @@
     <details>
       <summary class="cursor-pointer py-1 font-medium hover:text-accent">Korrektur vorbereiten</summary>
       <div class="mt-2 flex flex-col gap-3">
-        <p class="text-[12.5px] text-muted">Ersetzt einen Teil dieses Bildes durch die gewählte Referenz (Segment-Swap). Es entsteht ein neues, ungeprüftes Bild; dieses Bild bleibt unverändert. Der Lauf dauert etwa ein bis zwei Minuten.</p>
+        <p class="text-[12.5px] text-muted">Ersetzt einen Teil dieses Bildes durch die gewählte Referenz (Segment-Swap). Es entsteht ein neues, ungeprüftes Bild in Originalgröße; außerhalb des erkannten Bereichs bleibt es pixelgleich, dieses Bild bleibt unverändert. Der Lauf dauert etwa ein bis zwei Minuten.</p>
         {#if saved?.qc_fix}<p class="text-[12.5px] text-muted">Zuletzt angefordert: „{saved.qc_fix.segment}“ mit {baseName(saved.qc_fix.reference || "")}.</p>{/if}
         <Field label="Referenz">
           <Select value={chosen?.i} onchange={(e) => { fixIndex = Number(e.currentTarget.value); confirming = false; }}>
@@ -181,12 +183,17 @@
         <Field label="Was soll ersetzt werden? (englisches Stichwort, z. B. book, wall, jacket)">
           <Input maxlength="60" bind:value={segment} oninput={() => (confirming = false)} />
         </Field>
+        <Field label="Wie viele Treffer je Stichwort? (1 = nur der deutlichste, bis 8 z. B. für zwei Schuhe)">
+          <Select value={maxObjects} onchange={(e) => { maxObjects = Number(e.currentTarget.value); confirming = false; }}>
+            {#each [1, 2, 3, 4, 5, 6, 7, 8] as n}<option value={n}>{n}</option>{/each}
+          </Select>
+        </Field>
         {#if started}<Note tone="ok">{started} Das neue Bild erscheint unter Ergebnisse als „ungeprüft“.</Note>{/if}
         {#if !confirming}
           <div><Button disabled={!segment.trim() || fixBusy} onclick={() => (confirming = true)}>Weiter</Button></div>
         {:else}
           <Note tone="warn">
-            Wird „{segment.trim()}“ in diesem Bild durch {ROLE[chosen.role] || chosen.role} „{chosen.name || baseName(chosen.file || "")}“ ersetzt? Nur der erkannte Bereich ändert sich; die Maske kann danebenliegen, bitte das Ergebnis prüfen.
+            Wird „{segment.trim()}“{maxObjects > 1 ? ` (bis zu ${maxObjects} Treffer)` : ""} in diesem Bild durch {ROLE[chosen.role] || chosen.role} „{chosen.name || baseName(chosen.file || "")}“ ersetzt? Nur der erkannte Bereich ändert sich; die Maske kann danebenliegen, bitte das Ergebnis prüfen.
           </Note>
           <div class="grid grid-cols-2 gap-2">
             <Button disabled={fixBusy} onclick={() => (confirming = false)}>Abbrechen</Button>

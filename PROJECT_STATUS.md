@@ -1,11 +1,16 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Aufräumblock)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Segment-Workflows in Originalgröße)
+
+## Segment-Workflows: Originalgröße und mehrere Treffer (2026-12-10, CachyOS)
+- Vom Benutzer gewählt (Punkt 4). `qwen.segment_clean.1` und `qwen.segment_swap` (1.1.0) liefern jetzt die **Originalgröße**: SAM3 auf dem Original, Qwen-Edit weiter 1 MP, hochskaliert und nur im Maskenbereich ins Original gesetzt. Swap-Korrektur mit wählbarer Trefferzahl (`max_objects` 1–8, Oberfläche). Fehler gefunden und behoben: `chair:1` fand nichts (ComfyUI reicht das Suffix weiter), jetzt ohne `:1`. 393 Tests grün.
+- Mit Freigabe ComfyUI über das Studio gestartet und wieder beendet: neues Testbild 1920×1072 (Klein 9B), Schrift entfernen/ersetzen über die API (81/61 s), Swap direkt mit dem Studio-Workflow (54–56 s); alle Ausgaben in Originalgröße, außerhalb der Maske pixelgleich. Details `docs/knowledge/modelltests.md`.
+- Offen: Maskenbereich etwas weicher als das Original (Qwen rechnet 1 MP); Kreidetafeln/Plattenhüllen nicht neu getestet; Klick-Test der neuen Trefferauswahl im Browser fehlt (nur API/Unit-Test); Windows ungetestet; je ein Seed.
 
 ## Aufräumblock (2026-12-10, CachyOS)
 - Vom Benutzer gewählt. (1) **Doppelte Meldung behoben:** Seite (`App.svelte`) und jedes Fenster (`Dialog.svelte`) zeichneten einen eigenen Meldungsbereich; jetzt nur das oberste Fenster bzw. die Seite (`ui.dialogs`). Im Browser geprüft: Ergebnis-Dialog offen → ein Bereich, echte Meldung einmal; nach dem Schließen wieder der Bereich der Seite; keine Konsolenfehler. (2) **LoRA-Auswahl mit Haken NSFW per Klick geprüft** (Krea 2 Turbo, `krea2.identity_lora.2`): ohne Haken 24 LoRAs, mit Haken 28 (Khyle, Snegovski, HMNSFW, NSFW-Helper mit Marke „Erwachsenen-Inhalt“); gewählte Khyle fällt beim Abwählen heraus und kommt nicht von selbst zurück, eine normale LoRA bleibt gewählt. Kein Fehler, keine Änderung. (3) Escape-Warnung in `tests/unit/test_model_paths.py` behoben. 392 Tests grün.
 - Nebenwirkung des Tests: Knopf „Messen“ am Bild `nsfwtest_2026-12-10/…/PR_ohne_v01.png` hat den Gesichtswert in dessen `review.json` gespeichert (Status bleibt „ungeprüft“).
-- Nächste Kandidaten: Schrift-Korrektur in Originalgröße und mehr Treffer bei `qwen.segment_swap` (braucht ComfyUI), schwache Stil-LoRAs mit mehr Seeds.
+- Nächste Kandidaten: schwache Stil-LoRAs mit mehr Seeds (Originalgröße/Treffer: erledigt, siehe oben).
 
 ## Erwachsenen-LoRAs mit passendem Prompt getestet (2026-12-10, CachyOS)
 - Auftrag: die sieben `adult`-LoRAs mit Erwachsenen-Prompt prüfen. Nur Karte Jessy Fraser (29, `fictional`) erfüllt die Inhaltsregeln; jeder Auftrag lief vorher durch `content_policy.check_request`. ComfyUI für den Test gestartet und wieder beendet; 34 Läufe ohne Fehler (Identity Turbo 128–157 s, Raw 222–237 s).
@@ -30,7 +35,7 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, Aufräumblock)
 ## Schrift auf Orten entfernen/ersetzen (2026-12-10, CachyOS)
 - Vom Benutzer gewählt („Was als nächstes?“). Neu: Workflow `qwen.segment_clean.1` (SAM3-Maske + Qwen-Edit nur im Maskenbereich, experimentell), API `POST /api/qc/clean-text`, Abschnitt „Schrift entfernen oder ersetzen“ in der Qualitätsprüfung des Ergebnis-Dialogs (nur nach Bestätigung, neues ungeprüftes Bild). Doku `docs/QC_ERWEITERT.md`.
 - Mit Freigabe ComfyUI gestartet und wieder beendet: 4 Ortsbilder über die API und ein Lauf per Klick, 43–73 s je Lauf, ohne Fehler; 368 Tests grün. **Befund:** SAM3 liefert je Stichwort nur einen Treffer, erst „Stichwort:8“ mit „lettering, shop sign, text“ erfasst die großen Ladenschilder; dann ist die Schrift weg und „CAFE LUNA“ wird sauber geschrieben (auf allen erkannten Schildern). Details `docs/knowledge/modelltests.md`.
-- Offen: nur 4 Bilder; Kreidetafeln/Plattenhüllen nur teilweise; Ausgabe 1 MP statt Originalgröße; `qwen.segment_swap` hat dieselbe 1-Treffer-Grenze (nicht geändert); Windows ungetestet; Toast „Schrift-Korrektur gestartet“ erschien im Browser doppelt (**behoben 2026-12-10**, siehe Aufräumblock).
+- Offen: nur 4 Bilder; Kreidetafeln/Plattenhüllen nur teilweise; Ausgabe 1 MP statt Originalgröße (**behoben 2026-12-10**); `qwen.segment_swap` hat dieselbe 1-Treffer-Grenze (**behoben 2026-12-10**, Trefferzahl wählbar); Windows ungetestet; Toast „Schrift-Korrektur gestartet“ erschien im Browser doppelt (**behoben 2026-12-10**, siehe Aufräumblock).
 
 ## Modell- und LoRA-Wahl echt getestet (2026-12-10, CachyOS)
 - Mit Freigabe des Benutzers ComfyUI gestartet (danach beendet): 11 Aufträge über die Studio-API (Text zu Bild mit Klein 9B/4B, Krea 2, NoobAI-XL je mit/ohne LoRA, ein Requisit, ein Ort), alle ohne Fehler, Protokoll vollständig. Details: `docs/knowledge/modelltests.md`.

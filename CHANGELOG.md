@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Segment-Workflows)
+- `qwen.segment_clean.1` und `qwen.segment_swap` (1.1.0): Ergebnis in **Originalgröße** statt 1 MP. SAM3 maskiert das Original, das Qwen-Ergebnis wird auf Originalgröße skaliert und nur im Maskenbereich ins Original gesetzt (außerhalb pixelgleich). Neue Knoten `GetImageSize`, `ImageScale`.
+- Korrekturlauf (Segment-Swap): `max_objects` (1–8) in `POST /api/qc/fix` und Auswahl „Wie viele Treffer je Stichwort?“ in der Oberfläche.
+
+### Fixed (2026-12-10, CachyOS, Segment-Workflows)
+- `sam3_mask_prompt` mit einem Treffer schickt nur das Stichwort: ein einzelnes `chair:1` reicht ComfyUI samt Suffix an den Text-Encoder weiter, SAM3 fand dann nichts.
+
 ### Fixed (2026-12-10, CachyOS, Aufräumblock)
 - Meldungen erschienen bei offenem Fenster doppelt (z. B. „Schrift-Korrektur gestartet“ im Ergebnis-Dialog): Seite und jedes Fenster hatten einen eigenen Meldungsbereich. Jetzt zeigt nur das oberste Fenster (oder ohne Fenster die Seite) Meldungen an (`ui.dialogs`, `Toasts owner`).
 - `tests/unit/test_model_paths.py`: Raw-Strings statt ungültiger Escape-Sequenz (`SyntaxWarning` weg).

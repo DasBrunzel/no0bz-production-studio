@@ -1068,3 +1068,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Die Ursache der doppelten Meldung lag nicht in der Schrift-Korrektur selbst, sondern darin, dass Seite und Fenster je einen eigenen Meldungsbereich zeichneten.
 - Entscheidungen: Ein Stapel offener Fenster bestimmt, wo Meldungen erscheinen – immer im obersten, damit sie über dem abgedunkelten Hintergrund lesbar bleiben.
 - Bildvorschläge: Ergebnis-Dialog mit einer einzelnen Meldung unten in der Mitte.
+
+## 2026-12-10 – Schrift- und Objektkorrektur in voller Bildgröße
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI-API (Qwen-Image-Edit 2511, SAM3, FLUX.2 Klein 9B für das Testbild), Python, Svelte/Vite, pytest
+- Ergebnis: Die Korrekturläufe „Schrift entfernen/ersetzen“ und „Objekt ersetzen“ liefern jetzt Bilder in Originalgröße statt verkleinert auf 1 Megapixel; außerhalb des korrigierten Bereichs bleibt jedes Pixel gleich. Beim Objekttausch lässt sich wählen, wie viele gleiche Dinge ersetzt werden.
+- Schwierigkeiten: Ein Stichwort mit der Angabe „genau ein Treffer“ wurde von ComfyUI wörtlich weitergereicht, die Maske blieb leer – erst der echte Lauf hat das gezeigt. Im korrigierten Bereich ist das Bild etwas weicher, weil das Bearbeitungsmodell weiter mit 1 Megapixel rechnet.
+- Entscheidungen: Maske auf dem Original berechnen und nur das bearbeitete Stück hochskaliert einsetzen, statt das ganze Bild neu zu rechnen.
+- Bildvorschläge: Altstadtstraße vorher/nachher (Schilder leer), Plakat mit neuem Titel „JAZZ NIGHT“, Parkbank-Szene Buch → rote Tasse.

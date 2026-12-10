@@ -237,7 +237,7 @@
     0
    ],
    "image": [
-    "11",
+    "10",
     0
    ],
    "threshold": 0.5,
@@ -290,15 +290,43 @@
    "channel": "red"
   }
  },
+ "60": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ]
+  }
+ },
+ "61": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "21",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": [
+    "60",
+    0
+   ],
+   "height": [
+    "60",
+    1
+   ],
+   "crop": "disabled"
+  }
+ },
  "50": {
   "class_type": "ImageCompositeMasked",
   "inputs": {
    "destination": [
-    "11",
+    "10",
     0
    ],
    "source": [
-    "21",
+    "61",
     0
    ],
    "x": 0,

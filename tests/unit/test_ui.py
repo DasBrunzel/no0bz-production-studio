@@ -225,6 +225,8 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(post(ref_index=0).status_code, 400)          # Personen: nur Gesichts-Korrektur
         self.assertEqual(post(segment="  ").status_code, 400)         # nichts angegeben
         self.assertEqual(post(segment="x" * 61).status_code, 400)
+        self.assertEqual(post(max_objects=0).status_code, 400)        # Treffer je Stichwort: 1 bis 8
+        self.assertEqual(post(max_objects=9).status_code, 400)
         self.assertEqual(self.c.post("/api/qc/fix", json={"path": "../x.png", "ref_index": 1, "segment": "a"}).status_code, 400)
         (self.tmp / "ref.png").unlink()
         self.assertEqual(post().status_code, 400)                      # Referenzbild fehlt
@@ -239,7 +241,7 @@ class ApiTests(unittest.TestCase):
         img = self.tmp / "data" / path
         before = (img.read_bytes(), img.with_suffix(".json").read_text())
         self.c.post("/api/queue/pause", json={})                       # nichts ausfuehren, nur einreihen
-        r = self.c.post("/api/qc/fix", json={"path": path, "ref_index": 1, "segment": ' "book" '})
+        r = self.c.post("/api/qc/fix", json={"path": path, "ref_index": 1, "segment": ' "book" ', "max_objects": 3})
         self.assertEqual(r.status_code, 200, r.text)
         job = r.json()
         self.assertEqual(job["state"], "queued")
@@ -249,6 +251,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(item["summary"]["project"], "p")
         review = self.c.get("/api/result", params={"path": path}).json()["review"]
         self.assertEqual(review["qc_fix"]["segment"], "book")
+        self.assertEqual(review["qc_fix"]["max_objects"], 3)
         self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))  # Original unveraendert
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
 

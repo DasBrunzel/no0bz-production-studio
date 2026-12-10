@@ -280,7 +280,21 @@ class TestEngine(unittest.TestCase):
         from no0bz_production_studio.qc.checks import mask_terms, sam3_mask_prompt
         self.assertEqual(mask_terms(' sign:3, "poster" ,(screen), sign '), ["sign", "poster", "screen"])
         self.assertEqual(sam3_mask_prompt("sign, poster"), "sign:8, poster:8")
+        self.assertEqual(sam3_mask_prompt("chair", 1), "chair")             # ":1" allein wuerde ComfyUI als Text weiterreichen
+        self.assertEqual(sam3_mask_prompt("chair, lamp", 3), "chair:3, lamp:3")
         self.assertIn("from the signs and posters.", text_clean_prompt("sign, poster"))
+
+    def test_segment_workflows_keep_original_size(self):
+        # Maske auf dem Original (10), Edit (21) auf Originalgroesse skaliert (61) und ins Original gesetzt
+        for wid, refs in (("qwen.segment_clean.1", {"REF1": "a"}), ("qwen.segment_swap", {"REF1": "a", "REF2": "b"})):
+            spec = self.reg.get(wid)
+            wf = spec.render({"PROMPT": "x", "SEED": 1, "SEGMENT": "sign:8", **refs, **spec.defaults})
+            self.assertEqual(wf["42"]["inputs"]["image"], ["10", 0], wid)
+            self.assertEqual(wf["60"], {"class_type": "GetImageSize", "inputs": {"image": ["10", 0]}}, wid)
+            self.assertEqual(wf["61"]["inputs"]["image"], ["21", 0], wid)
+            self.assertEqual((wf["61"]["inputs"]["width"], wf["61"]["inputs"]["height"]), (["60", 0], ["60", 1]), wid)
+            self.assertEqual((wf["50"]["inputs"]["destination"], wf["50"]["inputs"]["source"]), (["10", 0], ["61", 0]), wid)
+            self.assertEqual(wf["41"]["inputs"]["text"], "sign:8", wid)
 
     def test_segment_swap_with_var(self):
         out = self.engine.generate(self.req(workflow_id="qwen.segment_swap", vars={"SEGMENT": "bass"}))
