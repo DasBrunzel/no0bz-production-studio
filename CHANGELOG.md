@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Krea 2 offene Tests)
+- Workflows `krea2.general_edit.2` und `krea2_raw.general_edit.2` (General-Edit-LoRA v2, Bearbeitung per Anweisung, 1 Referenz, experimentell); LoRA aus der alten Installation ins Studio kopiert, Katalogeinträge ergänzt.
+- Variable `BOOST` (Ref-Boost, Standard 4) in den Krea-Identity- und General-Edit-Workflows.
+- „Erzeugen“: Hinweis unter der Größenauswahl, wenn der Workflow eine größte Kantenlänge hat (`max_edge`, z. B. Krea 2 Raw); `/api/workflows` liefert `max_edge`.
+- 20 echte Läufe (Seeds, Ref-Boost, Platzierung beim Umstellen, General Edit, Klick-Test) in `docs/knowledge/modelltests.md`.
+
 ### Changed (2026-12-10, CachyOS, Krea-2-Nodes 2.0.0)
 - Studio-ComfyUI: Node-Paket `comfyui-krea2edit` mit Freigabe von 1.2.3 auf 2.0.0 aktualisiert (alte Version gesichert). `krea2.identity_edit.2` und `krea2_raw.identity_edit.2` haben die Variable `PLACE` (Platzierung der Person: `aligned (trained)` Standard, `beside (right of target)`). Echter Vergleich in `docs/knowledge/modelltests.md`; Standard unverändert.
 

@@ -1194,7 +1194,7 @@
    "mode": "generate",
    "version": "1.0.0",
    "file": "krea/krea2_identity_edit_2.json",
-   "description": "Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch (z. B. 'Replace the woman with this person. Keep pose, framing and background.'). Ref-Boost 4, 10 Schritte, CFG 1. Experimentell. Platzierung der Person ueber PLACE: 'aligned (trained)' (Standard) oder 'beside (right of target)' (Node-Paket comfyui-krea2edit >= 2.0.0).",
+   "description": "Krea 2 Turbo + Identity-Edit-LoRA v2 (conradlocke), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch (z. B. 'Replace the woman with this person. Keep pose, framing and background.'). Ref-Boost 4 (Variable BOOST), 10 Schritte, CFG 1. Experimentell. Platzierung der Person ueber PLACE: 'aligned (trained)' (Standard) oder 'beside (right of target)' (Node-Paket comfyui-krea2edit >= 2.0.0).",
    "refs": {
     "min": 2,
     "max": 2
@@ -1243,7 +1243,8 @@
    "youth_safe": true,
    "youth_only": true,
    "defaults": {
-    "PLACE": "aligned (trained)"
+    "PLACE": "aligned (trained)",
+    "BOOST": 4.0
    }
   },
   {
@@ -1252,7 +1253,7 @@
    "mode": "generate",
    "version": "1.0.0",
    "file": "krea/krea2_raw_identity_edit_2.json",
-   "description": "Krea 2 Raw (ohne Turbo) + Identity-Edit-LoRA v2 (conradlocke, auf Raw trainiert), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch. Ref-Boost 4, 20 Schritte, CFG 3 (Gegenprompt mit Bild), hoechstens 1024 px je Seite. Experimentell. Platzierung der Person ueber PLACE: 'aligned (trained)' (Standard) oder 'beside (right of target)' (Node-Paket comfyui-krea2edit >= 2.0.0).",
+   "description": "Krea 2 Raw (ohne Turbo) + Identity-Edit-LoRA v2 (conradlocke, auf Raw trainiert), 2 Referenzen: Bild 1 = Szene, Bild 2 = Person; Anweisung in einfachem Englisch. Ref-Boost 4 (Variable BOOST), 20 Schritte, CFG 3 (Gegenprompt mit Bild), hoechstens 1024 px je Seite. Experimentell. Platzierung der Person ueber PLACE: 'aligned (trained)' (Standard) oder 'beside (right of target)' (Node-Paket comfyui-krea2edit >= 2.0.0).",
    "refs": {
     "min": 2,
     "max": 2
@@ -1300,7 +1301,112 @@
    "min_vram_gb": 8,
    "max_edge": 1024,
    "defaults": {
-    "PLACE": "aligned (trained)"
+    "PLACE": "aligned (trained)",
+    "BOOST": 4.0
+   }
+  },
+  {
+   "id": "krea2.general_edit.2",
+   "engine": "krea2",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_general_edit_2.json",
+   "description": "Krea 2 Turbo + General-Edit-LoRA v2 (conradlocke): Bearbeitung eines Bildes per Anweisung in einfachem Englisch (entfernen, umfaerben, Hintergrund, Schrift, Kleidung). 1 Referenz, Ausgabe ca. 1 MP im Seitenverhaeltnis des Bildes. Ref-Boost 4 (BOOST), 10 Schritte, CFG 1. Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "workflow",
+   "vars": [],
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_turbo_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_general_edit_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": "2026-12-10",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "PLACE": "aligned (trained)",
+    "BOOST": 4.0
+   }
+  },
+  {
+   "id": "krea2_raw.general_edit.2",
+   "engine": "krea2_raw",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_raw_general_edit_2.json",
+   "description": "Krea 2 Raw + General-Edit-LoRA v2 (conradlocke), Empfehlung des Autors fuer Entfernen/grosse Loeschungen: 20 Schritte, CFG 3, Gegenprompt mit Bild. 1 Referenz, Ausgabe ca. 1 MP im Seitenverhaeltnis des Bildes. Experimentell.",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "workflow",
+   "vars": [],
+   "ref_label": "image {n}",
+   "models": [
+    "krea2_raw_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "krea2/krea2_general_edit_v2.safetensors"
+   ],
+   "nodes": [
+    "CLIPLoader",
+    "ImageScaleToTotalPixels",
+    "KSampler",
+    "Krea2EditGroundedEncode",
+    "Krea2EditModelPatch",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "SaveImage",
+    "UNETLoader",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": "2026-12-10",
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 / Identity-Edit-Lizenz (LICENSE_V2 im HF-Repo conradlocke/krea2-identity-edit) pruefen",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "defaults": {
+    "PLACE": "aligned (trained)",
+    "BOOST": 4.0
    }
   },
   {

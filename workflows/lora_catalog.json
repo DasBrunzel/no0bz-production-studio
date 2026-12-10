@@ -663,6 +663,30 @@
    "needs": []
   },
   {
+   "file": "krea2/krea2_general_edit_v2.safetensors",
+   "base": "krea2",
+   "base_quant": "turbo fp8",
+   "type": "edit",
+   "trigger": "",
+   "strength": {
+    "default": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "tested": 1.0
+   },
+   "license": "Krea-2-Identity-Edit-V2-Lizenz (LICENSE_V2.md im Repo pruefen)",
+   "commercial": null,
+   "source": "huggingface conradlocke/krea2-identity-edit",
+   "sha256": "fb5315477444c8df6dea2ad347a852bd90e97ab0f9109f4100a39714a7a09356",
+   "conflicts": [],
+   "notes": "Bearbeitung per Anweisung, fest in krea2.general_edit.2 / krea2_raw.general_edit.2. Nicht zusammen mit Identity Edit bei 1,0.",
+   "test_status": "getestet",
+   "test_date": "2026-12-10",
+   "content": "general",
+   "selectable": false,
+   "needs": []
+  },
+  {
    "file": "h3_image_character_swap_v1.safetensors",
    "base": "h3_image",
    "base_quant": "int8 convrot",

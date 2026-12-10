@@ -1034,3 +1034,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: keine; das Update ist abwärtskompatibel, die alten Ergebnisse ließen sich genau reproduzieren.
 - Entscheidungen: Alte Version gesichert statt gelöscht; neue Platzierung nur als Option.
 - Bildvorschläge: Vier Bilder nebeneinander (Turbo/Raw, „auf“/„neben“).
+
+## 2026-12-10 – Krea 2 Raw und Turbo im Vergleich, Bildbearbeitung per Anweisung
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI (Krea 2 Raw/Turbo, Identity- und General-Edit-LoRA v2), Studio-API, eingebauter Browser, InsightFace, Svelte/Vite
+- Ergebnis: Zwanzig Testläufe zeigen ein klares Bild: Krea 2 Raw liefert bei jedem Seed ein wirklich anderes Bild, Turbo fast immer dasselbe – dafür ist Turbo viermal schneller und hält Personen besser. Neu ist eine Bildbearbeitung per Satz („Entferne den Mann im Hintergrund“, „Mach eine Winternacht daraus“), die mit beiden Varianten sauber funktionierte.
+- Schwierigkeiten: Ein Bild, das per Klick in der Oberfläche gestartet wurde, brachte das Testskript durcheinander (es wartete auf den falschen Auftrag); das Skript prüft jetzt die Auftragsliste.
+- Entscheidungen: Ref-Boost bleibt 4 (die Empfehlung 2 des LoRA-Autors war hier schlechter), Platzierung bleibt „aligned“; beides ist als Variable einstellbar.
+- Bildvorschläge: sechs Fischer nebeneinander (Raw vielfältig, Turbo gleich); Leuchtturm vorher / Winternacht Turbo / Winternacht Raw; Fischer mit und ohne Mann im Hintergrund.

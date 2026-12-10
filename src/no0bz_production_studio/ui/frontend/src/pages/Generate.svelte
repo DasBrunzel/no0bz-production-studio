@@ -52,6 +52,12 @@
   const needsPose = $derived(!!workflow?.needs?.includes("pose_map"));
   const poseSource = $derived(needsPose && !form.test ? form.poseSource : null);
   const sizeIgnored = $derived(!!workflow && workflow.size_from !== "format");
+  // Groesste Kantenlaenge (Manifest max_edge, z. B. Krea 2 Raw): gewaehlter Workflow, sonst der automatisch passende.
+  const maxEdge = $derived.by(() => {
+    const n = form.refs.length;
+    const w = workflow || store.workflows.find((x) => x.engine === form.engine && x.mode === "generate" && x.refs.min <= n && n <= x.refs.max);
+    return w?.size_from === "format" ? (w.max_edge ?? null) : null;
+  });
   const sizeProblem = $derived(form.quality === "custom" && !sizeIgnored ? checkSize(form.width, form.height, store.formats.limits, expert) : null);
   const blocked = $derived(sizeProblem?.tone === "bad" || !!lockedReason);
 
@@ -315,7 +321,7 @@
         </div>
       {/if}
 
-      <SizePicker problem={sizeProblem} fromReference={sizeIgnored} />
+      <SizePicker problem={sizeProblem} fromReference={sizeIgnored} maxEdge={maxEdge} />
 
       {#if maxCount <= 4}
         <Segmented label="Anzahl Bilder" value={form.count} onchange={(v) => (form.count = v)} options={counts} />

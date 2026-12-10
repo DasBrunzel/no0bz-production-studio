@@ -412,7 +412,7 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             ok = ex or vram + 0.5 >= need
             out.append({"id": w.id, "engine": w.engine, "mode": w.mode, "refs": w.data["refs"], "vars": w.vars,
                         "defaults": w.defaults, "description": w.data.get("description", ""), "tested": w.data.get("tested"),
-                        "size_from": w.size_from, "min_vram_gb": need, "lora_slot": w.data.get("lora_slot"), "needs": w.data.get("needs") or [], "experimental": bool(w.data.get("experimental")),
+                        "size_from": w.size_from, "max_edge": w.data.get("max_edge"), "min_vram_gb": need, "lora_slot": w.data.get("lora_slot"), "needs": w.data.get("needs") or [], "experimental": bool(w.data.get("experimental")),
                         "available": ok,
                         "reason": None if ok else f"Braucht ca. {need:g} GB VRAM (erkannt: {vram:g} GB). Experten-Modus schaltet alles frei."})
         return out

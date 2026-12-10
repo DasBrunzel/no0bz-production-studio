@@ -8,7 +8,7 @@
   import Input from "../ui/Input.svelte";
   import Note from "../ui/Note.svelte";
 
-  let { problem, fromReference = false } = $props();
+  let { problem, fromReference = false, maxEdge = null } = $props();
   const ratio = $derived(store.formats.ratios.find((r) => r.id === form.fmt));
   const limits = $derived(store.formats.limits);
   const size = $derived(form.quality === "custom" ? { w: form.width, h: form.height } : ratio?.sizes.find((s) => s.id === form.quality));
@@ -53,4 +53,5 @@
   <p class="text-[12.5px] text-muted">Wird auf Schritte von {limits.step} px gerundet. Das Seitenverhältnis oben gilt dann nicht.</p>
 {/if}
 {#if problem}<Note tone={problem.tone}>{problem.text}</Note>{/if}
+{#if maxEdge && !fromReference}<p class="text-[12.5px] text-muted">Dieser Workflow rechnet höchstens {maxEdge} px je Seite; größere Auflösungen werden im gleichen Seitenverhältnis verkleinert. Die echte Größe zeigt die Prompt-Vorschau.</p>{/if}
 {#if fromReference}<p class="text-[12.5px] text-muted">Dieser Workflow übernimmt die Größe der ersten Referenz. Die Auswahl hier hat keine Wirkung.</p>{/if}
