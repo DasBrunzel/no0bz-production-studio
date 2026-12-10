@@ -6,6 +6,7 @@
 - `qc/checks.py`: Ortsvergleich nutzt das Maximum aus Gesamtbild und bestem Ausschnitt (`method: clip-best`), Schwellen 0,80/0,88 unverändert. Gemessen an echten Ergebnissen: passende Orte „weicht ab“ 11 → 3 von 29, fremde Orte weiter 0 „passt“ (203 Paare). Hinweistext der Schärfeprüfung nennt glatte Flächen und flache Zeichenstile.
 
 ### Added (2026-12-10, CachyOS, QC an echten Ergebnissen)
+- `scripts/qc_eval_real.py --neu`: misst alle Bilder frisch in eine neue Datei mit Datum (alte Rohdaten bleiben). Nachmessung der Ortsregel: 20 passt, 6 unsicher, 30 weicht ab (27 davon Platzhalter-Referenz); vorher 17/1/38.
 - `scripts/qc_eval_real.py`: misst alle QC-Prüfungen und die Gesichtsmetrik an den Ergebnissen unter `Bilder/Data/` (nur Lesen, NSFW nur gezählt, Rohdaten lokal, Wiederaufnahme). Auswertung in `docs/QC_ERWEITERT.md` und `docs/QC_FACE.md`; Unit-Test `test_location_uses_best_of_whole_and_tiles`.
 
 ### Changed (2026-12-10, CachyOS, Nachtest Stil-LoRAs)

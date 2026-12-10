@@ -10,9 +10,14 @@ Pfade steht in <data>/qc_eval/zusammenfassung.json und wird ausgegeben.
 Aufruf:
   .venv/bin/python scripts/qc_eval_real.py [--data Bilder/Data] [--vision qwen3-vl:4b] [--no-face] [--no-clip]
   .venv/bin/python scripts/qc_eval_real.py --summary-only
+  .venv/bin/python scripts/qc_eval_real.py --neu
+`--neu` misst alle Bilder frisch (z. B. nach einer Aenderung an `qc/checks.py`) und schreibt in eine neue Datei
+`rohdaten_<Datum>.jsonl`; aeltere Rohdaten bleiben erhalten. Ein abgebrochener Lauf vom selben Tag setzt dort fort.
+Ohne `--neu` wird die neueste Rohdaten-Datei weitergefuehrt. Tabelle und Zusammenfassung tragen dieselbe Endung.
 `--vision` nur, wenn ein lokaler Ollama (Loopback) laeuft und das Modell schon vorhanden ist (keine Installation).
 """
 import argparse
+import datetime
 import json
 import sys
 import time
@@ -143,11 +148,17 @@ def main():
     a.add_argument("--no-face", action="store_true")
     a.add_argument("--no-clip", action="store_true")
     a.add_argument("--summary-only", action="store_true")
+    a.add_argument("--neu", action="store_true", help="alle Bilder neu messen, neue Rohdaten-Datei mit Datum")
     o = a.parse_args()
     data = Path(o.data).resolve()
     out = data / "qc_eval"
     out.mkdir(exist_ok=True)
-    raw = out / "rohdaten.jsonl"
+    if o.neu:
+        raw = out / f"rohdaten_{datetime.date.today().isoformat()}.jsonl"
+    else:
+        known = sorted(out.glob("rohdaten*.jsonl"), key=lambda f: f.stat().st_mtime)
+        raw = known[-1] if known else out / "rohdaten.jsonl"
+    suffix = raw.stem.removeprefix("rohdaten")
     done = {}
     if raw.is_file():
         for line in raw.read_text(encoding="utf-8").splitlines():
@@ -191,10 +202,11 @@ def main():
     for r in rows:
         latest[r["path"]] = r
     rows = list(latest.values())
-    (out / "tabelle.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / f"tabelle{suffix}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     s = summarize(rows, nsfw)
-    (out / "zusammenfassung.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / f"zusammenfassung{suffix}.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(s, ensure_ascii=False, indent=1))
+    print(f"Rohdaten: {raw.name}", flush=True)
 
 
 if __name__ == "__main__":
