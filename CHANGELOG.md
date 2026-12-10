@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Kleidungswechsel-Test)
+- `docs/knowledge/modelltests.md`: Test Kleidungswechsel für eine Kartei-Figur (Outfit erzeugen, Qwen 2.1 + Outfit-Swap-LoRA, Gegenmittel gegen übernommene Puppenteile, Look als Referenz in Szenen, Outfit herauslösen). Kein Code geändert.
+
+### Changed (2026-12-10, CachyOS, Kleidungswechsel-Test)
+- `PROJECT_STATUS.md`, `docs/IDEEN_SAMMLUNG.md`: veralteter Vermerk „Outfit-Swap-LoRA nicht getestet“ korrigiert.
+
 ### Fixed (2026-12-10, CachyOS, QC-Fehlalarme Format und Gesicht)
 - `qc/checks.py` `check_format`: neuer Parameter `size_from` (Manifest-Eigenschaft des Workflows). Workflows mit eigener Ausgabegröße (`reference1`, `workflow`: Video-Standbilder, Pose-Karten, Charakterbögen, Hochskalieren, Edits) → „nicht geprüft“ mit Hinweis statt „weicht ab“; `format` und unbekannte Workflows werden wie bisher geprüft. Aufrufer `POST /api/qc/check` und `scripts/qc_eval_real.py`. Nachmessung: 53 „weicht ab“ → 0, 454 ok, 76 nicht geprüft.
 - `qc/face.py`: Gesichtswahl nimmt das größte Gesicht mit Erkennungswert ≥ 0,65 (`MIN_DET_SCORE`, `pick_face`); bei Workflows mit `faces_same_person` (Charakterbogen, Close-ups) das Gesicht mit der höchsten mittleren Ähnlichkeit. Ergebnis zusätzlich mit `face_index`, `face_px`, `face_det`, `face_rule`. Charakterbogen mit Hinterkopf als größtem „Gesicht“: 0,03 → 0,85; alle anderen 199 Werte unverändert. Begründung `docs/QC_FACE.md`.

@@ -1149,3 +1149,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Ausnahmen stehen als Eigenschaft im Workflow-Verzeichnis statt als Namensliste im Code. „Bestes Gesicht“ gilt nur für Bögen, in denen alle Gesichter dieselbe Person zeigen; in normalen Szenen zählt weiter die größte sicher erkannte Person.
 - Bildvorschläge: Charakterbogen mit markierter Rückansicht (früher gewählt) und Vorderansicht (jetzt gewählt); Tabelle Formatprüfung vorher/nachher.
 
+## 2026-12-10 – Kleidungswechsel für eine Figur aus der Kartei
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-API, ComfyUI, FLUX.2 Klein 9B (Outfit-Bilder), Qwen Image 2.1 mit Outfit-Swap-LoRA (Tausch), MiniMax H3 Image (Szenen), Qwen-Image-Edit 2511 (Outfit herauslösen), InsightFace (Gesichtsvergleich)
+- Ergebnis: Drei Outfits (Bühne, Abend, Winter) wurden als Produktfotos ohne Person erzeugt, in der Kartei abgelegt und der erfundenen Figur Jessy Fraser angezogen. Kleidung, Schuhe und Accessoires kommen vollständig an, Haare, Make-up und Tattoos bleiben. Das fertige Bild „Figur im Outfit“ trägt die Kleidung zuverlässig in eine neue Szene (U-Bahnsteig).
+- Schwierigkeiten: Das Modell übernimmt alles, was auf dem Outfit-Foto zu sehen ist – auch die weißen Beine und Hände der Schaufensterpuppe. Ein Zusatz im Prompt behebt das; ein flach gelegtes Outfit auch, dann fehlen aber daneben gelegte Teile wie ein Blazer. Werden Figur und Outfit getrennt in die Szene gegeben, mischt das Modell alte und neue Kleidung.
+- Entscheidungen: Bestehender Verfahrensvergleich wurde nicht wiederholt, nur die offenen Fragen getestet. Empfohlener Weg für eine spätere „Garderobe“: Outfit-Bild → Figur im Outfit (Freigabe per Klick) → dieses Bild als Referenz für Szenen.
+- Bildvorschläge: Reihe Jessy in drei Outfits; Vergrößerung „Puppenbeine/Puppenhand“ als Fehlerbeispiel; Szene am Bahnsteig im Bühnen-Outfit.
+
