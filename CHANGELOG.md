@@ -6,6 +6,9 @@
 - `qwen.segment_clean.1` und `qwen.segment_swap` (1.1.0): Ergebnis in **Originalgröße** statt 1 MP. SAM3 maskiert das Original, das Qwen-Ergebnis wird auf Originalgröße skaliert und nur im Maskenbereich ins Original gesetzt (außerhalb pixelgleich). Neue Knoten `GetImageSize`, `ImageScale`.
 - Korrekturlauf (Segment-Swap): `max_objects` (1–8) in `POST /api/qc/fix` und Auswahl „Wie viele Treffer je Stichwort?“ in der Oberfläche.
 
+### Tests (2026-12-10, CachyOS, Klick-Test Trefferauswahl)
+- Auswahl „Wie viele Treffer je Stichwort?“ im Browser per Klick geprüft (ohne ComfyUI, Warteschlange angehalten). Neuer Unit-Test `test_qc_fix_segment_var_per_max_objects`: `SEGMENT` im eingereihten Auftrag ist `book:3` bzw. bei einem Treffer `book`.
+
 ### Fixed (2026-12-10, CachyOS, Segment-Workflows)
 - `sam3_mask_prompt` mit einem Treffer schickt nur das Stichwort: ein einzelnes `chair:1` reicht ComfyUI samt Suffix an den Text-Encoder weiter, SAM3 fand dann nichts.
 

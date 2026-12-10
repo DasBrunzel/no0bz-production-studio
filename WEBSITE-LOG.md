@@ -1076,3 +1076,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Ein Stichwort mit der Angabe „genau ein Treffer“ wurde von ComfyUI wörtlich weitergereicht, die Maske blieb leer – erst der echte Lauf hat das gezeigt. Im korrigierten Bereich ist das Bild etwas weicher, weil das Bearbeitungsmodell weiter mit 1 Megapixel rechnet.
 - Entscheidungen: Maske auf dem Original berechnen und nur das bearbeitete Stück hochskaliert einsetzen, statt das ganze Bild neu zu rechnen.
 - Bildvorschläge: Altstadtstraße vorher/nachher (Schilder leer), Plakat mit neuem Titel „JAZZ NIGHT“, Parkbank-Szene Buch → rote Tasse.
+
+## 2026-12-10 – Klick-Test der Trefferauswahl beim Objekttausch
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, eingebauter Browser der Claude-Desktop-App, Studio-API, pytest
+- Ergebnis: Die neue Auswahl „Wie viele Treffer je Stichwort?“ funktioniert per Klick: Die Rückfrage nennt die Trefferzahl, der Auftrag landet korrekt in der Warteschlange, das Original bleibt unverändert. Auch auf Handybreite passt das Feld.
+- Schwierigkeiten: Den an ComfyUI gehenden Maskentext zeigt die Warteschlange nicht an; dafür gibt es jetzt einen eigenen automatischen Test.
+- Entscheidungen: Ohne ComfyUI getestet, die Warteschlange dafür angehalten und der Testauftrag danach wieder entfernt.
+- Bildvorschläge: Ausschnitt der Rückfrage „chair (bis zu 3 Treffer)“ im Ergebnis-Dialog.

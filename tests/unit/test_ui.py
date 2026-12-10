@@ -4,6 +4,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -13,6 +14,7 @@ from PIL import Image  # noqa: E402
 
 from no0bz_production_studio.config import Settings  # noqa: E402
 from no0bz_production_studio.errors import StudioError  # noqa: E402
+from no0bz_production_studio.jobs import JobManager  # noqa: E402
 from no0bz_production_studio.review import ReviewStore  # noqa: E402
 from no0bz_production_studio.settings_store import SettingsStore  # noqa: E402
 from no0bz_production_studio.ui.app import create_app  # noqa: E402
@@ -254,6 +256,16 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(review["qc_fix"]["max_objects"], 3)
         self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))  # Original unveraendert
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
+
+    def test_qc_fix_segment_var_per_max_objects(self):
+        # SAM3-Maskentext im eingereihten Auftrag: bei mehreren Treffern "book:3", bei einem nur "book" (ohne ":1").
+        path = self._qc_fix_result()
+        self.c.post("/api/queue/pause", json={})
+        with mock.patch.object(JobManager, "start", autospec=True, side_effect=JobManager.start) as start:
+            for n in (3, 1):
+                r = self.c.post("/api/qc/fix", json={"path": path, "ref_index": 1, "segment": "book", "max_objects": n})
+                self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual([c.args[1].vars["SEGMENT"] for c in start.call_args_list], ["book:3", "book"])
 
     def test_qc_clean_text_validation(self):
         path = self._qc_fix_result(with_ref=False)                     # braucht keine Referenz
