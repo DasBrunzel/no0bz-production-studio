@@ -116,3 +116,4 @@ Quelle: Download-Ordner des Benutzers (je Unterordner `infos.txt` mit Civitai-Li
 - Nicht übernommen: `krea2_general_edit_v2` (identisch mit vorhandener Datei, gleiche Prüfsumme);
   `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB) ist **keine LoRA**, sondern ein komplettes Krea-2-Turbo-Modell (Fine-Tune); auf Wunsch des Benutzers als Bildmodell `krea2_anime` nach `diffusion_models/` kopiert (Modellkatalog).
 - Testergebnisse: `docs/knowledge/modelltests.md` (Eintrag 2026-12-10 „LoRA-Paket“).
+- Nachtest 2026-12-10 (3 Seeds × 0,7/1,0/1,4): Amano und JoeyRex deutlicher Stil; h3paint nur mit Trigger `h3paint_style` und nur bei Figuren; Marathon nur bei Sci-Fi-Motiven (schreibt „MARATHON“ ins Bild). Über den Verbleib entscheidet der Benutzer (Eintrag „Stil-LoRAs … Nachtest“).

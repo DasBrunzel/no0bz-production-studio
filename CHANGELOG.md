@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-10, CachyOS, Nachtest Stil-LoRAs)
+- `workflows/lora_catalog.json`: Amano, JoeyRex, Marathon und h3paint nach Nachtest (3 Seeds × 3 Stärken, 99 Läufe) mit neuen Notizen und `strength.tested` (Amano 1,0, JoeyRex 0,7, Marathon 1,0, h3paint 0,7); h3paint mit Trigger `h3paint_style` aus den Datei-Metadaten. Nichts entfernt oder umgestuft.
+
 ### Added (2026-12-10, CachyOS, Trefferwahl Schrift-Korrektur)
 - „Schrift entfernen oder ersetzen“: Auswahl „Wie viele Treffer je Stichwort?“ (1–8, Standard 8) in der Oberfläche, `max_objects` in `POST /api/qc/clean-text` (geprüft, im Vermerk `qc_text_fix`). Mit 1 Treffer bleibt der Ausschnitt klein und der Bereich scharf (siehe Segment-Workflows 1.2.0). Unit-Test `test_qc_clean_text_segment_var_per_max_objects`, Klick-Test im Browser.
 

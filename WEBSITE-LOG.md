@@ -1101,3 +1101,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Standard 8 beibehalten, damit sich am gewohnten „Schrift überall entfernen“ nichts ändert; die Rückfrage nennt die gewählte Trefferzahl.
 - Bildvorschläge: Ausschnitt des Abschnitts „Schrift entfernen oder ersetzen“ mit der neuen Auswahl und der Rückfrage.
 
+## 2026-12-10 – Vier „schwache“ Stil-LoRAs gründlich nachgetestet
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, ComfyUI (über das Studio gestartet und beendet), Reihentest-Skript des Studios, CLIP-Bildvergleich (ONNX, CPU), Pillow für Kontaktbögen
+- Ergebnis: 99 Bilder mit je drei Seeds und drei Stärken gegen „ohne LoRA“. Zwei Stile (Amano, JoeyRex) sind deutlich stärker als im ersten Test; h3paint wirkt erst mit dem richtigen Trigger und dann nur bei Figuren; Marathon zeigt nur bei Science-Fiction einen Stil.
+- Schwierigkeiten: Die Civitai-Seiten mit Stärke-Empfehlungen waren automatisch nicht abrufbar; den fehlenden h3paint-Trigger lieferten die Metadaten der LoRA-Datei. Ein Einzeltest mit einem Seed und einem schon illustrativen Prompt hatte zwei gute Stile als schwach erscheinen lassen.
+- Entscheidungen: Für Stiltests neutrale, fotografisch formulierte Motive nehmen; nichts entfernen – die Empfehlung (behalten/entfernen) geht an den Benutzer.
+- Bildvorschläge: Kontaktbogen JoeyRex (Figur, ohne LoRA gegen drei Stärken) und h3paint (Figur gegen Ort).
+

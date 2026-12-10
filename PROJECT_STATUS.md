@@ -1,6 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, Segment-Workflows 1.2.0 mit Ausschnitt)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Nachtest schwacher Stil-LoRAs)
+
+## Nachtest schwacher Stil-LoRAs (2026-12-10, CachyOS)
+- Auftrag: Amano, JoeyRex, Marathon (Krea 2 Turbo) und h3paint (H3) gründlich testen, damit der Benutzer über den Verbleib entscheiden kann. Mit Freigabe ComfyUI über das Studio gestartet und wieder beendet; 99 Läufe ohne Fehler (3 Seeds × 0,7/1,0/1,4 und ohne LoRA, Figur und Ort, dazu Marathon mit Sci-Fi-Motiv). Kontaktbögen und CLIP-Abstand unter `Bilder/Data/stiltest_2026-12-10/` (lokal), Details `docs/knowledge/modelltests.md`.
+- **Befund:** Amano (beste Stärke 1,0) und JoeyRex (0,7–1,0) haben einen **deutlichen Stil** – der erste Test war wegen des schon illustrativen Prompts zu schwach. h3paint braucht den Trigger `h3paint_style` (aus den Datei-Metadaten, im Katalog nachgetragen): deutlicher Animationsfilm-Look bei Figuren (0,7–1,0), bei Orten kaum Wirkung. Marathon wirkt nur bei Sci-Fi-Motiven (dann stark, 1,0) und schreibt dabei „MARATHON“ ins Bild. Keine ungefragte Freizügigkeit.
+- Katalog: nur `strength.tested`, `notes`, Teststatus/-datum und der h3paint-Trigger geändert; nichts entfernt oder umgestuft.
+- **Entscheidung des Benutzers offen:** Empfehlung behalten: Amano, JoeyRex, h3paint (nur Figuren); Marathon nur behalten, wenn Sci-Fi geplant ist, sonst entfernen.
 
 ## Segment-Workflows 1.2.0: Ausschnitt statt Gesamtbild (2026-12-10, CachyOS)
 - Vom Benutzer gewählt (Ausschnitt-Weg). `qwen.segment_clean.1` und `qwen.segment_swap` 1.2.0: SAM3 maskiert das Original, `AUSBOSS_NODES_CropForInpaint` schneidet den Bereich um alle Treffer mit Rand aus (ca. 1 MP), Qwen bearbeitet nur diesen Ausschnitt, `AUSBOSS_NODES_StitchInpaint` setzt ihn nur im Maskenbereich zurück. Keine Installation (AusBoss 2.30 seit 2026-12-01 vorhanden). Leere Maske → Original unverändert (offline geprüft). 399 Tests grün (ein einmaliger, nicht wiederholbarer Fehlschlag in `test_qc_checks`, danach zweimal grün).
@@ -18,7 +24,7 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, Segment-Workflows 1.2.0 mit Ausschnit
 ## Aufräumblock (2026-12-10, CachyOS)
 - Vom Benutzer gewählt. (1) **Doppelte Meldung behoben:** Seite (`App.svelte`) und jedes Fenster (`Dialog.svelte`) zeichneten einen eigenen Meldungsbereich; jetzt nur das oberste Fenster bzw. die Seite (`ui.dialogs`). Im Browser geprüft: Ergebnis-Dialog offen → ein Bereich, echte Meldung einmal; nach dem Schließen wieder der Bereich der Seite; keine Konsolenfehler. (2) **LoRA-Auswahl mit Haken NSFW per Klick geprüft** (Krea 2 Turbo, `krea2.identity_lora.2`): ohne Haken 24 LoRAs, mit Haken 28 (Khyle, Snegovski, HMNSFW, NSFW-Helper mit Marke „Erwachsenen-Inhalt“); gewählte Khyle fällt beim Abwählen heraus und kommt nicht von selbst zurück, eine normale LoRA bleibt gewählt. Kein Fehler, keine Änderung. (3) Escape-Warnung in `tests/unit/test_model_paths.py` behoben. 392 Tests grün.
 - Nebenwirkung des Tests: Knopf „Messen“ am Bild `nsfwtest_2026-12-10/…/PR_ohne_v01.png` hat den Gesichtswert in dessen `review.json` gespeichert (Status bleibt „ungeprüft“).
-- Nächste Kandidaten: schwache Stil-LoRAs mit mehr Seeds (Originalgröße/Treffer: erledigt, siehe oben).
+- Nächste Kandidaten: schwache Stil-LoRAs mit mehr Seeds (**erledigt 2026-12-10**, siehe oben; Originalgröße/Treffer: erledigt).
 
 ## Erwachsenen-LoRAs mit passendem Prompt getestet (2026-12-10, CachyOS)
 - Auftrag: die sieben `adult`-LoRAs mit Erwachsenen-Prompt prüfen. Nur Karte Jessy Fraser (29, `fictional`) erfüllt die Inhaltsregeln; jeder Auftrag lief vorher durch `content_policy.check_request`. ComfyUI für den Test gestartet und wieder beendet; 34 Läufe ohne Fehler (Identity Turbo 128–157 s, Raw 222–237 s).
@@ -30,7 +36,7 @@ Zuletzt aktualisiert: 2026-12-10 (CachyOS, Segment-Workflows 1.2.0 mit Ausschnit
 - Neu: Inhaltsklasse `adult` (nur mit Haken NSFW, `docs/CONTENT_POLICY.md`), LoRA-Slot bei `h3image.text_to_image`, Workflows `krea2(.raw).identity_lora.2`, Skript `scripts/lora_batch_test.py`; 390 Tests grün (ein einzelner, nicht wiederholbarer Fehlschlag in einem Lauf, danach zweimal grün).
 - **Befund:** Stil-LoRAs Khyle und Linestyle zeigten bei harmlosem Prompt ungefragt Nacktheit, Snegovski stark sexualisiert → als `adult` eingestuft (Benutzer kann anders entscheiden).
 - **Krea 2 Anime (auf Wunsch des Benutzers, 2026-12-10):** `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB, keine LoRA, sondern Turbo-Fine-Tune) als Engine `krea2_anime` / Workflow `krea2_anime.text_to_image` eingebaut, 4 Läufe ok (32–40 s), Anime-Look nur auf Verlangen im Prompt. Windows: Modell fehlt dort.
-- **Offen:** `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet; Windows ungetestet (Raw-identity_lora seit dem Erwachsenen-LoRA-Test gelaufen); Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser **erledigt 2026-12-10** (siehe Aufräumblock).
+- **Offen:** `krea2_general_edit_v2` war schon vorhanden (gleiche Prüfsumme). Fluffiness ohne Link in `infos.txt` (Bereich geschätzt). Schwache Stile (Amano, JoeyRex, Marathon) und h3paint nur mit einem Seed/Standardstärke getestet (**nachgetestet 2026-12-10**, siehe oben); Windows ungetestet (Raw-identity_lora seit dem Erwachsenen-LoRA-Test gelaufen); Klick-Test der LoRA-Auswahl mit NSFW-Haken im Browser **erledigt 2026-12-10** (siehe Aufräumblock).
 
 ## Krea 2 Raw als Bildmodell (2026-12-10, CachyOS)
 - Auftrag des Benutzers: Krea 2 ohne Turbo bei Erzeugen, Requisit, Ort und Text zu Bild. `krea2_raw_fp8_scaled.safetensors` (13,1 GB, Comfy-Org/Krea-2, Prüfsumme ok) ins Studio-ComfyUI geladen (allgemeine Download-Freigabe). Neu: Engine `krea2_raw`, Workflows `krea2_raw.text_to_image` (52 Schritte, CFG 3,5, LoRA-Slot optional) und `krea2_raw.identity_edit.2` (Hinweis des Benutzers: Identity-Edit-LoRA ist auf Raw trainiert), Manifestfeld `max_edge` (Raw höchstens 1024 px je Seite). 370 Tests grün.
