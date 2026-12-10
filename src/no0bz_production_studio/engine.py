@@ -18,7 +18,7 @@ from .model_info import ModelInfo
 from .comfy_client import combo_options
 from .errors import StudioError, WorkflowError
 from . import ingredients_sheet as ing
-from .formats import resolve_size
+from .formats import cap_edge, resolve_size
 from .loras import MAX_USER_LORAS, LoraCatalog, norm as lora_norm
 from .ref_video import add_to_workflow as add_video_refs, check_video, fit_clip, probe as probe_video, prepare as prepare_video
 from .results import ResultStore, sha256_file
@@ -228,8 +228,9 @@ class Engine:
             for n, up in enumerate(uploaded, 1):
                 values[f"REF{n}"] = up
             if spec.size_from == "format":
-                values["WIDTH"], values["HEIGHT"] = resolve_size(
-                    req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert)
+                values["WIDTH"], values["HEIGHT"] = cap_edge(*resolve_size(
+                    req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert),
+                    spec.data.get("max_edge"))
             wf = spec.render(values)
             slot_ids = apply_lora_slot(wf, spec.data["lora_slot"], user_loras) if user_loras else []
             if audio_mode and not audio_up:  # wahlfrei und nicht angegeben: Audio-Knoten entfernen

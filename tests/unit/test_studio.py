@@ -63,6 +63,14 @@ class TestFormats(unittest.TestCase):
         with self.assertRaises(WorkflowError):
             resolve_size("7:5")
 
+    def test_cap_edge(self):
+        from no0bz_production_studio.formats import cap_edge
+        self.assertEqual(cap_edge(1280, 720, 1024), (1024, 576))
+        self.assertEqual(cap_edge(720, 1280, 1024), (576, 1024))
+        self.assertEqual(cap_edge(1280, 1280, 1024), (1024, 1024))
+        self.assertEqual(cap_edge(768, 1024, 1024), (768, 1024))  # schon klein genug
+        self.assertEqual(cap_edge(1536, 864, None), (1536, 864))  # ohne Grenze unveraendert
+
 
 class TestRoles(unittest.TestCase):
     def test_prompt_names_images_and_protection(self):

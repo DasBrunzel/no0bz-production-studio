@@ -200,13 +200,14 @@
     "krea2.weight_slider.0",
     "krea2.youth_photo_t2i.0",
     "krea2.youth_t2i.0",
+    "krea2_raw.text_to_image",
     "qwen.camera_angle",
     "qwen.edit.keep_size.2",
     "qwen.multiref.1",
     "qwen.multiref.2",
     "qwen.multiref.3",
-    "qwen.segment_swap",
-    "qwen.segment_clean.1"
+    "qwen.segment_clean.1",
+    "qwen.segment_swap"
    ],
    "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors",
    "page": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
@@ -390,6 +391,20 @@
    ]
   },
   {
+   "file": "krea2_raw_fp8_scaled.safetensors",
+   "folder": "diffusion_models",
+   "kind": "hf",
+   "license": "Krea 2 Community License (LICENSE.pdf im HF-Repo krea/Krea-2-Turbo)",
+   "note": "Krea 2 Raw (Grundmodell ohne Turbo), fp8 scaled, offiziell umgepackt von Comfy-Org.",
+   "workflows": [
+    "krea2_raw.text_to_image"
+   ],
+   "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_raw_fp8_scaled.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/Krea-2",
+   "size": 13141730784,
+   "sha256": "48cd5d6c100297968349b41a8e77c6591d1dac18a215807f5f25f59e5c54cd61"
+  },
+  {
    "file": "qwen3vl_4b_fp8_scaled.safetensors",
    "folder": "text_encoders",
    "kind": "manual",
@@ -401,7 +416,8 @@
     "krea2.lora_t2i.0",
     "krea2.weight_slider.0",
     "krea2.youth_photo_t2i.0",
-    "krea2.youth_t2i.0"
+    "krea2.youth_t2i.0",
+    "krea2_raw.text_to_image"
    ]
   },
   {

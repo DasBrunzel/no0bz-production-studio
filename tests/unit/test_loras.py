@@ -261,6 +261,14 @@ class TestEngineLoras(unittest.TestCase):
         self.assertEqual(wf["8"]["inputs"]["model"], ["lora_slot_1", 0])
         self.assertEqual(len(meta["loras"]), 1)
 
+    def test_slot_chain_krea_raw(self):
+        wf, meta = self.run_wf("krea2_raw.text_to_image", [{"file": "krea2_style_acid_horror_manga.safetensors", "strength": 1.0}])
+        self.assertEqual(wf["1"]["inputs"]["unet_name"], "krea2_raw_fp8_scaled.safetensors")
+        self.assertEqual(wf["8"]["inputs"]["model"], ["lora_slot_1", 0])
+        self.assertEqual((wf["8"]["inputs"]["steps"], wf["8"]["inputs"]["cfg"]), (52, 3.5))
+        self.assertEqual(wf["6"]["class_type"], "CLIPTextEncode")  # echter (leerer) Negativ-Prompt fuer CFG 3,5
+        self.assertEqual(len(meta["loras"]), 1)
+
     def test_strength_zero_not_logged(self):
         _, meta = self.run_wf("krea2.lora_t2i.0", [{"file": "krea2_style_acid_horror_manga.safetensors", "strength": 0}])
         self.assertEqual(meta["loras"], [])

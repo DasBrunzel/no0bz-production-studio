@@ -9,6 +9,8 @@ export const T2I_MODELS = [
     hint: "Ohne eigene LoRA: feste LoRAs RealSkin + HighDetail. Mit eigener LoRA: nur HighDetail fest. Nicht-kommerzielle Lizenz." },
   { id: "flux2", label: "FLUX.2 Klein 4B (schnell)", plain: "flux2.text_to_image", lora: "flux2.lora_t2i.0", hint: "" },
   { id: "krea2", label: "Krea 2 Turbo", plain: null, lora: "krea2.lora_t2i.0", hint: "Experimentell. Stil-LoRAs mit Trigger am Ende des Prompts." },
+  { id: "krea2_raw", label: "Krea 2 Raw (ohne Turbo, langsam)", plain: "krea2_raw.text_to_image", lora: "krea2_raw.text_to_image",
+    hint: "Experimentell. Grundmodell mit 52 Schritten, deutlich langsamer als Turbo, höchstens 1024 px je Seite. Stil-LoRAs mit Trigger am Ende des Prompts. Krea 2 Community License." },
   { id: "sdxl", label: "NoobAI-XL (SDXL, Anime/Comic)", plain: null, lora: "sdxl.noobai.t2i.1",
     hint: "Experimentell. Prompt am besten als Tag-Liste, z. B. „lantern, brass, masterpiece, best quality“." },
   { id: "h3image", label: "MiniMax H3 Image (fotografisch)", plain: "h3image.text_to_image", lora: null,

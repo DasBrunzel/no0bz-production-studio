@@ -60,6 +60,15 @@ def resolve_size(fmt: str, quality: str = "standard", width: int | None = None, 
     return w, h
 
 
+def cap_edge(w: int, h: int, max_edge: int | None) -> tuple[int, int]:
+    """Verkleinert (w, h) mit gleichem Seitenverhaeltnis, bis keine Kante groesser als max_edge ist
+    (Manifestfeld `max_edge`, z. B. Krea 2 Raw: hoechstens 1024 px je Seite)."""
+    if not max_edge or max(w, h) <= max_edge:
+        return w, h
+    f = max_edge / max(w, h)
+    return max(STEP, int(w * f) // STEP * STEP), max(STEP, int(h * f) // STEP * STEP)
+
+
 def _legacy():
     return {(r, t) for r, d in FORMATS.items() for t in d}
 

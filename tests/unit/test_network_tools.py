@@ -270,6 +270,13 @@ class StudioApiTests(unittest.TestCase):
         pv = self.c.post("/api/preview", json=h3)
         self.assertEqual(pv.status_code, 200, pv.text)
         self.assertEqual(pv.json()["prompt"], "a lighthouse at dusk")
+        # Krea 2 Raw: hoechstens 1024 px je Seite (max_edge), Stil-LoRA der Basis krea2 erlaubt
+        raw = {"scene": "a lighthouse at dusk", "module": "t2i", "engine": "krea2_raw", "workflow_id": "krea2_raw.text_to_image", "fmt": "16:9"}
+        pv = self.c.post("/api/preview", json=raw)
+        self.assertEqual(pv.status_code, 200, pv.text)
+        self.assertEqual(pv.json()["size"], [1024, 576])
+        sty = {**raw, "loras": [{"file": "krea2_style_airy_anime_watercolor.safetensors", "strength": 1.0, "enabled": True}]}
+        self.assertEqual(self.c.post("/api/preview", json=sty).status_code, 200)
 
     def test_test_candidates_and_test_job(self):
         cand = self.c.get("/api/test/candidates?refs=0").json()

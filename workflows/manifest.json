@@ -1752,6 +1752,59 @@
    }
   },
   {
+   "id": "krea2_raw.text_to_image",
+   "engine": "krea2_raw",
+   "mode": "generate",
+   "version": "1.0.0",
+   "file": "krea/krea2_raw_t2i.json",
+   "description": "Krea 2 Raw (Grundmodell ohne Turbo, fp8) Text-zu-Bild ohne Referenz: 52 Schritte, CFG 3,5, hoechstens 1024 px je Seite; langsamer als Turbo, vielfaeltiger. Stil-LoRAs optional ueber den LoRA-Slot (Trigger am Ende des Prompts). Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [],
+   "defaults": {},
+   "max_edge": 1024,
+   "models": [
+    "krea2_raw_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "CLIPTextEncode",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "tested": false,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "license_note": "Krea 2 Community License (LICENSE.pdf im HF-Repo krea/Krea-2-Turbo pruefen)",
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "lora_slot": {
+    "base": "krea2",
+    "after_node": "1",
+    "max": 3,
+    "required": false,
+    "default": []
+   }
+  },
+  {
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,

@@ -26,7 +26,7 @@ from .. import content_policy, face_fix, hf_token, model_catalog, model_copy, mo
 from ..progress import ProgressListener
 from ..settings_store import SettingsStore
 from ..errors import ComfyConnectionError, StudioError
-from ..formats import resolve_size
+from ..formats import cap_edge, resolve_size
 from ..jobs import JobManager, TestBatch
 from ..joblog import JobLog
 from .. import clip_face_fix as cff, character_draft as cd, character_editor as ce, netsec, ref2video_export as r2v, sysinfo
@@ -42,6 +42,7 @@ ENGINES = {
     "h3image": "MiniMax H3 Image (Ort + mehrere Figuren, langsam)",
     "flux2": "FLUX.2 Klein 4B (schnelle Entwuerfe)",
     "krea2": "Krea 2 Turbo (Identity Edit, experimentell)",
+    "krea2_raw": "Krea 2 Raw (Grundmodell ohne Turbo, langsam, experimentell)",
     "sdxl": "SDXL / NoobAI (Anime, Comic, experimentell)",
     "qwen21": "Qwen Image 2.1 (Person-Swap, experimentell)",
     "seedvr2": "SeedVR2 (Upscale 2x, experimentell)",
@@ -825,8 +826,8 @@ def create_app(settings: Settings | None = None, client=None, settings_store: Se
             if pose_map_is_empty(req.refs[0].path if req.refs else None):
                 warnings.append("Bild 1 ist eine leere Pose-Map (kein Skelett erkannt). Die Erzeugung wird abgelehnt.")
             warnings += pose_map_warnings(req.refs[0].path if req.refs else None)
-        w, h = resolve_size(req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert) \
-            if spec.size_from == "format" else (None, None)
+        w, h = cap_edge(*resolve_size(req.fmt, spec.data.get("force_quality", req.quality), req.width, req.height, req.expert),
+                        spec.data.get("max_edge")) if spec.size_from == "format" else (None, None)
         return {"workflow": spec.id, "n_refs_needed": spec.n_refs, "prompt": prompt, "warnings": warnings,
                 "tips": tips, "size": [w, h], "loras": picked}
 
