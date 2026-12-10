@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed (2026-12-10, CachyOS, doppelter Wunschtext)
+- `qc/checks.py` `text_clean_prompt`: Ersetzen-Prompt ändert nur noch die **Hauptzeile** je Objekt („Replace only the main headline on each poster … All other text on the poster stays exactly as it is“) statt „all lettering“. Ursache des doppelten „JAZZ NIGHT“: Im 1.2.0-Ausschnitt sind Überschrift und Fußzeile des Plakats groß lesbar, „all lettering“ ersetzte beide (5 von 5 Seeds; 1.1.0 mit bytegleicher Maske nie). Neuer Prompt: 6 von 7 Läufen genau einmal, Schärfe unverändert. Unit-Test `test_text_clean_prompt` erweitert. Wirkt nach Neustart des Studios.
+
+### Tests (2026-12-10, CachyOS, Trefferwahl im echten Lauf)
+- „Schrift entfernen oder ersetzen“ per Klick mit 1 und 8 Treffern (Plakat → „JAZZ NIGHT“): Originalgröße, außerhalb der Maske pixelgleich, Vermerk `qc_text_fix.max_objects` 1 bzw. 8, 67 s / 51 s; Laplace-Varianz im Plakat 2088 gegen 434 (Original 3077). Seed-Reihe 1.2.0 gegen 1.1.0 (4 Seeds) und zwei Prompt-Fassungen (je 7 Läufe), Details `docs/knowledge/modelltests.md`.
+
 ### Changed (2026-12-10, CachyOS, QC an echten Ergebnissen)
 - `qc/checks.py`: Ortsvergleich nutzt das Maximum aus Gesamtbild und bestem Ausschnitt (`method: clip-best`), Schwellen 0,80/0,88 unverändert. Gemessen an echten Ergebnissen: passende Orte „weicht ab“ 11 → 3 von 29, fremde Orte weiter 0 „passt“ (203 Paare). Hinweistext der Schärfeprüfung nennt glatte Flächen und flache Zeichenstile.
 

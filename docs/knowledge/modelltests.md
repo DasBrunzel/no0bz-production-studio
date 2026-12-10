@@ -23,6 +23,42 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Qwen-Image-Edit 2511 + SAM3 (`qwen.segment_clean.1` 1.2.0) – neuer Ersetzen-Prompt gegen doppelten Text (Gegenprobe)
+- System: CachyOS
+- Setup: wie die Seed-Reihe darunter (gleiches Bild, `poster`, „JAZZ NIGHT“, Schwelle 0,5), nur `qc.checks.text_clean_prompt` geändert. Seeds 1–5 mit 1 Treffer, Seeds 2–3 mit 8 Treffern, je Fassung.
+  - Fassung 1: „Replace the main headline on the poster with the text "JAZZ NIGHT" … Write "JAZZ NIGHT" only once on each poster, do not repeat it. …“
+  - **Fassung 2 (übernommen):** „Replace only the main headline on each poster with the text "JAZZ NIGHT" in a clean, legible font that fits the poster. All other text on the poster stays exactly as it is. Keep the poster with the same shape, color, material and lighting. Keep everything else unchanged.“
+- Ergebnis:
+  - Alter Prompt („all lettering“): 1 Treffer 5 von 5 doppelt (oben + unten).
+  - Fassung 1: Fußzeile bleibt in 5 von 5, Überschrift immer ersetzt, aber bei 4 von 5 Seeds zusätzlich klein als Unterzeile oder im Textblock; 8 Treffer je einmal (Seed 2 „OAZZ NIGHT“).
+  - **Fassung 2: 6 von 7 genau einmal oben** (1 Treffer Seeds 1, 2, 4, 5; 8 Treffer Seeds 2, 3 ohne Rechtschreibfehler, kleine Aushänge unverändert); nur 1 Treffer Seed 3 schrieb wieder oben und unten.
+  - Außerhalb der Maske weiter 0 abweichende Pixel, Originalgröße; Laplace im Plakat 2261 / 2554 (Seed 1 / 3) gegen 2065–2259 mit altem Prompt – keine Einbuße.
+- Stärken / Schwächen: deutliche Besserung, aber nicht vollständig behoben (1 von 7); nur ein Plakat, ein Bild. Wirkt im laufenden Studio erst nach einem Neustart (Code wird nicht neu geladen); geprüft über das Skript, das dieselbe Funktion nutzt.
+- Laufzeit / VRAM: 32–48 s; kein OOM.
+- Empfehlung: Fassung 2 als Standard. Erscheint der Text doch doppelt, mit anderem Seed wiederholen.
+- Belege: `Bilder/Data/orte_text_test/jazz_seeds_2026-12-10/neuprompt_v120_*` (Fassung 1), `prompt2_v120_*` (Fassung 2), Bögen `vergleich_neuprompt_n1_s1-5.png`, `vergleich_prompt2_n1_s1-5_n8_s2-3.png` (gitignoriert).
+
+### 2026-12-10 – Qwen-Image-Edit 2511 + SAM3 (`qwen.segment_clean.1` 1.2.0 gegen 1.1.0) – doppeltes „JAZZ NIGHT“, Seed-Reihe
+- System: CachyOS
+- Setup: `scripts/segment_clean_test.py`, Bild `B_fhd_strasse_v01.png`, Stichwort `poster`, Text „JAZZ NIGHT“, 1 Treffer, SAM3-Schwelle 0,5, Seeds 2–5; je Seed 1.2.0 (Ausschnitt, AusBoss Crop/Stitch) und 1.1.0 (Gesamtbild auf 1 MP, Workflow aus Commit `e34e786` per `--workflows`). Prompt damals: „Replace all lettering on the poster with the text "JAZZ NIGHT" …“.
+- Ergebnis: **kein Zufall, sondern Ausschnitt + Prompt.** 1.2.0: bei **allen 4 Seeds** „JAZZ NIGHT“ oben (statt Überschrift) **und** unten (statt Fußzeile „Ivmvern Cnro Nov.“); mit dem früheren Seed 1 also 5 von 5; der Oberflächenlauf mit gewürfeltem Seed schrieb es nur unten. 1.1.0: nie doppelt (Seed 3 und 5 oben, Seed 2 unverändert, Seed 4 unten unleserlich). Die Masken sind in allen 8 Läufen **bytegleich** → die Maske ist nicht die Ursache. Im Ausschnitt sieht Qwen das Plakat groß (880×1152 statt ca. 130×230 px im Gesamtbild), beide großen Zeilen sind klar lesbar, und „all lettering“ ersetzt jede davon.
+- Laufzeit / VRAM: 1.2.0 42–46 s, 1.1.0 42 s; kein OOM.
+- Empfehlung: Prompt auf „main headline … only once on each poster“ umstellen (siehe Gegenprobe darüber).
+- Belege: `Bilder/Data/orte_text_test/jazz_seeds_2026-12-10/v110_*`, `v120_*` (Composite, Rohbild, Maske), Bogen `vergleich_seeds_v110_oben_v120_unten.png` (gitignoriert).
+
+### 2026-12-10 – Qwen-Image-Edit 2511 + SAM3 + AusBoss (`qwen.segment_clean.1` 1.2.0) – Trefferzahl 1 und 8 im echten Lauf über die Oberfläche
+- System: CachyOS
+- Setup: Studio (Port 8765) und ComfyUI über `POST /api/comfy/start` (Freigabe des Benutzers). Im Browserfenster der App: Galerie → `orte_text_test/2026-12-10/B_fhd_strasse_v01.png` (1920×1072) → „Prüfen“ → „Schrift entfernen oder ersetzen“: Stichwort `poster`, Text „JAZZ NIGHT“, Trefferzahl **1** bzw. **8**, „Weiter“ → „Ja, starten“. Seed vom Studio gewürfelt (1070878825 bzw. 783551751). Messung `Bilder/Data/orte_text_test/treffer_echt_2026-12-10/messen.py` mit der Maske aus der ComfyUI-Ausgabe: außerhalb Maske + 40 px pixelgleich?, Laplace-Varianz im Maskeninneren (12 px eingerückt).
+- Ergebnis: **beide Läufe ohne Fehler, Trefferwahl wirkt wie vorgesehen.**
+  - Vermerk `qc_text_fix` im `.review.json`: `max_objects: 1` bzw. `8` (Aufträge `95b7d329`, `ea13b4ce`); Rückfrage nennt „je Stichwort nur der deutlichste Treffer“ bzw. „bis zu 8 Treffer je Stichwort“.
+  - Ausgabe `B_fhd_strasse_schrift_v03.png` / `_v04.png` je 1920×1072; außerhalb der Maske 0 abweichende Pixel (100 % gleich); gesamt 95,2 % / 90,2 % gleich. Original-PNG und `.json` prüfsummengleich.
+  - Maske: 1 Treffer nur das große Plakat (Box 1589..1827 × 461..799, Qwen sah 880×1152); 8 Treffer zusätzlich die kleinen Aushänge an den Türen (Box 534..1833 × 461..952, Qwen sah 1504×672).
+  - **Schärfe im selben Plakatbereich** (Maske des 1-Treffer-Laufs): Original 3077, **1 Treffer 2088**, **8 Treffer 434**. Mit 8 Treffern wird das Plakat deutlich weicher, weil der gemeinsame Ausschnitt fast die ganze Bildbreite umfasst.
+  - Inhalt: 1 Treffer schrieb „JAZZ NIGHT“ **nur unten** (Überschrift „Out Gut Pirrove“ blieb), 8 Treffer **oben und unten** und dazu kleine Aushänge neu beschriftet. Siehe nächsten Eintrag (Seed-Reihe).
+- Laufzeit / VRAM: 67 s (mit Laden der Modelle), 51 s; kein OOM.
+- Empfehlung: Für ein einzelnes Plakat **1 Treffer** wählen (fast 5× schärfer als 8). 8 nur zum Entfernen von Schrift auf vielen Schildern.
+- Belege: `Bilder/Data/orte_text_test/2026-12-10/B_fhd_strasse_schrift_v03.png`, `_v04.png`, Masken und Rohbilder `Bilder/Data/orte_text_test/treffer_echt_2026-12-10/n1_ui_*`, `n8_ui_*` (gitignoriert).
+
 ### 2026-12-10 – Stil-LoRAs Amano, JoeyRex, Marathon (Krea 2 Turbo) und h3paint (H3 Image) – Nachtest mit 3 Seeds × 3 Stärken
 - System: CachyOS
 - Setup: `scripts/lora_batch_test.py`, Projekt `stiltest_2026-12-10`, Seeds 424242, 1, 2; Stärken 0,7 / 1,0 / 1,4 (Katalogbereich 0–1,5; Civitai-Seiten mit Empfehlung lieferten automatisch abgerufen 403) und je Seed „ohne LoRA“. Turbo = `krea2.lora_t2i.0` (Trigger `YAmano_Art`, `JoeyRex_Art`, `MarathonAS`), H3 = `h3image.text_to_image` mit Trigger **`h3paint_style`** (laut Datei-Metadaten; fehlte im ersten Test) plus Kontrolle „ohne LoRA, nur Trigger“. Motive (jugendfrei, bekleidet): Figur „fictional adult man with a short beard in a green knitted sweater reading a book in a cozy library“ (9:16), Ort „small harbor town with colorful houses on a hillside at sunset“ (16:9). Nachtest Marathon mit Sci-Fi-Motiv („fictional adult courier in a futuristic armored suit … space station platform“, 9:16), 3 Seeds × ohne/1,0/1,4. Messwert: CLIP-Abstand d = 1 − Kosinus zum Bild ohne LoRA (Studio-Klassifikator ViT-B/32 ONNX), Mittel über 3 Seeds; zur Einordnung: nur der Trigger ohne LoRA ändert d bei H3 um 0,09–0,11.

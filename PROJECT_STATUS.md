@@ -1,6 +1,12 @@
 # PROJECT_STATUS
 
-Zuletzt aktualisiert: 2026-12-10 (CachyOS, QC an echten Ergebnissen gemessen)
+Zuletzt aktualisiert: 2026-12-10 (CachyOS, Schrift-Korrektur: Trefferwahl echt getestet, doppelter Text behoben)
+
+## Schrift entfernen oder ersetzen: Abschluss mit echten Läufen (2026-12-10, CachyOS)
+- Mit Freigabe ComfyUI über `POST /api/comfy/start` gestartet und über `/api/comfy/stop` beendet; 24 Läufe ohne Fehler (2 per Klick, 22 per Skript). Details `docs/knowledge/modelltests.md` (drei Einträge).
+- **Trefferwahl per Klick** (Galerie → `orte_text_test/2026-12-10/B_fhd_strasse_v01.png` → „Prüfen“ → Abschnitt Schrift, `poster` / „JAZZ NIGHT“): 1 Treffer → `B_fhd_strasse_schrift_v03.png` (67 s mit Modellladen), 8 Treffer → `_v04.png` (51 s). Beide 1920×1072, außerhalb der Maske 0 abweichende Pixel, Vermerk `qc_text_fix.max_objects` 1 bzw. 8. Schärfe im Plakat: Original 3077, **1 Treffer 2088, 8 Treffer 434** (8 Treffer fassen auch kleine Türaushänge, Ausschnitt fast bildbreit). Original-PNG und `.json` prüfsummengleich; im `.review.json` stehen jetzt `qc_check` (Klick „Prüfen“) und `qc_text_fix` (letzter Auftrag `ea13b4ce`), Status bleibt „ungeprüft“.
+- **Doppeltes „JAZZ NIGHT“ – Ursache gefunden und behoben:** kein Zufall und nicht die Maske. 1.2.0 schrieb bei 5 von 5 Seeds oben und unten, 1.1.0 mit **bytegleicher Maske** nie. Im Ausschnitt sieht Qwen das Plakat groß, Überschrift und Fußzeile sind beide lesbar, und der Prompt „Replace all lettering …“ ersetzte jede große Zeile. Neuer Prompt in `text_clean_prompt`: nur die Hauptzeile je Objekt, übrige Schrift bleibt → 6 von 7 Läufen genau einmal (1 Treffer Seed 3 weiter doppelt), Schärfe unverändert, Unit-Test erweitert, 401 Tests grün. Fassung mit „Write … only once“ wurde verworfen (Text kam klein als Unterzeile, 4 von 5).
+- **Offen:** Neuer Prompt wirkt im Studio erst nach einem Neustart (Prozess lief beim Test); per Klick daher nur mit altem Prompt getestet, neuer Prompt über `scripts/segment_clean_test.py`. Restfall 1 von 7 doppelt (dann anderen Seed); nur ein Plakat/Bild; „Schrift entfernen“ unverändert; Windows ungetestet.
 
 ## QC an echten Ergebnissen gemessen (2026-12-10, CachyOS)
 - Auftrag: QC-Schwellen an echten statt künstlich verschlechterten Bildern prüfen. Skript `scripts/qc_eval_real.py` (nur Lesen, ohne ComfyUI); Rohdaten lokal unter `Bilder/Data/qc_eval/`. Vision-Text mit dem vorhandenen `qwen3-vl:4b` über einen kurz gestarteten lokalen Ollama (nichts installiert, danach beendet). Auswertung: `docs/QC_ERWEITERT.md`, Abschnitt „Messung an echten Ergebnissen“.

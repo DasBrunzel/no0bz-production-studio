@@ -273,10 +273,15 @@ def text_clean_prompt(segment: str, text: str = "") -> str:
     """Prompt fuer den Korrekturlauf "Schrift entfernen/ersetzen" (`qwen.segment_clean.1`). Ohne `text` wird die Schrift auf dem
     Bildteil entfernt, mit `text` durch genau diesen Text ersetzt. Beides wirkt nur im Maskenbereich (SAM3 auf `segment`)."""
     terms = mask_terms(segment)
+    each = " or ".join(terms) if terms else "sign"
     segment = " and ".join(f"{t}s" if not t.endswith("s") else t for t in terms) if len(terms) > 1 else (terms[0] if terms else "sign")
     text = " ".join(text.split()).replace('"', "")
     if text:
-        return (f'Replace all lettering on the {segment} with the text "{text}" in a clean, legible font that fits the {segment}. '
+        # Nur die Hauptzeile, Rest bleibt: Mit "all lettering" schrieb Qwen im 1-MP-Ausschnitt (1.2.0) den Text in jede grosse
+        # Zeile, z. B. "JAZZ NIGHT" oben und unten auf dem Plakat (5 von 5 Seeds; 1.1.0 mit gleicher Maske nie; Test 2026-12-10).
+        # Ein zusaetzliches 'Write "X" only once' nannte den Text zweimal und brachte ihn klein als Unterzeile (4 von 5 Seeds).
+        return (f'Replace only the main headline on each {each} with the text "{text}" in a clean, legible font that fits the {segment}. '
+                f"All other text on the {segment} stays exactly as it is. "
                 f"Keep the {segment} with the same shape, color, material and lighting. Keep everything else unchanged.")
     return (f"Remove all text, letters, numbers and logos from the {segment}. The {segment} keeps its shape, color, material and "
             f"lighting, with a plain unprinted surface. Keep everything else unchanged.")

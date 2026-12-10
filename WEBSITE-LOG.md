@@ -1117,3 +1117,10 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Entscheidungen: Schwellen nur dort ändern, wo die Daten es klar stützen (nur der Ortsvergleich); alle übrigen bleiben und sind begründet dokumentiert. Künftig beim Ablehnen ein Stichwort notieren, damit genug echtes Fehlermaterial entsteht.
 - Bildvorschläge: Kontaktbogen „U-Bahnsteig-Referenz gegen Ergebnisse mit Person“ mit altem und neuem Ortswert; Gegenüberstellung glattes Produktfoto (Fehlalarm Schärfe) und weiches Video-Standbild.
 
+## 2026-12-10 – Schrift auf Plakaten ersetzen: Trefferwahl und doppelter Text
+- System: CachyOS Linux
+- Werkzeuge: Claude Code, Studio-Oberfläche im Browserfenster der App, ComfyUI (Qwen-Image-Edit 2511, SAM3, AusBoss Crop/Stitch), eigenes Testskript, Python mit OpenCV für Messungen
+- Ergebnis: Die Auswahl „Wie viele Treffer je Stichwort?“ funktioniert im echten Lauf: Mit einem Treffer wird nur das Plakat bearbeitet und bleibt fast fünfmal schärfer als mit acht Treffern; der Rest des Bildes bleibt in beiden Fällen pixelgenau. Der doppelt geschriebene Wunschtext hatte eine klare Ursache: Seit Qwen nur noch einen vergrößerten Ausschnitt bearbeitet, sind Überschrift und Fußzeile des Plakats gut lesbar, und die Anweisung „alle Schrift ersetzen“ wurde wörtlich genommen. Jetzt wird nur die Hauptzeile ersetzt; in 6 von 7 Läufen steht der Text genau einmal.
+- Schwierigkeiten: Der erste Lauf über die Oberfläche hatte den Fehler zufällig nicht gezeigt; erst die Seed-Reihe mit gleicher Maske in alter und neuer Version trennte Zufall, Maske und Ausschnitt. Eine Prompt-Fassung mit „nur einmal schreiben“ machte es nicht besser, sondern setzte den Text klein als Unterzeile.
+- Entscheidungen: Prompt geändert statt Workflow, weil die Maske nachweislich gleich war und der schärfere Ausschnitt erhalten bleiben soll; Restfälle werden mit einem anderen Seed wiederholt.
+- Bildvorschläge: Bogen „alte Version oben, neue unten“ mit vier Seeds (doppeltes JAZZ NIGHT); Bogen mit neuem Prompt; Plakatausschnitt mit 1 gegen 8 Treffer.

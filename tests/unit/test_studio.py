@@ -277,6 +277,12 @@ class TestEngine(unittest.TestCase):
         p = text_clean_prompt("poster", ' BAR  "77" ')
         self.assertIn('the text "BAR 77"', p)
         self.assertIn("Keep everything else unchanged", p)
+        # Nur die Hauptzeile und nur einmal je Objekt; "all lettering" verdoppelte den Text im Ausschnitt (Test 2026-12-10)
+        self.assertNotIn("all lettering", p)
+        self.assertIn('Replace only the main headline on each poster with the text "BAR 77"', p)
+        self.assertIn("All other text on the poster stays exactly as it is", p)
+        self.assertEqual(p.count("BAR 77"), 1)   # Text nur einmal nennen (Wiederholung im Prompt verdoppelte ihn im Bild)
+        self.assertIn("main headline on each sign or poster", text_clean_prompt("sign, poster", "CAFE"))
         from no0bz_production_studio.qc.checks import mask_terms, sam3_mask_prompt
         self.assertEqual(mask_terms(' sign:3, "poster" ,(screen), sign '), ["sign", "poster", "screen"])
         self.assertEqual(sam3_mask_prompt("sign, poster"), "sign:8, poster:8")
