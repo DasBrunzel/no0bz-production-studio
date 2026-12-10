@@ -246,6 +246,38 @@ def check_text(path, vision: dict | None = None) -> dict:
     return _row("Text", OK, "Keine deutlichen Textreste gefunden (einzelne Buchstaben, kleine oder verzerrte Schrift werden oft nicht erkannt).")
 
 
+MASK_MAX_OBJECTS = 8   # SAM3 liefert ohne Angabe nur EIN Objekt je Stichwort; "sign:8" erlaubt bis zu 8 (ComfyUI sam3_clip._parse_prompts)
+
+
+def mask_terms(segment: str) -> list[str]:
+    """Stichwoerter fuer die Maske aus der Eingabe des Benutzers: Komma-getrennt, ohne Anfuehrungszeichen, Klammern und ":N"."""
+    import re
+    out = []
+    for part in segment.replace("(", " ").replace(")", " ").split(","):
+        t = " ".join(re.sub(r"\s*:\s*[\d.]+\s*$", "", part).replace('"', " ").replace("'", " ").split())
+        if t and t not in out:
+            out.append(t)
+    return out[:4]
+
+
+def sam3_mask_prompt(segment: str, max_objects: int = MASK_MAX_OBJECTS) -> str:
+    """Maskentext fuer SAM3: jedes Stichwort mit hoechstens `max_objects` Treffern, z. B. "sign:8, poster:8"."""
+    return ", ".join(f"{t}:{max_objects}" for t in mask_terms(segment))
+
+
+def text_clean_prompt(segment: str, text: str = "") -> str:
+    """Prompt fuer den Korrekturlauf "Schrift entfernen/ersetzen" (`qwen.segment_clean.1`). Ohne `text` wird die Schrift auf dem
+    Bildteil entfernt, mit `text` durch genau diesen Text ersetzt. Beides wirkt nur im Maskenbereich (SAM3 auf `segment`)."""
+    terms = mask_terms(segment)
+    segment = " and ".join(f"{t}s" if not t.endswith("s") else t for t in terms) if len(terms) > 1 else (terms[0] if terms else "sign")
+    text = " ".join(text.split()).replace('"', "")
+    if text:
+        return (f'Replace all lettering on the {segment} with the text "{text}" in a clean, legible font that fits the {segment}. '
+                f"Keep the {segment} with the same shape, color, material and lighting. Keep everything else unchanged.")
+    return (f"Remove all text, letters, numbers and logos from the {segment}. The {segment} keeps its shape, color, material and "
+            f"lighting, with a plain unprinted surface. Keep everything else unchanged.")
+
+
 def check_composition(path, face_engine=None) -> dict:
     """Bildkomposition, soweit sich das zuverlaessig messen laesst: ist ein Gesicht am Bildrand abgeschnitten?
 

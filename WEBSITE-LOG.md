@@ -1010,3 +1010,11 @@ Keine Passwörter, Tokens, privaten IPs oder internen Serverinformationen.
 - Schwierigkeiten: Eine Detailvorgabe (Riss im Glas einer Laterne) setzte H3 nicht um. Die erste Beschriftung „langsam“ stimmte nicht und wurde nach der Messung geändert.
 - Entscheidungen: als experimentell markiert; keine LoRA-Wahl, solange keine passende Stil-LoRA im Katalog steht.
 - Bildvorschläge: Leuchtturm im Vergleich H3 Image gegen FLUX.2 Klein 9B; Screenshot der Modellauswahl auf „Text zu Bild“.
+
+## 2026-12-10 – Verzerrte Schrift auf Schildern entfernen
+- System: CachyOS
+- Werkzeuge: Claude Code, ComfyUI (Qwen-Image-Edit 2511, SAM3), Studio-API, eingebauter Browser, Python (pytest, Pillow), Svelte/Vite
+- Ergebnis: Erzeugte Orte haben oft Ladenschilder mit Fantasieschrift. Ein neuer Korrekturlauf im Ergebnis-Dialog findet Schilder und Schriftzüge per Maske und lässt Qwen nur dort die Schrift entfernen oder durch einen Wunschtext ersetzen („CAFE LUNA“ wird sauber lesbar). Der Rest des Bildes bleibt gleich, das Original unverändert; ein Lauf dauert etwa eine Minute.
+- Schwierigkeiten: Die Maske traf zuerst nur ein kleines Schild. Ursache: SAM3 liefert in ComfyUI pro Stichwort nur einen Treffer; erst mit „Stichwort:8“ und den Stichwörtern „lettering, shop sign, text“ wurden auch die großen Ladenschilder erfasst. Die Erkennungsschwelle hatte keinen Einfluss.
+- Entscheidungen: nur nach Bestätigung, neues ungeprüftes Bild, keine Schleife; Wunschtext gilt für alle erkannten Schilder, deshalb dafür ein enges Stichwort wählen.
+- Bildvorschläge: Vorher/Nachher der Straße (Schrift entfernt, „CAFE LUNA“); Maske neben Ergebnis; Screenshot des Abschnitts „Schrift entfernen oder ersetzen“.

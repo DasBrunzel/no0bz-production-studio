@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Schrift auf Orten)
+- Korrekturlauf „Schrift entfernen oder ersetzen“: neuer Workflow `qwen.segment_clean.1` (SAM3-Textmaske + Qwen-Edit nur im Maskenbereich, experimentell), API `POST /api/qc/clean-text {path, segment?, text?, seed?}`, Abschnitt im Block „Qualitätsprüfung“ des Ergebnis-Dialogs (nur nach Bestätigung, neues ungeprüftes Bild, Original bleibt; offen, wenn die Textprüfung „unsicher“ meldet). Standard-Stichwörter „lettering, shop sign, text“, je bis 8 Treffer.
+- Manifest-Feld `pick_output` (welches Ausgabebild das Ergebnis ist) statt fester Sonderregel für `qwen.segment_swap`. Testskript `scripts/segment_clean_test.py`. Tests ergänzt (368 grün).
+
 ### Added (2026-12-10, CachyOS, H3 Image ohne Referenz)
 - Workflow `h3image.text_to_image` (MiniMax H3 Image ohne Referenzbild, experimentell) und Modell „MiniMax H3 Image“ in der Auswahl von Text zu Bild, Requisit und Ort (ohne LoRA-Slot). Test ergänzt.
 

@@ -125,7 +125,8 @@
     "qwen.multiref.1",
     "qwen.multiref.2",
     "qwen.multiref.3",
-    "qwen.segment_swap"
+    "qwen.segment_swap",
+    "qwen.segment_clean.1"
    ],
    "url": "https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF/resolve/main/qwen-image-edit-2511-Q5_K_M.gguf",
    "page": "https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF",
@@ -144,7 +145,8 @@
     "qwen.multiref.1",
     "qwen.multiref.2",
     "qwen.multiref.3",
-    "qwen.segment_swap"
+    "qwen.segment_swap",
+    "qwen.segment_clean.1"
    ],
    "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
    "page": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning",
@@ -177,7 +179,8 @@
     "qwen.multiref.1",
     "qwen.multiref.2",
     "qwen.multiref.3",
-    "qwen.segment_swap"
+    "qwen.segment_swap",
+    "qwen.segment_clean.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
    "page": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
@@ -202,7 +205,8 @@
     "qwen.multiref.1",
     "qwen.multiref.2",
     "qwen.multiref.3",
-    "qwen.segment_swap"
+    "qwen.segment_swap",
+    "qwen.segment_clean.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI/resolve/main/split_files/vae/qwen_image_vae.safetensors",
    "page": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
@@ -216,7 +220,8 @@
    "license": "SAM-Lizenz von Meta (siehe Modellkarte)",
    "note": "",
    "workflows": [
-    "qwen.segment_swap"
+    "qwen.segment_swap",
+    "qwen.segment_clean.1"
    ],
    "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
    "page": "https://huggingface.co/Comfy-Org/sam3.1",

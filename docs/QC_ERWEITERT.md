@@ -13,6 +13,9 @@ Ergebnis-Dialog, Block „Qualitätsprüfung“ unter der Gesichtsmetrik (`compo
 ## Korrekturlauf (nach Bestätigung)
 Im Block „Qualitätsprüfung“ unter „Korrektur vorbereiten“: Referenz (Ort, Objekt oder Kleidung dieses Bildes) wählen, englisches Stichwort für den zu ersetzenden Bereich eingeben, „Weiter“, dann ausdrücklich „Ja, Korrektur starten“. API `POST /api/qc/fix {path, ref_index, segment, seed?}` reiht `qwen.segment_swap` ein (Bild 1 = dieses Ergebnis, Bild 2 = Referenz, `SEGMENT`, eigener Prompt). Es entsteht immer ein **neues, ungeprüftes Bild** `<Name>_korrektur`; das Original und sein Sidecar bleiben unverändert, im `.review.json` steht nur der Vermerk `qc_fix`. Es gibt keine Schleife: ein Klick, ein Auftrag. Echter Test 2026-12-06: Buch durch rote Tasse in 74 s, Rest des Bildes auf Sicht unverändert (`docs/knowledge/modelltests.md`). Inhaltsregeln und VRAM-Prüfung gelten wie bei jedem Auftrag; Ergebnisse aus Kinder-/Jugend-Karten werden abgelehnt (Segment-Swap ist nicht `youth_safe`).
 
+## Schrift entfernen oder ersetzen (nach Bestätigung, 2026-12-10)
+Im Block „Qualitätsprüfung“ unter „Schrift entfernen oder ersetzen“ (aufgeklappt, wenn die Textprüfung „unsicher“ meldet): englische Stichwörter für die Maske (Standard „lettering, shop sign, text“), optional ein neuer Text (höchstens 40 Zeichen), „Weiter“, dann „Ja, starten“. API `POST /api/qc/clean-text {path, segment?, text?, seed?}` reiht `qwen.segment_clean.1` ein: SAM3 maskiert jedes Stichwort mit bis zu 8 Treffern (`sign:8`; ohne `:N` liefert SAM3 in ComfyUI nur einen), Qwen-Edit entfernt die Schrift bzw. schreibt den Text, übernommen wird nur der Maskenbereich. Ergebnis: neues, ungeprüftes Bild `<Name>_schrift` (ca. 1 MP), Original unverändert, Vermerk `qc_text_fix` im `.review.json`. Grenzen: Wunschtext landet auf allen erkannten Schildern; Kreidetafeln und Plattenhüllen nur teilweise; Test an 4 Bildern (`docs/knowledge/modelltests.md`).
+
 ## Prüfungen und Zuverlässigkeit
 | Bereich | Verfahren | Stand |
 |---|---|---|
@@ -51,6 +54,6 @@ Nur Text, der auf vorhandene Workflows verweist (Ort/Objekt: Segment-Swap, Kleid
 - **Rauschen** wird bewusst nicht geprüft: die Schätzung (Immerkaer) trennt nicht (Originale Median 1,4, p95 4,4, max 8,1; künstliches Rauschen σ=3: 2,7, σ=6: 4,4), weil Textur und Rauschen ununterscheidbar sind.
 - **Anatomiefehler** (Finger, Gliedmaßen) werden nicht erkannt; das bräuchte ein Pose-/Vision-Modell und eine Kalibrierung an echten Fehlerbildern (nicht vorhanden). Die Prüfung „Text“ findet nur etwa die Hälfte eingeblendeter Schrift.
 - Frisur und freie Komposition sind bewusst nicht umgesetzt (siehe Tabelle).
-- Korrektur nur per Segment-Swap (Ort/Objekt/Kleidung); Licht und Stil haben keinen Korrekturlauf, Personen die Gesichts-Korrektur.
+- Korrektur per Segment-Swap (Ort/Objekt/Kleidung) und „Schrift entfernen“; Segment-Swap ersetzt je Stichwort nur ein Objekt (SAM3-Standard, siehe oben); Licht und Stil haben keinen Korrekturlauf, Personen die Gesichts-Korrektur.
 - Schwellen mit mehr Orten und echten Fehlerbildern nachschärfen; Objekt-/Kleidungsvergleich bräuchte Segmentierung (SAM3.1) statt Ausschnitten.
 - Frisur und Bildkomposition.

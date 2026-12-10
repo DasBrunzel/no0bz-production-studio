@@ -513,7 +513,72 @@
    ],
    "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
    "experimental": false,
-   "min_vram_gb": 8
+   "min_vram_gb": 8,
+   "pick_output": "composite"
+  },
+  {
+   "id": "qwen.segment_clean.1",
+   "engine": "qwen",
+   "mode": "inpaint",
+   "version": "1.0.0",
+   "file": "qwen/segment_clean_1.json",
+   "description": "Schrift auf einem Bildteil entfernen oder ersetzen: SAM3-Textmaske (z. B. sign), Qwen-Edit nur im Maskenbereich (REF1 = Quellbild)",
+   "refs": {
+    "min": 1,
+    "max": 1
+   },
+   "size_from": "reference1",
+   "defaults": {
+    "THRESHOLD": 0.5
+   },
+   "vars": [
+    "SEGMENT"
+   ],
+   "models": [
+    "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+    "qwen-image-edit-2511-Q5_K_M.gguf",
+    "qwen_2.5_vl_7b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors",
+    "sam3.1_multiplex_fp16.safetensors"
+   ],
+   "nodes": [
+    "CFGNorm",
+    "CLIPLoader",
+    "CLIPTextEncode",
+    "CheckpointLoaderSimple",
+    "FluxKontextMultiReferenceLatentMethod",
+    "GrowMask",
+    "ImageBlur",
+    "ImageCompositeMasked",
+    "ImageScaleToTotalPixels",
+    "ImageToMask",
+    "KSampler",
+    "LoadImage",
+    "LoraLoaderModelOnly",
+    "MaskToImage",
+    "ModelSamplingAuraFlow",
+    "SAM3_Detect",
+    "SaveImage",
+    "TextEncodeQwenImageEditPlus",
+    "UnetLoaderGGUF",
+    "VAEDecode",
+    "VAEEncode",
+    "VAELoader"
+   ],
+   "tested": null,
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "REF1",
+    "SEGMENT"
+   ],
+   "outputs": [
+    "images"
+   ],
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "experimental": true,
+   "min_vram_gb": 8,
+   "pick_output": "composite"
   },
   {
    "id": "flux2.refine",

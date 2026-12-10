@@ -66,6 +66,36 @@
     }
     fixBusy = false;
   }
+  // Schrift entfernen/ersetzen (Schilder, Plakate): ebenfalls nur nach Bestaetigung, neues ungeprueftes Bild.
+  const textRow = $derived(result?.checks?.find((c) => c.area === "Text"));
+  let txSegment = $state("lettering, shop sign, text");
+  let txText = $state("");
+  let txConfirming = $state(false);
+  let txBusy = $state(false);
+  let txStarted = $state("");
+  $effect(() => {
+    path;
+    txSegment = "lettering, shop sign, text";
+    txText = "";
+    txConfirming = false;
+    txStarted = "";
+  });
+  async function startTextFix() {
+    const p = path;
+    txBusy = true;
+    try {
+      const r = await post("/api/qc/clean-text", { path: p, segment: txSegment, text: txText });
+      if (p === path) {
+        txStarted = r.state === "queued" ? "Der Lauf wartet in der Warteschlange." : "Der Lauf läuft.";
+        txConfirming = false;
+        await onsaved?.(p);
+      }
+      toast(r.state === "queued" ? "Schrift-Korrektur eingereiht." : "Schrift-Korrektur gestartet.");
+    } catch (e) {
+      fail(e);
+    }
+    txBusy = false;
+  }
   async function run() {
     const p = path;
     busy = true;
@@ -108,6 +138,34 @@
     <p class="text-[12.5px] text-muted">Grenzen: Der Ortsvergleich ist vorläufig kalibriert. Objekte und Kleidung zeigt der Bildvergleich nicht zuverlässig, dort bitte selbst prüfen. Licht und Stil erkennt nur grobe Abweichungen.</p>
   {/if}
   <div><Button disabled={busy} onclick={run}>{busy ? "Prüft …" : result ? "Neu prüfen" : "Prüfen"}</Button></div>
+
+  {#if result}
+    <details open={textRow?.status === "unsicher"}>
+      <summary class="cursor-pointer py-1 font-medium hover:text-accent">Schrift entfernen oder ersetzen</summary>
+      <div class="mt-2 flex flex-col gap-3">
+        <p class="text-[12.5px] text-muted">Für verzerrte Schrift auf Schildern, Plakaten oder Bildschirmen: Der Bildteil wird erkannt (Maske), nur dort entfernt Qwen die Schrift oder schreibt deinen Text. Es entsteht ein neues, ungeprüftes Bild (etwa 1 Megapixel); dieses Bild bleibt unverändert. Etwa ein bis zwei Minuten.</p>
+        {#if saved?.qc_text_fix}<p class="text-[12.5px] text-muted">Zuletzt angefordert: „{saved.qc_text_fix.segment}“ {saved.qc_text_fix.text ? `mit Text „${saved.qc_text_fix.text}“` : "ohne Schrift"}.</p>{/if}
+        <Field label="Wo steht die Schrift? (englische Stichwörter, mit Komma getrennt, z. B. lettering, shop sign, poster)">
+          <Input maxlength="60" bind:value={txSegment} oninput={() => (txConfirming = false)} />
+        </Field>
+        <Field label="Neuer Text (leer lassen = Schrift entfernen)">
+          <Input maxlength="40" bind:value={txText} oninput={() => (txConfirming = false)} />
+        </Field>
+        {#if txStarted}<Note tone="ok">{txStarted} Das neue Bild erscheint unter Ergebnisse als „ungeprüft“.</Note>{/if}
+        {#if !txConfirming}
+          <div><Button disabled={!txSegment.trim() || txBusy} onclick={() => (txConfirming = true)}>Weiter</Button></div>
+        {:else}
+          <Note tone="warn">
+            Soll die Schrift auf „{txSegment.trim()}“ {txText.trim() ? `durch „${txText.trim()}“ ersetzt` : "entfernt"} werden? Nur der erkannte Bereich ändert sich; die Maske kann mehrere Schilder treffen oder danebenliegen, bitte das Ergebnis prüfen.
+          </Note>
+          <div class="grid grid-cols-2 gap-2">
+            <Button disabled={txBusy} onclick={() => (txConfirming = false)}>Abbrechen</Button>
+            <Button variant="primary" disabled={txBusy} onclick={startTextFix}>{txBusy ? "Startet …" : "Ja, starten"}</Button>
+          </div>
+        {/if}
+      </div>
+    </details>
+  {/if}
 
   {#if result && fixable.length}
     <details>

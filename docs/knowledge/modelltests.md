@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Qwen-Image-Edit 2511 + SAM3 – Schrift auf Orten entfernen/ersetzen (`qwen.segment_clean.1`)
+- System: CachyOS
+- Setup: neuer Workflow `workflows/qwen/segment_clean_1.json` (aus `qwen.segment_swap` ohne Bild 2): Qwen-Image-Edit 2511 Q5_K_M + Lightning 4 Schritte, Seed 1; SAM3 (`sam3.1_multiplex_fp16`) maskiert die Stichwörter, `GrowMask` 16 + Weichzeichnen, Composite nur im Maskenbereich, Ausgabe ca. 1 MP (1360×768). Testbilder: Orte-Satz A vom 2026-12-09 (Straße mit Ladenschildern, Bahnhof, Plattenladen; Klein 9B). Über die Studio-API (`POST /api/qc/clean-text`), Schwellen-/Stichwortreihe mit `scripts/segment_clean_test.py`, ein Lauf per Klick in der Oberfläche.
+- Ergebnis: **gut** mit der richtigen Maske. Das Qwen-Rohbild entfernt verzerrte Schilderschrift zuverlässig und schreibt einen Wunschtext („CAFE LUNA“) sauber und lesbar. **Wichtigster Befund:** SAM3 liefert in ComfyUI je Stichwort nur **eine** Erkennung (Standard `max_detections` 1 im Text-Encoder, `comfy/text_encoders/sam3_clip.py`); Schwelle 0,5/0,3/0,2/0,1 änderte daran nichts. Mit `stichwort:8` gibt es bis zu 8 Treffer. „sign:8“ trifft Hänge- und Aufstellschilder, aber nicht die großen Ladenschilder über den Fenstern; **„lettering:8, shop sign:8, text:8“** trifft auch diese: Schrift weg, Schildfläche bleibt in Farbe und Material, Rest des Bildes gleich. Bahnhof: Hängeschild leer. Plattenladen: Schrift auf Hüllen teils verändert.
+- Stärken / Schwächen: wirkt nur im Maskenbereich; mit Wunschtext bekommen **alle** maskierten Schilder denselben Text (bei „shop sign“ zwei Läden mit „CAFE LUNA“). Kreidetafeln behalten Gekritzel. Ausgabe kleiner als das Original (1 MP). Schwelle bleibt 0,5 (keine Wirkung gemessen), als Variable `THRESHOLD` einstellbar. Nur 4 Bilder, Seed 1 (Klick-Lauf zufälliger Seed).
+- Laufzeit / VRAM: 43–73 s je Lauf (erster mit Laden), Maskenwechsel bei gleichem Rohbild 2–4 s (ComfyUI-Cache).
+- Empfehlung: einsetzen für Orte mit verzerrter Schrift (Standard-Stichwörter „lettering, shop sign, text“); für einen Wunschtext ein enges Stichwort wählen. Hinweis: `qwen.segment_swap` hat dieselbe 1-Treffer-Grenze (nicht geändert).
+- Belege: `Bilder/Data/orte_text_test/2026-12-10/A_aktuell_s*_schrift_v*.png`, `Bilder/Data/orte_text_test/sam3_schwelle_2026-12-10/` (Masken, Rohbilder), Vergleichsbögen `Bilder/Data/orte_text_test/vergleich_schrift_2026-12-10*.png` (gitignoriert).
+
 ### 2026-12-10 – MiniMax H3 Image ohne Referenz – Workflow `h3image.text_to_image`
 - System: CachyOS
 - Setup: neuer Workflow `workflows/h3/h3_image_text_to_image.json`, abgeleitet aus `h3image.multiref.1` ohne LoadImage/Skalierung und ohne Bildeingang am Knoten `MiniMaxH3ImageConditioning` (laut Knotenbeschreibung Text-zu-Bild ohne Bilder), INT8 ConvRot, 6 Schritte, cfg 1, euler/simple, Größe `hd`. Über die Studio-API: Leuchtturm 16:9 (Seeds 424242 und 7, Modul `t2i`), Laterne 1:1 als Requisit (Modul `props`, Foto-Vorlage).

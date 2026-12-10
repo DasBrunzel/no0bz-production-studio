@@ -252,6 +252,35 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))  # Original unveraendert
         self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
 
+    def test_qc_clean_text_validation(self):
+        path = self._qc_fix_result(with_ref=False)                     # braucht keine Referenz
+        post = lambda **kw: self.c.post("/api/qc/clean-text", json={"path": path, **kw})
+        self.assertEqual(post(segment="  ").status_code, 400)
+        self.assertEqual(post(segment="x" * 61).status_code, 400)
+        self.assertEqual(post(text="x" * 41).status_code, 400)
+        self.assertEqual(self.c.post("/api/qc/clean-text", json={"path": "../x.png"}).status_code, 400)
+
+    def test_qc_clean_text_youth_module_refused(self):
+        path = self._qc_fix_result(module="character_youth")
+        self.assertEqual(self.c.post("/api/qc/clean-text", json={"path": path}).status_code, 400)
+
+    def test_qc_clean_text_queues_job_and_keeps_original(self):
+        path = self._qc_fix_result()
+        img = self.tmp / "data" / path
+        before = (img.read_bytes(), img.with_suffix(".json").read_text())
+        self.c.post("/api/queue/pause", json={})
+        r = self.c.post("/api/qc/clean-text", json={"path": path, "segment": " shop  sign ", "text": 'CAFE "LUNA"'})
+        self.assertEqual(r.status_code, 200, r.text)
+        job = r.json()
+        self.assertEqual(job["state"], "queued")
+        item = next(x for x in self.c.get("/api/queue").json()["queued"] if x["id"] == job["job"])
+        self.assertEqual(item["summary"]["workflow"], "qwen.segment_clean.1")
+        self.assertIn('"CAFE LUNA"', item["summary"]["scene"])
+        review = self.c.get("/api/result", params={"path": path}).json()["review"]
+        self.assertEqual(review["qc_text_fix"], {"job": job["job"], "segment": "shop sign", "text": "CAFE LUNA"})
+        self.assertEqual(before, (img.read_bytes(), img.with_suffix(".json").read_text()))
+        self.assertEqual(self.c.get("/api/results").json()[0]["status"], "unreviewed")
+
     def _prod_setup(self):
         proj = self.tmp / "produktion"
         proj.mkdir()

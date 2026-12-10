@@ -242,7 +242,7 @@ class Engine:
             images = self.client.wait(self.client.queue(wf), on_progress=on_progress)
             videos = [im for im in images if Path(im.get("filename", "")).suffix.lower() in VIDEO_SUFFIXES]
             images = [im for im in images if im not in videos] or images
-            final = images[-1] if spec.id != "qwen.segment_swap" else _pick(images, "composite")
+            final = _pick(images, spec.data["pick_output"]) if spec.data.get("pick_output") else images[-1]  # z. B. Segment-Workflows: Composite statt Rohbild
             meta = {
                 "workflow": {"id": spec.id, "version": spec.version, "file": spec.data["file"]},
                 "engine": spec.engine, "format": req.fmt, "quality": req.quality, "seed": seed,

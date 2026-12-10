@@ -93,7 +93,7 @@ class TestWorkflows(unittest.TestCase):
 
     def test_every_workflow_renders_and_is_complete(self):
         for s in self.reg.specs:
-            vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass",
+            vals = {"PROMPT": 'a "quoted"\nprompt', "SEED": 5, "WIDTH": 1280, "HEIGHT": 720, "SEGMENT": "bass", "THRESHOLD": 0.5,
                     "DENOISE": 0.3, "MEGAPIXELS": 2.0, "STRENGTH": 1.0, "SCENE_MP": 2.0, "SHEET_W": 3072, "SHEET_H": 1536, "VID_W": 640, "VID_H": 352, "FRAMES": 22, "STEPS": 10, "CFG": 4.0, "RESOLUTION": 1024, "REFSIZE": "max", "LORA": "x.safetensors", "AUDIO": "m.wav", "AUDIO_SECS": 2.0, "VIDEO": "clip.mp4"}
             vals.update({f"REF{i}": f"r{i}.png" for i in range(1, 11)})
             wf = s.render(vals)
@@ -244,6 +244,22 @@ class TestEngine(unittest.TestCase):
             self.engine.generate(self.req(workflow_id="qwen.multiref.3"))
         with self.assertRaises(WorkflowError):
             self.engine.generate(self.req(workflow_id="qwen.segment_swap"))
+
+    def test_segment_clean_picks_composite(self):
+        out = self.engine.generate(self.req(workflow_id="qwen.segment_clean.1", refs=self.req().refs[:1], vars={"SEGMENT": "sign"}))
+        self.assertEqual(out[0]["workflow"], "qwen.segment_clean.1")
+
+    def test_text_clean_prompt(self):
+        from no0bz_production_studio.qc.checks import text_clean_prompt
+        self.assertIn("Remove all text", text_clean_prompt(' "sign" '))
+        self.assertIn("from the sign.", text_clean_prompt(' "sign" '))
+        p = text_clean_prompt("poster", ' BAR  "77" ')
+        self.assertIn('the text "BAR 77"', p)
+        self.assertIn("Keep everything else unchanged", p)
+        from no0bz_production_studio.qc.checks import mask_terms, sam3_mask_prompt
+        self.assertEqual(mask_terms(' sign:3, "poster" ,(screen), sign '), ["sign", "poster", "screen"])
+        self.assertEqual(sam3_mask_prompt("sign, poster"), "sign:8, poster:8")
+        self.assertIn("from the signs and posters.", text_clean_prompt("sign, poster"))
 
     def test_segment_swap_with_var(self):
         out = self.engine.generate(self.req(workflow_id="qwen.segment_swap", vars={"SEGMENT": "bass"}))
