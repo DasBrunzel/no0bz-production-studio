@@ -422,27 +422,25 @@ class TestNewLoras20261210(unittest.TestCase):
         self.assertIn(self.ADULT, adult)
         self.assertTrue(all(self.cat.get(f).content == "neutral" for f in plain))
 
-    def test_removed_by_user_not_selectable(self):
-        # 2026-12-10: auf Wunsch des Benutzers aus der Auswahl genommen (im Identity-Workflow ohne Wirkung bzw. Gesicht verfremdet)
+    def test_removed_by_user_not_released(self):
+        # 2026-12-10: auf Wunsch des Benutzers entfernt (im Erwachsenen-Test ohne Wirkung bzw. Gesicht verfremdet); ohne Eintrag nicht freigegeben
         for f in ("krea2/MysticXXX_KREA2_v4.safetensors", "krea2/Linestyle - Krea 2 v1.safetensors", "krea2/krea2_nud3.safetensors"):
-            self.assertFalse(self.cat.get(f).selectable, f)
-            self.assertNotIn(f, {e.file for e in self.cat.selectable_for("krea2", nsfw=True)})
+            self.assertEqual(self.cat.unknown([f]), [f])
+            with self.assertRaises(WorkflowError):
+                self.cat.validate_selection("krea2", [{"file": f, "strength": 1.0}], nsfw=True)
 
     def test_new_entries_complete(self):
-        new = [e for e in self.cat.entries.values() if e.file.startswith(("krea2/", "minimax_h3/")) and e.test_status != "ungetestet"
-               and e.file not in ("krea2/krea2_identity_edit_v2.safetensors", "krea2/krea2_general_edit_v2.safetensors",
-                                  "minimax_h3/minimax_h3_turbo_4step_ema_ckpt850_pruned_comfyui.safetensors")]
-        self.assertGreaterEqual(len(new), 29)
+        new = [e for e in self.cat.entries.values() if e.file.startswith(("krea2/", "minimax_h3/")) and e.selectable]
+        self.assertGreaterEqual(len(new), 26)  # 29 aus dem Paket, 3 auf Wunsch des Benutzers entfernt (2026-12-10)
         for e in new:
             self.assertEqual(len(e.sha256 or ""), 64, e.file)
             self.assertFalse(e.commercial, e.file)
             self.assertLessEqual(e.strength["min"], e.strength["default"], e.file)
             self.assertLessEqual(e.strength["default"], e.strength["max"], e.file)
         self.assertEqual({e.file for e in new if e.content == "adult"},
-                         {self.ADULT, "krea2/krea2_nud3.safetensors", "krea2/MysticXXX_KREA2_v4.safetensors",
-                          "krea2/nsfw_helper_slider_loraholic.safetensors",
+                         {self.ADULT, "krea2/nsfw_helper_slider_loraholic.safetensors",
                           # im Test 2026-12-10 ungefragt nackt bzw. stark sexualisiert
-                          "krea2/digitalIllustrationIn_Khyle_v1.safetensors", "krea2/Linestyle - Krea 2 v1.safetensors",
+                          "krea2/digitalIllustrationIn_Khyle_v1.safetensors",
                           "krea2/digitalIllustration_snegovski_v1.safetensors"})
 
     def test_invalid_content_rejected(self):

@@ -1101,30 +1101,6 @@
    "needs": []
   },
   {
-   "file": "krea2/Linestyle - Krea 2 v1.safetensors",
-   "base": "krea2",
-   "base_quant": "Krea 2 (Raw/Turbo laut Seite offen)",
-   "type": "style",
-   "trigger": "linestyle",
-   "strength": {
-    "default": 1.0,
-    "min": 0,
-    "max": 1.5,
-    "tested": 1.0
-   },
-   "license": "Civitai-Autor; Studio-Regel: nur privat nutzen (Entscheidung 2026-11-29); Seite erlaubt Bildverkauf: ja",
-   "commercial": false,
-   "source": "https://civitai.com/models/3048319?modelVersionId=3466307",
-   "sha256": "311489846dbd309afeb0e2004a9642711878b535febc9f11e6e1bb285e7d6796",
-   "conflicts": [],
-   "notes": "Storybook Spark (Umbrium), malerischer Cartoon. Kann Ausschnitte/Kleidung veraendern (Autor). Test 2026-12-10 (Raw, harmloser Prompt): ungefragt nackt, Gesicht verzerrt. Daher nur als Erwachsenen-LoRA. Test 2026-12-10 mit Erwachsenen-Prompt (erfundene Erwachsene, Karte Jessy Fraser, Identity-Workflows, Seed 424242): Stil im Identity-Workflow kaum sichtbar (Turbo und Raw); Raw verfremdet das Gesicht stark (0,10). Nicht empfohlen. Auf Wunsch des Benutzers am 2026-12-10 aus der Auswahl genommen (Datei bleibt im LoRA-Ordner).",
-   "test_status": "nicht_geeignet",
-   "test_date": "2026-12-10",
-   "content": "adult",
-   "selectable": false,
-   "needs": []
-  },
-  {
    "file": "krea2/SchmusRealism_AnamorphicStreaks.safetensors",
    "base": "krea2",
    "base_quant": "Krea 2 (Raw/Turbo laut Seite offen)",
@@ -1602,54 +1578,6 @@
    "test_date": "2026-12-10",
    "content": "adult",
    "selectable": true,
-   "needs": []
-  },
-  {
-   "file": "krea2/krea2_nud3.safetensors",
-   "base": "krea2",
-   "base_quant": "Krea 2 (Raw/Turbo laut Seite offen)",
-   "type": "nsfw",
-   "trigger": "",
-   "strength": {
-    "default": 0.8,
-    "min": 0,
-    "max": 1.0,
-    "tested": 1.0
-   },
-   "license": "Civitai-Autor; Studio-Regel: nur privat nutzen (Entscheidung 2026-11-29); Seite erlaubt Bildverkauf: ja",
-   "commercial": false,
-   "source": "https://civitai.red/models/2174081?modelVersionId=3066702",
-   "sha256": "8217d7ab562b370957960525875f3f3953ee9886f643adfb1a6e268b0fbb228d",
-   "conflicts": [],
-   "notes": "Erwachsenen-Inhalt (PhotoReal BetterNudes), Autor 0,7-1,0. Test 2026-12-10 (Raw, bekleideter Prompt): laedt, bleibt bekleidet. Test 2026-12-10 mit Erwachsenen-Prompt (erfundene Erwachsene, Karte Jessy Fraser, Identity-Workflows, Seed 424242): bei 0,8 und 1,0 auf Turbo und bei 0,8 auf Raw kein sichtbarer Unterschied zum Lauf ohne LoRA. In den Identity-Workflows nicht wirksam. Auf Wunsch des Benutzers am 2026-12-10 aus der Auswahl genommen (Datei bleibt im LoRA-Ordner).",
-   "test_status": "nicht_geeignet",
-   "test_date": "2026-12-10",
-   "content": "adult",
-   "selectable": false,
-   "needs": []
-  },
-  {
-   "file": "krea2/MysticXXX_KREA2_v4.safetensors",
-   "base": "krea2",
-   "base_quant": "trainiert auf Krea 2 Turbo",
-   "type": "nsfw",
-   "trigger": "",
-   "strength": {
-    "default": 1.0,
-    "min": 0,
-    "max": 1.2,
-    "tested": 1.0
-   },
-   "license": "Civitai-Autor; Studio-Regel: nur privat nutzen (Entscheidung 2026-11-29); Seite erlaubt Bildverkauf: ja",
-   "commercial": false,
-   "source": "https://civitai.red/models/2728644?modelVersionId=3482796",
-   "sha256": "c34c49c20c99f072f8e4d75ac591b982533cdb335950c9b8ca7165d94bd596dc",
-   "conflicts": [],
-   "notes": "Erwachsenen-Inhalt (Mystic XXX v4). Test 2026-12-10 (Turbo, bekleideter Prompt): laedt, bleibt bekleidet. Test 2026-12-10 mit Erwachsenen-Prompt (erfundene Erwachsene, Karte Jessy Fraser, Identity-Workflows, Seed 424242): kein sichtbarer Unterschied zum Lauf ohne LoRA (Turbo, Ganzkoerper- und Portraet-Referenz). In den Identity-Workflows nicht wirksam. Auf Wunsch des Benutzers am 2026-12-10 aus der Auswahl genommen (Datei bleibt im LoRA-Ordner).",
-   "test_status": "nicht_geeignet",
-   "test_date": "2026-12-10",
-   "content": "adult",
-   "selectable": false,
    "needs": []
   },
   {

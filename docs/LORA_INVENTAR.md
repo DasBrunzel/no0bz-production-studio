@@ -109,8 +109,9 @@ Quelle: Download-Ordner des Benutzers (je Unterordner `infos.txt` mit Civitai-Li
   Lenovo, NiceGirls, Realism Engine (LoKr), Realistic Snapshot (LoKr).
 - Erwachsenen-LoRAs (`content: adult`, nur mit Haken NSFW, siehe `docs/CONTENT_POLICY.md`): AIO NSFW, BetterNudes, Mystic XXX,
   NSFW-Helper-Slider sowie nach dem Test die Stile Khyle, Linestyle (ungefragt nackt) und Snegovski (stark sexualisiert).
-  **Seit 2026-12-10 auf Wunsch des Benutzers nicht mehr wählbar** (`selectable: false`, `nicht_geeignet`, Datei bleibt): Mystic XXX,
-  BetterNudes (nud3) und Linestyle – im Erwachsenen-Test ohne Wirkung bzw. mit stark verfremdetem Gesicht.
+  **Am 2026-12-10 auf Wunsch des Benutzers entfernt** (Kopie im Studio-LoRA-Ordner gelöscht, Katalogeintrag entfernt, Original bleibt im
+  Download-Ordner): Mystic XXX, BetterNudes (nud3) und Linestyle – im Erwachsenen-Test ohne Wirkung bzw. mit stark verfremdetem Gesicht.
+  Ergebnisse weiter in `docs/knowledge/modelltests.md`.
 - H3 Image (Basis `h3_image`, nutzbar in `h3image.text_to_image`): CineVivid, h3paint.
 - Nicht übernommen: `krea2_general_edit_v2` (identisch mit vorhandener Datei, gleiche Prüfsumme);
   `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB) ist **keine LoRA**, sondern ein komplettes Krea-2-Turbo-Modell (Fine-Tune); auf Wunsch des Benutzers als Bildmodell `krea2_anime` nach `diffusion_models/` kopiert (Modellkatalog).
