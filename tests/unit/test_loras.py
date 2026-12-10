@@ -424,14 +424,16 @@ class TestNewLoras20261210(unittest.TestCase):
 
     def test_removed_by_user_not_released(self):
         # 2026-12-10: auf Wunsch des Benutzers entfernt (im Erwachsenen-Test ohne Wirkung bzw. Gesicht verfremdet); ohne Eintrag nicht freigegeben
-        for f in ("krea2/MysticXXX_KREA2_v4.safetensors", "krea2/Linestyle - Krea 2 v1.safetensors", "krea2/krea2_nud3.safetensors"):
+        # Marathon ebenso am 2026-12-10 nach dem Nachtest (nur bei Sci-Fi wirksam, schreibt den Namen ins Bild)
+        for f in ("krea2/MysticXXX_KREA2_v4.safetensors", "krea2/Linestyle - Krea 2 v1.safetensors", "krea2/krea2_nud3.safetensors",
+                  "krea2/MarathonArtStyle_v1.0.safetensors"):
             self.assertEqual(self.cat.unknown([f]), [f])
             with self.assertRaises(WorkflowError):
                 self.cat.validate_selection("krea2", [{"file": f, "strength": 1.0}], nsfw=True)
 
     def test_new_entries_complete(self):
         new = [e for e in self.cat.entries.values() if e.file.startswith(("krea2/", "minimax_h3/")) and e.selectable]
-        self.assertGreaterEqual(len(new), 26)  # 29 aus dem Paket, 3 auf Wunsch des Benutzers entfernt (2026-12-10)
+        self.assertGreaterEqual(len(new), 25)  # 29 aus dem Paket, 4 auf Wunsch des Benutzers entfernt (2026-12-10)
         for e in new:
             self.assertEqual(len(e.sha256 or ""), 64, e.file)
             self.assertFalse(e.commercial, e.file)

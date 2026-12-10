@@ -104,7 +104,7 @@ Quelle: Download-Ordner des Benutzers (je Unterordner `infos.txt` mit Civitai-Li
 `<install_dir>/models/loras/krea2/` (27 Dateien) und `.../minimax_h3/` (2 Dateien). Trigger, Stärken und Quellen aus der
 öffentlichen Civitai-API; alle Einträge mit SHA-256 in `workflows/lora_catalog.json`, `commercial: false` (Studio-Regel).
 - Krea 2 (Basis `krea2`, nutzbar in `krea2.lora_t2i.0`, `krea2_raw.text_to_image`, `krea2(.raw).identity_lora.2`):
-  Stile Amionstyle, 2000er-Cartoon, Astoro (lag im H3-Ordner, Header sagt Krea 2), Amano, Ashen Requiem, JoeyRex, Marathon, Sumi-Neon;
+  Stile Amionstyle, 2000er-Cartoon, Astoro (lag im H3-Ordner, Header sagt Krea 2), Amano, Ashen Requiem, JoeyRex, Sumi-Neon (Marathon am 2026-12-10 entfernt, siehe unten);
   Regler SchmusRealism (Streaks, Fluffiness, Flyaways, Shininess, Skin), Detail-Slider, Realistic-Slider; Realismus Human Diversity,
   Lenovo, NiceGirls, Realism Engine (LoKr), Realistic Snapshot (LoKr).
 - Erwachsenen-LoRAs (`content: adult`, nur mit Haken NSFW, siehe `docs/CONTENT_POLICY.md`): AIO NSFW, BetterNudes, Mystic XXX,
@@ -116,4 +116,4 @@ Quelle: Download-Ordner des Benutzers (je Unterordner `infos.txt` mit Civitai-Li
 - Nicht übernommen: `krea2_general_edit_v2` (identisch mit vorhandener Datei, gleiche Prüfsumme);
   `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled` (13,5 GB) ist **keine LoRA**, sondern ein komplettes Krea-2-Turbo-Modell (Fine-Tune); auf Wunsch des Benutzers als Bildmodell `krea2_anime` nach `diffusion_models/` kopiert (Modellkatalog).
 - Testergebnisse: `docs/knowledge/modelltests.md` (Eintrag 2026-12-10 „LoRA-Paket“).
-- Nachtest 2026-12-10 (3 Seeds × 0,7/1,0/1,4): Amano und JoeyRex deutlicher Stil; h3paint nur mit Trigger `h3paint_style` und nur bei Figuren; Marathon nur bei Sci-Fi-Motiven (schreibt „MARATHON“ ins Bild). Über den Verbleib entscheidet der Benutzer (Eintrag „Stil-LoRAs … Nachtest“).
+- Nachtest 2026-12-10 (3 Seeds × 0,7/1,0/1,4): Amano und JoeyRex deutlicher Stil; h3paint nur mit Trigger `h3paint_style` und nur bei Figuren; Marathon nur bei Sci-Fi-Motiven (schreibt „MARATHON“ ins Bild). Entscheidung des Benutzers (2026-12-10): Amano, JoeyRex und h3paint bleiben; **Marathon entfernt** (Kopie im Studio-LoRA-Ordner gelöscht, Katalogeintrag entfernt, Original bleibt im Download-Ordner).
