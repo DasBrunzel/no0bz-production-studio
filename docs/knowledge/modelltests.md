@@ -23,6 +23,15 @@ sofern nicht anders angegeben. Bilder liegen lokal unter `~/no0bz-reference-stud
 
 ## Einträge
 
+### 2026-12-10 – Krea 2 Bartablo Voltage Anime v0.1 (Krea-2-Turbo-Fine-Tune, fp8 scaled) – Text zu Bild (`krea2_anime.text_to_image`)
+- System: CachyOS
+- Setup: `Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled.safetensors` (13,5 GB, Civitai, vom Benutzer geladen, SHA-256 gleich Civitai-Angabe), Encoder/VAE wie Turbo; 10 Schritte, CFG 1, Sampler `er_sde`, simple (Vorgabe des Autors). `scripts/lora_batch_test.py`, Seed 424242, gleiche Prompts wie im LoRA-Paket-Test (Nachtmarkt 9:16, Porträt 9:16, Leuchtturm 16:9), einmal mit Sumi-Neon-LoRA 0,9.
+- Ergebnis: **gut** – 4 Läufe ohne Fehler. Nachtmarkt: sauberes Cel-Shading mit klaren Konturen, ruhiger und weniger körperbetont als Turbo ohne LoRA; Sumi-Neon wirkt auch auf diesem Modell. Porträt („photo portrait“) und Leuchtturm bleiben fotografisch, kaum anders als Turbo.
+- Stärken / Schwächen: Anime nur auf Verlangen im Prompt; Pseudo-Schrift auf Schildern wie bei Turbo. Ein Seed je Motiv.
+- Laufzeit / VRAM: 32–40 s je Bild (wie Turbo), kein OOM.
+- Empfehlung: für Anime-/Cel-Shading-Bilder statt Turbo + Stil-LoRA; im Prompt „anime illustration“ o. ä. nennen.
+- Belege: `Bilder/Data/loratest_2026-12-10/2026-12-10/A_*_v01.png` (gitignoriert).
+
 ### 2026-12-10 – LoRA-Paket des Benutzers (27× Krea 2, 2× H3 Image) – Einbau und Einzeltest
 - System: CachyOS
 - Setup: `scripts/lora_batch_test.py` über die Studio-Engine (Preflight, Slot, Protokoll), Seed 424242, je LoRA ein Lauf, je Gruppe ein Vergleich ohne LoRA. Turbo = `krea2.lora_t2i.0` (9:16), Raw = `krea2_raw.text_to_image` (52 Schritte, CFG 3,5), H3 = `h3image.text_to_image` (16:9, neuer LoRA-Slot), Identity = neuer Workflow `krea2.identity_lora.2` (Wiese + Jessy ganzkörper). Prompts: Szene „fictional adult woman in a red raincoat at a rainy night market“ (Stil-LoRAs mit Trigger vorn), Porträt „fictional adult woman with curly hair, grey wool coat, night street, backlit“ (Regler, Realismus und Erwachsenen-LoRAs, letztere nur technisch mit bekleidetem Prompt und Haken NSFW), H3 Leuchtturm.

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (2026-12-10, CachyOS, Krea 2 Anime)
+- Bildmodell **Krea 2 Anime** (Bartablo Voltage Anime v0.1, Krea-2-Turbo-Fine-Tune, 13,5 GB, aus dem Download des Benutzers kopiert, Prüfsumme wie bei Civitai): Engine `krea2_anime`, Workflow `krea2_anime.text_to_image` (10 Schritte, CFG 1, ER SDE, LoRA-Slot Basis `krea2`), wählbar bei Requisit, Ort und Text zu Bild. 4 echte Läufe ohne Fehler, 391 Tests grün.
+
 ### Added (2026-12-10, CachyOS, LoRA-Paket des Benutzers)
 - 29 LoRAs aus dem Download-Ordner des Benutzers ins Studio-ComfyUI kopiert (`loras/krea2/`, `loras/minimax_h3/`) und mit Trigger, Stärke, Quelle (Civitai-API) und SHA-256 in `workflows/lora_catalog.json` eingetragen; alle 29 getestet.
 - Neue Inhaltsklasse `adult` im LoRA-Katalog: nur mit Haken Erwachsenen-Inhalt wählbar (`/api/loras?nsfw=true`, Engine prüft `req.nsfw`); Abzeichen „Erwachsenen-Inhalt“ in der LoRA-Auswahl, Auswahl bleibt beim Umschalten erhalten. Sieben LoRAs so eingestuft (vier NSFW-LoRAs, dazu Khyle, Linestyle, Snegovski nach dem Test).

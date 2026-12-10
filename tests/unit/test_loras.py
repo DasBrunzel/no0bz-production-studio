@@ -467,3 +467,11 @@ class TestNewSlots20261210(TestEngineLoras):
         # frei waehlbare LoRAs (auch Erwachsenen-LoRAs) duerfen nie in jugendfreigegebene Workflows
         bad = [s.id for s in self.reg.specs if s.data.get("youth_safe") and s.data.get("lora_slot")]
         self.assertEqual(bad, [])
+
+    def test_krea2_anime_workflow(self):
+        wf, meta = self.run_wf("krea2_anime.text_to_image", [{"file": "krea2/sumi_neon_graffiti_krea2_v1.safetensors", "strength": 0.9}])
+        self.assertEqual(wf["1"]["inputs"]["unet_name"], "Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled.safetensors")
+        self.assertEqual((wf["8"]["inputs"]["steps"], wf["8"]["inputs"]["cfg"], wf["8"]["inputs"]["sampler_name"]), (10, 1.0, "er_sde"))
+        self.assertEqual(wf["8"]["inputs"]["model"], ["lora_slot_1", 0])
+        self.assertEqual(meta["loras"][0]["base"], "krea2")
+        self.assertFalse(self.reg.get("krea2_anime.text_to_image").data.get("youth_safe", False))

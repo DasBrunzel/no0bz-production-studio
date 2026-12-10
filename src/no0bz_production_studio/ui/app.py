@@ -43,6 +43,7 @@ ENGINES = {
     "flux2": "FLUX.2 Klein 4B (schnelle Entwuerfe)",
     "krea2": "Krea 2 Turbo (Identity Edit, experimentell)",
     "krea2_raw": "Krea 2 Raw (Grundmodell ohne Turbo, langsam, experimentell)",
+    "krea2_anime": "Krea 2 Anime (Bartablo Voltage, Turbo-Fine-Tune, experimentell)",
     "sdxl": "SDXL / NoobAI (Anime, Comic, experimentell)",
     "qwen21": "Qwen Image 2.1 (Person-Swap, experimentell)",
     "seedvr2": "SeedVR2 (Upscale 2x, experimentell)",

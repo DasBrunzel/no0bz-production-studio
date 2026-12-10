@@ -201,6 +201,7 @@
     "krea2.weight_slider.0",
     "krea2.youth_photo_t2i.0",
     "krea2.youth_t2i.0",
+    "krea2_anime.text_to_image",
     "krea2_raw.general_edit.2",
     "krea2_raw.identity_edit.2",
     "krea2_raw.text_to_image",
@@ -427,6 +428,19 @@
    "sha256": "48cd5d6c100297968349b41a8e77c6591d1dac18a215807f5f25f59e5c54cd61"
   },
   {
+   "file": "Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled.safetensors",
+   "folder": "diffusion_models",
+   "kind": "manual",
+   "license": "Krea 2 Community License plus Civitai-Autor (Bartablo); nur privat nutzen",
+   "note": "Krea 2 Bartablo Voltage Anime v0.1: Krea-2-Turbo-Fine-Tune (Retroanime-LoRA 0,7 eingebacken), fp8 scaled. Vom Benutzer bei Civitai geladen, nicht automatisch ladbar.",
+   "workflows": [
+    "krea2_anime.text_to_image"
+   ],
+   "page": "https://civitai.com/models/3068176?modelVersionId=3493986",
+   "size": 13488152528,
+   "sha256": "1b143392700b4b885ca9c443c655dc976ffb2faabd727945e1a3f6c4a856cafc"
+  },
+  {
    "file": "qwen3vl_4b_fp8_scaled.safetensors",
    "folder": "text_encoders",
    "kind": "manual",
@@ -440,6 +454,7 @@
     "krea2.weight_slider.0",
     "krea2.youth_photo_t2i.0",
     "krea2.youth_t2i.0",
+    "krea2_anime.text_to_image",
     "krea2_raw.general_edit.2",
     "krea2_raw.identity_edit.2",
     "krea2_raw.text_to_image"

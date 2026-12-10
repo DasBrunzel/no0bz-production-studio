@@ -2225,6 +2225,61 @@
    "version": "1.0.0",
    "mode": "generate",
    "experimental": true,
+   "tested": "2026-12-10",
+   "outputs": [
+    "images"
+   ],
+   "min_vram_gb": 8,
+   "errors": "ComfyError mit Klartext; ungueltige Eingaben werden vor dem Senden abgelehnt",
+   "id": "krea2_anime.text_to_image",
+   "engine": "krea2_anime",
+   "file": "krea/krea2_anime_t2i.json",
+   "description": "Krea 2 Bartablo Voltage Anime v0.1 (Krea-2-Turbo-Fine-Tune mit eingebackener Retroanime-LoRA 0,7, fp8 scaled, Civitai) Text-zu-Bild: Cel-Shading-Anime, klare Konturen, satte Nachtszenen. 10 Schritte, CFG 1, Sampler ER SDE (Vorgabe des Autors). Krea-2-Turbo-LoRAs optional ueber den LoRA-Slot. Anime-Look nur, wenn der Prompt ihn verlangt (z. B. „anime illustration“); „photo“ bleibt fotografisch. Experimentell.",
+   "refs": {
+    "min": 0,
+    "max": 0
+   },
+   "size_from": "format",
+   "vars": [],
+   "defaults": {},
+   "force_quality": "hd",
+   "ref_label": "image {n}",
+   "models": [
+    "Krea_2_Bartablo_Voltage_Anime_v0_1_fp8_scaled.safetensors",
+    "qwen3vl_4b_fp8_scaled.safetensors",
+    "qwen_image_vae.safetensors"
+   ],
+   "nodes": [
+    "UNETLoader",
+    "CLIPLoader",
+    "VAELoader",
+    "LoraLoaderModelOnly",
+    "CLIPTextEncode",
+    "ConditioningZeroOut",
+    "EmptySD3LatentImage",
+    "KSampler",
+    "VAEDecode",
+    "SaveImage"
+   ],
+   "inputs": [
+    "PROMPT",
+    "SEED",
+    "WIDTH",
+    "HEIGHT"
+   ],
+   "license_note": "Krea 2 Community License plus Bedingungen des Civitai-Autors (Lizenzdokumente im Download); Studio-Regel: nur privat",
+   "lora_slot": {
+    "base": "krea2",
+    "after_node": "1",
+    "max": 3,
+    "required": false,
+    "default": []
+   }
+  },
+  {
+   "version": "1.0.0",
+   "mode": "generate",
+   "experimental": true,
    "tested": false,
    "outputs": [
     "images"

@@ -11,6 +11,8 @@ export const T2I_MODELS = [
   { id: "krea2", label: "Krea 2 Turbo", plain: null, lora: "krea2.lora_t2i.0", hint: "Experimentell. Stil-LoRAs mit Trigger am Ende des Prompts." },
   { id: "krea2_raw", label: "Krea 2 Raw (ohne Turbo, langsam)", plain: "krea2_raw.text_to_image", lora: "krea2_raw.text_to_image",
     hint: "Experimentell. Grundmodell mit 52 Schritten, deutlich langsamer als Turbo, höchstens 1024 px je Seite. Stil-LoRAs mit Trigger am Ende des Prompts. Krea 2 Community License." },
+  { id: "krea2_anime", label: "Krea 2 Anime (Bartablo Voltage)", plain: "krea2_anime.text_to_image", lora: "krea2_anime.text_to_image",
+    hint: "Experimentell. Krea-2-Turbo-Fine-Tune für Cel-Shading-Anime, klare Konturen und Nachtszenen; schnell wie Turbo. Anime-Look nur, wenn der Prompt ihn verlangt (z. B. „anime illustration“), „photo“ bleibt fotografisch. Krea-2-LoRAs wählbar. Nur privat (Civitai-Modell)." },
   { id: "sdxl", label: "NoobAI-XL (SDXL, Anime/Comic)", plain: null, lora: "sdxl.noobai.t2i.1",
     hint: "Experimentell. Prompt am besten als Tag-Liste, z. B. „lantern, brass, masterpiece, best quality“." },
   { id: "h3image", label: "MiniMax H3 Image (fotografisch)", plain: "h3image.text_to_image", lora: null,
